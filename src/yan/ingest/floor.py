@@ -48,6 +48,12 @@ SENATE_REFRESH_DAYS = 2
 
 EASTERN = ZoneInfo("America/New_York")
 
+# The schedules are about what comes next, so the next Congress's files are saved
+# too: the sources switch to it when it convenes (Jan. 3 of an odd year), which can
+# be before CONGRESS changes. Each file's rows carry their own Congress.
+FLOOR_CONGRESSES = (str(CONGRESS), str(CONGRESS + 1))
+FLOOR_CONGRESSES_TEXT = f"{CONGRESS}th or {CONGRESS + 1}th Congress"
+
 
 def house_dir():
     return RAW_DIR / "floor" / "house"
@@ -134,8 +140,8 @@ def ingest_house_week(client: Client, week: dt.date) -> None:
         return
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
-    if root.get("congress-num") != str(CONGRESS):
-        raise ValueError(f"House floor schedule for week of {week} is not from the {CONGRESS}th Congress")
+    if root.get("congress-num") not in FLOOR_CONGRESSES:
+        raise ValueError(f"House floor schedule for week of {week} is not from the {FLOOR_CONGRESSES_TEXT}")
     if root.get("week-date") != week.isoformat():
         raise ValueError(f"House floor schedule for week of {week} has week-date {root.get('week-date')!r}")
     write_atomic(house_dir() / f"{week:%Y-%m-%d}.xml", resp.content)
@@ -183,8 +189,8 @@ def ingest_house_day(client: Client, day: dt.date) -> None:
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
     congress = root.find("legislative_congress")
-    if congress is None or congress.get("congress") != str(CONGRESS):
-        raise ValueError(f"House floor proceedings for {day} are not from the {CONGRESS}th Congress")
+    if congress is None or congress.get("congress") not in FLOOR_CONGRESSES:
+        raise ValueError(f"House floor proceedings for {day} are not from the {FLOOR_CONGRESSES_TEXT}")
     write_atomic(house_days_dir() / f"{day:%Y-%m-%d}.xml", resp.content)
     log.info("house floor proceedings for %s: saved", day)
 
@@ -195,8 +201,8 @@ def ingest_senate(client: Client, today: dt.date) -> None:
     if b"<CongressSessionDayConvenings" not in resp.content:
         raise ValueError("Senate session days: response is not a session day list")
     # Parsed before saving, so a malformed file never reaches the stage step.
-    if ET.fromstring(resp.content).get("Congress") != str(CONGRESS):
-        raise ValueError(f"Senate session days are not from the {CONGRESS}th Congress")
+    if ET.fromstring(resp.content).get("Congress") not in FLOOR_CONGRESSES:
+        raise ValueError(f"Senate session days are not from the {FLOOR_CONGRESSES_TEXT}")
     days = recent_days(resp.content, today)
     write_atomic(senate_dir() / "session_days.xml", resp.content)
     refresh = set(days[-SENATE_REFRESH_DAYS:])
@@ -223,8 +229,8 @@ def ingest_senate_day(client: Client, day: dt.date, path) -> bool:
         return False
     resp.raise_for_status()
     # Parsing raises on a malformed file before it's saved.
-    if ET.fromstring(resp.content).findtext("congress") != str(CONGRESS):
-        raise ValueError(f"Senate floor activity for {day} is not from the {CONGRESS}th Congress")
+    if ET.fromstring(resp.content).findtext("congress") not in FLOOR_CONGRESSES:
+        raise ValueError(f"Senate floor activity for {day} is not from the {FLOOR_CONGRESSES_TEXT}")
     write_atomic(path, resp.content)
     return True
 

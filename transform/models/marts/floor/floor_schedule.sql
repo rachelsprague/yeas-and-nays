@@ -185,7 +185,9 @@ senate as (
         filed.bill_number,
         filed.document_title as title,
         filed.amends,
-        {{ congress_gov_url(var('congress'), 'filed.bill_type', 'filed.bill_number') }} as congress_gov_url,
+        -- The Congress of the day's file the motion was filed in, not var('congress'):
+        -- the two differ when a new Congress convenes before the pipeline switches to it.
+        {{ congress_gov_url('filed.congress', 'filed.bill_type', 'filed.bill_number') }} as congress_gov_url,
         votes.vote_id,
         votes.vote_date,
         null::date as decided_date,

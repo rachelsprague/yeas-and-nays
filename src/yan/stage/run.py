@@ -73,7 +73,7 @@ STRING_COLUMNS = {
         "legis_num", "floor_text", "add_date", "remove_date", "bill_type", "bill_number",
     ],
     "senate_floor_actions": [
-        "source_file", "activity_date", "docnum", "document_prefix", "document_num", "amends",
+        "source_file", "congress", "activity_date", "docnum", "document_prefix", "document_num", "amends",
         "sponsor_name", "document_title", "status_order", "status_text", "bill_type", "bill_number",
     ],
     "senate_session_days": [

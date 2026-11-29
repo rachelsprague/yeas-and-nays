@@ -1,5 +1,6 @@
 -- try_cast: a malformed value becomes null instead of failing the build (see stg_floor__house_items).
 select
+    try_cast(congress as integer) as congress,
     try_cast(activity_date as date) as activity_date,
     try_cast(status_order as integer) as status_order,
     docnum,

@@ -50,6 +50,7 @@ def parse_house_week(content: bytes, source_file: str) -> list[dict]:
 def parse_senate_day(content: bytes, source_file: str) -> list[dict]:
     root = ET.fromstring(content)
     activity_date = _text(root, "date_iso_8601")
+    congress = _text(root, "congress")
     rows = []
     # Amendments are <document> elements nested under the measure they amend.
     for document in root.iter("document"):
@@ -61,6 +62,7 @@ def parse_senate_day(content: bytes, source_file: str) -> list[dict]:
         for order, status in enumerate(s for s in statuses if s):
             rows.append({
                 "source_file": source_file,
+                "congress": congress,
                 "activity_date": activity_date,
                 "docnum": _text(document, "docnum"),
                 "document_prefix": _text(document, "document_prefix"),
