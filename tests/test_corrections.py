@@ -1,0 +1,90 @@
+import datetime as dt
+import json
+
+import duckdb
+
+from test_json_export import _warehouse
+from yan.export import corrections
+from yan.export.json_export import dumps, merge_corrections, run
+
+
+def doc(positions, **vote):
+    counts = {"result": "Passed", "yea_count": 2, "nay_count": 1, "present_count": 0, "not_voting_count": 0}
+    return {"vote": {"vote_id": "s119-1-0201", **counts, **vote}, "positions": positions}
+
+
+BEFORE = {"A": "Yea", "B": "Yea", "C": "Nay"}
+
+
+def test_an_unchanged_vote_is_not_a_correction():
+    # Fields outside the official record (here the bot flag) don't count.
+    assert corrections.compare(doc(BEFORE), doc(dict(BEFORE), bot_posts=True)) is None
+
+
+def test_a_changed_tally_and_position_are_kept_old_and_new():
+    after = {**BEFORE, "B": "Nay"}
+    assert corrections.compare(doc(BEFORE), doc(after, yea_count=1, nay_count=2, result="Failed")) == {
+        "fields": {"result": ["Passed", "Failed"], "yea_count": [2, 1], "nay_count": [1, 2]},
+        "positions": {"B": ["Yea", "Nay"]},
+    }
+
+
+def test_a_member_in_only_one_file_counts_only_with_a_changed_tally():
+    swapped = {"A": "Yea", "D": "Yea", "C": "Nay"}  # B's ID mapped to D on our side
+    assert corrections.compare(doc(BEFORE), doc(swapped)) is None
+    added = {**BEFORE, "D": "Nay"}
+    assert corrections.compare(doc(BEFORE), doc(added, nay_count=2)) == {
+        "fields": {"nay_count": [1, 2]}, "positions": {"D": [None, "Nay"]},
+    }
+
+
+def test_find_skips_new_votes_and_dates_what_changed(tmp_path):
+    (tmp_path / "s119-1-0201.json").write_text(dumps(doc(BEFORE)))
+    docs = {"s119-1-0201": doc({**BEFORE, "C": "Yea"}), "s119-1-0202": doc(BEFORE)}
+    assert corrections.find(tmp_path, docs, "2026-11-28") == [
+        {"vote_id": "s119-1-0201", "seen_on": "2026-11-28", "fields": {}, "positions": {"C": ["Nay", "Yea"]}},
+    ]
+
+
+def test_find_logs_nothing_and_warns_when_too_many_votes_changed(tmp_path, capsys):
+    docs = {}
+    for roll in range(corrections.MAX_VOTES + 1):
+        vote_id = f"s119-1-{roll:04d}"
+        (tmp_path / f"{vote_id}.json").write_text(dumps(doc(BEFORE)))
+        docs[vote_id] = doc({**BEFORE, "C": "Yea"})
+    assert corrections.find(tmp_path, docs, "2026-11-28") == []
+    assert capsys.readouterr().out.startswith("::warning title=Corrections not logged::6 votes changed")
+    # At the limit, all are logged.
+    del docs["s119-1-0000"]
+    assert len(corrections.find(tmp_path, docs, "2026-11-28")) == corrections.MAX_VOTES
+
+
+def test_merge_keeps_the_first_date_of_a_change_seen_again():
+    first = {"vote_id": "s119-1-0201", "seen_on": "2026-11-28", "fields": {}, "positions": {"C": ["Nay", "Yea"]}}
+    again = {**first, "seen_on": "2026-11-29"}
+    later = {**first, "seen_on": "2026-12-01", "positions": {"C": ["Yea", "Nay"]}}
+    assert merge_corrections([first], [again, later]) == [first, later]
+
+
+def test_run_logs_a_correction_and_keeps_it_on_later_runs(tmp_path):
+    warehouse, out = tmp_path / "warehouse.duckdb", tmp_path / "out"
+    _warehouse(warehouse, [])
+    run(warehouse, out, today=dt.date(2026, 11, 27))
+    vote_file = out / "votes" / "h119-1-0001.json"
+    assert "corrections" not in json.loads(vote_file.read_text())
+    assert json.loads((out / "corrections.json").read_text()) == {"corrections": []}
+
+    con = duckdb.connect(str(warehouse))
+    con.execute("update votes set result = 'Failed', yea_count = 0")
+    con.execute("update positions set position_raw = 'Nay', position = 'no'")
+    con.close()
+    run(warehouse, out, today=dt.date(2026, 11, 28))
+    entry = {"seen_on": "2026-11-28", "fields": {"result": ["Passed", "Failed"], "yea_count": [1, 0]},
+             "positions": {"A000001": ["Yea", "Nay"]}}
+    assert json.loads(vote_file.read_text())["corrections"] == [entry]
+    assert json.loads((out / "corrections.json").read_text()) == {"corrections": [{"vote_id": "h119-1-0001", **entry}]}
+
+    # A run with nothing new changes no file.
+    before = {p: p.read_bytes() for p in out.rglob("*.json")}
+    run(warehouse, out, today=dt.date(2026, 11, 29))
+    assert {p: p.read_bytes() for p in out.rglob("*.json")} == before

@@ -1003,6 +1003,29 @@ module Yan
     end
   end
 
+  # Changes to a vote's official record (yan.export.corrections), oldest first, as
+  # labeled old -> new pairs: the result and counts in the tally's order and words,
+  # then each member whose position changed, by name. A member missing from one
+  # version reads "Not listed"; one not in the member data is listed last by ID,
+  # with no link. Files from before corrections were kept have none.
+  def self.corrections_view(doc, members_by_id, words)
+    labels = { "result" => "Result", "yea_count" => words["yes"], "nay_count" => words["no"],
+               "present_count" => "Present", "not_voting_count" => "Not Voting" }
+    (doc["corrections"] || []).map do |c|
+      fields = labels.filter_map do |key, label|
+        old, new = c["fields"][key]
+        { "label" => label, "old" => old.to_s, "new" => new.to_s } if c["fields"].key?(key)
+      end
+      members = c["positions"].map do |id, (old, new)|
+        m = members_by_id[id]
+        { "name" => m ? member_name(m) : id, "url" => m && member_url(id), "code" => m && "#{m["party"]}-#{seat(m)}",
+          "old" => old || "Not listed", "new" => new || "Not listed",
+          "sort" => [m ? 0 : 1, m.to_h["last_name"].to_s, m.to_h["first_name"].to_s, id] }
+      end.sort_by { |r| r.delete("sort") }
+      { "seen_on" => c["seen_on"], "fields" => fields, "members" => members }
+    end
+  end
+
   # Everything the tally, by-party and against-majority blocks need for one vote.
   # members_by_id is as of the vote (members_as_of), except latest_by_id, the
   # fallback for the sponsor.
@@ -1058,7 +1081,8 @@ module Yan
       "state_map" => other.empty? ? state_map(vote["chamber"], doc["positions"], members_by_id, words) : nil,
       "against" => against, "share" => SHARE_WORDS[vote["required_share"]],
       "summary" => summary_view(doc["summary"]),
-      "bill_path" => bill_path_view(doc["path"])
+      "bill_path" => bill_path_view(doc["path"]),
+      "corrections" => corrections_view(doc, members_by_id, words)
     }
   end
 

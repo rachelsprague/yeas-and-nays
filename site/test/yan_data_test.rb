@@ -2794,3 +2794,48 @@ class OpeningPrayersPageTest < Minitest::Test
     %w[/about/ /how/house-and-senate/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
   end
 end
+
+# Corrections to a vote's official record (yan.export.corrections) on its page.
+class CorrectionsTest < Minitest::Test
+  include SiteBuild
+
+  MEMBER = EscapingTest::MEMBER
+  CORRECTION = {
+    "seen_on" => "2026-11-28",
+    "fields" => { "nay_count" => [0, 1], "result" => ["Failed", "Passed"] },
+    "positions" => { "Z000001" => ["Aye", "No"], "Z000009" => [nil, "No"] }
+  }.freeze
+
+  def test_view_labels_fields_in_tally_order_and_words_and_names_members
+    by_id = { "Z000001" => MEMBER }
+    view = Yan.corrections_view({ "corrections" => [CORRECTION] }, by_id, { "yes" => "Aye", "no" => "No" })
+    assert_equal [{
+      "seen_on" => "2026-11-28",
+      "fields" => [{ "label" => "Result", "old" => "Failed", "new" => "Passed" },
+                   { "label" => "No", "old" => "0", "new" => "1" }],
+      "members" => [
+        { "name" => MEMBER["official_full_name"], "url" => "/members/Z000001/", "code" => "R-AL-4",
+          "old" => "Aye", "new" => "No" },
+        # Not in the member data: last, the ID standing in for the name, no link.
+        { "name" => "Z000009", "url" => nil, "code" => nil, "old" => "Not listed", "new" => "No" }
+      ]
+    }], view
+    # Files from before corrections were kept.
+    assert_equal [], Yan.corrections_view({}, by_id, {})
+  end
+
+  def test_a_corrected_vote_says_so_and_lists_the_changes
+    plain = EscapingTest::VOTE.merge("vote_id" => "h119-1-0002", "roll_number" => 2)
+    corrected = EscapingTest::DOC.merge("corrections" => [CORRECTION])
+    built = build_site([MEMBER], [[EscapingTest::VOTE, corrected], [plain, EscapingTest::DOC.merge("corrections" => [])]])
+    page = built.fetch("/votes/119/house/1/1/index.html")
+    assert_includes page, %(<a class="link" href="#corrections">Corrected</a>)
+    assert_includes page, %(<h3 class="kicker soft">Seen Nov. 28, 2026</h3>)
+    assert_includes page, %(<li><span class="what">Result</span><span class="small soft nums">Failed → <strong>Passed</strong></span></li>)
+    assert_includes page, %(<span class="small soft nums">Aye → <strong>No</strong></span>)
+    assert_includes page, %(<li><span class="what">Z000009</span><span class="small soft nums">Not listed → <strong>No</strong></span></li>)
+    # The corrections section comes before the official sources it points readers to.
+    assert_operator page.index('id="corrections"'), :<, page.index("Official sources")
+    refute_includes built.fetch("/votes/119/house/1/2/index.html"), "corrections"
+  end
+end
