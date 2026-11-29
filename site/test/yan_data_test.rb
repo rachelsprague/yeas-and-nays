@@ -1039,7 +1039,10 @@ class LayoutTest < Minitest::Test
     # The fixture's one vote is a House vote: it leads the votes screen and the
     # recent list; with no floor schedule, each chamber says so.
     title = "A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office"
-    assert_equal 1, html.scan(%r{<h2 class="board-title">#{Regexp.escape(title)}</h2>}).size
+    assert_equal 1, html.scan(%r{<h3 class="board-title"><a class="headline-link" href="/votes/119/house/1/1/">#{Regexp.escape(title)}</a></h3>}).size
+    # One h1 for the page; each screen's heading is an h2.
+    assert_equal ['<h1 class="visually-hidden">Status board</h1>'], html.scan(%r{<h1[^>]*>.*?</h1>})
+    assert_equal 4, html.scan('<h2 id="b-').size
     assert_equal 1, html.scan('class="vote-item"').size
     assert_includes html, "No cloture motions on file."
     assert_includes html, "No items listed on the House floor schedule."

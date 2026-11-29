@@ -2,8 +2,8 @@
 // every CYCLE_MS, with a cross-fade in CSS. ?screen=<name> pins one screen.
 // The site is rebuilt hourly, so every REFRESH_MS the page re-reads itself
 // and, if the screens' markup changed, swaps the new screens in place,
-// staying on the screen it was on. Every SHIFT_MS the board moves a pixel or
-// two (a few positions in turn) so nothing sits still on a wall display, and
+// staying on the screen it was on. Every SHIFT_MS the board's contents move a
+// pixel or two (a few positions in turn) so nothing sits still on a wall display, and
 // it asks to keep the screen awake where the browser allows.
 (function () {
   "use strict";
@@ -20,8 +20,18 @@
 
     var pinned = new URLSearchParams(location.search).get("screen");
     var current = null;
-    // The screens' markup as built, before this script changed any classes.
-    var built = holder.innerHTML;
+
+    // The screens' markup as built: live-floor.js may already have marked a
+    // line live, and a served page never has that mark.
+    function markup(el) {
+      var copy = el.cloneNode(true);
+      copy.querySelectorAll(".is-live").forEach(function (x) {
+        x.classList.remove("is-live");
+        if (!x.classList.length) x.removeAttribute("class");
+      });
+      return copy.innerHTML;
+    }
+    var built = markup(holder);
 
     function screens() {
       return Array.prototype.slice.call(holder.querySelectorAll("[data-screen]"));
@@ -75,7 +85,9 @@
     var shift = 0;
     function move() {
       shift = (shift + 1) % SHIFTS.length;
-      board.style.transform = "translate(" + SHIFTS[shift][0] + "px, " + SHIFTS[shift][1] + "px)";
+      // board.css moves the board's contents by these, inside the board.
+      board.style.setProperty("--board-x", SHIFTS[shift][0] + "px");
+      board.style.setProperty("--board-y", SHIFTS[shift][1] + "px");
     }
 
     function awake() {

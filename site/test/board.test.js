@@ -133,19 +133,54 @@ test("a live floor line stays live across a refresh", async () => {
   assert.ok(fresh.classList.contains("is-live"));
 });
 
-test("the board shifts a pixel or two at a time against burn-in", async () => {
+test("a line already live at load doesn't make every refresh swap", async () => {
+  // live-floor.js runs first and marks the line live before board.js reads
+  // the screens; the served page never carries that mark.
+  const line = `<p class="live-line" data-live-from="2026-11-16T15:00:00-05:00">Live</p>`;
+  const bare = `<p data-live-from="2026-11-16T15:00:00-05:00">Live</p>`;
+  const html = screen("votes") + screen("floor", line + bare);
+  const dom = new JSDOM(`<!doctype html><body>${board(html)}</body>`, { url: "https://example.test/board/", runScripts: "outside-only" });
+  const { window } = dom;
+  const timers = [];
+  window.setInterval = (fn, ms) => timers.push({ fn, ms });
+  window.fetch = () => Promise.resolve({ ok: true, text: () => Promise.resolve(board(html)) });
+  window.addEventListener("DOMContentLoaded", () => {
+    window.document.querySelectorAll("[data-live-from]").forEach((el) => el.classList.add("is-live"));
+  });
+  const ready = new Promise((resolve) => window.addEventListener("DOMContentLoaded", resolve));
+  window.eval(SCRIPT);
+  await ready;
+  const before = window.document.querySelector('[data-screen="floor"]');
+  await Promise.all(timers.filter((t) => t.ms === REFRESH).map((t) => t.fn()));
+  assert.equal(window.document.querySelector('[data-screen="floor"]'), before);
+});
+
+test("a not-ok response or a page with no screens keeps the screens as they are", async () => {
+  for (const served of ["<p>No board here</p>", null]) {
+    const page = await load(THREE, { served });
+    if (served === null) page.window.fetch = () => Promise.resolve({ ok: false, status: 404, text: () => Promise.resolve(board(screen("new"))) });
+    const before = page.document.querySelector('[data-screen="votes"]');
+    await page.tick(REFRESH);
+    assert.equal(page.document.querySelector('[data-screen="votes"]'), before);
+    assert.deepEqual(page.current(), ["votes"]);
+  }
+});
+
+test("the board's contents shift a pixel or two at a time against burn-in", async () => {
   const page = await load();
   const el = page.document.querySelector("[data-board]");
   const seen = [];
   for (let i = 0; i < 6; i++) {
     await page.tick(SHIFT);
-    seen.push(el.style.transform);
+    const x = el.style.getPropertyValue("--board-x");
+    const y = el.style.getPropertyValue("--board-y");
+    assert.match(x, /^-?\dpx$/);
+    assert.match(y, /^-?\dpx$/);
+    assert.ok(Math.abs(parseInt(x, 10)) <= 2 && Math.abs(parseInt(y, 10)) <= 2, `${x} ${y}`);
+    seen.push(`${x} ${y}`);
   }
   assert.equal(new Set(seen).size, 6);
-  for (const t of seen) {
-    const [x, y] = t.match(/-?\d+/g).map(Number);
-    assert.ok(Math.abs(x) <= 2 && Math.abs(y) <= 2, t);
-  }
+  assert.equal(el.style.transform, "");
 });
 
 test("without a board on the page, it does nothing", async () => {

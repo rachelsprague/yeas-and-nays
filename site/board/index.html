@@ -28,10 +28,11 @@ stylesheet: board.css
     <span class="kicker muted nums">{{ meta.congress | ordinal }} Congress · Recorded votes, from the official record</span>
     <span class="kicker muted board-site">yeasandnaysdata.com</span>
   </header>
+  <h1 class="visually-hidden">Status board</h1>
 
   <div class="board-screens" data-board-screens>
     <section class="board-screen" data-screen="votes" aria-labelledby="b-votes-h">
-      <h1 id="b-votes-h" class="board-h">Latest recorded votes</h1>
+      <h2 id="b-votes-h" class="board-h">Latest recorded votes</h2>
       <div class="board-cols">
         {%- for chamber in chambers %}
         {%- assign view = leads[chamber] %}
@@ -39,7 +40,7 @@ stylesheet: board.css
         {%- assign v = view.vote %}
         <article class="board-vote">
           {% include vote_kicker.html vote=v %}
-          <h2 class="board-title">{% include vote_title.html vote=v %}</h2>
+          <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
           <span class="kicker result">{{ v.result_label | escape }}</span>
           {% include tally.html view=view %}
         </article>
@@ -49,13 +50,13 @@ stylesheet: board.css
     </section>
 
     <section class="board-screen" data-screen="floor" aria-labelledby="b-floor-h">
-      <h1 id="b-floor-h" class="board-h">On the floor</h1>
+      <h2 id="b-floor-h" class="board-h">On the floor</h2>
       <div class="board-cols">
         {%- for chamber in floor_chambers %}
         {%- assign key = "upcoming_" | append: chamber %}
         {%- assign items = schedule[key] %}
         <div class="board-floor">
-          <h2 class="board-sub">{% if chamber == "senate" %}Senate{% if schedule.senate_next_convene %} · Convenes {{ schedule.senate_next_convene }}{% endif %}{% else %}House{% if schedule.upcoming_week %} · Week of {{ schedule.upcoming_week | ap_date }}{% endif %}{% endif %}</h2>
+          <h3 class="board-sub">{% if chamber == "senate" %}Senate{% if schedule.senate_next_convene %} · Convenes {{ schedule.senate_next_convene }}{% endif %}{% else %}House{% if schedule.upcoming_week %} · Week of {{ schedule.upcoming_week | ap_date }}{% endif %}{% endif %}</h3>
           {%- for l in site.data.live_floor %}{% if l.chamber == chamber %}
           {%- comment -%} Shown by live-floor.js only from its time on, as on the home page. {%- endcomment %}
           <p class="live-line" data-live-from="{{ l.from | escape }}">
@@ -80,7 +81,7 @@ stylesheet: board.css
 
     {%- if week %}
     <section class="board-screen" data-screen="week" aria-labelledby="b-week-h">
-      <h1 id="b-week-h" class="board-h">Roll calls by week</h1>
+      <h2 id="b-week-h" class="board-h">Roll calls by week</h2>
       <div class="board-cols">
         {%- for c in week.chambers %}
         <div class="board-week">
@@ -97,7 +98,7 @@ stylesheet: board.css
     {%- endif %}
 
     <section class="board-screen" data-screen="recent" aria-labelledby="b-recent-h">
-      <h1 id="b-recent-h" class="board-h">Recent roll calls</h1>
+      <h2 id="b-recent-h" class="board-h">Recent roll calls</h2>
       <ul class="ruled board-list">
         {%- for v in site.data.votes limit: 6 %}
           {%- include vote_item.html vote=v %}
