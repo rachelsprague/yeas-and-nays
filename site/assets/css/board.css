@@ -1,0 +1,63 @@
+/* The status board (/board/): large type for a wall display. Sizes follow the
+   viewport width so the board reads the same on a laptop and a TV. Colors come
+   from tokens.css only. Without JS, the screens stack down the page; once
+   board.js runs (.is-cycling), they share one grid cell and cross-fade, so
+   switching screens never moves anything else. */
+
+html { background: var(--surface); }
+.board {
+  box-sizing: border-box; min-height: 100vh; display: flex; flex-direction: column; gap: clamp(16px, 2.2vw, 40px);
+  padding: clamp(16px, 3vw, 64px) clamp(16px, 4vw, 96px);
+  font-size: clamp(16px, 1.35vw, 30px); line-height: 1.4;
+  overflow: hidden;
+}
+/* The burn-in shift (board.js): the contents move within the board's padding,
+   so the page never gains a scrollbar from it. */
+.board > * { transform: translate(var(--board-x, 0), var(--board-y, 0)); transition: transform 2s ease; }
+
+.board-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
+.board-top .kicker { font-size: clamp(12px, 0.85vw, 18px); }
+.board-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(20px, 1.8vw, 40px); color: var(--ink); text-decoration: none; }
+.board-site { margin-left: auto; }
+
+.board-screens { flex: 1; display: flex; flex-direction: column; gap: 64px; }
+.board.is-cycling .board-screens { display: grid; gap: 0; }
+.board.is-cycling .board-screen { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s; }
+.board.is-cycling .board-screen.is-current { opacity: 1; visibility: visible; transition: opacity 1.2s ease 0.6s, visibility 0s; }
+
+.board-screen { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 40px); min-width: 0; }
+.board-h { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 3vw, 72px); line-height: 1.1; }
+.board-sub { margin: 0; font-size: 1em; font-weight: 600; }
+.board-cols { display: grid; gap: clamp(24px, 4vw, 96px); }
+@media (min-width: 900px) { .board-cols { grid-template-columns: 1fr 1fr; } }
+
+.board-vote { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.board-vote .kicker { font-size: 0.7em; }
+.board-vote .question { font-size: 0.85em; color: var(--ink-soft); }
+.board-title {
+  margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.9em; line-height: 1.15;
+  display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
+}
+.board .fig { font-size: 2.8em; line-height: 1; }
+.board .boxscore.many .fig { font-size: 2em; }
+.board .fig-label { font-size: 0.7em; }
+.board .bar { height: 0.8em; }
+
+.board-floor { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.board .vote-item .t {
+  font-size: 1.15em; line-height: 1.2;
+  display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+}
+.board .vote-item .kicker, .board .vote-item .small { font-size: 0.7em; }
+.board .small { font-size: 0.7em; }
+
+.board-week { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.board-fig { margin: 0; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
+.board .spark-bars { height: clamp(80px, 18vh, 320px); gap: 3px; }
+
+.board-list { columns: 1; }
+@media (min-width: 900px) { .board-list { columns: 2; column-gap: clamp(24px, 4vw, 96px); } .board-list > li { break-inside: avoid; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .board > *, .board.is-cycling .board-screen, .board.is-cycling .board-screen.is-current { transition: none; }
+}

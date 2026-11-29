@@ -810,6 +810,11 @@ class LayoutTest < Minitest::Test
     build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
   end
 
+  # Pages kept out of the sitemap, the search index and search engines.
+  UNLISTED = %w[/404.html /board/index.html].freeze
+  # Pages built with `bare: true`: no masthead, footer or back-to-top link.
+  BARE = %w[/board/index.html].freeze
+
   # The main nav item each page marks as current (nil: none).
   CURRENT = {
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
@@ -821,7 +826,7 @@ class LayoutTest < Minitest::Test
   def test_masthead_and_footer_link_to_the_schedule_and_activity_and_mark_the_current_page
     pages = build
     assert_empty CURRENT.keys - pages.keys
-    pages.each do |path, html|
+    pages.except(*BARE).each do |path, html|
       nav = html[%r{<nav class="mainnav" aria-label="Main">(.*?)</nav>}m, 1]
       refute_nil nav, "#{path}: no main nav"
       assert_equal %w[/votes/ /members/ /schedule/ /activity/ /about/], nav.scan(/<a href="([^"]+)"/).flatten, path
@@ -851,7 +856,7 @@ class LayoutTest < Minitest::Test
   # Site search (Pagefind) indexes each page's content under a "Show" label,
   # leaves out the home and search pages, and skips the lists that would match
   # every query. Every page but /search/ and the 404 page (which have their
-  # own) has the masthead search box.
+  # own) and the bare status board has the masthead search box.
   def test_search_index_labels_pages_and_skips_long_lists
     pages = build
     body = ->(path) { pages.fetch(path)[%r{<div data-pagefind-body[^>]*>(.*)</div>\s*<footer}m, 1] }
@@ -860,7 +865,7 @@ class LayoutTest < Minitest::Test
       "/how/bills/index.html" => "How it works", "/about/index.html" => "About this site",
       "/votes/index.html" => "Other pages"
     }.each { |path, label| assert_includes body.(path).to_s, %(data-pagefind-filter="Show:#{label}"), path }
-    %w[/index.html /search/index.html /404.html].each { |path| refute_includes pages.fetch(path), "data-pagefind-body", path }
+    (%w[/index.html /search/index.html] + UNLISTED).each { |path| refute_includes pages.fetch(path), "data-pagefind-body", path }
 
     vote = body.("/votes/119/house/1/1/index.html")
     assert_includes vote, %(aria-labelledby="roll-h" data-filter-scope data-pagefind-ignore>)
@@ -874,7 +879,7 @@ class LayoutTest < Minitest::Test
 
     pages.each do |path, html|
       has_box = html.include?(%(<form class="sitesearch" action="/search/" method="get" role="search">\n      <label for="site-q"))
-      assert_equal !%w[/search/index.html /404.html].include?(path), has_box, path
+      assert_equal !(%w[/search/index.html /404.html] + BARE).include?(path), has_box, path
     end
   end
 
@@ -1007,7 +1012,7 @@ class LayoutTest < Minitest::Test
     html = pages.fetch("/404.html")
     assert_includes html, "<title>Page not found · Yeas & Nays</title>"
     assert_includes html, '<meta name="robots" content="noindex">'
-    pages.each { |path, page| assert_equal path == "/404.html", page.include?('name="robots"'), path }
+    pages.each { |path, page| assert_equal UNLISTED.include?(path), page.include?('name="robots"'), path }
     refute_includes html, "data-pagefind-body"
     assert_match(%r{<form class="sitesearch inpage" action="/search/" method="get" role="search">.*?name="q"}m, html)
     hrefs = html.scan(/(?:href|src|srcset|action)="([^"]*)"/).flatten
@@ -1015,6 +1020,33 @@ class LayoutTest < Minitest::Test
     %w[/ /votes/ /members/ /find/ /how/bills/ /how/expulsion/ /about/].each do |url|
       assert_includes hrefs, url
     end
+  end
+
+  # The status board: bare (no masthead, footer or back-to-top link), its own
+  # stylesheet, its screens in order, and linked from About.
+  def test_status_board_page
+    pages = build
+    html = pages.fetch("/board/index.html")
+    assert_includes html, "<title>Status board · Yeas & Nays</title>"
+    refute_includes html, 'class="mainnav"'
+    refute_includes html, "<footer"
+    refute_includes html, "data-totop"
+    assert_includes html, '<link rel="stylesheet" href="/assets/css/board.css">'
+    pages.except("/board/index.html").each { |path, page| refute_includes page, "board.css", path }
+    assert_equal %w[votes floor week recent], html.scan(/data-screen="([^"]+)"/).flatten
+    assert_includes html, '<script src="/assets/js/board.js" defer></script>'
+    assert_includes html, '<script src="/assets/js/live-floor.js" defer></script>'
+    # The fixture's one vote is a House vote: it leads the votes screen and the
+    # recent list; with no floor schedule, each chamber says so.
+    title = "A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office"
+    assert_equal 1, html.scan(%r{<h3 class="board-title"><a class="headline-link" href="/votes/119/house/1/1/">#{Regexp.escape(title)}</a></h3>}).size
+    # One h1 for the page; each screen's heading is an h2.
+    assert_equal ['<h1 class="visually-hidden">Status board</h1>'], html.scan(%r{<h1[^>]*>.*?</h1>})
+    assert_equal 4, html.scan('<h2 id="b-').size
+    assert_equal 1, html.scan('class="vote-item"').size
+    assert_includes html, "No cloture motions on file."
+    assert_includes html, "No items listed on the House floor schedule."
+    assert_includes pages.fetch("/about/index.html"), '<a href="/board/">full-screen board</a>'
   end
 
   def test_umami_and_its_opt_out_only_in_a_production_build
@@ -1035,7 +1067,7 @@ class LayoutTest < Minitest::Test
     end
   end
 
-  # The sitemap lists every built HTML page but the 404 page by its full URL,
+  # The sitemap lists every built HTML page but the unlisted ones by its full URL,
   # an index.html by its directory, and nothing else (no data files);
   # robots.txt points to it.
   def test_sitemap_lists_every_page_and_robots_points_to_it
@@ -1044,7 +1076,7 @@ class LayoutTest < Minitest::Test
     sitemap = files.fetch("/sitemap.xml")
     assert sitemap.start_with?('<?xml version="1.0" encoding="UTF-8"?>'), "XML declaration must come first"
     locs = sitemap.scan(%r{<loc>([^<]*)</loc>}).flatten
-    pages = (files.keys.grep(/\.html\z/) - ["/404.html"]).map { |p| "https://yeasandnaysdata.com#{p.delete_suffix("index.html")}" }
+    pages = (files.keys.grep(/\.html\z/) - UNLISTED).map { |p| "https://yeasandnaysdata.com#{p.delete_suffix("index.html")}" }
     assert_includes files.keys, "/404.html"
     assert_equal locs.uniq, locs
     assert_equal pages.sort, locs.sort
