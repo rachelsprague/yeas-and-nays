@@ -83,7 +83,7 @@ def test_senate_day_has_a_row_per_status_line_including_amendments():
         "Cloture motion on the measure presented in Senate.",
     ]
     assert [r["status_order"] for r in bill] == ["0", "1"]
-    assert bill[0]["activity_date"] == "2026-11-11"
+    assert (bill[0]["congress"], bill[0]["activity_date"]) == ("119", "2026-11-11")
     # Wrapped titles lose the space the line break left before the final period.
     assert bill[0]["document_title"].endswith("sexual acts or sexual contact.")
 
@@ -334,7 +334,7 @@ def test_ingest_senate_refetches_only_the_two_newest_days(monkeypatch, tmp_path)
 def test_a_malformed_or_wrong_congress_file_is_not_saved(monkeypatch, tmp_path, caplog):
     monkeypatch.setattr(ingest, "house_dir", lambda: tmp_path / "house")
     monkeypatch.setattr(ingest, "senate_dir", lambda: tmp_path / "senate")
-    week = (FIXTURES / "house_floor_2026-11-09.xml").read_bytes().replace(b'congress-num="119"', b'congress-num="120"')
+    week = (FIXTURES / "house_floor_2026-11-09.xml").read_bytes().replace(b'congress-num="119"', b'congress-num="121"')
     client = _client({
         ingest.HOUSE_URL.format(week=dt.date(2026, 11, 9)): httpx.Response(200, content=week),
         ingest.SENATE_DAYS_URL: httpx.Response(200, content=SESSION_DAYS),
@@ -346,19 +346,49 @@ def test_a_malformed_or_wrong_congress_file_is_not_saved(monkeypatch, tmp_path, 
 
     assert not (tmp_path / "house").exists() or not list((tmp_path / "house").iterdir())
     assert sorted(p.name for p in (tmp_path / "senate").iterdir()) == ["session_days.xml"]
-    assert "not from the 119th Congress" in caplog.text
+    assert "not from the 119th or 120th Congress" in caplog.text
     assert "senate floor activity for 2026-11-11 not updated" in caplog.text
 
 
 def test_senate_files_from_another_congress_are_not_saved(monkeypatch, tmp_path, caplog):
     monkeypatch.setattr(ingest, "house_dir", lambda: tmp_path / "house")
     monkeypatch.setattr(ingest, "senate_dir", lambda: tmp_path / "senate")
-    client = _client({ingest.SENATE_DAYS_URL: httpx.Response(200, content=SESSION_DAYS.replace(b'"119"', b'"120"'))})
+    client = _client({ingest.SENATE_DAYS_URL: httpx.Response(200, content=SESSION_DAYS.replace(b'"119"', b'"121"'))})
 
     ingest.ingest(client, dt.date(2026, 11, 12))
 
     assert not (tmp_path / "senate" / "session_days.xml").exists()
-    assert "Senate session days are not from the 119th Congress" in caplog.text
+    assert "Senate session days are not from the 119th or 120th Congress" in caplog.text
+
+
+def test_ordinal():
+    assert [ingest.ordinal(n) for n in (119, 120, 121, 122, 123, 111, 112, 113)] == [
+        "119th", "120th", "121st", "122nd", "123rd", "111th", "112th", "113th"]
+
+
+def test_the_next_congresss_files_are_saved_before_the_pipeline_switches(monkeypatch, tmp_path, caplog):
+    """The sources switch when the new Congress convenes (Jan. 3), which can be before
+    CONGRESS does; its schedules are saved so the floor band and schedule stay current."""
+    monkeypatch.setattr(ingest, "house_dir", lambda: tmp_path / "house")
+    monkeypatch.setattr(ingest, "senate_dir", lambda: tmp_path / "senate")
+    monkeypatch.setattr(ingest, "house_days_dir", lambda: tmp_path / "house_days")
+    week = (FIXTURES / "house_floor_2026-11-09.xml").read_bytes().replace(b'congress-num="119"', b'congress-num="120"')
+    day = (FIXTURES / "senate_floor_2026-11-11.xml").read_bytes().replace(
+        b"<congress>119</congress>", b"<congress>120</congress>")
+    client = _client({
+        ingest.HOUSE_URL.format(week=dt.date(2026, 11, 9)): httpx.Response(200, content=week),
+        ingest.HOUSE_DAY_URL.format(day=dt.date(2026, 11, 12)):
+            httpx.Response(200, content=HOUSE_DAY.replace(b'congress="119"', b'congress="120"')),
+        ingest.SENATE_DAYS_URL: httpx.Response(200, content=SESSION_DAYS.replace(b'"119"', b'"120"')),
+        ingest.SENATE_DAY_URL.format(day=dt.date(2026, 11, 11)): httpx.Response(200, content=day),
+    })
+
+    ingest.ingest(client, dt.date(2026, 11, 12))
+
+    assert "not updated" not in caplog.text
+    assert [p.name for p in (tmp_path / "house").iterdir()] == ["2026-11-09.xml"]
+    assert [p.name for p in (tmp_path / "house_days").iterdir()] == ["2026-11-12.xml"]
+    assert sorted(p.name for p in (tmp_path / "senate").iterdir()) == ["2026-11-11.xml", "session_days.xml"]
 
 
 def test_a_failed_fetch_logs_and_keeps_the_last_good_files(monkeypatch, tmp_path, caplog):
@@ -407,13 +437,13 @@ def test_house_days_keep_the_last_file_through_a_recess(house_days_dir, caplog):
 def test_house_day_from_another_congress_is_not_saved(house_days_dir, caplog):
     client = _client({
         ingest.HOUSE_DAY_URL.format(day=dt.date(2026, 11, 13)):
-            httpx.Response(200, content=HOUSE_DAY.replace(b'congress="119"', b'congress="120"')),
+            httpx.Response(200, content=HOUSE_DAY.replace(b'congress="119"', b'congress="121"')),
     })
 
     ingest.ingest_house_days(client, dt.date(2026, 11, 13))
 
     assert not house_days_dir.exists() or not list(house_days_dir.iterdir())
-    assert "House floor proceedings for 2026-11-13 are not from the 119th Congress" in caplog.text
+    assert "House floor proceedings for 2026-11-13 are not from the 119th or 120th Congress" in caplog.text
 
 
 def test_with_nothing_saved_house_days_look_back_for_the_last_day_met(house_days_dir):

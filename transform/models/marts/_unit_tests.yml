@@ -425,27 +425,27 @@ unit_tests:
       - input: ref('int_senate_cloture_events')
         rows:
           # PN1: filed, then voted per the floor record -> not listed
-          - {docnum: PN1, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-09, status_order: 0, document_title: N1}
-          - {docnum: PN1, document_prefix: PN, target: "", event: voted, activity_date: 2026-11-11, status_order: 0, document_title: N1}
+          - {congress: 119, docnum: PN1, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-09, status_order: 0, document_title: N1}
+          - {congress: 119, docnum: PN1, document_prefix: PN, target: "", event: voted, activity_date: 2026-11-11, status_order: 0, document_title: N1}
           # PN2: filed; the roll call is in, the floor record isn't yet -> listed with the vote
-          - {docnum: PN2, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N2}
+          - {congress: 119, docnum: PN2, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N2}
           # H.R. 9: cloture on the motion to proceed voted; cloture on the measure filed
-          - {docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the motion to proceed to the measure, event: filed, activity_date: 2026-11-05, status_order: 0, document_title: B9}
-          - {docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the motion to proceed to the measure, event: voted, activity_date: 2026-11-09, status_order: 0, document_title: B9}
+          - {congress: 119, docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the motion to proceed to the measure, event: filed, activity_date: 2026-11-05, status_order: 0, document_title: B9}
+          - {congress: 119, docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the motion to proceed to the measure, event: voted, activity_date: 2026-11-09, status_order: 0, document_title: B9}
           # ...and re-filed the same day an earlier cloture vote on the measure failed
-          - {docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the measure, event: voted, activity_date: 2026-11-11, status_order: 0, document_title: B9}
-          - {docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the measure, event: filed, activity_date: 2026-11-11, status_order: 1, document_title: B9}
+          - {congress: 119, docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the measure, event: voted, activity_date: 2026-11-11, status_order: 0, document_title: B9}
+          - {congress: 119, docnum: H.R. 9, document_prefix: HR, bill_type: hr, bill_number: "9", target: the measure, event: filed, activity_date: 2026-11-11, status_order: 1, document_title: B9}
           # PN5: filed, then withdrawn -> not listed
-          - {docnum: PN5, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N5}
-          - {docnum: PN5, document_prefix: PN, target: "", event: withdrawn, activity_date: 2026-11-11, status_order: 0, document_title: N5}
+          - {congress: 119, docnum: PN5, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N5}
+          - {congress: 119, docnum: PN5, document_prefix: PN, target: "", event: withdrawn, activity_date: 2026-11-11, status_order: 0, document_title: N5}
           # PN3: filed, then confirmed by voice vote with no cloture vote -> not listed
-          - {docnum: PN3, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N3}
-          - {docnum: PN3, document_prefix: PN, target: null, event: disposed, activity_date: 2026-11-12, status_order: 0, document_title: N3}
+          - {congress: 119, docnum: PN3, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N3}
+          - {congress: 119, docnum: PN3, document_prefix: PN, target: null, event: disposed, activity_date: 2026-11-12, status_order: 0, document_title: N3}
           # Cloture on an amendment links the roll call on that amendment
-          - {docnum: S.Amdt. 9, document_prefix: SA, target: amendment SA 9, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: A9}
+          - {congress: 119, docnum: S.Amdt. 9, document_prefix: SA, target: amendment SA 9, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: A9}
           # H.R. 4: cloture on the measure and on a committee substitute; only the measure's is matched
-          - {docnum: H.R. 4, document_prefix: HR, bill_type: hr, bill_number: "4", target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: B4}
-          - {docnum: H.R. 4, document_prefix: HR, bill_type: hr, bill_number: "4", target: the committee-reported substitute, event: filed, activity_date: 2026-11-10, status_order: 1, document_title: B4}
+          - {congress: 119, docnum: H.R. 4, document_prefix: HR, bill_type: hr, bill_number: "4", target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: B4}
+          - {congress: 119, docnum: H.R. 4, document_prefix: HR, bill_type: hr, bill_number: "4", target: the committee-reported substitute, event: filed, activity_date: 2026-11-10, status_order: 1, document_title: B4}
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')

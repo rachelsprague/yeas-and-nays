@@ -46,6 +46,7 @@ events as (
 )
 
 select
+    congress,
     activity_date,
     status_order,
     docnum,
