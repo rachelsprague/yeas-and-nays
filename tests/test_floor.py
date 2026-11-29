@@ -361,6 +361,11 @@ def test_senate_files_from_another_congress_are_not_saved(monkeypatch, tmp_path,
     assert "Senate session days are not from the 119th or 120th Congress" in caplog.text
 
 
+def test_ordinal():
+    assert [ingest.ordinal(n) for n in (119, 120, 121, 122, 123, 111, 112, 113)] == [
+        "119th", "120th", "121st", "122nd", "123rd", "111th", "112th", "113th"]
+
+
 def test_the_next_congresss_files_are_saved_before_the_pipeline_switches(monkeypatch, tmp_path, caplog):
     """The sources switch when the new Congress convenes (Jan. 3), which can be before
     CONGRESS does; its schedules are saved so the floor band and schedule stay current."""

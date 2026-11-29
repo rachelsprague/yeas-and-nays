@@ -196,6 +196,8 @@ senate as (
     from filed
     left join votes
         on votes.chamber = 'senate'
+        -- Bill and nomination numbers restart each Congress.
+        and votes.congress = filed.congress
         and votes.question ilike '%cloture%'
         and (votes.vote_date > filed.activity_date
             or (votes.vote_date = filed.activity_date and not filed.voted_earlier_that_day))

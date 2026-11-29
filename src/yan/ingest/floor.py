@@ -52,7 +52,15 @@ EASTERN = ZoneInfo("America/New_York")
 # too: the sources switch to it when it convenes (Jan. 3 of an odd year), which can
 # be before CONGRESS changes. Each file's rows carry their own Congress.
 FLOOR_CONGRESSES = (str(CONGRESS), str(CONGRESS + 1))
-FLOOR_CONGRESSES_TEXT = f"{CONGRESS}th or {CONGRESS + 1}th Congress"
+
+
+def ordinal(n: int) -> str:
+    """119 -> "119th", 121 -> "121st"."""
+    suffix = "th" if n % 100 in (11, 12, 13) else {1: "st", 2: "nd", 3: "rd"}.get(n % 10, "th")
+    return f"{n}{suffix}"
+
+
+FLOOR_CONGRESSES_TEXT = f"{ordinal(CONGRESS)} or {ordinal(CONGRESS + 1)} Congress"
 
 
 def house_dir():

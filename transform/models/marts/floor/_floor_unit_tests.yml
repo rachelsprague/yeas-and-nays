@@ -13,9 +13,9 @@ unit_tests:
           - {congress: 119, week_date: 2026-11-09, item_id: "4098.1 a", measure_number: H.R. 5, bill_type: hr, bill_number: "5", title: A, removed_at_recorded: null}
       - input: ref('int_senate_cloture_events')
         rows:
-          - {docnum: null, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-09, status_order: 0, document_title: N1}
-          - {docnum: null, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N2}
-          - {docnum: PN7, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: N7}
+          - {congress: 119, docnum: null, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-09, status_order: 0, document_title: N1}
+          - {congress: 119, docnum: null, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N2}
+          - {congress: 119, docnum: PN7, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: N7}
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')
@@ -39,8 +39,8 @@ unit_tests:
           - {congress: 119, week_date: 2026-11-09, item_id: "4098-1", measure_number: H.R. 5, bill_type: hr, bill_number: "5", title: Hyphen, removed_at_recorded: null}
       - input: ref('int_senate_cloture_events')
         rows:
-          - {docnum: H.R. 4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 0, document_title: Earlier}
-          - {docnum: H.R.4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: Later}
+          - {congress: 119, docnum: H.R. 4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 0, document_title: Earlier}
+          - {congress: 119, docnum: H.R.4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: Later}
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')
@@ -63,10 +63,10 @@ unit_tests:
           - {congress: 119, week_date: 2026-11-09, item_id: "4098.1", measure_number: H.R. 5, bill_type: hr, bill_number: "5", title: A, removed_at_recorded: null}
       - input: ref('int_senate_cloture_events')
         rows:
-          - {docnum: H.R.4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: No space}
-          - {docnum: H.R. 4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: Space}
-          - {docnum: PN8, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: Z}
-          - {docnum: PN8, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: Y}
+          - {congress: 119, docnum: H.R.4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: No space}
+          - {congress: 119, docnum: H.R. 4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 0, document_title: Space}
+          - {congress: 119, docnum: PN8, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: Z}
+          - {congress: 119, docnum: PN8, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: Y}
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')
@@ -93,8 +93,8 @@ unit_tests:
           - {congress: 119, week_date: 2026-11-09, item_id: "4098.2", measure_number: H.R. 6, bill_type: hr, bill_number: "6", title: B, removed_at_recorded: null}
       - input: ref('int_senate_cloture_events')
         rows:
-          - {docnum: PN8, document_prefix: PN, target: "..", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N8}
-          - {docnum: "..", document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: N9}
+          - {congress: 119, docnum: PN8, document_prefix: PN, target: "..", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N8}
+          - {congress: 119, docnum: "..", document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 1, document_title: N9}
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')
@@ -119,21 +119,21 @@ unit_tests:
       - input: ref('int_senate_cloture_events')
         rows:
           # Voted under the other spelling: no longer pending.
-          - {docnum: H.R. 4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 0, document_title: Voted}
-          - {docnum: H.R.4, document_prefix: HR, target: the measure, event: voted, activity_date: 2026-11-10, status_order: 0}
+          - {congress: 119, docnum: H.R. 4, document_prefix: HR, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 0, document_title: Voted}
+          - {congress: 119, docnum: H.R.4, document_prefix: HR, target: the measure, event: voted, activity_date: 2026-11-10, status_order: 0}
           # Disposed of under the other spelling: no longer pending.
-          - {docnum: S.Res. 7, document_prefix: SRES, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 1, document_title: Agreed to}
-          - {docnum: S.Res.7, document_prefix: SRES, target: null, event: disposed, activity_date: 2026-11-10, status_order: 1}
+          - {congress: 119, docnum: S.Res. 7, document_prefix: SRES, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 1, document_title: Agreed to}
+          - {congress: 119, docnum: S.Res.7, document_prefix: SRES, target: null, event: disposed, activity_date: 2026-11-10, status_order: 1}
           # Withdrawn under the other spelling: no longer pending.
-          - {docnum: S. 11, document_prefix: S, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 2, document_title: Withdrawn}
-          - {docnum: S.11, document_prefix: S, target: the measure, event: withdrawn, activity_date: 2026-11-10, status_order: 2}
+          - {congress: 119, docnum: S. 11, document_prefix: S, target: the measure, event: filed, activity_date: 2026-11-09, status_order: 2, document_title: Withdrawn}
+          - {congress: 119, docnum: S.11, document_prefix: S, target: the measure, event: withdrawn, activity_date: 2026-11-10, status_order: 2}
           # Pending, each matched to a roll call that writes it the other way.
-          - {docnum: S. 9, document_prefix: S, target: the motion to proceed to the measure, event: filed, activity_date: 2026-11-10, status_order: 3, document_title: Proceed}
-          - {docnum: S.Amdt. 6883, document_prefix: SA, target: amendment SA 6883, event: filed, activity_date: 2026-11-10, status_order: 4, document_title: Amendment}
-          - {docnum: PN12-3, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 5, document_title: Nomination}
+          - {congress: 119, docnum: S. 9, document_prefix: S, target: the motion to proceed to the measure, event: filed, activity_date: 2026-11-10, status_order: 3, document_title: Proceed}
+          - {congress: 119, docnum: S.Amdt. 6883, document_prefix: SA, target: amendment SA 6883, event: filed, activity_date: 2026-11-10, status_order: 4, document_title: Amendment}
+          - {congress: 119, docnum: PN12-3, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 5, document_title: Nomination}
           # Re-filed after that day's vote under the other spelling: that day's roll call is the earlier one.
-          - {docnum: S.13, document_prefix: S, target: the measure, event: voted, activity_date: 2026-11-10, status_order: 6}
-          - {docnum: S. 13, document_prefix: S, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 7, document_title: Re-filed}
+          - {congress: 119, docnum: S.13, document_prefix: S, target: the measure, event: voted, activity_date: 2026-11-10, status_order: 6}
+          - {congress: 119, docnum: S. 13, document_prefix: S, target: the measure, event: filed, activity_date: 2026-11-10, status_order: 7, document_title: Re-filed}
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')
@@ -162,7 +162,7 @@ unit_tests:
           - {congress: 119, week_date: 2026-11-09, item_id: "4098.1", category_order: 2, item_order: 0, measure_number: H.R. 5, bill_type: hr, bill_number: "5", title: Second, removed_at_recorded: null}
       - input: ref('int_senate_cloture_events')
         rows:
-          - {docnum: PN8, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N8}
+          - {congress: 119, docnum: PN8, document_prefix: PN, target: "", event: filed, activity_date: 2026-11-10, status_order: 0, document_title: N8}
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')
@@ -212,9 +212,11 @@ unit_tests:
 
   - name: floor_schedule_senate_links_use_the_congress_of_the_floor_record
     description: >
-      A cloture motion's Congress.gov link names the Congress of the day's floor activity
-      file it was filed in, not the pipeline's current Congress, so a new Congress's
-      motions link correctly before the pipeline switches to it.
+      A cloture motion's Congress.gov link and roll call come from the Congress of the
+      day's floor activity file it was filed in, not the pipeline's current Congress, so a
+      new Congress's motions link correctly before the pipeline switches to it. Bill
+      numbers restart each Congress, so a roll call on the same number in another
+      Congress isn't linked.
     model: floor_schedule
     given:
       - input: ref('stg_floor__house_items')
@@ -227,13 +229,17 @@ unit_tests:
       - input: ref('stg_floor__house_actions')
         rows: []
       - input: ref('int_votes_unioned')
-        rows: []
+        rows:
+          # Cloture on the 120th's S. 1 and S. 2: only S. 2's motion is from the 120th
+          - {vote_id: s120-1-0005, chamber: senate, congress: 120, measure_number: S. 1, question: On the Cloture Motion S. 1, vote_date: 2027-01-08, vote_time_et: "2027-01-08 12:00:00"}
+          - {vote_id: s120-1-0006, chamber: senate, congress: 120, measure_number: S. 2, question: On the Cloture Motion S. 2, vote_date: 2027-01-08, vote_time_et: "2027-01-08 13:00:00"}
+          - {vote_id: s120-1-0007, chamber: senate, congress: 120, measure_number: S. 3, question: On the Cloture Motion S. 3, vote_date: 2027-01-08, vote_time_et: "2027-01-08 14:00:00"}
     expect:
       rows:
-        - {item_id: s-s-1-measure, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/1"}
-        - {item_id: s-s-2-measure, congress_gov_url: "https://www.congress.gov/bill/120th-congress/senate-bill/2"}
-        # No Congress recorded: no link, rather than a guess
-        - {item_id: s-s-3-measure, congress_gov_url: null}
+        - {item_id: s-s-1-measure, vote_id: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/1"}
+        - {item_id: s-s-2-measure, vote_id: s120-1-0006, congress_gov_url: "https://www.congress.gov/bill/120th-congress/senate-bill/2"}
+        # No Congress recorded: no link or roll call, rather than a guess
+        - {item_id: s-s-3-measure, vote_id: null, congress_gov_url: null}
 
   - name: house_floor_days_keeps_only_the_latest_file
     description: Earlier days this week are staged too; a latest day that didn't parse isn't replaced by one of them.
