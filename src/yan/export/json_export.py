@@ -17,12 +17,16 @@
                                   every member's position as recorded, the party,
                                   caucus and seat then held by members whose latest
                                   differ, the CRS
-                                  summary of the measure, when there is one, and the
-                                  measure's path from introduction to law
+                                  summary of the measure, when there is one, the
+                                  measure's path from introduction to law, and
+                                  any corrections to its official record
+    data/out/corrections.json     every correction seen to a vote's result, tally
+                                  or positions, oldest first (yan.export.corrections)
 
-Output is a pure function of the warehouse: keys are sorted, each list
-element sits on its own line, and nothing time-of-run is written. A re-run
-with no new data produces no git diff.
+Output is a pure function of the warehouse and the corrections seen so far:
+keys are sorted, each list element sits on its own line, and nothing
+time-of-run is written except the date a new correction is first seen. A
+re-run with no new data produces no git diff.
 
 A past Congress's votes never leave the site: if a vote from before the
 current Congress is in the existing votes.json but not the warehouse (its raw
@@ -41,6 +45,7 @@ import duckdb
 
 from yan.bot.rules import decide, measure_label
 from yan.config import CONGRESS, OUT_DIR, WAREHOUSE_PATH
+from yan.export import corrections as corrections_log
 from yan.export import summary_html
 from yan.export.bill_path import vote_path
 from yan.measures import bill_label
@@ -101,7 +106,9 @@ def _rows(con, sql: str) -> list[dict]:
     return [dict(zip(cols, row)) for row in cur.fetchall()]
 
 
-def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR) -> None:
+def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.date | None = None) -> None:
+    """`today` (the Eastern date by default) dates any correction first seen this run."""
+    today = today or dt.datetime.now(EASTERN).date()
     con = duckdb.connect(str(warehouse), read_only=True)
     try:
         # A member's top-level stats are for their last Congress; `congresses` has each one.
@@ -203,13 +210,27 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR) -> None:
     changed += write_if_changed(out_dir / "votes.json", dumps({"congress": CONGRESS, "votes": votes}))
 
     vote_dir = out_dir / "votes"
-    expected = set()
+    docs = {}
     for vote in votes:
-        name = f"{vote['vote_id']}.json"
-        expected.add(name)
         bill = (vote["congress"], vote["bill_type"], vote["bill_number"])
-        doc = vote_document(vote, by_vote[vote["vote_id"]], members_by_id, summaries.get(vote["vote_id"]),
-                            vote_path(vote, milestones.get(bill, {})))
+        docs[vote["vote_id"]] = vote_document(vote, by_vote[vote["vote_id"]], members_by_id,
+                                              summaries.get(vote["vote_id"]), vote_path(vote, milestones.get(bill, {})))
+
+    # Compared with the files from the last export before they're overwritten.
+    corrections = merge_corrections(corrections_log.load(out_dir / "corrections.json"),
+                                    corrections_log.find(vote_dir, docs, today.isoformat()))
+    corrections_by = defaultdict(list)
+    for c in corrections:
+        corrections_by[c["vote_id"]].append({k: v for k, v in c.items() if k != "vote_id"})
+    changed += write_if_changed(out_dir / "corrections.json", dumps({"corrections": corrections}))
+
+    expected = set()
+    for vote_id, doc in docs.items():
+        name = f"{vote_id}.json"
+        expected.add(name)
+        # Only on a corrected vote, so the rest of the files stay as they were.
+        if vote_id in corrections_by:
+            doc["corrections"] = corrections_by[vote_id]
         changed += write_if_changed(vote_dir / name, dumps(doc))
 
     # Remove files for votes no longer in the warehouse.
@@ -255,6 +276,17 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR) -> None:
     meta["has_sponsored_bills"] = bool(sponsored_fetched)
     changed += write_if_changed(out_dir / "meta.json", dumps(meta))
     log.info("export: %d votes, %d members, %d files changed", len(votes), len(members), changed)
+
+
+def merge_corrections(logged: list[dict], found: list[dict]) -> list[dict]:
+    """Logged corrections, then each new one that isn't its vote's latest logged change. A
+    run dispatched before the previous run committed starts from data a run old and sees
+    again the change that run logged; that one keeps its first date. A change that
+    repeats an older one (X to Y, back to X, then to Y again) is still logged."""
+    def change(c):
+        return _compact(c["fields"]), _compact(c["positions"])
+    latest = {c["vote_id"]: change(c) for c in logged}
+    return logged + [c for c in found if latest.get(c["vote_id"]) != change(c)]
 
 
 def _fetched_lists(con, table: str) -> dict[str, list[int]]:

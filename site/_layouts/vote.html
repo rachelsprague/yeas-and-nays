@@ -23,6 +23,9 @@ layout: default
       <h1 class="vote-h">{% include vote_title.html vote=v %}</h1>
       {%- if v.amendment_purpose and v.amendment_purpose != "No Statement of Purpose on File." %}<p class="soft">Amendment{% if v.amendment_number %} {{ v.amendment_number | escape }}{% endif %}{% if v.amendment_author %} ({{ v.amendment_author | escape }}){% endif %}: {{ v.amendment_purpose | escape }}</p>{% endif %}
       <span class="kicker result">{{ v.result_label | escape }}</span>
+      {%- if page.corrections.size > 0 %}
+      <p class="small soft" data-pagefind-ignore><a class="link" href="#corrections">Corrected</a>: the official record of this vote changed after this site first published it.</p>
+      {%- endif %}
       {%- include procedure.html vote=v %}
       {% include share.html title=page.og_title %}
     </section>
@@ -186,6 +189,26 @@ layout: default
     </div>
     <p class="empty" data-empty hidden>No members match these filters.</p>
   </section>
+
+  {%- if page.corrections.size > 0 %}
+  <section class="section corrections" id="corrections" aria-labelledby="corrections-h" data-pagefind-ignore>
+    <h2 id="corrections-h" class="section-h sm">Corrections</h2>
+    <p class="small soft">The official record of this vote changed after this site first published it. This page shows the record as it stands now. Each change is dated the day this site first saw it: the official files don't say when they were revised.</p>
+    {%- for c in page.corrections %}
+    <div>
+      <h3 class="kicker soft">Seen {{ c.seen_on | ap_date }}</h3>
+      <ul class="ruled thin">
+        {%- for f in c.fields %}
+        <li><span class="what">{{ f.label | escape }}</span><span class="small soft nums">{{ f.old | escape }} → <strong>{{ f.new | escape }}</strong></span></li>
+        {%- endfor %}
+        {%- for m in c.members %}
+        <li>{% if m.url %}<a href="{{ m.url | escape }}">{{ m.name | escape }} <span>{{ m.code | escape }}</span></a>{% else %}<span class="what">{{ m.name | escape }}</span>{% endif %}<span class="small soft nums">{{ m.old | escape }} → <strong>{{ m.new | escape }}</strong></span></li>
+        {%- endfor %}
+      </ul>
+    </div>
+    {%- endfor %}
+  </section>
+  {%- endif %}
 
   {%- if v.source_url or v.congress_gov_url %}
   <section class="section" style="gap: 6px" data-pagefind-ignore>
