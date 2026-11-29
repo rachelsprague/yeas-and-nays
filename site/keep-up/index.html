@@ -1,0 +1,41 @@
+---
+layout: default
+title: Keep up with votes
+description: Ways to keep up with recorded votes in the House and Senate, on a full-screen status board and on Bluesky.
+---
+{%- comment -%}
+  Ways to keep up with new votes: the status board (/board/) and its
+  ?screen= options, and the Bluesky bot. Not "live": both update hourly.
+  Pages that look back (/votes/, /activity/, /schedule/) aren't listed here.
+{%- endcomment -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">Keep up</span>
+    <h1 class="vote-h">Keep up with votes</h1>
+    <p class="soft intro">Two ways to keep up with new recorded votes in the House and Senate: a full-screen status board, and posts on Bluesky. Both come from the same official records as the rest of this site, which is updated every hour.</p>
+  </section>
+
+  <div class="prose">
+    <section id="board">
+      <h2>Status board</h2>
+      <p>The <a href="/board/">status board</a> is a full-screen page for a wall display or a second screen. It shows one screen at a time, moving to the next every 25 seconds, and checks for new data every few minutes, so it can stay open all day.</p>
+      <dl>
+        <dt><a href="/board/?screen=votes">Latest recorded votes</a></dt>
+        <dd>The newest roll call in the House and in the Senate, with the result and the tally.</dd>
+        <dt><a href="/board/?screen=floor">On the floor</a></dt>
+        <dd>Whether each chamber is in session, the items on the House floor schedule and the Senate's cloture motions on file.</dd>
+        <dt><a href="/board/?screen=week">Roll calls by week</a></dt>
+        <dd>How many roll calls each chamber has taken this week, beside the weeks before it.</dd>
+        <dt><a href="/board/?screen=recent">Recent roll calls</a></dt>
+        <dd>The six most recent roll calls in either chamber.</dd>
+      </dl>
+      <p>Each link above opens the board on that screen only. To show one screen, add <code>?screen=votes</code> (or <code>floor</code>, <code>week</code> or <code>recent</code>) to the board's address.</p>
+    </section>
+
+    <section id="bluesky">
+      <h2>On Bluesky</h2>
+      <p><a href="{{ site.bluesky }}">@yeasandnaysdata.com</a> posts votes that decide a measure: passage of bills and resolutions, nominations, cloture, veto overrides, conference reports, and motions that end consideration of a measure. Procedural votes are not posted. It checks the official record every hour. Each post gives the result, the tally and the count by party, and links to the vote's page on this site.</p>
+      <p>Every recorded vote, posted or not, is on <a href="/votes/">this site</a>. See <a href="/about/#bluesky">Bluesky and this site</a> for how votes are chosen.</p>
+    </section>
+  </div>
+</main>
