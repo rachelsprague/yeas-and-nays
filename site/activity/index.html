@@ -45,6 +45,7 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     </section>
     {%- endfor %}
     <p class="small muted">{% if vol.chambers.size > 1 %}Both charts use the same scale. {% endif %}Weeks with no bar had no roll calls in that chamber, such as during a recess.</p>
+    <p class="small soft" data-pagefind-ignore>This week&rsquo;s roll calls also appear on the <a class="link" href="/board/?screen=week">status board</a>, a large-type view for a wall display.</p>
   </section>
 
   {%- assign pv = site.data.policy_volume %}
