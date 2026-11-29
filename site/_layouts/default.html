@@ -33,6 +33,9 @@
   {%- if page.house_ad %}
   <link rel="stylesheet" href="/assets/css/house-ads.css">
   {%- endif %}
+  {%- if page.stylesheet %}
+  <link rel="stylesheet" href="/assets/css/{{ page.stylesheet }}">
+  {%- endif %}
   <script>document.documentElement.classList.add("has-js")</script>
   <script src="/assets/js/filters.js" defer></script>
   {%- comment %} After filters.js, so the count is current when the bar copies it. {%- endcomment %}
@@ -57,7 +60,10 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to content</a>
+  {%- comment %} `bare: true` (the status board) leaves out the masthead, footer and back-to-top link. {%- endcomment %}
+  {%- unless page.bare %}
   {% include masthead.html large=page.large_masthead %}
+  {%- endunless %}
   {%- comment -%}
     Site search (Pagefind) indexes what's inside data-pagefind-body, so the
     masthead and footer stay out of results. `search: false` in front matter
@@ -85,11 +91,13 @@
     {{ body }}
   </div>
   {%- endif %}
+  {%- unless page.bare %}
   {% include footer.html %}
   {%- comment -%} Hidden until totop.js shows it, two screens down. {%- endcomment %}
   <a class="button totop" href="#top" data-totop hidden>
     <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M8 13V3M3.5 7.5 8 3l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.75"/></svg>
     <span class="visually-hidden">Back to top</span>
   </a>
+  {%- endunless %}
 </body>
 </html>
