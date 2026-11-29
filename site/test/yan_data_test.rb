@@ -2836,6 +2836,8 @@ class CorrectionsTest < Minitest::Test
     assert_includes page, %(<li><span class="what">Z000009</span><span class="small soft nums">Not listed → <strong>No</strong></span></li>)
     # The corrections section comes before the official sources it points readers to.
     assert_operator page.index('id="corrections"'), :<, page.index("Official sources")
-    refute_includes built.fetch("/votes/119/house/1/2/index.html"), "corrections"
+    plain_page = built.fetch("/votes/119/house/1/2/index.html")
+    refute_includes plain_page, 'id="corrections"'
+    refute_includes plain_page, 'href="#corrections"'
   end
 end

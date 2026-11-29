@@ -62,8 +62,33 @@ def test_find_logs_nothing_and_warns_when_too_many_votes_changed(tmp_path, capsy
 def test_merge_keeps_the_first_date_of_a_change_seen_again():
     first = {"vote_id": "s119-1-0201", "seen_on": "2026-11-28", "fields": {}, "positions": {"C": ["Nay", "Yea"]}}
     again = {**first, "seen_on": "2026-11-29"}
-    later = {**first, "seen_on": "2026-12-01", "positions": {"C": ["Yea", "Nay"]}}
-    assert merge_corrections([first], [again, later]) == [first, later]
+    back = {**first, "seen_on": "2026-12-01", "positions": {"C": ["Yea", "Nay"]}}
+    assert merge_corrections([first], [again]) == [first]
+    assert merge_corrections([first], [back]) == [first, back]
+    # The first change made again after it was undone is a new correction.
+    repeat = {**first, "seen_on": "2026-12-02"}
+    assert merge_corrections([first, back], [repeat]) == [first, back, repeat]
+
+
+def test_run_over_the_limit_logs_nothing_and_still_updates_the_files(tmp_path, capsys):
+    warehouse, out = tmp_path / "warehouse.duckdb", tmp_path / "out"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    con.execute(f"""insert into votes (vote_id, chamber, session, roll_number, vote_date, vote_time_et,
+                    question, result, yea_count, congress)
+                    select 'h119-1-' || lpad(cast(r as varchar), 4, '0'), 'house', 1, r, date '2025-01-03',
+                           timestamp '2025-01-03 12:00', 'On Passage', 'Passed', 1, 119
+                    from range(2, {corrections.MAX_VOTES + 2}) t(r)""")
+    con.close()
+    run(warehouse, out, today=dt.date(2026, 11, 27))
+
+    con = duckdb.connect(str(warehouse))
+    con.execute("update votes set yea_count = 2")
+    con.close()
+    run(warehouse, out, today=dt.date(2026, 11, 28))
+    assert "Corrections not logged::6 votes changed" in capsys.readouterr().out
+    assert json.loads((out / "corrections.json").read_text()) == {"corrections": []}
+    assert json.loads((out / "votes" / "h119-1-0001.json").read_text())["vote"]["yea_count"] == 2
 
 
 def test_run_logs_a_correction_and_keeps_it_on_later_runs(tmp_path):

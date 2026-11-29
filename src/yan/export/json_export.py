@@ -279,13 +279,14 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
 
 
 def merge_corrections(logged: list[dict], found: list[dict]) -> list[dict]:
-    """Logged corrections, then each new one not already logged for its vote. A run that
-    started from data a run or two old sees again a change an earlier run logged; that
-    one keeps its first date."""
-    def key(c):
-        return c["vote_id"], _compact(c["fields"]), _compact(c["positions"])
-    seen = {key(c) for c in logged}
-    return logged + [c for c in found if key(c) not in seen]
+    """Logged corrections, then each new one that isn't its vote's latest logged change. A
+    run dispatched before the previous run committed starts from data a run old and sees
+    again the change that run logged; that one keeps its first date. A change that
+    repeats an older one (X to Y, back to X, then to Y again) is still logged."""
+    def change(c):
+        return _compact(c["fields"]), _compact(c["positions"])
+    latest = {c["vote_id"]: change(c) for c in logged}
+    return logged + [c for c in found if latest.get(c["vote_id"]) != change(c)]
 
 
 def _fetched_lists(con, table: str) -> dict[str, list[int]]:

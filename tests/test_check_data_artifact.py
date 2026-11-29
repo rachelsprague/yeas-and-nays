@@ -28,7 +28,7 @@ def artifact(tmp_path):
     (root / "out" / "votes").mkdir(parents=True)
     (root / "out" / "members").mkdir()
     (root / "bot").mkdir()
-    for name in ("votes", "members", "meta", "floor_schedule"):
+    for name in ("votes", "members", "meta", "floor_schedule", "corrections"):
         (root / "out" / f"{name}.json").write_text("{}")
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
         (root / "out" / "votes" / f"{vote_id}.json").write_text("{}")

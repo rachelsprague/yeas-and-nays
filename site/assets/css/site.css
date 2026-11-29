@@ -481,8 +481,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .ruled.thin { border-top: 1px solid var(--line); }
 
 .against li, .corrections li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 12px 0; }
-.against li a, .corrections li .what { font-family: var(--font-display); font-weight: 600; font-size: 19px; padding: 4px 0; }
-.against li a span, .corrections li .what span { font-family: var(--font-sans); font-weight: 400; font-size: 15px; color: var(--ink-soft); }
+.against li a, .corrections li a, .corrections li .what { font-family: var(--font-display); font-weight: 600; font-size: 19px; padding: 4px 0; }
+.against li a span, .corrections li a span { font-family: var(--font-sans); font-weight: 400; font-size: 15px; color: var(--ink-soft); }
 .against strong, .corrections strong { color: var(--ink); }
 
 .vote-item :is(a, .unlinked) { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; text-decoration: none; }
