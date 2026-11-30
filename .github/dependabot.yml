@@ -1,0 +1,10 @@
+# Keeps the site's build and test tools (Pagefind, jsdom) current. Both are
+# pinned exactly in site/package.json and by hash in site/package-lock.json,
+# so they move only when a reviewed pull request changes them.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /site
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
