@@ -13,6 +13,19 @@ description: Plain-language definitions of the motions, votes and other terms us
     {% include share.html %}
   </section>
 
+  {%- comment -%}
+    The terms, for the side column on wide screens (site.css, "Contents").
+    Hidden on narrower ones, where it would put 40-odd links above the text.
+  {%- endcomment %}
+  <nav class="toc small wide-only" aria-label="Terms" data-pagefind-ignore>
+    <span class="kicker soft">Terms</span>
+    <ul>
+      {%- for e in site.data.dictionary %}
+      <li><a href="#{{ e.key | escape }}">{{ e.term | escape }}</a></li>
+      {%- endfor %}
+    </ul>
+  </nav>
+
   <div class="prose">
     <section id="terms">
       <dl>
