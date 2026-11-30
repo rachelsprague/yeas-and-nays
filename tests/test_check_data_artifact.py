@@ -21,6 +21,12 @@ def committed(tmp_path):
     return path
 
 
+@pytest.fixture(autouse=True)
+def no_committed_corrections(tmp_path, monkeypatch):
+    """Keep the repo's own data/out/corrections.json, which hourly runs change, out of the tests."""
+    monkeypatch.setattr(cda, "COMMITTED_CORRECTIONS", tmp_path / "no_committed_corrections.json")
+
+
 @pytest.fixture
 def artifact(tmp_path):
     """An artifact shaped like the update job's: out/ and bot/state.json."""
@@ -28,8 +34,9 @@ def artifact(tmp_path):
     (root / "out" / "votes").mkdir(parents=True)
     (root / "out" / "members").mkdir()
     (root / "bot").mkdir()
-    for name in ("votes", "members", "meta", "floor_schedule", "corrections"):
+    for name in ("votes", "members", "meta", "floor_schedule"):
         (root / "out" / f"{name}.json").write_text("{}")
+    (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
         (root / "out" / "votes" / f"{vote_id}.json").write_text("{}")
     (root / "out" / "members" / "A000055.json").write_text("{}")
@@ -187,6 +194,109 @@ def test_state_must_move_to_an_exported_vote(artifact, committed):
     committed.write_text(json.dumps(state(None, None)))
     assert cda.check(artifact, committed) == [
         "state.json: senate last_vote_id s119-2-0262 has no out/votes/s119-2-0262.json"
+    ]
+
+
+def correction(vote_id="s119-1-0201", seen_on="2026-11-28", **changes):
+    """An entry shaped like yan.export.corrections writes."""
+    return {"vote_id": vote_id, "seen_on": seen_on,
+            "fields": {"yea_count": [52, 51], "nay_count": [47, 48]},
+            "positions": {"S000001": ["Yea", "Nay"]}, **changes}
+
+
+def write_corrections(path, entries):
+    path.write_text(json.dumps({"corrections": entries}))
+
+
+@pytest.fixture
+def committed_corrections(tmp_path):
+    path = tmp_path / "committed_corrections.json"
+    write_corrections(path, [correction(), correction("h119-2-0300", positions={})])
+    return path
+
+
+def test_corrections_that_keep_the_committed_ones_pass(artifact, committed, committed_corrections):
+    new = artifact / "out" / "corrections.json"
+    old = json.loads(committed_corrections.read_text())["corrections"]
+    write_corrections(new, old)
+    assert cda.check(artifact, committed, committed_corrections) == []
+    # New ones are appended; a Vice President's tie-break changes the result only.
+    write_corrections(new, [*old, correction("s119-2-0262", "2026-11-29",
+                                             fields={"result": ["Rejected", "Agreed to"]}, positions={})])
+    assert cda.check(artifact, committed, committed_corrections) == []
+    # A member in only one version of the vote has null on that side.
+    write_corrections(new, [*old, correction(positions={"A000055": [None, "Nay"]})])
+    assert cda.check(artifact, committed, committed_corrections) == []
+
+
+@pytest.mark.parametrize("edit, expected", [
+    (lambda old: old[1:], "committed entry 0 (s119-1-0201) changed or removed"),
+    (lambda old: old[:1], "1 of the 2 committed entries dropped"),
+    (lambda old: [], "2 of the 2 committed entries dropped"),
+    (lambda old: [old[1], old[0]], "committed entry 0 (s119-1-0201) changed or removed"),
+    (lambda old: [{**old[0], "seen_on": "2026-11-29"}, old[1]], "committed entry 0 (s119-1-0201) changed"),
+    (lambda old: [old[0], correction(), old[1]], "committed entry 1 (h119-2-0300) changed"),
+])
+def test_corrections_that_rewrite_history_fail(artifact, committed, committed_corrections, edit, expected):
+    old = json.loads(committed_corrections.read_text())["corrections"]
+    write_corrections(artifact / "out" / "corrections.json", edit(old))
+    [problem] = cda.check(artifact, committed, committed_corrections)
+    assert problem.startswith("corrections.json: ") and expected in problem
+
+
+def test_with_no_committed_corrections_any_valid_list_passes(artifact, committed, tmp_path):
+    # A fresh repo, before the first export.
+    write_corrections(artifact / "out" / "corrections.json", [correction()])
+    assert cda.check(artifact, committed, tmp_path / "missing.json") == []
+
+
+@pytest.mark.parametrize("doc, expected", [
+    ({}, 'must be {"corrections": [...]}'),
+    ([], 'must be {"corrections": [...]}'),
+    ({"corrections": {}}, 'must be {"corrections": [...]}'),
+    ({"corrections": [], "extra": 1}, 'must be {"corrections": [...]}'),
+    ({"corrections": ["s119-1-0201"]}, "entry 0: keys must be exactly fields, positions, seen_on, vote_id"),
+    ({"corrections": [{**correction(), "extra": 1}]}, "entry 0: keys must be exactly"),
+    ({"corrections": [correction(vote_id="x119-1-0201")]}, "entry 0: vote_id 'x119-1-0201' isn't a vote ID"),
+    ({"corrections": [correction(vote_id=201)]}, "isn't a vote ID"),
+    ({"corrections": [correction(seen_on="2026-02-30")]}, "seen_on '2026-02-30' isn't a YYYY-MM-DD date"),
+    ({"corrections": [correction(seen_on="20261128")]}, "isn't a YYYY-MM-DD date"),
+    ({"corrections": [correction(seen_on=None)]}, "isn't a YYYY-MM-DD date"),
+    ({"corrections": [correction(fields=[])]}, "fields must map"),
+    ({"corrections": [correction(fields={"title": ["A", "B"]})]}, "fields must map"),
+    ({"corrections": [correction(fields={"yea_count": 51})]}, "fields must map"),
+    ({"corrections": [correction(fields={"yea_count": [52]})]}, "fields must map"),
+    ({"corrections": [correction(fields={"yea_count": [True, 51]})]}, "fields must map"),
+    ({"corrections": [correction(positions=[])]}, "positions must map"),
+    ({"corrections": [correction(positions={"s000001": ["Yea", "Nay"]})]}, "positions must map"),
+    ({"corrections": [correction(positions={"S000001": "Nay"})]}, "positions must map"),
+    ({"corrections": [correction(positions={"S000001": ["Yea", 1]})]}, "positions must map"),
+])
+def test_malformed_corrections_fail(artifact, committed, doc, expected):
+    (artifact / "out" / "corrections.json").write_text(json.dumps(doc))
+    [problem] = cda.check(artifact, committed)
+    assert problem.startswith("corrections.json: ") and expected in problem
+
+
+def test_every_malformed_entry_is_listed(artifact, committed):
+    write_corrections(artifact / "out" / "corrections.json",
+                      [correction(), correction(seen_on="x", positions=[]), correction(vote_id="")])
+    assert cda.check(artifact, committed) == [
+        "corrections.json: entry 1: seen_on 'x' isn't a YYYY-MM-DD date",
+        "corrections.json: entry 1: positions must map member IDs to [old, new] positions",
+        "corrections.json: entry 2: vote_id '' isn't a vote ID",
+    ]
+
+
+def test_invalid_corrections_json_is_reported_once(artifact, committed):
+    (artifact / "out" / "corrections.json").write_text('{"corrections": [NaN]}')
+    assert cda.check(artifact, committed) == ["corrections.json: can't be read (ValueError)"]
+
+
+def test_a_malformed_committed_file_fails(artifact, committed, committed_corrections):
+    committed_corrections.write_text("{}")
+    assert cda.check(artifact, committed, committed_corrections) == [
+        'committed committed_corrections.json: must be {"corrections": [...]}'
     ]
 
 

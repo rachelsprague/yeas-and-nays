@@ -3,6 +3,7 @@ import json
 
 import duckdb
 
+from test_check_data_artifact import cda as check_data_artifact
 from test_json_export import _warehouse
 from yan.export import corrections
 from yan.export.json_export import dumps, merge_corrections, run
@@ -98,6 +99,8 @@ def test_run_logs_a_correction_and_keeps_it_on_later_runs(tmp_path):
     vote_file = out / "votes" / "h119-1-0001.json"
     assert "corrections" not in json.loads(vote_file.read_text())
     assert json.loads((out / "corrections.json").read_text()) == {"corrections": []}
+    committed = tmp_path / "committed_corrections.json"
+    committed.write_bytes((out / "corrections.json").read_bytes())
 
     con = duckdb.connect(str(warehouse))
     con.execute("update votes set result = 'Failed', yea_count = 0")
@@ -108,8 +111,12 @@ def test_run_logs_a_correction_and_keeps_it_on_later_runs(tmp_path):
              "positions": {"A000001": ["Yea", "Nay"]}}
     assert json.loads(vote_file.read_text())["corrections"] == [entry]
     assert json.loads((out / "corrections.json").read_text()) == {"corrections": [{"vote_id": "h119-1-0001", **entry}]}
+    # The commit job's check passes what export writes: the shape, and appended to the committed file.
+    assert check_data_artifact.check_corrections(out / "corrections.json", committed) == []
+    committed.write_bytes((out / "corrections.json").read_bytes())
 
     # A run with nothing new changes no file.
     before = {p: p.read_bytes() for p in out.rglob("*.json")}
     run(warehouse, out, today=dt.date(2026, 11, 29))
     assert {p: p.read_bytes() for p in out.rglob("*.json")} == before
+    assert check_data_artifact.check_corrections(out / "corrections.json", committed) == []
