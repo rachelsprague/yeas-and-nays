@@ -1,4 +1,4 @@
-// Tests for assets/js/district-map.js's zoom, pan and pinch, and the city
+// Tests for the /find/ map's zoom, pan and pinch (assets/js/map-zoom.js), and the city
 // labels' recolor in the chosen district: run with `make jstest` (node --test).
 // jsdom has no layout or SVG geometry, so the svg is stubbed as 1000 x 500
 // screen pixels at the page's corner (one map unit per pixel at full view), a
@@ -12,7 +12,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { JSDOM } = require("jsdom");
 
-const SCRIPT = fs.readFileSync(path.join(__dirname, "..", "assets", "js", "district-map.js"), "utf8");
+const JS = path.join(__dirname, "..", "assets", "js");
+// map-zoom.js first, as on the page.
+const SCRIPT = ["map-zoom.js", "district-map.js"].map((f) => fs.readFileSync(path.join(JS, f), "utf8")).join("\n");
 
 const PEOPLE = {
   "KY-1": { where: "Kentucky, 1st District", places: [], more_places: 0, rep: { name: "Rep One", id: "A000001", party: "R" }, senators: [] },

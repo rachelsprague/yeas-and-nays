@@ -3,6 +3,7 @@ import json
 from pathlib import Path
 
 import pytest
+import shapely
 from shapely.geometry import GeometryCollection, LineString, MultiPolygon, Polygon, box
 
 SCRIPT = Path(__file__).resolve().parent.parent / "scripts" / "build_vote_map.py"
@@ -28,6 +29,28 @@ def test_parse_path_reads_one_ring():
 def test_parse_path_reads_negative_and_decimal_coordinates():
     geom = vm.parse_path("M-10.5 -20l10.5 0 0 20 -10.5 0z")
     assert geom.bounds == (-10.5, -20, 0, 0)
+
+
+def test_parse_path_sums_steps_to_the_sources_one_decimal():
+    # 0.1 + 0.2 is 0.30000000000000004 as floats; the point must be 0.3.
+    geom = vm.parse_path("M0.1 0l0.2 0 0 1 -0.2 0z")
+    assert sorted(set(geom.exterior.coords)) == [(0.1, 0.0), (0.1, 1.0), (0.3, 0.0), (0.3, 1.0)]
+
+
+def test_neighbors_parsed_from_relative_steps_share_their_edge_exactly():
+    # The edge at x = 0.3: the left square reaches it in steps of 0.1 and 0.2
+    # (0.30000000000000004 as floats), the right one starts on it.
+    left = vm.parse_path("M0 0l0.1 0 0.2 0 0 10 -0.3 0z")
+    right = vm.parse_path("M0.3 0l1 0 0 10 -1 0z")
+    assert shapely.coverage_is_valid([left, right])
+
+
+def test_committed_district_maps_parse_as_valid_coverages():
+    # Otherwise coverage_simplify simplifies each side of a shared edge on its
+    # own, and the vote map shows slivers of gap between districts.
+    for congress in (119, 120):
+        doc = json.loads((vm.SOURCE / f"{congress}.json").read_text())
+        assert shapely.coverage_is_valid([vm.parse_path(d["d"]) for d in doc["districts"]]), congress
 
 
 def test_parse_path_ring_inside_another_is_a_hole():
