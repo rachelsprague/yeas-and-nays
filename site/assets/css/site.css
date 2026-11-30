@@ -690,10 +690,14 @@ table.roll { border-collapse: collapse; width: 100%; }
 .prose .board-shots { display: grid; gap: var(--space-9) var(--space-6); padding-top: var(--space-6); border-top: 0; }
 @media (min-width: 600px) { .prose .board-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (min-width: 960px) { .prose .board-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.shot-card { display: grid; grid-template-areas: "shot" "title" "text"; align-content: start; gap: var(--space-2); }
-.prose .shot-card dt { grid-area: title; padding: var(--space-2) 0 0; }
+.shot-card { display: grid; align-content: start; gap: var(--space-2); }
+/* With a picture, it goes on top; without one, the name and description stack as written. */
+.shot-card:has(.board-shot) { grid-template-areas: "shot" "title" "text"; }
+.prose .shot-card:has(.board-shot) dt { grid-area: title; }
+.prose .shot-card:has(.board-shot) dd > p { grid-area: text; }
+.prose .shot-card dt { padding: var(--space-2) 0 0; }
 .prose .shot-card dd { display: contents; }
-.prose .shot-card dd > p { grid-area: text; margin: 0; font-size: 0.95em; color: var(--ink-soft); }
+.prose .shot-card dd > p { margin: 0; font-size: 0.95em; color: var(--ink-soft); }
 .prose .board-shot {
   grid-area: shot; display: block; width: 100%; height: auto; box-sizing: border-box;
   border: 6px solid var(--bezel); border-radius: var(--radius-md); outline: 1px solid var(--line);
