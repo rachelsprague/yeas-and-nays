@@ -1,4 +1,5 @@
 import json
+from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
@@ -30,17 +31,20 @@ def data_path(tmp_path):
 
 def serve(monkeypatch, status=200, body=None, headers=None, error=None):
     """Answer the house-ad URL with this response (or raise `error`), via
-    httpx.get, which get_on_host calls for each hop."""
+    httpx.stream, which get_on_host calls for each hop when given max_bytes."""
     calls = []
 
-    def fake_get(url, **kwargs):
+    @contextmanager
+    def fake_stream(method, url, **kwargs):
+        assert (method, kwargs["follow_redirects"]) == ("GET", False)
         calls.append(url)
         if error:
             raise error
         content = body if isinstance(body, bytes) else json.dumps(body).encode()
-        return httpx.Response(status, content=content, headers=headers or {}, request=httpx.Request("GET", url))
+        yield httpx.Response(status, content=iter([content]), headers=headers or {},
+                             request=httpx.Request("GET", url))
 
-    monkeypatch.setattr(httpx, "get", fake_get)
+    monkeypatch.setattr(httpx, "stream", fake_stream)
     return calls
 
 

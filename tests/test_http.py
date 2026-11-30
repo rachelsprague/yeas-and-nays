@@ -1,7 +1,11 @@
+import gzip
+from contextlib import contextmanager
+
 import httpx
 import pytest
 
-from yan.http import MAX_REDIRECTS, Client, get_on_host, redirect_target
+from yan import http
+from yan.http import MAX_REDIRECTS, Client, ResponseTooLarge, get_on_host, redirect_target
 
 
 def redirecting_transport(seen):
@@ -80,3 +84,113 @@ def test_get_on_host_gives_up_on_a_redirect_loop(monkeypatch):
     with pytest.raises(httpx.TooManyRedirects):
         get_on_host("https://a.test/1")
     assert len(seen) == MAX_REDIRECTS + 1
+
+
+def fake_streams(monkeypatch, responses):
+    """httpx.stream answers each URL with responses[url]: (status, headers,
+    chunks). Returns the URLs requested and the chunks read so far."""
+    seen, read = [], []
+
+    def chunks_of(url):
+        for chunk in responses[url][2]:
+            read.append(chunk)
+            yield chunk
+
+    @contextmanager
+    def fake_stream(method, url, **kwargs):
+        assert (method, kwargs["follow_redirects"]) == ("GET", False)
+        seen.append(url)
+        status, headers, _ = responses[url]
+        yield httpx.Response(status, headers=headers, content=chunks_of(url), request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "stream", fake_stream)
+    return seen, read
+
+
+def test_capped_get_on_host_returns_a_body_within_the_cap(monkeypatch):
+    fake_streams(monkeypatch, {"https://a.test/": (200, {"content-type": "application/json"}, [b"{}", b"[]"])})
+    resp = get_on_host("https://a.test/", max_bytes=4)
+    assert (resp.status_code, resp.content, resp.headers["content-type"]) == (200, b"{}[]", "application/json")
+
+
+def test_capped_get_on_host_stops_reading_once_past_the_cap(monkeypatch):
+    _, read = fake_streams(monkeypatch, {"https://a.test/": (200, {}, [b"x" * 3, b"x" * 3, b"x" * 3, b"x" * 3])})
+    with pytest.raises(ResponseTooLarge, match="over 5 bytes"):
+        get_on_host("https://a.test/", max_bytes=5)
+    assert len(read) == 2  # the chunk that passed the cap is the last one read
+
+
+def test_capped_get_on_host_refuses_a_large_content_length_before_reading(monkeypatch):
+    _, read = fake_streams(monkeypatch, {"https://a.test/": (200, {"content-length": "6"}, [b"x" * 6])})
+    with pytest.raises(ResponseTooLarge, match="Content-Length 6"):
+        get_on_host("https://a.test/", max_bytes=5)
+    assert read == []
+
+
+# b"\xb2" reads as "²", which isdigit() accepts but int() doesn't.
+@pytest.mark.parametrize("declared", ["abc", b"\xb2", "-1", ""])
+def test_capped_get_on_host_ignores_a_content_length_that_is_not_a_number(monkeypatch, declared):
+    fake_streams(monkeypatch, {"https://a.test/": (200, {"content-length": declared}, [b"x" * 6])})
+    with pytest.raises(ResponseTooLarge, match="response is over 5 bytes"):
+        get_on_host("https://a.test/", max_bytes=5)
+
+
+def test_capped_get_on_host_names_the_status_of_an_oversized_error_page(monkeypatch):
+    fake_streams(monkeypatch, {"https://a.test/": (503, {}, [b"x" * 6])})
+    with pytest.raises(ResponseTooLarge, match="HTTP 503"):
+        get_on_host("https://a.test/", max_bytes=5)
+
+
+def test_capped_get_on_host_asks_for_an_uncompressed_body(monkeypatch):
+    sent = []
+    real = fake_streams(monkeypatch, {"https://a.test/": (200, {}, [b"{}"])}) and httpx.stream
+
+    def spy(method, url, **kwargs):
+        sent.append(kwargs["headers"])
+        return real(method, url, **kwargs)
+
+    monkeypatch.setattr(httpx, "stream", spy)
+    get_on_host("https://a.test/", max_bytes=5)
+    assert sent[0]["Accept-Encoding"] == "identity"
+
+
+@pytest.mark.parametrize("encoding", ["gzip", "zstd", "br", "deflate"])
+def test_capped_get_on_host_refuses_a_compressed_body_without_decoding_it(monkeypatch, encoding):
+    # One small compressed chunk can decode to many megabytes at once, past
+    # any cap checked after decoding, so a compressed body is never decoded.
+    bomb = gzip.compress(b"\0" * 10_000_000)
+    _, read = fake_streams(monkeypatch, {"https://a.test/": (200, {"content-encoding": encoding}, [bomb])})
+    with pytest.raises(httpx.DecodingError, match=f"{encoding}-encoded"):
+        get_on_host("https://a.test/", max_bytes=16_384)
+    assert read == []
+
+
+def test_capped_get_on_host_stops_a_slow_body_after_the_total_timeout(monkeypatch):
+    clock = iter(range(0, 1_000, 10))  # each reading of the clock is 10 s later
+    monkeypatch.setattr(http.time, "monotonic", lambda: next(clock))
+    _, read = fake_streams(monkeypatch, {"https://a.test/": (200, {}, [b"x"] * 10)})
+    with pytest.raises(httpx.ReadTimeout, match="over 30 s"):
+        get_on_host("https://a.test/", max_bytes=100)
+    assert len(read) == 4  # read at 10, 20, 30 s; the one read at 40 s is the last
+
+
+def test_capped_get_on_host_follows_a_same_host_redirect_to_the_capped_page(monkeypatch):
+    seen, _ = fake_streams(monkeypatch, {
+        "https://a.test/": (302, {"location": "/new"}, [b"x" * 1_000]),
+        "https://a.test/new": (200, {}, [b"{}"]),
+    })
+    resp = get_on_host("https://a.test/", max_bytes=10)
+    assert (resp.status_code, resp.content) == (200, b"{}")
+    assert seen == ["https://a.test/", "https://a.test/new"]
+
+
+def test_capped_get_on_host_never_reads_a_redirects_body(monkeypatch):
+    seen, read = fake_streams(monkeypatch, {
+        "https://a.test/": (302, {"location": "/new"}, [b"x" * 1_000]),
+        "https://a.test/new": (301, {"location": "https://parked.test/", "content-length": "1000"}, [b"x" * 1_000]),
+    })
+    resp = get_on_host("https://a.test/", max_bytes=10)
+    assert resp.status_code == 301 and redirect_target(resp).host == "parked.test"
+    assert resp.content == b""
+    assert seen == ["https://a.test/", "https://a.test/new"]
+    assert read == []
