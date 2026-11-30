@@ -49,7 +49,11 @@ def parse_path(d):
         pts = [(x, y)]
         nums = [float(t) for t in m[3].split()]
         for dx, dy in zip(nums[::2], nums[1::2]):
-            x, y = x + dx, y + dy
+            # Rounded to the source's one decimal: summed float steps drift
+            # (100.3 - 0.2 is 100.10000000000001), so a district's edge would
+            # miss its neighbor's, and coverage_simplify would simplify each side
+            # on its own, leaving slivers of gap between them.
+            x, y = round(x + dx, 1), round(y + dy, 1)
             pts.append((x, y))
         if len(pts) < 3:
             continue
@@ -77,9 +81,9 @@ def path_data(geom):
 
 
 def outline(parts):
-    """A state's outline from its districts. The source districts were simplified
-    one by one, so their shared edges can leave hairline gaps and slivers; close
-    them, and drop any hole too small to be a real lake or bay."""
+    """A state's outline from its districts. Rounding to whole output units can
+    still leave hairline gaps and slivers between them; close those, and drop
+    any hole too small to be a real lake or bay."""
     merged = shapely.union_all(parts).buffer(CLOSE, join_style="mitre").buffer(-CLOSE, join_style="mitre")
     return shapely.MultiPolygon([
         Polygon(p.exterior, [r for r in p.interiors if Polygon(r).area >= MIN_HOLE])
