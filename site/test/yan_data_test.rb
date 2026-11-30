@@ -1046,7 +1046,97 @@ class LayoutTest < Minitest::Test
     assert_equal 1, html.scan('class="vote-item"').size
     assert_includes html, "No cloture motions on file."
     assert_includes html, "No items listed on the House floor schedule."
-    assert_includes pages.fetch("/about/index.html"), '<a href="/board/">full-screen board</a>'
+  end
+
+  # The board with a floor schedule, both chambers' live lines and a Senate
+  # vote: each chamber leads the votes screen, the floor screen lists up to
+  # four items per chamber with the House schedule's heading, and the week
+  # figure says "roll call" for one and "roll calls" for more.
+  def test_status_board_with_both_chambers_and_a_schedule
+    senator = EscapingTest::MEMBER.merge("bioguide_id" => "S000001", "chamber" => "senate", "district" => nil)
+    house = EscapingTest::VOTE.merge("vote_date" => "2026-11-09")
+    senate = ->(roll, date) do
+      EscapingTest::VOTE.merge("vote_id" => format("s119-2-%04d", roll), "chamber" => "senate", "session" => 2,
+                               "roll_number" => roll, "vote_date" => date, "question" => "On the Nomination",
+                               "result" => "Confirmed", "bill_type" => nil, "measure_title" => nil,
+                               "congress_gov_url" => nil, "vote_title" => "Nomination of Pat Doe #{roll}")
+    end
+    doc = EscapingTest::DOC.merge("positions" => { "S000001" => "Nay" },
+                                  "against_party_majority" => [{ "bioguide_id" => "S000001", "position" => "Nay" }])
+    items = (1..5).map do |n|
+      { "chamber" => "house", "item_id" => "h#{n}", "week_date" => "2026-11-09",
+        "category" => "Items that may be considered under suspension of the rules", "question" => nil,
+        "measure_number" => "H.R. #{n}", "bill_type" => nil, "measure_label" => "H.R. #{n}", "title" => "House item #{n}",
+        "amends" => nil, "congress_gov_url" => nil, "vote_id" => nil }
+    end +
+            [{ "chamber" => "senate", "item_id" => "s1", "filed_date" => "2026-11-12", "question" => "On the Cloture Motion",
+               "measure_number" => nil, "bill_type" => nil, "measure_label" => "PN1272-3", "title" => "A nomination",
+               "amends" => nil, "congress_gov_url" => nil, "vote_id" => nil }]
+    status = { "senate" => { "convened_at" => nil, "next_convene_at" => "2026-11-16T15:00:00-05:00", "next_convene_pro_forma" => false },
+               "house" => { "convened_at" => "2026-11-13T12:00:04-05:00" } }
+    html = build_site([EscapingTest::MEMBER, senator],
+                      # Newest first, as the export lists them.
+                      [[senate.(8, "2026-11-11"), doc], [senate.(7, "2026-11-10"), doc], [house, EscapingTest::DOC]],
+                      files: "board/index.html", time: "2026-11-13 12:00:00 -0500",
+                      schedule: { "items" => items, "senate_next_convene_et" => "2026-11-16T15:00:00",
+                                  "floor_status" => status }).fetch("/board/index.html")
+    screen = ->(name) { html[%r{<section class="board-screen" data-screen="#{name}".*?</section>}m] }
+
+    votes = screen.("votes")
+    assert_equal ["/votes/119/house/1/1/", "/votes/119/senate/2/8/"],
+                 votes.scan(%r{<h3 class="board-title"><a class="headline-link" href="([^"]+)">}).flatten
+
+    floor = screen.("floor")
+    assert_equal ["Senate · Convenes Monday, Nov. 16, 2026, at 3 p.m. ET", "House · Week of Nov. 9, 2026"],
+                 floor.scan(%r{<h3 class="board-sub">(.*?)</h3>}).flatten
+    senate_floor, house_floor = floor.split('<h3 class="board-sub">House')
+    assert_equal ["A nomination"], senate_floor.scan(%r{<span class="t">(.*?)</span>}).flatten
+    assert_includes senate_floor, "Cloture filed Nov. 12, 2026"
+    assert_equal (1..4).map { |n| "House item #{n}" }, house_floor.scan(%r{<span class="t">(.*?)</span>}).flatten
+    assert_includes house_floor, '<span class="small soft">Under suspension of the rules</span>'
+    assert_includes senate_floor, '<p class="live-line" data-live-from="2026-11-16T15:00:00-05:00">'
+    assert_includes senate_floor, '<span class="live-dot" aria-hidden="true"></span>Scheduled session</span>'
+    assert_includes house_floor, '<p class="live-line" data-live-from="2026-11-13T12:00:04-05:00">'
+    assert_includes house_floor, '<span class="live-dot pulse" aria-hidden="true"></span>In session</span>'
+    refute_includes floor, "No cloture motions on file."
+    refute_includes floor, "No items listed"
+
+    figures = screen.("week").scan(%r{<p class="board-fig nums">(.*?)</p>}).flatten
+    assert_equal ['<span class="fig">1</span> <span class="soft">House roll call, week of Nov. 9, 2026</span>',
+                  '<span class="fig">2</span> <span class="soft">Senate roll calls, week of Nov. 9, 2026</span>'], figures
+    assert_equal 3, screen.("recent").scan('class="vote-item"').size
+  end
+
+  # With no week to chart (Yan.home_week returns nil when there are no roll
+  # calls by week), the week screen drops out and the others still build.
+  def test_status_board_without_week_data
+    home_week = Yan.method(:home_week)
+    Yan.define_singleton_method(:home_week) { |*| nil }
+    html = build.fetch("/board/index.html")
+    assert_equal %w[votes floor recent], html.scan(/data-screen="([^"]+)"/).flatten
+    refute_includes html, "board-fig"
+  ensure
+    Yan.define_singleton_method(:home_week, home_week)
+  end
+
+  # The Keep up page: the board, a link to each of its screens, and the
+  # Bluesky account; linked from the footer (Floor column) and About.
+  def test_keep_up_page
+    pages = build
+    html = without_footer(pages.fetch("/keep-up/index.html"))
+    assert_includes html, "<title>Keep up with votes · Yeas & Nays</title>"
+    assert_includes html, '<h1 class="vote-h">Keep up with votes</h1>'
+    assert_includes html, '<a href="/board/">status board</a>'
+    screens = pages.fetch("/board/index.html").scan(/data-screen="([^"]+)"/).flatten
+    assert_equal %w[votes floor week recent], screens
+    assert_equal screens, html.scan(%r{<a href="/board/\?screen=([^"]+)">}).flatten
+    assert_includes html, '<a href="https://bsky.app/profile/yeasandnaysdata.com">@yeasandnaysdata.com</a>'
+    assert_includes html, '<a href="/about/#bluesky">'
+    floor = pages.fetch("/index.html")[%r{<ul aria-labelledby="foot-floor">.*?</ul>}m]
+    assert_includes floor, '<a href="/keep-up/">Keep up with votes</a>'
+    about = without_footer(pages.fetch("/about/index.html"))
+    assert_includes about, '<a href="/keep-up/">Keep up with votes</a>'
+    refute_includes about, 'href="/board/'
   end
 
   def test_umami_and_its_opt_out_only_in_a_production_build
