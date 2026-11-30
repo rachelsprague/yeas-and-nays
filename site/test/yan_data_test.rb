@@ -131,13 +131,14 @@ module SiteBuild
   # time (Eastern) and members' bill files ({ bioguide_id => file }) when given.
   # `pages` adds pages the source doesn't have, as [[dir, name]] pairs; `cards`
   # is the link card folder, relative to the source (none by default).
-  def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil)
+  def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
+                 congress: 119)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
       write = ->(path, obj) { File.write(File.join(data, path), JSON.generate(obj)) }
-      write.call("meta.json", { "congress" => 119, "has_sponsored_bills" => true })
-      members = members.map { |m| { "last_congress" => 119 }.merge(m) }
+      write.call("meta.json", { "congress" => congress, "has_sponsored_bills" => true })
+      members = members.map { |m| { "last_congress" => congress }.merge(m) }
       write.call("members.json", { "members" => members })
       write.call("votes.json", { "votes" => votes.map(&:first) })
       votes.each { |v, doc| write.call("votes/#{v["vote_id"]}.json", doc) }
@@ -1665,6 +1666,23 @@ class VotePageTest < Minitest::Test
       assert_includes html, '<h2 id="state-h" class="section-h sm">By state</h2>', c
       refute_includes html, "data-vmap", c
     end
+  end
+
+  # A Congress with no map files yet (no site/_maps or assets/maps file for it):
+  # the site still builds, /find/ says so and keeps the name search, and its
+  # votes show the by-state table without a map.
+  def test_a_congress_with_no_map_still_builds
+    built = build_site([member("A000001", "AL", 1)],
+                       [[vote(1, "On Passage").merge("vote_id" => "h121-1-0001", "congress" => 121),
+                         doc({ "A000001" => "Yea" }, { "yes" => 1 })]],
+                       congress: 121)
+    find = built.fetch("/find/index.html")
+    assert_includes find, "The district map for this Congress isn't available yet."
+    assert_includes find, 'action="/members/"'
+    %w[data-dmap data-zip map-zoom.js district-map.js].each { |s| refute_includes find, s }
+    html = built.fetch("/votes/121/house/1/1/index.html")
+    assert_includes html, '<h2 id="state-h" class="section-h sm">By state</h2>'
+    %w[data-vmap map-zoom.js vote-map.js].each { |s| refute_includes html, s }
   end
 
   # The House's records don't give the share, so for both chambers it comes from required_share.
