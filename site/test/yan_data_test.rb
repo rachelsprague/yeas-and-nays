@@ -112,8 +112,11 @@ end
 
 # build_site's extra pages, added once the source is read.
 Jekyll::Hooks.register :site, :post_read do |site|
-  site.config.fetch("test_pages", []).each do |dir, name|
-    site.pages << Jekyll::PageWithoutAFile.new(site, site.source, dir, name).tap { |p| p.content = "<p>Test page</p>" }
+  site.config.fetch("test_pages", []).each do |dir, name, data|
+    site.pages << Jekyll::PageWithoutAFile.new(site, site.source, dir, name).tap do |p|
+      p.content = "<p>Test page</p>"
+      p.data.merge!(data) if data
+    end
   end
 end
 
@@ -884,6 +887,39 @@ class LayoutTest < Minitest::Test
       has_box = html.include?(%(<form class="sitesearch" action="/search/" method="get" role="search">\n      <label for="site-q"))
       assert_equal !(%w[/search/index.html /404.html] + BARE).include?(path), has_box, path
     end
+  end
+
+  # Explainers and other pages weigh 4 in search results, so they outrank the
+  # many votes using the same terms; votes and members keep the default weight.
+  def test_search_weight_favors_explainers_over_votes_and_members
+    pages = build
+    weighted = ->(path) { pages.fetch(path).include?('data-pagefind-weight="4"') }
+    %w[/how/bills/index.html /about/index.html /votes/index.html].each { |path| assert weighted.(path), path }
+    %w[/votes/119/house/1/1/index.html /members/Z000001/index.html].each { |path| refute weighted.(path), path }
+  end
+
+  # A Senate vote with no measure title is named by its vote title in the search
+  # result title, after the question.
+  def test_a_senate_vote_title_is_in_the_search_title
+    senator = EscapingTest::MEMBER.merge("bioguide_id" => "S000001", "chamber" => "senate", "district" => nil)
+    vote = EscapingTest::VOTE.merge("vote_id" => "s119-1-0007", "chamber" => "senate", "roll_number" => 7,
+                                    "question" => "On the Nomination", "bill_type" => nil, "measure_title" => nil,
+                                    "congress_gov_url" => nil, "vote_title" => "Nomination of Pat <Doe> & Co")
+    page = build_site([senator], [[vote, EscapingTest::DOC]]).fetch("/votes/119/senate/1/7/index.html")
+    assert_includes page, 'data-title="On the Nomination: Nomination of Pat &lt;Doe&gt; &amp; Co (Senate, Jan. 3, 2025)"'
+  end
+
+  # The "Show" label a page sets in front matter is escaped in the filter attribute.
+  def test_the_show_label_is_escaped
+    pages = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       pages: [["how", "labeled.html", { "layout" => "default", "search_type" => %q(A "B" <c> & d) }]])
+    assert_includes pages.fetch("/how/labeled.html"), 'data-pagefind-filter="Show:A &quot;B&quot; &lt;c&gt; &amp; d"'
+  end
+
+  # The npm files (Pagefind's pin and its packages) are not published.
+  def test_npm_files_are_not_in_the_built_site
+    files = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "*.json")
+    assert_empty files.keys.grep(/package(-lock)?\.json\z|node_modules/)
   end
 
   # Link cards: every page has Open Graph tags and the brand card image; a
