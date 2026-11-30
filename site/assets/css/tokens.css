@@ -17,6 +17,9 @@
   --kind-amendment: #0E917E;
   --kind-nomination: #C08A2E;
   --kind-procedural: #C9628F;
+  /* The frame around a picture of a screen (/keep-up/): dark in both themes,
+     like a display's bezel. */
+  --bezel: #1C1C1C;
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -47,6 +50,7 @@
     --kind-amendment: #2AA88F;
     --kind-nomination: #BC8628;
     --kind-procedural: #C9628F;
+    --bezel: #050505;
     color-scheme: dark;
   }
 }

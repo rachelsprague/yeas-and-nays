@@ -856,6 +856,10 @@ class LayoutTest < Minitest::Test
     html = build.fetch("/keep-up/index.html")
     screens = html.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten
     assert_equal %w[votes floor week recent house], screens
+    # A gallery: one card per screen, holding its name, description and picture.
+    cards = html.scan(%r{<div class="shot-card">(.*?)</dd></div>}m).flatten
+    assert_equal screens, cards.map { |c| c[%r{\A<dt><a href="/board/\?screen=(\w+)">}, 1] }
+    cards.each { |c| assert_equal 1, c.scan('<img class="board-shot"').size, c }
     imgs = html.scan(/<img class="board-shot"[^>]*>/)
     assert_equal screens.map { |s| "/assets/img/board/#{s}.webp" }, imgs.map { |i| i[/src="([^"]+)"/, 1] }
     imgs.each do |img|
