@@ -54,6 +54,10 @@ jobs:
         working-directory: site
         run: bundle exec ruby test/yan_data_test.rb
 
+      - name: Built contents lists
+        working-directory: site
+        run: bundle exec ruby test/toc_test.rb
+
   jstest:
     runs-on: ubuntu-latest
     timeout-minutes: 15
