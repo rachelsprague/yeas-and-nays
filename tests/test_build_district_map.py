@@ -396,6 +396,37 @@ def test_build_stops_when_a_shared_edge_has_different_points_on_each_side(monkey
         build_doc(monkeypatch, tmp_path, load)
 
 
+def test_check_gaps_allows_a_strip_narrower_than_max_gap_and_names_only_the_states_with_a_gap():
+    def areas(w):
+        # Districts cover Texas and Oklahoma but stop w short of New Mexico's west side.
+        return [box(0, 0, 10, 10), box(10 + w, 0, 20, 10), box(20, 0, 30, 10)]
+
+    outlines = {"TX": box(0, 0, 10, 10), "NM": box(10, 0, 20, 10), "OK": box(20, 0, 30, 10)}
+    dm.check_gaps(outlines, areas(dm.MAX_GAP - 0.1))
+    with pytest.raises(SystemExit, match="left out of every district: NM$"):
+        dm.check_gaps(outlines, areas(dm.MAX_GAP + 0.1))
+
+
+def test_check_gaps_names_a_state_with_no_districts():
+    outlines = {"TX": box(0, 0, 10, 10), "NM": box(10, 0, 20, 10)}
+    with pytest.raises(SystemExit, match="left out of every district: NM$"):
+        dm.check_gaps(outlines, [box(0, 0, 10, 10)])
+
+
+def test_check_gaps_compares_a_state_with_every_district_not_just_its_own():
+    # New Mexico's district reaches over the state line into Texas, where Texas's stops: the land is covered.
+    outlines = {"TX": box(0, 0, 10, 10), "NM": box(10, 0, 20, 10)}
+    dm.check_gaps(outlines, [box(0, 0, 7, 10), box(7, 0, 20, 10)])
+
+
+def test_build_stops_when_a_district_leaves_land_out(monkeypatch, tmp_path):
+    # As if one district's plan were drawn beside another's: Texas stops short of New Mexico.
+    load = with_texas(lambda states: states["TX"].difference(box(-106.1, 31, -105, 34)))
+    with pytest.raises(SystemExit, match="left out of every district: TX$"):
+        build_doc(monkeypatch, tmp_path, load)
+    assert not (tmp_path / "119.json").exists()
+
+
 def test_build_ignores_an_island_too_small_to_draw_over_a_neighbor(monkeypatch, tmp_path):
     # As the Northwestern Hawaiian Islands land on the Alaska inset.
     load = with_texas(lambda states: MultiPolygon([states["TX"], box(-107.5, 34, -107.49, 34.01)]))
