@@ -183,6 +183,81 @@ test("the board's contents shift a pixel or two at a time against burn-in", asyn
   assert.equal(el.style.transform, "");
 });
 
+// A board with its header: the "Updated" time and the dots.
+const withHeader = (inner, updated = "Updated 3 p.m. ET, Nov. 30, 2026") =>
+  `<main data-board><header><span data-board-updated>${updated}</span><span data-board-dots></span></header>` +
+  `<div data-board-screens>${inner}</div></main>`;
+
+async function loadWithHeader(opts = {}) {
+  const dom = new JSDOM(`<!doctype html><body>${withHeader(THREE)}</body>`, {
+    url: `https://example.test/board/${opts.search || ""}`,
+    runScripts: "outside-only",
+  });
+  const { window } = dom;
+  const p = { window, document: window.document, timers: [], served: opts.served };
+  window.setInterval = (fn, ms) => p.timers.push({ fn, ms });
+  window.fetch = () => Promise.resolve({ ok: true, text: () => Promise.resolve(p.served) });
+  const ready = new Promise((resolve) => window.addEventListener("DOMContentLoaded", resolve));
+  window.eval(SCRIPT);
+  await ready;
+  p.tick = (ms) => Promise.all(p.timers.filter((t) => t.ms === ms).map((t) => t.fn()));
+  p.dots = () => [...window.document.querySelectorAll("[data-board-dots] span")].map((d) => (d.className === "on" ? "●" : "○")).join("");
+  return p;
+}
+
+test("the dots show one per screen, the current one filled, and follow the cycle", async () => {
+  const page = await loadWithHeader();
+  assert.equal(page.dots(), "●○○");
+  await page.tick(CYCLE);
+  assert.equal(page.dots(), "○●○");
+  await page.tick(CYCLE);
+  await page.tick(CYCLE);
+  assert.equal(page.dots(), "●○○");
+});
+
+test("a pinned board has no dots", async () => {
+  const page = await loadWithHeader({ search: "?screen=floor" });
+  assert.equal(page.dots(), "");
+});
+
+test("the dots follow a refresh that adds a screen", async () => {
+  const page = await loadWithHeader({ served: withHeader(THREE + screen("house")) });
+  await page.tick(REFRESH);
+  assert.equal(page.dots(), "●○○○");
+});
+
+test("each refresh takes the Updated time from the page, even with the screens unchanged", async () => {
+  const page = await loadWithHeader({ served: withHeader(THREE, "Updated 4:05 p.m. ET, Nov. 30, 2026") });
+  const before = page.document.querySelector('[data-screen="votes"]');
+  await page.tick(REFRESH);
+  assert.equal(page.document.querySelector("[data-board-updated]").textContent, "Updated 4:05 p.m. ET, Nov. 30, 2026");
+  assert.equal(page.document.querySelector('[data-screen="votes"]'), before);
+});
+
+test("vote maps swapped in by a refresh are drawn; the old page's markup compares as built", async () => {
+  const map = (n) => `<div data-vmap data-n="${n}"></div>`;
+  const html = screen("votes") + screen("house", map(1));
+  const dom = new JSDOM(`<!doctype html><body>${board(html)}</body>`, { url: "https://example.test/board/", runScripts: "outside-only" });
+  const { window } = dom;
+  const timers = [];
+  const drawn = [];
+  let served = board(html);
+  window.setInterval = (fn, ms) => timers.push({ fn, ms });
+  window.fetch = () => Promise.resolve({ ok: true, text: () => Promise.resolve(served) });
+  const ready = new Promise((resolve) => window.addEventListener("DOMContentLoaded", resolve));
+  window.eval(SCRIPT);
+  // vote-map.js runs after board.js and draws into the map before DOMContentLoaded.
+  window.YanVoteMap = (root) => { drawn.push(root.dataset.n); root.innerHTML = "<svg></svg>"; };
+  window.document.querySelectorAll("[data-vmap]").forEach(window.YanVoteMap);
+  await ready;
+  const refresh = () => Promise.all(timers.filter((t) => t.ms === REFRESH).map((t) => t.fn()));
+  await refresh();
+  assert.deepEqual(drawn, ["1"], "an unchanged page isn't swapped because its map was drawn");
+  served = board(screen("votes") + screen("house", map(2)));
+  await refresh();
+  assert.deepEqual(drawn, ["1", "2"]);
+});
+
 test("without a board on the page, it does nothing", async () => {
   const dom = new JSDOM(`<!doctype html><body><p>Other page</p></body>`, { runScripts: "outside-only" });
   const timers = [];

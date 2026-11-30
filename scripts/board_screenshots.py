@@ -36,7 +36,7 @@ OUT = ROOT / "site" / "assets" / "img" / "board"
 DATA = ROOT / "site" / "_data" / "board_screenshots.yml"
 
 # The board's screens, in its own order (site/board/index.html).
-SCREENS = ["votes", "floor", "week", "recent"]
+SCREENS = ["votes", "floor", "week", "recent", "house", "senate"]
 # Rendered at a TV's shape, then scaled down so each file stays small.
 VIEWPORT = {"width": 1600, "height": 900}
 WIDTH = 1200
@@ -78,6 +78,9 @@ def main() -> int:
             for name in SCREENS:
                 page.goto(f"{base}/board/?screen={name}", wait_until="networkidle")
                 page.wait_for_selector(f'[data-screen="{name}"].is-current')
+                # A breakdown screen's map is drawn once its shapes load (vote-map.js).
+                if page.locator(f'[data-screen="{name}"] [data-vmap]').count():
+                    page.wait_for_selector(f'[data-screen="{name}"] [data-vmap].ready')
                 page.evaluate("document.fonts.ready")
                 path = OUT / f"{name}.webp"
                 path.write_bytes(shrink(page.screenshot()))

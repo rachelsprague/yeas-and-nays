@@ -132,6 +132,71 @@ test("a tap names the seat; the end of a drag doesn't", async () => {
   assert.equal(m.caption(), "No member recorded");
 });
 
+// The status board's maps: static, each with its own pattern ids.
+const STATIC = (id, chamber, seats) => `
+  <div class="vmap js-only" data-vmap data-src="/assets/maps/119.json" data-chamber="${chamber}" data-static>
+    <svg focusable="false" aria-hidden="true">
+      <defs><pattern id="${id}-nay"></pattern><pattern id="${id}-present"></pattern></defs>
+    </svg>
+    <script type="application/json" data-seats>${JSON.stringify(seats)}</script>
+  </div>`;
+
+async function loadStatic() {
+  const house = { "KY-1": { title: "Rep One", marks: ["nay"] }, "KY-2": { title: "Rep Two", marks: ["present"] } };
+  const senate = { KY: { title: "Sen One; Sen Two", marks: ["nay", "yea"] } };
+  const dom = new JSDOM(`<!doctype html><body>${STATIC("vmap-house", "house", house)}${STATIC("vmap-senate", "senate", senate)}</body>`, {
+    url: "https://example.test/board/", runScripts: "outside-only", pretendToBeVisual: true,
+  });
+  const { window } = dom;
+  window.SVGElement.prototype.getBBox = () => ({ x: 0, y: 0, width: 20, height: 10 });
+  let fetches = 0;
+  window.fetch = () => {
+    fetches++;
+    return Promise.resolve({ ok: true, status: 200, json: async () => SHAPES });
+  };
+  // vote-map.js alone: the board loads no zoom script.
+  window.eval(fs.readFileSync(path.join(JS, "vote-map.js"), "utf8"));
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  const [h, s] = window.document.querySelectorAll("[data-vmap]");
+  return { window, h, s, fetches: () => fetches };
+}
+
+test("a static map is drawn without zoom, filled with its own patterns", async () => {
+  const { h, s } = await loadStatic();
+  assert.ok(h.classList.contains("ready"));
+  assert.ok(s.classList.contains("ready"));
+  assert.equal(h.querySelector("svg").getAttribute("viewBox"), "0 0 1000 500");
+  const fills = (root) => [...root.querySelectorAll(".seat path")].map((p) => `${p.getAttribute("class")} ${p.getAttribute("style") || ""}`.trim());
+  assert.deepEqual(fills(h), ["nay fill: url(#vmap-house-nay)", "present fill: url(#vmap-house-present)"]);
+  assert.deepEqual(fills(s), ["nay fill: url(#vmap-senate-nay)", "yea"]);
+  // Senate halves are clipped by ids under the map's own prefix.
+  assert.deepEqual([...s.querySelectorAll("clipPath")].map((c) => c.id), ["vmap-senate-KY-0", "vmap-senate-KY-1"]);
+});
+
+test("a static map names no seat on hover or tap", async () => {
+  const { window, h } = await loadStatic();
+  const seat = h.querySelector(".seat path");
+  seat.dispatchEvent(new window.MouseEvent("mouseover", { bubbles: true }));
+  seat.dispatchEvent(new window.MouseEvent("click", { bubbles: true }));
+  assert.equal(h.querySelector(".seat.on"), null);
+});
+
+test("YanVoteMap draws a map added later, and leaves one already set up alone", async () => {
+  const { window, h, fetches } = await loadStatic();
+  assert.equal(fetches(), 2);
+  window.YanVoteMap(h);
+  assert.equal(fetches(), 2);
+  window.document.body.insertAdjacentHTML("beforeend", STATIC("vmap-later", "house", {}));
+  window.YanVoteMap(window.document.querySelectorAll("[data-vmap]")[2]);
+  assert.equal(fetches(), 3);
+  // A map with no patterns is skipped without an error, and not marked set up.
+  window.document.body.insertAdjacentHTML("beforeend", `<div data-vmap><svg></svg></div>`);
+  const bare = window.document.querySelectorAll("[data-vmap]")[3];
+  window.YanVoteMap(bare);
+  assert.equal(fetches(), 3);
+  assert.equal(bare.hasAttribute("data-vmap-on"), false);
+});
+
 test("when the shapes don't load, the map is hidden and the buttons do nothing", async () => {
   const m = await load({ ok: false });
   assert.equal(m.root.hidden, true);

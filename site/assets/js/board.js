@@ -1,8 +1,12 @@
 // The status board (/board/): shows one [data-screen] at a time, the next
 // every CYCLE_MS, with a cross-fade in CSS. ?screen=<name> pins one screen.
+// A row of dots in the header ([data-board-dots]) marks the screen showing,
+// one dot per screen; a pinned board has none.
 // The site is rebuilt hourly, so every REFRESH_MS the page re-reads itself
 // and, if the screens' markup changed, swaps the new screens in place,
-// staying on the screen it was on. Every SHIFT_MS the board's contents move a
+// staying on the screen it was on, and draws any vote maps in them
+// (vote-map.js). The header's "Updated" time ([data-board-updated]) is taken
+// from each read. Every SHIFT_MS the board's contents move a
 // pixel or two (a few positions in turn) so nothing sits still on a wall display, and
 // it asks to keep the screen awake where the browser allows.
 (function () {
@@ -13,28 +17,45 @@
   var SHIFT_MS = 3 * 60 * 1000;
   var SHIFTS = [[0, 0], [2, 1], [1, 2], [-1, 1], [-2, -1], [1, -2]];
 
+  // The screens' markup as built: live-floor.js may already have marked a
+  // line live, and a served page never has that mark.
+  function markup(el) {
+    var copy = el.cloneNode(true);
+    copy.querySelectorAll(".is-live").forEach(function (x) {
+      x.classList.remove("is-live");
+      if (!x.classList.length) x.removeAttribute("class");
+    });
+    return copy.innerHTML;
+  }
+
+  // Read now, before vote-map.js (loaded after this script) draws into the
+  // maps, so the markup matches what the server sends.
+  var first = document.querySelector("[data-board] [data-board-screens]");
+  var built = first ? markup(first) : "";
+
   function init() {
     var board = document.querySelector("[data-board]");
     var holder = board && board.querySelector("[data-board-screens]");
     if (!holder) return;
 
     var pinned = new URLSearchParams(location.search).get("screen");
+    var pin = false;
     var current = null;
-
-    // The screens' markup as built: live-floor.js may already have marked a
-    // line live, and a served page never has that mark.
-    function markup(el) {
-      var copy = el.cloneNode(true);
-      copy.querySelectorAll(".is-live").forEach(function (x) {
-        x.classList.remove("is-live");
-        if (!x.classList.length) x.removeAttribute("class");
-      });
-      return copy.innerHTML;
-    }
-    var built = markup(holder);
+    var dots = board.querySelector("[data-board-dots]");
 
     function screens() {
       return Array.prototype.slice.call(holder.querySelectorAll("[data-screen]"));
+    }
+
+    function mark(list, target) {
+      if (!dots) return;
+      dots.textContent = "";
+      if (pin || list.length < 2) return;
+      list.forEach(function (s) {
+        var dot = document.createElement("span");
+        if (s === target) dot.className = "on";
+        dots.appendChild(dot);
+      });
     }
 
     function show(name) {
@@ -49,6 +70,7 @@
         else s.setAttribute("aria-hidden", "true");
       });
       current = target.dataset.screen;
+      mark(list, target);
     }
 
     function next() {
@@ -72,12 +94,16 @@
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
         .then(function (html) {
           var doc = new DOMParser().parseFromString(html, "text/html");
+          var stamp = board.querySelector("[data-board-updated]");
+          var freshStamp = doc.querySelector("[data-board-updated]");
+          if (stamp && freshStamp) stamp.textContent = freshStamp.textContent;
           var fresh = doc.querySelector("[data-board-screens]");
           if (!fresh || fresh.innerHTML === built) return;
           built = fresh.innerHTML;
           keepLive(fresh);
           holder.innerHTML = fresh.innerHTML;
           show(current);
+          if (window.YanVoteMap) holder.querySelectorAll("[data-vmap]").forEach(window.YanVoteMap);
         })
         .catch(function () {}); // keep showing what's there; try again next time
     }
@@ -96,7 +122,7 @@
     }
 
     board.classList.add("is-cycling");
-    var pin = pinned && screens().some(function (s) { return s.dataset.screen === pinned; });
+    pin = !!pinned && screens().some(function (s) { return s.dataset.screen === pinned; });
     show(pin ? pinned : null);
     if (!pin && screens().length > 1) setInterval(next, CYCLE_MS);
     setInterval(refresh, REFRESH_MS);

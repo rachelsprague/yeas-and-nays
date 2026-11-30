@@ -221,6 +221,10 @@ class EscapingTest < Minitest::Test
     assert_includes pages["/index.html"], 'id="close-h"'
     assert_includes pages["/index.html"], 'id="against-h"'
     assert_includes pages["/votes/119/house/1/1/index.html"], '<g class="dot nay" fill="url(#hatch-R)">'
+    # The vote page's map keeps the default pattern ids, its zoom and its scripts.
+    assert_includes pages["/votes/119/house/1/1/index.html"], '<pattern id="vmap-nay"'
+    assert_includes pages["/votes/119/house/1/1/index.html"], 'data-zoom="in"'
+    assert_includes pages["/votes/119/house/1/1/index.html"], '<script src="/assets/js/vote-map.js" defer></script>'
 
     # The district map's card data is JSON in a script tag, where quotes are
     # JSON-escaped rather than HTML-escaped (and "</" can't appear).
@@ -233,6 +237,10 @@ class EscapingTest < Minitest::Test
     vote = pages.fetch("/votes/119/house/1/1/index.html")
     assert_includes JSON.parse(vote[seats, 1])["AL-4"]["title"], %q(Jane "JJ" <jj> O'Jay & Doe (R))
     pages["/votes/119/house/1/1/index.html"] = vote.sub(seats, "")
+    # And the status board's breakdown screen, which draws the same map.
+    board = pages.fetch("/board/index.html")
+    assert_includes JSON.parse(board[seats, 1])["AL-4"]["title"], %q(Jane "JJ" <jj> O'Jay & Doe (R))
+    pages["/board/index.html"] = board.sub(seats, "")
 
     pages.each do |path, html|
       # Escaped, "JJ" and <jj> both read ;jj& (from &quot;JJ&quot; and &lt;jj&gt;).
@@ -847,7 +855,11 @@ class LayoutTest < Minitest::Test
   def test_keep_up_shows_a_picture_of_each_board_screen
     html = build.fetch("/keep-up/index.html")
     screens = html.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten
-    assert_equal %w[votes floor week recent], screens
+    assert_equal %w[votes floor week recent house], screens
+    # A gallery: one card per screen, holding its name, description and picture.
+    cards = html.scan(%r{<div class="shot-card">(.*?)</dd></div>}m).flatten
+    assert_equal screens, cards.map { |c| c[%r{\A<dt><a href="/board/\?screen=(\w+)">}, 1] }
+    cards.each { |c| assert_equal 1, c.scan('<img class="board-shot"').size, c }
     imgs = html.scan(/<img class="board-shot"[^>]*>/)
     assert_equal screens.map { |s| "/assets/img/board/#{s}.webp" }, imgs.map { |i| i[/src="([^"]+)"/, 1] }
     imgs.each do |img|
@@ -1096,16 +1108,20 @@ class LayoutTest < Minitest::Test
     refute_includes html, "data-totop"
     assert_includes html, '<link rel="stylesheet" href="/assets/css/board.css">'
     pages.except("/board/index.html").each { |path, page| refute_includes page, "board.css", path }
-    assert_equal %w[votes floor week recent], html.scan(/data-screen="([^"]+)"/).flatten
-    assert_includes html, '<script src="/assets/js/board.js" defer></script>'
-    assert_includes html, '<script src="/assets/js/live-floor.js" defer></script>'
+    assert_equal %w[votes floor week recent house], html.scan(/data-screen="([^"]+)"/).flatten
+    # board.js reads the screens before vote-map.js draws into them; no map's own scripts or zoom.
+    assert_equal %w[live-floor.js board.js vote-map.js], html.scan(%r{<script src="/assets/js/([^"]+)" defer></script>}).flatten.last(3)
+    refute_includes html, "map-zoom.js"
+    assert_includes html, '<span class="board-dots" data-board-dots aria-hidden="true"></span>'
+    assert_match %r{<span class="kicker muted nums board-updated" data-board-updated>Updated [^<]+ ET, [^<]+</span>}, html
     # The fixture's one vote is a House vote: it leads the votes screen and the
     # recent list; with no floor schedule, each chamber says so.
     title = "A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office"
-    assert_equal 1, html.scan(%r{<h3 class="board-title"><a class="headline-link" href="/votes/119/house/1/1/">#{Regexp.escape(title)}</a></h3>}).size
+    # It's also a vote the bot posts, so it has the House breakdown screen.
+    assert_equal 2, html.scan(%r{<h3 class="board-title"><a class="headline-link" href="/votes/119/house/1/1/">#{Regexp.escape(title)}</a></h3>}).size
     # One h1 for the page; each screen's heading is an h2.
     assert_equal ['<h1 class="visually-hidden">Status board</h1>'], html.scan(%r{<h1[^>]*>.*?</h1>})
-    assert_equal 4, html.scan('<h2 id="b-').size
+    assert_equal 5, html.scan('<h2 id="b-').size
     assert_equal 1, html.scan('class="vote-item"').size
     assert_includes html, "No cloture motions on file."
     assert_includes html, "No items listed on the House floor schedule."
@@ -1168,6 +1184,49 @@ class LayoutTest < Minitest::Test
     assert_equal ['<span class="fig">1</span> <span class="soft">House roll call, week of Nov. 9, 2026</span>',
                   '<span class="fig">2</span> <span class="soft">Senate roll calls, week of Nov. 9, 2026</span>'], figures
     assert_equal 3, screen.("recent").scan('class="vote-item"').size
+
+    # Breakdown screens, House then Senate, each with its chamber's newest
+    # posted vote, and its own pattern ids for the grid and the static map.
+    assert_equal %w[votes floor week recent house senate], html.scan(/data-screen="([^"]+)"/).flatten
+    { "house" => ["/votes/119/house/1/1/", "District"], "senate" => ["/votes/119/senate/2/8/", "state"] }.each do |chamber, (url, where)|
+      s = screen.(chamber)
+      name = chamber.capitalize
+      assert_includes s, %(<h2 id="b-#{chamber}-h" class="board-h">How the #{name} voted</h2>)
+      assert_equal [url], s.scan(%r{<h3 class="board-title"><a class="headline-link" href="([^"]+)">}).flatten
+      assert_includes s, %(<g class="dot nay" fill="url(#hatch-#{chamber}-R)">)
+      assert_includes s, %(<pattern id="hatch-#{chamber}-R")
+      assert_includes s, %(data-chamber="#{chamber}" data-static>)
+      assert_includes s, %(<pattern id="vmap-#{chamber}-nay")
+      assert_includes s, %(<pattern id="vmap-#{chamber}-present")
+      refute_includes s, "data-zoom"
+      refute_includes s, "data-caption"
+      refute_includes s, "<script src="
+      assert_includes s, "The #{name}'s latest vote that decides a measure, the kind posted on Bluesky."
+      assert_includes s, where == "state" ? "Each state is split in two" : "Each district shows its representative's vote."
+    end
+    assert_includes html, '<span class="kicker muted nums board-updated" data-board-updated>Updated noon ET, Nov. 13, 2026</span>'
+  end
+
+  # Breakdown screens show each chamber's newest vote the bot posts, skipping
+  # newer ones it doesn't and votes with no party grid (a Speaker election);
+  # none before the export carries bot_posts.
+  def test_board_breakdowns
+    view = ->(grid) { { "party_grid" => grid ? [{}] : [] } }
+    votes = [
+      { "vote_id" => "h3", "chamber" => "house", "bot_posts" => false },
+      { "vote_id" => "s2", "chamber" => "senate", "bot_posts" => true },
+      { "vote_id" => "h2", "chamber" => "house", "bot_posts" => true },
+      { "vote_id" => "h1", "chamber" => "house", "bot_posts" => true }
+    ]
+    views = { "h3" => view.(true), "s2" => view.(true), "h2" => view.(true), "h1" => view.(true) }
+    assert_equal [views["h2"], views["s2"]], Yan.board_breakdowns(votes, views)
+    assert_equal [views["s2"]], Yan.board_breakdowns(votes, views.merge("h2" => view.(false)))
+    assert_equal [], Yan.board_breakdowns(votes.map { |v| v.except("bot_posts") }, views)
+  end
+
+  def test_updated_label
+    assert_equal "Updated 3:05 p.m. ET, Nov. 30, 2026", Yan.updated_label(Time.new(2026, 11, 30, 15, 5, 0, "-05:00"))
+    assert_equal "Updated 9 a.m. ET, Jan. 3, 2027", Yan.updated_label(Time.new(2027, 1, 3, 9, 0, 0, "-05:00"))
   end
 
   # With no week to chart (Yan.home_week returns nil when there are no roll
@@ -1176,7 +1235,7 @@ class LayoutTest < Minitest::Test
     home_week = Yan.method(:home_week)
     Yan.define_singleton_method(:home_week) { |*| nil }
     html = build.fetch("/board/index.html")
-    assert_equal %w[votes floor recent], html.scan(/data-screen="([^"]+)"/).flatten
+    assert_equal %w[votes floor recent house], html.scan(/data-screen="([^"]+)"/).flatten
     refute_includes html, "board-fig"
   ensure
     Yan.define_singleton_method(:home_week, home_week)
@@ -1190,8 +1249,10 @@ class LayoutTest < Minitest::Test
     assert_includes html, "<title>Keep up with votes · Yeas & Nays</title>"
     assert_includes html, '<h1 class="vote-h">Keep up with votes</h1>'
     assert_includes html, '<a href="/board/">status board</a>'
+    # Every screen the board has, in its order: the fixture has no Senate vote,
+    # so no Senate breakdown screen and no link to one.
     screens = pages.fetch("/board/index.html").scan(/data-screen="([^"]+)"/).flatten
-    assert_equal %w[votes floor week recent], screens
+    assert_equal %w[votes floor week recent house], screens
     assert_equal screens, html.scan(%r{<a href="/board/\?screen=([^"]+)">}).flatten
     assert_includes html, '<a href="https://bsky.app/profile/yeasandnaysdata.com">@yeasandnaysdata.com</a>'
     assert_includes html, '<a href="/about/#bluesky">'

@@ -367,8 +367,7 @@ main.home { gap: 20px; padding-top: 20px; }
 .vmap { flex-direction: column; align-items: center; gap: 8px; margin-bottom: 12px; text-align: center; }
 .vmap svg { display: block; width: 100%; max-width: 720px; height: auto; aspect-ratio: 975 / 610; }
 .vmap .shapes path { fill: var(--ink); stroke: var(--surface); stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
-.vmap .shapes path.nay { fill: url(#vmap-nay); }
-.vmap .shapes path.present { fill: url(#vmap-present); }
+/* Nay and Present shapes are filled with their own map's pattern by vote-map.js. */
 .vmap .shapes path.nv { fill: var(--surface); stroke: var(--ink); }
 .vmap .shapes path.none { fill: var(--surface-alt); stroke: var(--line); }
 .vmap .seat.on path { stroke: var(--accent); stroke-width: 2px; }
@@ -681,10 +680,29 @@ table.roll { border-collapse: collapse; width: 100%; }
 .prose dl { margin: 0; border-top: 1px solid var(--line); }
 .prose dt { font-weight: 600; padding-top: 12px; }
 .prose dd { margin: 4px 0 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
-/* Pictures of the status board's screens on /keep-up/, under each one's
-   description. `.prose.wide` lets them use the main column's full width,
-   while its text keeps the 720px measure. */
-.prose .board-shot { display: block; width: 100%; height: auto; margin-top: 10px; border: 1px solid var(--line); }
+/* /keep-up/: the status board's screens as a gallery of cards, one per
+   screen: its picture on top, then its name and description. The picture
+   is framed like a small display (a dark bezel, rounded corners, a soft
+   shadow) so it reads as a picture of a screen, not part of the page.
+   One card across on phones, two from 600px, three from 960px. The dd
+   gives way (display: contents) so its picture and text sit in the card's
+   own rows. */
+.prose .board-shots { display: grid; gap: var(--space-9) var(--space-6); padding-top: var(--space-6); border-top: 0; }
+@media (min-width: 600px) { .prose .board-shots { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 960px) { .prose .board-shots { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.shot-card { display: grid; align-content: start; gap: var(--space-2); }
+/* With a picture, it goes on top; without one, the name and description stack as written. */
+.shot-card:has(.board-shot) { grid-template-areas: "shot" "title" "text"; }
+.prose .shot-card:has(.board-shot) dt { grid-area: title; }
+.prose .shot-card:has(.board-shot) dd > p { grid-area: text; }
+.prose .shot-card dt { padding: var(--space-2) 0 0; }
+.prose .shot-card dd { display: contents; }
+.prose .shot-card dd > p { margin: 0; font-size: 0.95em; color: var(--ink-soft); }
+.prose .board-shot {
+  grid-area: shot; display: block; width: 100%; height: auto; box-sizing: border-box;
+  border: 6px solid var(--bezel); border-radius: var(--radius-md); outline: 1px solid var(--line);
+  box-shadow: 0 10px 24px -8px color-mix(in srgb, var(--bezel) 35%, transparent), 0 2px 6px color-mix(in srgb, var(--bezel) 12%, transparent);
+}
 .prose.wide { max-width: none; }
 .prose.wide section > p, .prose.wide dt, .prose.wide dd > p { max-width: 720px; }
 
