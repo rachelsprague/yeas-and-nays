@@ -1,0 +1,27 @@
+{%- comment -%}
+  "On this page": a link to each <section id="..."> on the page whose first
+  child is an <h2>, in page order, read from the page's source. Place it
+  just before the page's <div class="prose">. Wide screens show it as a
+  sticky column beside the text; narrower ones show it above the text
+  (site.css, "Contents"). Pages with fewer than two such sections get none.
+{%- endcomment -%}
+{%- assign toc_parts = page.content | split: '<section id="' -%}
+{%- capture toc_links -%}
+{%- for part in toc_parts offset: 1 -%}
+  {%- unless part contains '<h2' %}{% continue %}{% endunless -%}
+  {%- assign toc_lead = part | split: '<h2' | first | strip | split: '>' -%}
+  {%- if toc_lead.size > 1 %}{% continue %}{% endif -%}
+  {%- assign toc_id = part | split: '"' | first -%}
+  {%- assign toc_h2 = part | split: '<h2' -%}
+  {%- assign toc_title = toc_h2[1] | split: '</h2>' | first | split: '>' | shift | join: '>' | strip_html | strip -%}
+    <li><a href="#{{ toc_id }}">{{ toc_title }}</a></li>
+{% endfor -%}
+{%- endcapture -%}
+{%- assign toc_count = toc_links | split: '</li>' | size | minus: 1 -%}
+{%- if toc_count >= 2 %}
+  <nav class="toc small" aria-label="On this page" data-pagefind-ignore>
+    <span class="kicker soft">On this page</span>
+    <ul>
+{{ toc_links }}    </ul>
+  </nav>
+{%- endif %}
