@@ -50,8 +50,18 @@ nav: keep-up
           {%- if shots.taken %}
           <img class="board-shot" src="/assets/img/board/recent.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Recent roll calls screen: six recent roll calls in two columns, each with its chamber, roll number, date, question, title, result and tally.">
           {%- endif %}</dd>
+        <dt><a href="/board/?screen=house">How the House voted</a></dt>
+        <dd><p>The House's latest vote that decides a measure, the kind posted on Bluesky: its tally, a square for each member by party, and a map of how each district's representative voted.</p>
+          {%- if shots.taken %}
+          <img class="board-shot" src="/assets/img/board/house.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The How the House voted screen: a House vote's title, result and tally, with a grid of squares for each party's members on one side and a map of House districts filled by each representative's vote on the other.">
+          {%- endif %}</dd>
+        <dt><a href="/board/?screen=senate">How the Senate voted</a></dt>
+        <dd><p>The same for the Senate's latest vote that decides a measure, with each state split in two, one side per senator.</p>
+          {%- if shots.taken %}
+          <img class="board-shot" src="/assets/img/board/senate.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The How the Senate voted screen: a Senate vote's title, result and tally, with a grid of squares for each party's senators on one side and a map of the states, each split in two and filled by its senators' votes, on the other.">
+          {%- endif %}</dd>
       </dl>
-      <p>Each link above opens the board on that screen only. To show one screen, add <code>?screen=votes</code> (or <code>floor</code>, <code>week</code> or <code>recent</code>) to the board's address.</p>
+      <p>Each link above opens the board on that screen only. To show one screen, add <code>?screen=votes</code> (or <code>floor</code>, <code>week</code>, <code>recent</code>, <code>house</code> or <code>senate</code>) to the board's address.</p>
     </section>
 
     <section id="bluesky">

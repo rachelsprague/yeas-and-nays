@@ -3,6 +3,11 @@
 // member's mark. The seats come from the page (Yan.state_map). Hovering or
 // tapping a shape names its members in the caption under the map. Zoom and
 // pan come from map-zoom.js (loaded first), set up once the shapes are drawn.
+// A map marked data-static (the status board) is drawn only: no zoom or names.
+// Each map's Nay and Present patterns ("<id>-nay", "<id>-present", from
+// vote_map.html) fill its own shapes, so two maps on a page don't share them.
+// window.YanVoteMap(root) draws a map added later (board.js, after a refresh);
+// a map already set up is left alone.
 (function () {
   "use strict";
 
@@ -17,12 +22,20 @@
 
   // One shape per member: the whole seat in the House; side-by-side vertical
   // slices of the state in the Senate, two per state even if only one voted.
-  function drawSeat(svg, layer, key, d, seat, slices) {
+  // A shape with a patterned mark is filled with this map's own pattern.
+  function shape(g, d, mark, fills, clip) {
+    var attrs = { d: d, "class": mark };
+    if (fills[mark]) attrs.style = "fill: url(#" + fills[mark] + ")";
+    if (clip) attrs["clip-path"] = "url(#" + clip + ")";
+    el("path", attrs, g);
+  }
+
+  function drawSeat(svg, layer, key, d, seat, slices, ids) {
     var marks = seat ? seat.marks.slice() : [];
     while (marks.length < slices) marks.push("none");
     var g = el("g", { "class": "seat", "data-title": seat ? seat.title : "" }, layer);
     if (marks.length === 1) {
-      el("path", { d: d, "class": marks[0] }, g);
+      shape(g, d, marks[0], ids.fills);
       return;
     }
     // Measure the shape, then clip a copy of it to each slice of its width.
@@ -31,19 +44,24 @@
     g.removeChild(probe);
     var defs = svg.querySelector("defs");
     marks.forEach(function (mark, i) {
-      var id = "vmap-" + key + "-" + i;
+      var id = ids.prefix + "-" + key + "-" + i;
       var clip = el("clipPath", { id: id }, defs);
       var w = box.width / marks.length;
       el("rect", { x: box.x + i * w, y: box.y - 1, width: w, height: box.height + 2 }, clip);
-      el("path", { d: d, "class": mark, "clip-path": "url(#" + id + ")" }, g);
+      shape(g, d, mark, ids.fills, id);
     });
   }
 
   function setUp(root) {
+    if (root.hasAttribute("data-vmap-on")) return;
+    root.setAttribute("data-vmap-on", "");
     var svg = root.querySelector("svg");
     var caption = root.querySelector("[data-caption]");
     var seats = JSON.parse(root.querySelector("[data-seats]").textContent);
     var house = root.getAttribute("data-chamber") === "house";
+    var still = root.hasAttribute("data-static");
+    var nay = svg.querySelector("pattern[id$='-nay']"), present = svg.querySelector("pattern[id$='-present']");
+    var ids = { prefix: nay.id.replace(/-nay$/, ""), fills: { nay: nay.id, present: present.id } };
     var zoom = null;
 
     fetch(root.getAttribute("data-src"))
@@ -53,14 +71,17 @@
         var shapes = el("g", { "class": "shapes" }, svg);
         var source = house ? map.districts : map.states;
         Object.keys(source).forEach(function (key) {
-          drawSeat(svg, shapes, key, source[key], seats[key], house ? 1 : 2);
+          drawSeat(svg, shapes, key, source[key], seats[key], house ? 1 : 2, ids);
         });
         // State lines on top, so each state reads as one even when split.
         var lines = el("g", { "class": "states" }, svg);
         Object.keys(map.states).forEach(function (s) { el("path", { d: map.states[s] }, lines); });
+        if (still) {
+          root.classList.add("ready");
+          return;
+        }
         // The Nay stripes and Present dots shrink with the view, so they keep
         // one size on screen instead of growing into bars when zoomed in.
-        var nay = svg.querySelector("#vmap-nay"), present = svg.querySelector("#vmap-present");
         zoom = window.YanMapZoom(root, svg, {
           // The shapes are simplified for the whole map; past 8x there's no more detail to see.
           maxZoom: 8,
@@ -75,6 +96,7 @@
       // The by-state table stays either way; the console says why the map didn't.
       .catch(function (err) { console.error("vote map:", err); root.hidden = true; });
 
+    if (still) return;
     var current = null;
     function show(seat) {
       if (current) current.classList.remove("on");
@@ -89,5 +111,6 @@
     svg.addEventListener("click", function (e) { if (!(zoom && zoom.dragged())) show(seatAt(e.target)); });
   }
 
+  window.YanVoteMap = setUp;
   document.querySelectorAll("[data-vmap]").forEach(setUp);
 })();

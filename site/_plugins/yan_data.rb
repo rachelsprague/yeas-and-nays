@@ -765,6 +765,20 @@ module Yan
     per_chamber(rows, n)
   end
 
+  # The status board's breakdown screens: in each chamber (House, then Senate),
+  # the view of the newest vote the bot posts (votes that decide a measure),
+  # if it has a party grid. Empty until the export carries bot_posts.
+  def self.board_breakdowns(votes, views)
+    %w[house senate].filter_map do |chamber|
+      v = votes.find { |x| x["chamber"] == chamber && x["bot_posts"] }
+      view = v && views[v["vote_id"]]
+      view if view && !view["party_grid"].empty?
+    end
+  end
+
+  # "Updated 3:05 p.m. ET, Nov. 30, 2026": when the site was built (site.time, Eastern).
+  def self.updated_label(t) = "Updated #{clock_label(t.to_datetime)} ET, #{Filters.ap_date(t)}"
+
   # The newest week's roll calls by chamber, with bars for the HOME_WEEKS
   # weeks ending with it (heights in percent of the tallest), from vote_volume.
   def self.home_week(vol, weeks = HOME_WEEKS)
@@ -1278,6 +1292,7 @@ module Yan
         "against" => Yan.against_votes(votes, views),
         "areas" => Yan.home_areas(site.data["policy_volume"])
       }
+      site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views), "updated" => Yan.updated_label(site.time) }
     end
   end
 

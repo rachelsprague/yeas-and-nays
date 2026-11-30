@@ -55,6 +55,21 @@ html { background: var(--surface); }
 .board-fig { margin: 0; display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap; }
 .board .spark-bars { height: clamp(80px, 18vh, 320px); gap: 3px; }
 
+/* Breakdown screens: the vote and its party grid beside the map. The grid's
+   squares grow with the type (party_grid.html's scale); the map fills its column. */
+.board-breakdown .board-title { -webkit-line-clamp: 3; }
+.board-breakdown .grid-chart { flex-direction: row; flex-wrap: wrap; gap: 0.6em 1.5em; }
+.board-breakdown .grid-label { font-size: 0.7em; }
+.board-map { min-width: 0; }
+.board-map .vmap { margin: 0; }
+.board-map .vmap svg { max-width: none; max-height: 52vh; }
+.board-map .vmap-key { font-size: 0.7em; }
+
+/* Header: when the page was built, and one dot per screen (board.js), the current one filled. */
+.board-dots { display: inline-flex; gap: 8px; align-self: center; }
+.board-dots span { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink-muted); box-sizing: border-box; }
+.board-dots span.on { background: var(--ink-muted); }
+
 .board-list { columns: 1; }
 @media (min-width: 900px) { .board-list { columns: 2; column-gap: clamp(24px, 4vw, 96px); } .board-list > li { break-inside: avoid; } }
 
