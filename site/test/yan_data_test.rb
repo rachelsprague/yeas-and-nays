@@ -417,6 +417,8 @@ class EscapingTest < Minitest::Test
     pages = build
     html = pages.fetch("/find/index.html")
     assert_equal 435, html.scan(" data-seat=").size
+    # district-map.js calls the zoom map-zoom.js defines, so it has to load second.
+    assert_operator html.index("/assets/js/map-zoom.js"), :<, html.index("/assets/js/district-map.js")
     assert_match(%r{<a href="/members/Z000001/" tabindex="-1" data-seat="AL-4"><path d="M[^"]+"/><title>Alabama, 4th District: Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe \(R\)</title></a>}, html)
     assert_includes html, '<a href="/members/?state=AL" tabindex="-1" data-seat="AL-1">'
     assert_includes html, "<title>Alabama, 1st District: vacant</title>"
@@ -1496,6 +1498,8 @@ class VotePageTest < Minitest::Test
     %w[yea present nv].each { |mark| assert_equal 1, html.scan(%(<g class="dot #{mark}")).size, mark }
     assert_includes html, '<g class="dot nay" fill="url(#hatch-R)">'
     assert_includes html, 'data-vmap data-src="/assets/maps/119.json" data-chamber="house"'
+    # vote-map.js calls the zoom map-zoom.js defines, so it has to load second.
+    assert_operator html.index("/assets/js/map-zoom.js"), :<, html.index("/assets/js/vote-map.js")
     assert_includes html, '<h2 id="state-h" class="section-h sm">By district</h2>'
     seats = JSON.parse(html[%r{<script type="application/json" data-seats>(.*?)</script>}m, 1])
     assert_equal({ "AL-1" => ["yea"], "AL-2" => ["present"], "AL-3" => ["nv"], "AL-4" => ["nay"] },

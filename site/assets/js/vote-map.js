@@ -72,7 +72,8 @@
         });
         root.classList.add("ready");
       })
-      .catch(function () { root.hidden = true; });
+      // The by-state table stays either way; the console says why the map didn't.
+      .catch(function (err) { console.error("vote map:", err); root.hidden = true; });
 
     var current = null;
     function show(seat) {
