@@ -37,8 +37,14 @@ jobs:
     outputs:
       artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
+      # main's tip, not the commit the run was dispatched at: a run queued
+      # behind another starts from the data and bot state that run committed,
+      # so it doesn't redo that run's work from older data (and log again a
+      # correction it already committed). Code comes from main's tip too; the
+      # `if` above keeps this to runs on main.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: main
           persist-credentials: false
 
       - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3

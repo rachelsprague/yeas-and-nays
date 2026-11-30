@@ -225,10 +225,10 @@ def check_corrections(new_path: Path, committed_path: Path, vote_ids: set[str]) 
     and each new one is on an exported vote (`vote_ids`), as export only finds
     corrections on the votes it writes.
 
-    A run queued behind another starts from data one run old, so it can log
-    again a correction the run before it committed. On a different Eastern date
-    (runs either side of midnight), its entry differs and this fails its commit,
-    as the state check would for its bot state; the next run starts from the
+    Both pipeline jobs check out main's tip, so a run starts from the
+    corrections the run before it committed. This still guards the artifact,
+    which comes from the job that runs third-party code, and any run whose data
+    is older than main's tip when it commits; the next run starts from the
     committed data and passes."""
     new, problems = read_corrections(new_path)
     if new is None:
