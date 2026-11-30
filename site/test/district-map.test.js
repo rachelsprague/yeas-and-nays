@@ -9,7 +9,9 @@ const fs = require("node:fs");
 const path = require("node:path");
 const { JSDOM } = require("jsdom");
 
-const SCRIPT = fs.readFileSync(path.join(__dirname, "..", "assets", "js", "district-map.js"), "utf8");
+const JS = path.join(__dirname, "..", "assets", "js");
+// map-zoom.js first, as on the page.
+const SCRIPT = ["map-zoom.js", "district-map.js"].map((f) => fs.readFileSync(path.join(JS, f), "utf8")).join("\n");
 
 const PEOPLE = {
   "KY-1": { where: "Kentucky, 1st District", places: [], more_places: 0, rep: { name: "Rep One", id: "A000001", party: "R" }, senators: [] },

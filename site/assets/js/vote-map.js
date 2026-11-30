@@ -1,7 +1,8 @@
 // Vote page map: fetches the US shapes (scripts/build_vote_map.py)
 // and fills each House district, or each senator's side of a state, with the
 // member's mark. The seats come from the page (Yan.state_map). Hovering or
-// tapping a shape names its members in the caption under the map.
+// tapping a shape names its members in the caption under the map. Zoom and
+// pan come from map-zoom.js (loaded first), set up once the shapes are drawn.
 (function () {
   "use strict";
 
@@ -43,6 +44,7 @@
     var caption = root.querySelector("[data-caption]");
     var seats = JSON.parse(root.querySelector("[data-seats]").textContent);
     var house = root.getAttribute("data-chamber") === "house";
+    var zoom = null;
 
     fetch(root.getAttribute("data-src"))
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
@@ -56,6 +58,18 @@
         // State lines on top, so each state reads as one even when split.
         var lines = el("g", { "class": "states" }, svg);
         Object.keys(map.states).forEach(function (s) { el("path", { d: map.states[s] }, lines); });
+        // The Nay stripes and Present dots shrink with the view, so they keep
+        // one size on screen instead of growing into bars when zoomed in.
+        var nay = svg.querySelector("#vmap-nay"), present = svg.querySelector("#vmap-present");
+        zoom = window.YanMapZoom(root, svg, {
+          // The shapes are simplified for the whole map; past 8x there's no more detail to see.
+          maxZoom: 8,
+          onApply: function (view, W) {
+            var k = view.w / W;
+            nay.setAttribute("patternTransform", "rotate(45) scale(" + k + ")");
+            present.setAttribute("patternTransform", "scale(" + k + ")");
+          },
+        });
         root.classList.add("ready");
       })
       .catch(function () { root.hidden = true; });
@@ -70,7 +84,8 @@
     function seatAt(target) { return target.closest ? target.closest(".seat") : null; }
     svg.addEventListener("mouseover", function (e) { show(seatAt(e.target)); });
     svg.addEventListener("mouseleave", function () { show(null); });
-    svg.addEventListener("click", function (e) { show(seatAt(e.target)); });
+    // The end of a drag or pinch isn't a tap on the shape under it.
+    svg.addEventListener("click", function (e) { if (!(zoom && zoom.dragged())) show(seatAt(e.target)); });
   }
 
   document.querySelectorAll("[data-vmap]").forEach(setUp);

@@ -1,16 +1,23 @@
 {%- comment -%} US map of one vote (Yan.state_map), drawn by vote-map.js from the shapes at include.map.src:
 each House district or each senator's half of a state filled with a mark. Yea solid, Nay striped,
-Present dotted, Not Voting open. Without JS it stays hidden; the by-state table is its text version. {%- endcomment -%}
+Present dotted, Not Voting open. Without JS it stays hidden; the by-state table is its text version,
+so the map is hidden from screen readers. The zoom buttons aren't: hiding a focusable control would
+leave keyboard users on a button with no name. map-zoom.js loads first. {%- endcomment -%}
 {%- assign map = include.map -%}
-<div class="vmap js-only" data-vmap data-src="{{ map.src | escape }}" data-chamber="{{ map.chamber | escape }}" aria-hidden="true">
-  <svg focusable="false">
+<div class="vmap js-only" data-vmap data-src="{{ map.src | escape }}" data-chamber="{{ map.chamber | escape }}">
+  <svg focusable="false" aria-hidden="true">
     <defs>
       <pattern id="vmap-nay" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="bg" width="6" height="6"/><rect width="2.5" height="6"/></pattern>
       <pattern id="vmap-present" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="bg" width="6" height="6"/><circle cx="3" cy="3" r="1.3"/></pattern>
     </defs>
   </svg>
-  <p class="small vmap-caption" data-caption>&nbsp;</p>
-  <ul class="vmap-key small">
+  <div class="vmap-zoom" role="group" aria-label="Zoom the map">
+    <button type="button" class="button" data-zoom="in" aria-label="Zoom in">+</button>
+    <button type="button" class="button" data-zoom="out" aria-label="Zoom out">−</button>
+    <button type="button" class="button" data-zoom="reset">Whole map</button>
+  </div>
+  <p class="small vmap-caption" data-caption aria-hidden="true">&nbsp;</p>
+  <ul class="vmap-key small" aria-hidden="true">
     <li><span class="mark yea"></span>{{ page.words.yes }}</li>
     <li><span class="mark nay"></span>{{ page.words.no }}</li>
     <li><span class="mark dots"></span>Present</li>
@@ -19,4 +26,5 @@ Present dotted, Not Voting open. Without JS it stays hidden; the by-state table 
   </ul>
   <script type="application/json" data-seats>{{ map.seats_json }}</script>
 </div>
+<script src="/assets/js/map-zoom.js" defer></script>
 <script src="/assets/js/vote-map.js" defer></script>

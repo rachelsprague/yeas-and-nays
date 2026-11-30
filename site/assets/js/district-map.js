@@ -1,20 +1,14 @@
-// District map on /find/: zoom (buttons, wheel, pinch), pan (drag), a card
+// District map on /find/: zoom and pan (map-zoom.js, loaded first), a card
 // naming the chosen district's representative and senators, and ZIP code
 // search. Without JS the map still shows, and each district links to its
 // representative.
 (function () {
   "use strict";
 
-  var MAX_ZOOM = 40;
-  var DRAG_PX = 5; // movement below this is a click, not a pan
-
   function setUp(root) {
     var svg = root.querySelector("svg");
     var card = root.querySelector("[data-card]");
     var people = JSON.parse(root.querySelector("[data-people]").textContent);
-    var full = svg.viewBox.baseVal;
-    var W = full.width, H = full.height;
-    var view = { x: 0, y: 0, w: W, h: H };
     var selected = null;
     // Each city label with its dot's map point, to find the ones in a chosen district.
     var cities = Array.prototype.map.call(svg.querySelectorAll(".city"), function (c) {
@@ -25,116 +19,18 @@
     // Map units per screen pixel, so labels and dots keep one size at any zoom
     // (--u in site.css), and the zoom level, which decides which cities show.
     var ZOOM_LEVELS = [["z2", 2.5], ["z3", 6]];
-    function apply() {
-      svg.setAttribute("viewBox", [view.x, view.y, view.w, view.h].join(" "));
-      var px = svg.getBoundingClientRect().width;
-      if (px) svg.style.setProperty("--u", view.w / px);
-      ZOOM_LEVELS.forEach(function (z) { svg.classList.toggle(z[0], W / view.w >= z[1]); });
-    }
-    apply();
-    window.addEventListener("resize", apply);
-
-    // Keep the view inside the map and between whole-map and MAX_ZOOM.
-    function clamp() {
-      view.w = Math.min(W, Math.max(W / MAX_ZOOM, view.w));
-      view.h = view.w * H / W;
-      view.x = Math.min(W - view.w, Math.max(0, view.x));
-      view.y = Math.min(H - view.h, Math.max(0, view.y));
-    }
-
-    // Map coordinates under a point on screen.
-    function toMap(clientX, clientY) {
-      var r = svg.getBoundingClientRect();
-      return { x: view.x + (clientX - r.left) / r.width * view.w,
-               y: view.y + (clientY - r.top) / r.height * view.h };
-    }
-
-    // Zoom by factor (>1 zooms in), keeping the map point at (clientX, clientY) still.
-    function zoomAt(factor, clientX, clientY) {
-      var p = toMap(clientX, clientY);
-      var w = view.w / factor;
-      w = Math.min(W, Math.max(W / MAX_ZOOM, w));
-      var k = w / view.w;
-      view.x = p.x - (p.x - view.x) * k;
-      view.y = p.y - (p.y - view.y) * k;
-      view.w = w;
-      clamp();
-      apply();
-    }
-
-    function zoomCenter(factor) {
-      var r = svg.getBoundingClientRect();
-      zoomAt(factor, r.left + r.width / 2, r.top + r.height / 2);
-    }
-
-    root.querySelectorAll("[data-zoom]").forEach(function (b) {
-      b.addEventListener("click", function () {
-        if (b.dataset.zoom === "in") zoomCenter(2);
-        else if (b.dataset.zoom === "out") zoomCenter(0.5);
-        else { view = { x: 0, y: 0, w: W, h: H }; apply(); }
-      });
+    var zoom = window.YanMapZoom(root, svg, {
+      onApply: function (view, W) {
+        var px = svg.getBoundingClientRect().width;
+        if (px) svg.style.setProperty("--u", view.w / px);
+        ZOOM_LEVELS.forEach(function (z) { svg.classList.toggle(z[0], W / view.w >= z[1]); });
+      },
     });
-
-    // A plain scroll scrolls the page. Trackpad pinches arrive as wheel events
-    // with ctrlKey set, so Ctrl/⌘ + scroll and pinching zoom the map.
-    svg.addEventListener("wheel", function (e) {
-      if (!e.ctrlKey && !e.metaKey) return;
-      e.preventDefault();
-      zoomAt(Math.pow(2, -e.deltaY / (e.ctrlKey ? 100 : 300)), e.clientX, e.clientY);
-    }, { passive: false });
-
-    // Drag to pan with one pointer, pinch to zoom with two.
-    var pointers = new Map();
-    var dragged = false;
-    var start = null;
-
-    svg.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse" && e.button !== 0) return; // right-click, middle button
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-      if (pointers.size === 1) {
-        dragged = false;
-        start = { x: e.clientX, y: e.clientY };
-      }
-    });
-
-    svg.addEventListener("pointermove", function (e) {
-      var prev = pointers.get(e.pointerId);
-      if (!prev) return;
-      var r = svg.getBoundingClientRect();
-      if (pointers.size === 1) {
-        if (!dragged && Math.hypot(e.clientX - start.x, e.clientY - start.y) < DRAG_PX) return;
-        if (!dragged) svg.setPointerCapture(e.pointerId);
-        dragged = true;
-        view.x -= (e.clientX - prev.x) / r.width * view.w;
-        view.y -= (e.clientY - prev.y) / r.height * view.h;
-        clamp();
-        apply();
-      } else if (pointers.size === 2) {
-        dragged = true;
-        var other = Array.from(pointers.entries()).find(function (kv) { return kv[0] !== e.pointerId; })[1];
-        var before = Math.hypot(prev.x - other.x, prev.y - other.y);
-        var after = Math.hypot(e.clientX - other.x, e.clientY - other.y);
-        if (before > 0) zoomAt(after / before, (e.clientX + other.x) / 2, (e.clientY + other.y) / 2);
-      }
-      pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-    });
-
-    // A press can end where the svg never hears it (released outside the map,
-    // or a context menu opened by Ctrl-click); drop it so it can't act as a
-    // second finger on the next drag.
-    function release(e) { pointers.delete(e.pointerId); }
-    svg.addEventListener("pointerup", release);
-    svg.addEventListener("pointercancel", release);
-    // Only the svg's own capture: on touch the district under the finger holds
-    // the pointer first, and its loss (when the svg takes over) bubbles up here.
-    svg.addEventListener("lostpointercapture", function (e) { if (e.target === svg) release(e); });
-    svg.addEventListener("pointerleave", function (e) { if (!svg.hasPointerCapture(e.pointerId)) release(e); });
-    svg.addEventListener("contextmenu", function () { pointers.clear(); });
 
     // A click (not the end of a drag) chooses a district instead of following its link.
     svg.addEventListener("click", function (e) {
       e.preventDefault();
-      if (dragged) return;
+      if (zoom.dragged()) return;
       var link = e.target.closest("a[data-seat]");
       if (link) choose(link);
     });
@@ -282,16 +178,12 @@
         .filter(function (p) { return p.getBBox; })
         .map(function (p) { return p.getBBox(); });
       if (!boxes.length) return;
-      var x0 = Math.min.apply(null, boxes.map(function (b) { return b.x; }));
-      var y0 = Math.min.apply(null, boxes.map(function (b) { return b.y; }));
-      var x1 = Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; }));
-      var y1 = Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; }));
-      view.w = Math.min(W, Math.max(W / MAX_ZOOM, Math.max(x1 - x0, (y1 - y0) * W / H) * 1.5));
-      view.h = view.w * H / W;
-      view.x = (x0 + x1 - view.w) / 2;
-      view.y = (y0 + y1 - view.h) / 2;
-      clamp();
-      apply();
+      zoom.fit({
+        x0: Math.min.apply(null, boxes.map(function (b) { return b.x; })),
+        y0: Math.min.apply(null, boxes.map(function (b) { return b.y; })),
+        x1: Math.max.apply(null, boxes.map(function (b) { return b.x + b.width; })),
+        y1: Math.max.apply(null, boxes.map(function (b) { return b.y + b.height; })),
+      });
     }
   }
 

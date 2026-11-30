@@ -70,4 +70,7 @@ nav: members
 
   <p class="small muted">District lines from the U.S. Census Bureau.{% if site.data.zip_lookup %} ZIP code search uses the Census Bureau's ZIP Code Tabulation Areas, built from census blocks to approximate ZIP codes, and its block-to-district files: a ZIP code is matched to every district it has land in, so one can be split between districts. Some ZIP codes, such as those for PO boxes, have no tabulation area.{% endif %} The District of Columbia and the five U.S. territories each elect one member of the House (a delegate, or for Puerto Rico a resident commissioner) who can't vote on the House floor. This site tracks floor votes, so they aren't on the map.</p>
 </main>
+{%- if map %}
+<script src="/assets/js/map-zoom.js" defer></script>
 <script src="/assets/js/district-map.js" defer></script>
+{%- endif %}

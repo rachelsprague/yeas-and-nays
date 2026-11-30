@@ -376,6 +376,14 @@ main.home { gap: 20px; padding-top: 20px; }
 .vmap pattern .bg { fill: var(--surface); }
 /* Until the shapes load, a faint box holds the map's place. */
 .vmap:not(.ready) svg { background: var(--surface-alt); }
+/* Zoom (map-zoom.js): the buttons wait for the shapes. At the whole map a
+   finger on it still scrolls the page; once zoomed in, it pans the map. */
+.vmap-zoom { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.vmap-zoom .button { min-width: 40px; }
+.vmap:not(.ready) .vmap-zoom { visibility: hidden; }
+.vmap svg { user-select: none; }
+.vmap svg.zoomed { touch-action: none; cursor: grab; }
+.vmap svg.zoomed:active { cursor: grabbing; }
 .vmap-caption { min-height: 1.5em; }
 .vmap-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
 .vmap-key li { display: inline-flex; align-items: center; gap: 6px; }
