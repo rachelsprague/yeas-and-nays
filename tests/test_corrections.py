@@ -1,12 +1,26 @@
 import datetime as dt
+import importlib.util
 import json
+from pathlib import Path
 
 import duckdb
 
-from test_check_data_artifact import cda as check_data_artifact
 from test_json_export import _warehouse
 from yan.export import corrections
 from yan.export.json_export import dumps, merge_corrections, run
+
+# The commit job's data check, a standalone script.
+_spec = importlib.util.spec_from_file_location(
+    "check_data_artifact", Path(__file__).resolve().parent.parent / "scripts" / "check_data_artifact.py")
+check_data_artifact = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(check_data_artifact)
+
+
+def check_export(out, committed):
+    """The data check's problems with export's corrections in `out`, against `committed`."""
+    log, vote_files = out / "corrections.json", sorted((out / "votes").glob("*.json"))
+    return (check_data_artifact.check_corrections(log, committed, {p.stem for p in vote_files})
+            + check_data_artifact.check_vote_corrections(log, vote_files))
 
 
 def doc(positions, **vote):
@@ -111,12 +125,13 @@ def test_run_logs_a_correction_and_keeps_it_on_later_runs(tmp_path):
              "positions": {"A000001": ["Yea", "Nay"]}}
     assert json.loads(vote_file.read_text())["corrections"] == [entry]
     assert json.loads((out / "corrections.json").read_text()) == {"corrections": [{"vote_id": "h119-1-0001", **entry}]}
-    # The commit job's check passes what export writes: the shape, and appended to the committed file.
-    assert check_data_artifact.check_corrections(out / "corrections.json", committed) == []
+    # The commit job's check passes what export writes: the shape, appended to the
+    # committed file, and each vote file's own entries.
+    assert check_export(out, committed) == []
     committed.write_bytes((out / "corrections.json").read_bytes())
 
     # A run with nothing new changes no file.
     before = {p: p.read_bytes() for p in out.rglob("*.json")}
     run(warehouse, out, today=dt.date(2026, 11, 29))
     assert {p: p.read_bytes() for p in out.rglob("*.json")} == before
-    assert check_data_artifact.check_corrections(out / "corrections.json", committed) == []
+    assert check_export(out, committed) == []
