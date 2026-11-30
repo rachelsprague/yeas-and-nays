@@ -189,6 +189,12 @@ test("YanVoteMap draws a map added later, and leaves one already set up alone", 
   window.document.body.insertAdjacentHTML("beforeend", STATIC("vmap-later", "house", {}));
   window.YanVoteMap(window.document.querySelectorAll("[data-vmap]")[2]);
   assert.equal(fetches(), 3);
+  // A map with no patterns is skipped without an error, and not marked set up.
+  window.document.body.insertAdjacentHTML("beforeend", `<div data-vmap><svg></svg></div>`);
+  const bare = window.document.querySelectorAll("[data-vmap]")[3];
+  window.YanVoteMap(bare);
+  assert.equal(fetches(), 3);
+  assert.equal(bare.hasAttribute("data-vmap-on"), false);
 });
 
 test("when the shapes don't load, the map is hidden and the buttons do nothing", async () => {

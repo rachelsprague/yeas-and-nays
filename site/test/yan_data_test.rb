@@ -221,6 +221,10 @@ class EscapingTest < Minitest::Test
     assert_includes pages["/index.html"], 'id="close-h"'
     assert_includes pages["/index.html"], 'id="against-h"'
     assert_includes pages["/votes/119/house/1/1/index.html"], '<g class="dot nay" fill="url(#hatch-R)">'
+    # The vote page's map keeps the default pattern ids, its zoom and its scripts.
+    assert_includes pages["/votes/119/house/1/1/index.html"], '<pattern id="vmap-nay"'
+    assert_includes pages["/votes/119/house/1/1/index.html"], 'data-zoom="in"'
+    assert_includes pages["/votes/119/house/1/1/index.html"], '<script src="/assets/js/vote-map.js" defer></script>'
 
     # The district map's card data is JSON in a script tag, where quotes are
     # JSON-escaped rather than HTML-escaped (and "</" can't appear).
@@ -851,7 +855,7 @@ class LayoutTest < Minitest::Test
   def test_keep_up_shows_a_picture_of_each_board_screen
     html = build.fetch("/keep-up/index.html")
     screens = html.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten
-    assert_equal %w[votes floor week recent house senate], screens
+    assert_equal %w[votes floor week recent house], screens
     imgs = html.scan(/<img class="board-shot"[^>]*>/)
     assert_equal screens.map { |s| "/assets/img/board/#{s}.webp" }, imgs.map { |i| i[/src="([^"]+)"/, 1] }
     imgs.each do |img|
@@ -1241,10 +1245,11 @@ class LayoutTest < Minitest::Test
     assert_includes html, "<title>Keep up with votes · Yeas & Nays</title>"
     assert_includes html, '<h1 class="vote-h">Keep up with votes</h1>'
     assert_includes html, '<a href="/board/">status board</a>'
-    # Every screen, in the board's order (the fixture has no Senate vote, so no Senate screen).
-    linked = html.scan(%r{<a href="/board/\?screen=([^"]+)">}).flatten
-    assert_equal %w[votes floor week recent house senate], linked
-    assert_equal %w[votes floor week recent house], pages.fetch("/board/index.html").scan(/data-screen="([^"]+)"/).flatten
+    # Every screen the board has, in its order: the fixture has no Senate vote,
+    # so no Senate breakdown screen and no link to one.
+    screens = pages.fetch("/board/index.html").scan(/data-screen="([^"]+)"/).flatten
+    assert_equal %w[votes floor week recent house], screens
+    assert_equal screens, html.scan(%r{<a href="/board/\?screen=([^"]+)">}).flatten
     assert_includes html, '<a href="https://bsky.app/profile/yeasandnaysdata.com">@yeasandnaysdata.com</a>'
     assert_includes html, '<a href="/about/#bluesky">'
     floor = pages.fetch("/index.html")[%r{<ul aria-labelledby="foot-floor">.*?</ul>}m]

@@ -54,13 +54,14 @@
 
   function setUp(root) {
     if (root.hasAttribute("data-vmap-on")) return;
-    root.setAttribute("data-vmap-on", "");
     var svg = root.querySelector("svg");
+    var nay = svg && svg.querySelector("pattern[id$='-nay']"), present = svg && svg.querySelector("pattern[id$='-present']");
+    if (!nay || !present) return; // not a map vote_map.html drew; leave it unmarked
+    root.setAttribute("data-vmap-on", "");
     var caption = root.querySelector("[data-caption]");
     var seats = JSON.parse(root.querySelector("[data-seats]").textContent);
     var house = root.getAttribute("data-chamber") === "house";
     var still = root.hasAttribute("data-static");
-    var nay = svg.querySelector("pattern[id$='-nay']"), present = svg.querySelector("pattern[id$='-present']");
     var ids = { prefix: nay.id.replace(/-nay$/, ""), fills: { nay: nay.id, present: present.id } };
     var zoom = null;
 
