@@ -3,6 +3,6 @@
   "description": "Build and test tools for the site. Pagefind writes the search index into _site/pagefind/ after the Jekyll build; jsdom runs the JS tests in test/ (make jstest). package-lock.json pins both by hash.",
   "devDependencies": {
     "jsdom": "31.0.1",
-    "pagefind": "1.5.2"
+    "pagefind": "1.6.0"
   }
 }
