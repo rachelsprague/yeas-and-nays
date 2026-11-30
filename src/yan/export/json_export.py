@@ -280,8 +280,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
 
 def merge_corrections(logged: list[dict], found: list[dict]) -> list[dict]:
     """Logged corrections, then each new one that isn't its vote's latest logged change. A
-    run dispatched before the previous run committed starts from data a run old and sees
-    again the change that run logged; that one keeps its first date. A change that
+    run that sees again a change already logged (a re-run, or a local export over committed
+    data) keeps the logged entry and its first date. A change that
     repeats an older one (X to Y, back to X, then to Y again) is still logged."""
     def change(c):
         return _compact(c["fields"]), _compact(c["positions"])
