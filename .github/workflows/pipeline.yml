@@ -155,8 +155,9 @@ jobs:
           path: ${{ runner.temp }}/data
 
       # The artifact comes from the job that runs third-party code, so check it
-      # before committing: only export's files, size caps, valid JSON, and bot
-      # state that never moves backwards. Standard library only, from main.
+      # before committing: only export's files, size caps, valid JSON, bot
+      # state that never moves backwards, and corrections that keep every
+      # committed entry. Standard library only, from main.
       - name: Check data
         env:
           DATA: ${{ runner.temp }}/data

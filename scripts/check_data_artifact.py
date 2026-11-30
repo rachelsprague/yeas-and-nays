@@ -3,14 +3,16 @@
 The update job runs third-party code (ingest, dbt, the bot's dependencies);
 the commit job holds the only write token. This check stands between them, so
 a compromised or broken update job can't push arbitrary files to main, empty
-the site, or move the bot's state backwards (which would repost old votes) or
-past every vote still to come (which would stop posts). It uses only the
+the site, move the bot's state backwards (which would repost old votes) or
+past every vote still to come (which would stop posts), or rewrite the
+history of corrections (or break the site build with a malformed one). It uses only the
 standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
-root, so data/bot/state.json is main's committed state. Exits 1 and lists
+root, so data/bot/state.json is main's committed state and
+data/out/corrections.json its committed corrections. Exits 1 and lists
 every problem if anything is wrong. Names from the artifact are printed with
 repr(), so a file name can't start a log line with a workflow command.
 """
@@ -20,10 +22,12 @@ import os
 import re
 import stat
 import sys
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMITTED_STATE = ROOT / "data" / "bot" / "state.json"
+COMMITTED_CORRECTIONS = ROOT / "data" / "out" / "corrections.json"
 
 # What export writes (src/yan/export/json_export.py): a few top-level files, a
 # file per vote and a file per member. A new kind of file needs a pattern here.
@@ -48,6 +52,12 @@ MAX_FILES = 50_000
 
 CHAMBERS = ("house", "senate")
 VOTE_ID = re.compile(r"([hs])(\d+)-(\d+)-(\d+)", re.ASCII)
+MEMBER_ID = re.compile(r"[A-Z]\d{6}", re.ASCII)
+DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
+# A correction's keys, and the vote fields it can change with their types (yan.export.corrections).
+CORRECTION_KEYS = {"vote_id", "seen_on", "fields", "positions"}
+CORRECTION_FIELDS = {"result": str, "yea_count": int, "nay_count": int, "present_count": int,
+                     "not_voting_count": int}
 
 
 def vote_order(vote_id: str) -> tuple[int, int, int]:
@@ -159,14 +169,120 @@ def check_state(new_path: Path, committed_path: Path, vote_ids: set[str]) -> lis
     return problems
 
 
-def check(root: Path, committed_state: Path | None = None) -> list[str]:
+def _is_pair(value, kind: type) -> bool:
+    """An [old, new] list of two values, each None or a `kind` (bools aren't counts)."""
+    return (isinstance(value, list) and len(value) == 2
+            and all(v is None or (isinstance(v, kind) and not isinstance(v, bool)) for v in value))
+
+
+def _is_date(value) -> bool:
+    if not (isinstance(value, str) and DATE.fullmatch(value)):
+        return False
+    try:
+        date.fromisoformat(value)
+    except ValueError:
+        return False
+    return True
+
+
+def correction_problems(entry) -> list[str]:
+    """What's wrong with one entry, against the shape yan.export.corrections writes
+    (the site's vote pages read every field of it)."""
+    if not isinstance(entry, dict) or set(entry) != CORRECTION_KEYS:
+        return [f"keys must be exactly {', '.join(sorted(CORRECTION_KEYS))}"]
+    problems = []
+    vote_id, fields, positions = entry["vote_id"], entry["fields"], entry["positions"]
+    if not (isinstance(vote_id, str) and VOTE_ID.fullmatch(vote_id)):
+        problems.append(f"vote_id {vote_id!r} isn't a vote ID")
+    if not _is_date(entry["seen_on"]):
+        problems.append(f"seen_on {entry['seen_on']!r} isn't a YYYY-MM-DD date")
+    if not (isinstance(fields, dict) and set(fields) <= set(CORRECTION_FIELDS)
+            and all(_is_pair(v, CORRECTION_FIELDS[k]) for k, v in fields.items())):
+        problems.append(f"fields must map {', '.join(sorted(CORRECTION_FIELDS))} to [old, new]")
+    if not (isinstance(positions, dict) and all(MEMBER_ID.fullmatch(k) for k in positions)
+            and all(_is_pair(v, str) for v in positions.values())):
+        problems.append("positions must map member IDs to [old, new] positions")
+    return problems
+
+
+def read_corrections(path: Path) -> tuple[list | None, list[str]]:
+    """The corrections list, or None and the problems if the file or any entry
+    isn't the shape export writes."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:
+        return None, [f"{path.name}: can't be read ({type(e).__name__})"]
+    if not isinstance(doc, dict) or set(doc) != {"corrections"} or not isinstance(doc["corrections"], list):
+        return None, [f'{path.name}: must be {{"corrections": [...]}}']
+    problems = [f"{path.name}: entry {i}: {p}"
+                for i, entry in enumerate(doc["corrections"]) for p in correction_problems(entry)]
+    return (doc["corrections"] if not problems else None), problems
+
+
+def check_corrections(new_path: Path, committed_path: Path, vote_ids: set[str]) -> list[str]:
+    """Every entry is well formed; every committed entry is still there, unchanged
+    and in order, ahead of any new ones, as export only appends (merge_corrections);
+    and each new one is on an exported vote (`vote_ids`), as export only finds
+    corrections on the votes it writes.
+
+    A run queued behind another starts from data one run old, so it can log
+    again a correction the run before it committed. On a different Eastern date
+    (runs either side of midnight), its entry differs and this fails its commit,
+    as the state check would for its bot state; the next run starts from the
+    committed data and passes."""
+    new, problems = read_corrections(new_path)
+    if new is None:
+        return problems
+    old = []
+    if committed_path.exists():
+        old, old_problems = read_corrections(committed_path)
+        if old is None:
+            return [f"committed {p}" for p in old_problems]
+    for i, entry in enumerate(old):
+        if i >= len(new):
+            return [f"corrections.json: {len(old) - i} of the {len(old)} committed entries dropped"]
+        if new[i] != entry:
+            return [f"corrections.json: committed entry {i} ({entry['vote_id']}) changed or removed"]
+    return [f"corrections.json: entry {i}: {entry['vote_id']} has no out/votes/{entry['vote_id']}.json"
+            for i, entry in enumerate(new) if i >= len(old) and entry["vote_id"] not in vote_ids]
+
+
+def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
+    """Each vote file's own corrections, which its page shows, are exactly its
+    entries in the log (without vote_id), as export writes them; so they have the
+    log's shape too. Skipped if the log itself failed its check."""
+    log, _ = read_corrections(log_path)
+    if log is None:
+        return []
+    by_vote = {}
+    for entry in log:
+        by_vote.setdefault(entry["vote_id"], []).append({k: v for k, v in entry.items() if k != "vote_id"})
+    problems = []
+    for path in vote_files:
+        try:
+            doc = load_json(path)
+        except (UnicodeDecodeError, ValueError, RecursionError):
+            continue  # check_json reports it
+        listed = doc.get("corrections", []) if isinstance(doc, dict) else []
+        if listed != by_vote.get(path.stem, []):
+            problems.append(f"out/votes/{path.stem}.json: corrections aren't its entries in corrections.json")
+    return problems
+
+
+def check(root: Path, committed_state: Path | None = None, committed_corrections: Path | None = None) -> list[str]:
     committed_state = committed_state or COMMITTED_STATE
+    committed_corrections = committed_corrections or COMMITTED_CORRECTIONS
     problems, files = check_files(root)
     state = root / "bot" / "state.json"
-    # state.json is parsed (and its shape checked) by check_state.
-    problems += check_json(root, [f for f in files if f != state])
+    corrections = root / "out" / "corrections.json"
+    # These two are parsed (and their shape checked) by their own checks.
+    problems += check_json(root, [f for f in files if f not in (state, corrections)])
+    vote_files = [f for f in files if f.parent == root / "out" / "votes"]
+    vote_ids = {f.stem for f in vote_files}
+    if corrections in files:
+        problems += check_corrections(corrections, committed_corrections, vote_ids)
+        problems += check_vote_corrections(corrections, vote_files)
     if state in files:
-        vote_ids = {f.stem for f in files if f.parent == root / "out" / "votes"}
         problems += check_state(state, committed_state, vote_ids)
     return problems
 
