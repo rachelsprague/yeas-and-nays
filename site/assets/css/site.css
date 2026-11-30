@@ -80,6 +80,8 @@ h1, h2, h3, p, ul, ol { margin: 0; }
   text-decoration: none; border-bottom: 2px solid transparent;
 }
 .mainnav a[aria-current="page"] { border-bottom-color: var(--accent); }
+/* Six links on one row on most phones (375px and up); narrower screens wrap. */
+@media (max-width: 420px) { .mainnav { gap: 0 12px; font-size: 13px; } }
 /* Masthead search: its own full-width row on phones, beside the nav on desktop. */
 .sitesearch { display: flex; gap: 8px; flex: 1 1 100%; padding-bottom: 12px; }
 .sitesearch .field { height: 40px; font-size: 15px; min-width: 0; }
@@ -680,6 +682,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .prose dl { margin: 0; border-top: 1px solid var(--line); }
 .prose dt { font-weight: 600; padding-top: 12px; }
 .prose dd { margin: 4px 0 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+/* Pictures of the status board's screens on /keep-up/, under each one's description. */
+.prose .board-shot { display: block; width: 100%; height: auto; margin-top: 10px; border: 1px solid var(--line); }
 .prose code { font-family: var(--font-mono); font-size: 0.88em; padding: 1px 5px; border-radius: var(--radius-sm); background: var(--surface-alt); }
 
 /* About: "Who built this" credit card, the maker's other projects. */

@@ -826,7 +826,7 @@ class LayoutTest < Minitest::Test
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
     "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
-    "/activity/index.html" => "/activity/"
+    "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/keep-up/"
   }.freeze
 
   def test_masthead_and_footer_link_to_the_schedule_and_activity_and_mark_the_current_page
@@ -835,11 +835,35 @@ class LayoutTest < Minitest::Test
     pages.except(*BARE).each do |path, html|
       nav = html[%r{<nav class="mainnav" aria-label="Main">(.*?)</nav>}m, 1]
       refute_nil nav, "#{path}: no main nav"
-      assert_equal %w[/votes/ /members/ /schedule/ /activity/ /about/], nav.scan(/<a href="([^"]+)"/).flatten, path
+      assert_equal %w[/votes/ /members/ /schedule/ /activity/ /keep-up/ /about/], nav.scan(/<a href="([^"]+)"/).flatten, path
       assert_equal [CURRENT[path]].compact, nav.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/schedule/">Floor schedule</a>', path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/activity/">Floor activity</a>', path
     end
+  end
+
+  # /keep-up/ shows a picture of each board screen it links, from
+  # scripts/board_screenshots.py, with its size, alt text and the date taken.
+  def test_keep_up_shows_a_picture_of_each_board_screen
+    html = build.fetch("/keep-up/index.html")
+    screens = html.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten
+    assert_equal %w[votes floor week recent], screens
+    imgs = html.scan(/<img class="board-shot"[^>]*>/)
+    assert_equal screens.map { |s| "/assets/img/board/#{s}.webp" }, imgs.map { |i| i[/src="([^"]+)"/, 1] }
+    imgs.each do |img|
+      assert_includes img, 'width="1200" height="675" loading="lazy"', img
+      assert_match(/alt="The [^"]+ screen: [^"]+"/, img)
+      path = File.join(SiteBuild::SOURCE, img[/src="([^"]+)"/, 1])
+      assert File.exist?(path), path
+      assert_operator File.size(path), :<, 100_000, path
+    end
+    taken = YAML.safe_load_file(File.join(SiteBuild::SOURCE, "_data/board_screenshots.yml"), permitted_classes: [Date])["taken"]
+    assert_includes html, "Pictures of each screen, taken #{Yan::Filters.ap_date(taken)}."
+  end
+
+  # The home page's week module links /keep-up/.
+  def test_home_links_keep_up
+    assert_includes build.fetch("/index.html"), '<a class="more" href="/keep-up/">Keep up with votes →</a>'
   end
 
   # A new "How it works" page has to be added to the footer's list.
