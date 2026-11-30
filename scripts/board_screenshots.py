@@ -85,12 +85,13 @@ def main() -> int:
             browser.close()
     finally:
         server.shutdown()
+    taken = dt.date.today().isoformat()
     DATA.write_text(
         "# Written by scripts/board_screenshots.py: the day the /keep-up/ board\n"
         "# screenshots were taken, for their caption.\n"
-        f"taken: {dt.date.today().isoformat()}\n"
+        f"taken: {taken}\n"
     )
-    print(f"{DATA.relative_to(ROOT)}: taken {dt.date.today().isoformat()}")
+    print(f"{DATA.relative_to(ROOT)}: taken {taken}")
     return 0
 
 
