@@ -1,6 +1,7 @@
-# Keeps the site's build and test tools (Pagefind, jsdom) current. Both are
-# pinned exactly in site/package.json and by hash in site/package-lock.json,
-# so they move only when a reviewed pull request changes them.
+# Keeps the site's build and test tools (Pagefind, jsdom) and the workflows'
+# actions current. The npm packages are pinned exactly in site/package.json
+# and by hash in site/package-lock.json; the actions are pinned by commit SHA
+# in .github/workflows. Both move only when a reviewed pull request changes them.
 version: 2
 updates:
   - package-ecosystem: npm
@@ -9,5 +10,13 @@ updates:
       interval: weekly
     open-pull-requests-limit: 2
     # Wait a week after a release before proposing it.
+    cooldown:
+      default-days: 7
+  - package-ecosystem: github-actions
+    # Reads every workflow in .github/workflows.
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
     cooldown:
       default-days: 7
