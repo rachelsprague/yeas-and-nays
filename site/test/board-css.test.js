@@ -32,8 +32,9 @@ test("while cycling, only the current screen is visible", () => {
 
 test("the screens cross-fade: the current one fades in after the old one starts fading out", () => {
   const { style } = page(true);
-  assert.match(style("b").transition, /opacity 1\.2s ease/);
-  assert.match(style("a").transition, /opacity 1\.2s ease 0\.6s/);
+  // jsdom 31 drops the default `ease` keyword from the computed value; 30 keeps it.
+  assert.match(style("b").transition, /opacity 1\.2s( ease)?(,|$)/);
+  assert.match(style("a").transition, /opacity 1\.2s( ease)? 0\.6s/);
 });
 
 test("without board.js (no .is-cycling) every screen shows", () => {
