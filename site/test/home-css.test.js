@@ -12,8 +12,30 @@ const { JSDOM } = require("jsdom");
 const CSS = fs.readFileSync(path.join(__dirname, "..", "assets", "css", "site.css"), "utf8");
 const SCRIPT = fs.readFileSync(path.join(__dirname, "..", "assets", "js", "filters.js"), "utf8");
 
-function page(body) {
-  const { window } = new JSDOM(`<!doctype html><style>${CSS}</style><body>${body}</body>`, { runScripts: "outside-only" });
+// jsdom 30 ignores @media blocks in computed styles; 31 applies them as if the
+// window were 1024px wide. Tests of the base (narrow) rules drop the blocks so
+// both versions give the same answer.
+function withoutMedia(css) {
+  let out = "";
+  for (let i = 0; i < css.length; ) {
+    if (css.startsWith("@media", i)) {
+      let depth = 0;
+      i = css.indexOf("{", i);
+      do {
+        if (css[i] === "{") depth++;
+        else if (css[i] === "}") depth--;
+        i++;
+      } while (depth > 0);
+    } else {
+      out += css[i++];
+    }
+  }
+  return out;
+}
+
+function page(body, { media = true } = {}) {
+  const css = media ? CSS : withoutMedia(CSS);
+  const { window } = new JSDOM(`<!doctype html><style>${css}</style><body>${body}</body>`, { runScripts: "outside-only" });
   return {
     window,
     show: (selector) => window.getComputedStyle(window.document.querySelector(selector)).display,
@@ -64,9 +86,9 @@ test("a row with a module shown stays in the page", () => {
 });
 
 test("the gap above a module (under its rule) appears only once a module is shown before it", () => {
-  const { window } = page(row(mod("a", "hidden") + mod("b") + mod("c")));
+  const { window } = page(row(mod("a", "hidden") + mod("b") + mod("c")), { media: false });
   const top = (id) => window.getComputedStyle(window.document.getElementById(id)).paddingTop;
-  assert.equal(top("b"), "0");
+  assert.equal(parseFloat(top("b")), 0); // jsdom 30 returns "0", 31 returns "0px"
   assert.equal(top("c"), "12px");
 });
 
