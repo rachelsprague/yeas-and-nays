@@ -68,7 +68,11 @@ class Client:
 MAX_REDIRECTS = 5
 
 
-def get_on_host(url: str) -> httpx.Response:
+class ResponseTooLarge(httpx.HTTPError):
+    """A response body went over the caller's max_bytes; the rest was never read."""
+
+
+def get_on_host(url: str, max_bytes: int | None = None) -> httpx.Response:
     """GET url, following redirects only while each one stays on url's host.
 
     A redirect to another host, or from https to http, comes back unfollowed
@@ -77,10 +81,15 @@ def get_on_host(url: str) -> httpx.Response:
     redirects it chains to. Raises httpx.TooManyRedirects after MAX_REDIRECTS
     hops, and httpx.RemoteProtocolError on a malformed Location, as httpx's own
     redirect handling does.
+
+    With max_bytes, each response is streamed uncompressed and reading stops
+    once its body passes max_bytes, raising ResponseTooLarge, as does a
+    Content-Length over it before any body is read. A redirect's body is never
+    read. See _get_hop for the encoding and time limits.
     """
     host = httpx.URL(url).host
     for _ in range(MAX_REDIRECTS + 1):
-        resp = httpx.get(url, headers={"User-Agent": USER_AGENT}, timeout=30.0, follow_redirects=False)
+        resp = _get_hop(url, max_bytes)
         if not resp.has_redirect_location:
             return resp
         try:
@@ -92,6 +101,47 @@ def get_on_host(url: str) -> httpx.Response:
             return resp
         url = str(target)
     raise httpx.TooManyRedirects(f"More than {MAX_REDIRECTS} redirects", request=resp.request)
+
+
+# Body-framing headers that no longer describe the body _get_hop returns,
+# which is read in full (or empty, for a redirect).
+_BODY_HEADERS = {"content-encoding", "content-length", "transfer-encoding"}
+TIMEOUT_SECONDS = 30.0
+
+
+def _get_hop(url: str, max_bytes: int | None) -> httpx.Response:
+    """One request of get_on_host, never following a redirect.
+
+    With max_bytes, the body is requested uncompressed and counted as it
+    arrives: a compressed body could expand far past max_bytes in a single
+    decoded chunk, so one is refused (httpx.DecodingError) rather than
+    decoded. Reading also stops after TIMEOUT_SECONDS in all (httpx's own
+    timeout is per read, so a slow drip would otherwise never end).
+    """
+    headers = {"User-Agent": USER_AGENT}
+    kwargs = {"timeout": TIMEOUT_SECONDS, "follow_redirects": False}
+    if max_bytes is None:
+        return httpx.get(url, headers=headers, **kwargs)
+    deadline = time.monotonic() + TIMEOUT_SECONDS
+    with httpx.stream("GET", url, headers={**headers, "Accept-Encoding": "identity"}, **kwargs) as resp:
+        kept = [(k, v) for k, v in resp.headers.multi_items() if k.lower() not in _BODY_HEADERS]
+        if resp.has_redirect_location:
+            return httpx.Response(resp.status_code, headers=kept, content=b"", request=resp.request)
+        status = f"HTTP {resp.status_code}"
+        encoding = resp.headers.get("content-encoding", "identity").strip().lower()
+        if encoding != "identity":
+            raise httpx.DecodingError(f"{status} body is {encoding}-encoded; asked for identity", request=resp.request)
+        declared = resp.headers.get("content-length", "")
+        if declared.isascii() and declared.isdigit() and int(declared) > max_bytes:
+            raise ResponseTooLarge(f"{status} Content-Length {declared} is over {max_bytes} bytes")
+        body = bytearray()
+        for chunk in resp.iter_raw():
+            body += chunk
+            if len(body) > max_bytes:
+                raise ResponseTooLarge(f"{status} response is over {max_bytes} bytes")
+            if time.monotonic() > deadline:
+                raise httpx.ReadTimeout(f"{status} response took over {TIMEOUT_SECONDS:g} s", request=resp.request)
+        return httpx.Response(resp.status_code, headers=kept, content=bytes(body), request=resp.request)
 
 
 def redirect_target(resp: httpx.Response) -> httpx.URL:

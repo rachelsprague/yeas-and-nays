@@ -80,12 +80,12 @@ def check_href(href: str) -> None:
 
 
 def fetch() -> dict:
-    """The published copy, checked. Raises InvalidCopy or an httpx error."""
-    resp = get_on_host(HOUSE_AD_URL)
+    """The published copy, checked. Raises InvalidCopy or an httpx error
+    (ResponseTooLarge, before reading past MAX_BYTES, for a larger body;
+    see get_on_host for the other limits)."""
+    resp = get_on_host(HOUSE_AD_URL, max_bytes=MAX_BYTES)
     if resp.status_code != 200:
         raise InvalidCopy(f"HTTP {resp.status_code}")
-    if len(resp.content) > MAX_BYTES:
-        raise InvalidCopy(f"response is over {MAX_BYTES} bytes")
     try:
         doc = json.loads(resp.content)
     except (ValueError, RecursionError) as exc:  # RecursionError: deeply nested arrays
