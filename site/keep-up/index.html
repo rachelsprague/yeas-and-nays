@@ -2,6 +2,7 @@
 layout: default
 title: Keep up with votes
 description: Ways to keep up with recorded votes in the House and Senate, on a full-screen status board and on Bluesky.
+nav: keep-up
 ---
 {%- comment -%}
   Ways to keep up with new votes: the status board (/board/) and its
@@ -19,15 +20,36 @@ description: Ways to keep up with recorded votes in the House and Senate, on a f
     <section id="board">
       <h2>Status board</h2>
       <p>The <a href="/board/">status board</a> is a full-screen page for a wall display or a second screen. It shows one screen at a time, moving to the next every 25 seconds, and checks for new data every few minutes, so it can stay open all day.</p>
+      {%- comment -%}
+        Each screen's picture comes from scripts/board_screenshots.py, which
+        also writes the date taken to _data/board_screenshots.yml. Rerun it
+        when a board screen changes.
+      {%- endcomment %}
+      {%- assign shots = site.data.board_screenshots %}
+      {%- if shots.taken %}
+      <p class="small muted">Pictures of each screen, taken {{ shots.taken | ap_date }}. The board shows the latest records when it is open.</p>
+      {%- endif %}
       <dl>
         <dt><a href="/board/?screen=votes">Latest recorded votes</a></dt>
-        <dd>The newest roll call in the House and in the Senate, with the result and the tally.</dd>
+        <dd>The newest roll call in the House and in the Senate, with the result and the tally.
+          {%- if shots.taken %}
+          <img class="board-shot" src="/assets/img/board/votes.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Latest recorded votes screen: the newest House and Senate roll calls side by side, each with its question, title, result, and counts of yea, nay, present and not voting over a tally bar.">
+          {%- endif %}</dd>
         <dt><a href="/board/?screen=floor">On the floor</a></dt>
-        <dd>When each chamber convened or is next set to convene, when a time is on file, the first items on the House floor schedule, and the Senate's cloture motions on file.</dd>
+        <dd>When each chamber convened or is next set to convene, when a time is on file, the first items on the House floor schedule, and the Senate's cloture motions on file.
+          {%- if shots.taken %}
+          <img class="board-shot" src="/assets/img/board/floor.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The On the floor screen: the Senate's convening time and cloture motions on one side, and the House's session status and first scheduled measures on the other.">
+          {%- endif %}</dd>
         <dt><a href="/board/?screen=week">Roll calls by week</a></dt>
-        <dd>How many roll calls each chamber has taken this week, beside the weeks before it.</dd>
+        <dd>How many roll calls each chamber has taken this week, beside the weeks before it.
+          {%- if shots.taken %}
+          <img class="board-shot" src="/assets/img/board/week.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Roll calls by week screen: the number of House and Senate roll calls in the latest week, each over a bar chart of roll calls per week for recent months.">
+          {%- endif %}</dd>
         <dt><a href="/board/?screen=recent">Recent roll calls</a></dt>
-        <dd>The six most recent roll calls in either chamber.</dd>
+        <dd>The six most recent roll calls in either chamber.
+          {%- if shots.taken %}
+          <img class="board-shot" src="/assets/img/board/recent.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Recent roll calls screen: six recent roll calls in two columns, each with its chamber, roll number, date, question, title, result and tally.">
+          {%- endif %}</dd>
       </dl>
       <p>Each link above opens the board on that screen only. To show one screen, add <code>?screen=votes</code> (or <code>floor</code>, <code>week</code> or <code>recent</code>) to the board's address.</p>
     </section>
