@@ -7,7 +7,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["site/**", "src/yan/cards.py", "src/yan/fonts/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "src/yan/cards.py", "src/yan/house_ad.py","src/yan/fonts/**", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -50,6 +50,12 @@ jobs:
         run: |
           uv sync --locked --no-dev
           uv run yan cards
+
+      # KeepScore's house-ad copy (in season or off season) replaces the
+      # committed year-round copy in site/_data/ when it passes every check.
+      # It never fails the build: on any problem the year-round copy stays.
+      - name: House ad copy
+        run: uv run yan house-ad
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 
