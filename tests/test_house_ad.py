@@ -88,6 +88,8 @@ def test_a_link_off_keepscores_own_pages_keeps_the_year_round_copy(monkeypatch, 
 @pytest.mark.parametrize("change", [
     {"phase": "preseason"},
     {"phase": None},
+    {"phase": []},
+    {"phase": {}},
     {"headline": None},
     {"headline": ""},
     {"headline": "   "},
@@ -118,6 +120,7 @@ def test_a_missing_field_keeps_the_year_round_copy(monkeypatch, data_path, key):
     {"body": b"<html>maintenance</html>"},
     {"body": b""},
     {"body": [IN_SEASON]},
+    {"body": b"[" * 10_000 + b"]" * 10_000},
     {"body": b"{" + b" " * house_ad.MAX_BYTES + b"}"},
     {"body": b"", "status": 302, "headers": {"location": "https://parked.example.test/"}},
     {"body": b"", "status": 301, "headers": {"location": "http://keepscorebaseball.com/house-ad.json"}},
@@ -131,6 +134,25 @@ def test_a_failed_fetch_keeps_the_year_round_copy(monkeypatch, data_path, caplog
     assert "keeping the year-round copy" in caplog.text
     # A redirect off the host (or to http) is never followed.
     assert calls == [house_ad.HOUSE_AD_URL]
+
+
+def test_an_unexpected_error_keeps_the_year_round_copy(monkeypatch, data_path, caplog):
+    def broken():
+        raise RuntimeError("surprise")
+
+    monkeypatch.setattr(house_ad, "fetch", broken)
+    assert not house_ad.run(data_path)
+    assert data_path.read_text() == YEAR_ROUND
+    assert "unexpected RuntimeError('surprise')" in caplog.text
+
+
+def test_cli_runs_the_house_ad_fetch(monkeypatch):
+    from yan import cli
+
+    calls = []
+    monkeypatch.setattr(house_ad, "run", lambda: calls.append(True))
+    cli.main(["house-ad"])
+    assert calls == [True]
 
 
 def test_site_build_reads_the_copy_before_jekyll_and_never_stops_for_it():

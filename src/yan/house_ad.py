@@ -46,7 +46,7 @@ def validate(doc) -> dict:
     """The copy to write, with only the known keys, or InvalidCopy."""
     if not isinstance(doc, dict):
         raise InvalidCopy("not a JSON object")
-    if doc.get("phase") not in PHASES:
+    if not isinstance(doc.get("phase"), str) or doc["phase"] not in PHASES:
         raise InvalidCopy(f"phase is {doc.get('phase')!r}")
     copy = {"phase": doc["phase"]}
     for key, limit in MAX_LENGTHS.items():
@@ -88,8 +88,8 @@ def fetch() -> dict:
         raise InvalidCopy(f"response is over {MAX_BYTES} bytes")
     try:
         doc = json.loads(resp.content)
-    except ValueError as exc:
-        raise InvalidCopy(f"not JSON: {exc}") from exc
+    except (ValueError, RecursionError) as exc:  # RecursionError: deeply nested arrays
+        raise InvalidCopy(f"not JSON: {exc!r}") from exc
     return validate(doc)
 
 
@@ -100,6 +100,9 @@ def run(path: Path = DATA_PATH) -> bool:
         copy = fetch()
     except (InvalidCopy, httpx.HTTPError) as exc:
         log.warning("KeepScore house ad: keeping the year-round copy (%s)", exc)
+        return False
+    except Exception as exc:  # anything unforeseen: the ad never stops the deploy
+        log.warning("KeepScore house ad: keeping the year-round copy (unexpected %r)", exc)
         return False
     write_atomic(path, (json.dumps(copy, indent=2, ensure_ascii=False) + "\n").encode())
     log.info("KeepScore house ad: %s copy", copy["phase"])

@@ -7,7 +7,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["site/**", "src/yan/cards.py", "src/yan/house_ad.py","src/yan/fonts/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "src/yan/cards.py", "src/yan/house_ad.py", "src/yan/fonts/**", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
