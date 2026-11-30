@@ -7,10 +7,11 @@
 Downloads Census Bureau boundary files and population estimates (public
 domain), clips districts to the shoreline, projects them to an Albers USA
 layout (Alaska and Hawaii inset), simplifies them as one coverage (so each
-shared edge is simplified once; it stops if districts overlap or their shared
-edges don't match), and writes SVG path data, city labels and each district's
-largest cities and towns to site/_maps/<congress>.json. The site plugin pairs
-each district with its current member.
+shared edge is simplified once; it stops if districts overlap, their shared
+edges don't match, or they leave land out), and writes SVG path data, city
+labels and each district's largest cities and towns to
+site/_maps/<congress>.json. The site plugin pairs each district with its
+current member.
 
     uv run scripts/build_district_map.py 119
     uv run scripts/build_district_map.py 120
@@ -93,6 +94,11 @@ MIN_PART = 40  # drop islands smaller than this many square units unless they ar
 # Total length of a district's edges that may miss its neighbors' (under half
 # a pixel). The 120th's shoreline clip leaves a few such slivers (under 1 unit).
 MAX_MISMATCH = 5
+# Widest strip of a state's land that may be left out of every district (about
+# 1 km in the lower 48, about 3 km in Alaska's inset). The 120th's TIGER/Line
+# districts stop a hair short of the state file's Canada and Mexico borders, in
+# slivers up to 0.52 units wide (checked 2026-11-29); the 119th's leave none.
+MAX_GAP = 2
 ALASKA_SCALE = 0.35  # Alaska is drawn at about a third of its size, as on most US maps
 
 # City labels by 2024 population: tier 1 on the whole map, the others once
@@ -164,6 +170,22 @@ def check_coverage(seats, areas):
     bad = [f"{s}-{n}" for (s, n), e in zip(seats, edges) if e.length >= MAX_MISMATCH]
     if bad:
         sys.exit(f"districts overlap or don't fit their neighbors: {', '.join(bad)}")
+
+
+def check_gaps(outlines, areas):
+    """Stops the build if land in a state is left out of every district.
+
+    check_coverage can't see this: a district that stops short of its neighbor
+    (or a missing district) leaves no edge to compare. Each state's outline is
+    compared with all districts, not just its own, because the state file draws
+    state lines a little differently from TIGER/Line: land one state's districts
+    miss there, the neighbor's cover. A strip narrower than MAX_GAP is let through.
+    """
+    covered = unary_union(areas)
+    bad = [state for state, outline in sorted(outlines.items())
+           if not shapely.make_valid(outline).difference(covered).buffer(-MAX_GAP / 2).is_empty]
+    if bad:
+        sys.exit(f"land left out of every district: {', '.join(bad)}")
 
 
 def path_data(parts):
@@ -307,6 +329,7 @@ def build(congress):
     # is simplified once: both sides keep the same points and it's drawn once.
     areas = [MultiPolygon(polygons(shapely.make_valid(g))) for _, _, g in full]
     check_coverage([(s, n) for s, n, _ in full], areas)
+    check_gaps({s: placed_full(s, g) for s, g in states_m.items()}, areas)
     simple = shapely.coverage_simplify(areas, SIMPLIFY)
     drawn = [(s, n, tidy(g)) for (s, n, _), g in zip(full, simple)]
     places = [(s, name, pop, shapely.make_valid(placed_full(s, projector(s)(g)))) for s, name, pop, g in load_places()]
