@@ -23,7 +23,13 @@ concurrency:
 jobs:
   review:
     # Skip fork PRs (the action also refuses authors without write access).
-    if: github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
+    # Skip runs Dependabot starts too: they get no repo secrets, so the review
+    # step would fail without its token. Never switch to pull_request_target
+    # to give them secrets.
+    if: >-
+      github.event.pull_request.head.repo.full_name == github.repository
+      && !github.event.pull_request.draft
+      && github.actor != 'dependabot[bot]'
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
