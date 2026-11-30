@@ -710,6 +710,8 @@ table.roll { border-collapse: collapse; width: 100%; }
     max-height: calc(100vh - 32px); overflow-y: auto;
     border-top: 1.5px solid var(--ink); padding-top: 12px; margin-top: 16px;
   }
+  /* The list scrolls on its own, which would clip an outline drawn outside a link. */
+  main.wrap:has(> .toc) > .toc a:focus-visible { outline-offset: -2px; }
   .toc ul { flex-direction: column; gap: 8px; }
   /* The dictionary's text starts with its list, not an h2 with a top margin. */
   main.wrap:has(> .toc) > .toc.wide-only { margin-top: 0; }
