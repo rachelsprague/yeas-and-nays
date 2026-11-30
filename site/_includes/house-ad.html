@@ -9,7 +9,9 @@
   hidden, and the inline script shows one at random. Without JS the first
   shows. A hidden unit's font never downloads and its lazy images wait.
 
-  KeepScore's copy is _data/house_ad_keepscore.json (the year-round copy).
+  KeepScore's copy is _data/house_ad_keepscore.json: the year-round copy as
+  committed, replaced at deploy by KeepScore's current copy (`yan house-ad`,
+  src/yan/house_ad.py) when that passes its checks.
 {%- endcomment -%}
 {%- assign slot = page.url | slugify -%}
 {%- assign utm = "utm_source=yeasandnays&amp;utm_medium=house-ad&amp;utm_content=" | append: slot -%}
