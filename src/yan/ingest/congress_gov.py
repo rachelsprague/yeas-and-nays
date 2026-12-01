@@ -13,7 +13,10 @@ weeks after each version of a bill; actions are added as a bill moves), so
 each file is re-fetched once it's a week old, and for any bill voted on in the
 last week. Bill files of a Congress that ended more than REFRESH_AFTER_END ago
 are fetched only when missing. Missing actions files of bills not voted on in
-the last week are fetched at most ACTIONS_BACKFILL_PER_RUN per run.
+the last week are fetched at most ACTIONS_BACKFILL_PER_RUN per run. A bill the
+API doesn't have yet (HTTP 404; a measure can get a floor vote the day it's
+filed, before Congress.gov lists it) is logged and skipped, and tried again next
+run. Any other error fails the run.
 
 For every member who served in a Congress on the site, also fetches
 /member/{bioguide_id}/sponsored-legislation (every bill and resolution they
@@ -304,31 +307,22 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
 
     today = today or dt.date.today()
     bills = voted_bills()
-    fetched = backfilled = 0
+    counts = {"fetched": 0, "backfilled": 0}
+    not_yet = 0
     for (congress, bill_type, bill_number), last_vote in sorted(bills.items()):
-        for url_template, kind, required_key in ENDPOINTS:
-            path = raw_path(congress, bill_type, bill_number, kind)
-            # A Congress not listed (a stray raw file) is treated as long past.
-            current = congress == CONGRESS or (congress in CONGRESSES and recently_ended(CONGRESSES[congress], today))
-            stale = needs_fetch(path, last_vote, today) if current else not path.exists()
-            if not stale:
-                continue
-            if kind == "actions" and not path.exists() and (today - last_vote).days > RECENT_VOTE_DAYS:
-                if backfilled >= ACTIONS_BACKFILL_PER_RUN:
-                    continue
-                backfilled += 1
-            if kind == "actions":
-                content = fetch_actions(client, key, congress, bill_type, bill_number)
-            else:
-                url = url_template.format(congress=congress, bill_type=bill_type, bill_number=bill_number)
-                resp = client.get(url, headers={"X-Api-Key": key})
-                resp.raise_for_status()
-                if required_key not in resp.json():
-                    raise ValueError(f"congress.gov {bill_type}{bill_number}: response has no {required_key!r}")
-                content = resp.content
-            write_atomic(path, content)
-            fetched += 1
-    log.info("congress.gov: %d bills with votes, %d files fetched", len(bills), fetched)
+        try:
+            _fetch_bill(client, key, congress, bill_type, bill_number, last_vote, today, counts)
+        except httpx.HTTPStatusError as e:
+            # A measure voted on the day it's filed (a rule, say) can reach the floor
+            # before Congress.gov lists it. Skip it; with no file saved, the next run
+            # tries again. Any other error still fails the run.
+            if e.response.status_code != 404:
+                raise
+            not_yet += 1
+            log.warning("congress.gov: %d/%s%s not found (HTTP 404); trying again next run",
+                        congress, bill_type, bill_number)
+    log.info("congress.gov: %d bills with votes, %d files fetched, %d not on Congress.gov yet",
+             len(bills), counts["fetched"], not_yet)
 
     served = members_by_congress()
     members = sorted(served)
@@ -336,6 +330,35 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
              if any(list_needs_fetch(sponsored_path(m, c), c, today) for c in served[m])]
     ingest_sponsored(client, key, members, stale, served)
     ingest_cosponsored(client, key, members, today, yan.STARTED, served)
+
+
+def _fetch_bill(client: Client, key: str, congress: int, bill_type: str, bill_number: str,
+                last_vote: dt.date, today: dt.date, counts: dict[str, int]) -> None:
+    """Fetch a voted bill's stale files (details, summaries, actions), adding to the
+    run's `counts` of files fetched and actions backfilled as it goes, so they stay
+    right if a later fetch raises. A file is saved only once its fetch succeeds."""
+    for url_template, kind, required_key in ENDPOINTS:
+        path = raw_path(congress, bill_type, bill_number, kind)
+        # A Congress not listed (a stray raw file) is treated as long past.
+        current = congress == CONGRESS or (congress in CONGRESSES and recently_ended(CONGRESSES[congress], today))
+        stale = needs_fetch(path, last_vote, today) if current else not path.exists()
+        if not stale:
+            continue
+        if kind == "actions" and not path.exists() and (today - last_vote).days > RECENT_VOTE_DAYS:
+            if counts["backfilled"] >= ACTIONS_BACKFILL_PER_RUN:
+                continue
+            counts["backfilled"] += 1
+        if kind == "actions":
+            content = fetch_actions(client, key, congress, bill_type, bill_number)
+        else:
+            url = url_template.format(congress=congress, bill_type=bill_type, bill_number=bill_number)
+            resp = client.get(url, headers={"X-Api-Key": key})
+            resp.raise_for_status()
+            if required_key not in resp.json():
+                raise ValueError(f"congress.gov {bill_type}{bill_number}: response has no {required_key!r}")
+            content = resp.content
+        write_atomic(path, content)
+        counts["fetched"] += 1
 
 
 def ingest_sponsored(client: Client, key: str, members: list[str], stale: list[str],
