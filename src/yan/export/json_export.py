@@ -23,6 +23,10 @@
     data/out/corrections.json     every correction seen to a vote's result, tally
                                   or positions, oldest first (yan.export.corrections)
 
+Each file and field is described on the site's /data/ page, from
+site/_data/exports.yml; `make datatest` fails when a field here isn't listed
+there, so add a line there for any new field.
+
 Output is a pure function of the warehouse and the corrections seen so far:
 keys are sorted, each list element sits on its own line, and nothing
 time-of-run is written except the date a new correction is first seen. A

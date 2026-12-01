@@ -1,0 +1,32 @@
+{%- comment -%}
+  One exported file on /data/: what it holds, where to download it, and its
+  fields, from _data/exports.yml. Pass the file's id: include export_file.html
+  id="votes". The page writes each <section id="..."> and <h2> itself, so the
+  "On this page" list (toc.html) finds them.
+{%- endcomment -%}
+{%- assign f = site.data.exports.files | where: "id", include.id | first -%}
+{%- assign raw = site.github | replace: "https://github.com/", "https://raw.githubusercontent.com/" | append: "/main/data/out/" -%}
+<p><code>{{ f.path | escape }}</code>: {{ f.about | escape }}</p>
+{%- if f.example %}
+<p class="small"><a href="{{ site.github }}/tree/main/data/out/{{ f.path | split: '/' | first }}">Browse the files on GitHub</a> · Example: <a href="{{ raw }}{{ f.example }}">{{ f.example | escape }}</a></p>
+{%- else %}
+<p class="small"><a href="{{ raw }}{{ f.path }}">Download {{ f.path | escape }}</a> · <a href="{{ site.github }}/blob/main/data/out/{{ f.path }}">View on GitHub</a></p>
+{%- endif %}
+<div class="scroll">
+  <table class="roll fields">
+    <thead><tr>
+      <th scope="col">Field</th>
+      <th scope="col">Type</th>
+      <th scope="col">Description</th>
+    </tr></thead>
+    <tbody>
+      {%- for field in f.fields %}
+      <tr>
+        <td><code>{{ field.name | escape }}</code></td>
+        <td class="type">{{ field.type | escape }}</td>
+        <td>{{ field.about | escape }}</td>
+      </tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+</div>

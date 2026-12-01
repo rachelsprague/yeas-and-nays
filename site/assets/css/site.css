@@ -482,6 +482,13 @@ table.roll { border-collapse: collapse; width: 100%; }
 .measure-votes :is(.date, .split) { white-space: nowrap; }
 .measure-votes :is(.kicker, .date span, .tie) { display: block; }
 .measure-votes .question { min-width: 13em; }
+/* Field tables on /data/: long field paths break anywhere so the table fits
+   a phone; the description column gets the room. */
+.fields { table-layout: fixed; }
+.fields :is(th, td) { vertical-align: top; }
+.fields :is(th, td):nth-child(1) { width: 34%; }
+.fields :is(th, td):nth-child(2) { width: 18%; }
+.fields code { overflow-wrap: anywhere; }
 
 .mini { border-collapse: collapse; font-size: 14px; line-height: 20px; align-self: flex-start; min-width: 240px; }
 .mini caption { text-align: left; color: var(--ink-muted); padding-bottom: 6px; }

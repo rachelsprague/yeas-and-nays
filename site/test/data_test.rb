@@ -29,4 +29,86 @@ class DataTest < Minitest::Test
                .select { |m| m["is_current"] && m["is_voting_member"] && m["chamber"] == "house" }
     assert_empty reps.map { |m| [m["state"], m["district"].to_i] } - seats
   end
+
+  # The /data/ page's field list (_data/exports.yml) matches the exported
+  # files: every field in them is listed, with the type its values have, and
+  # every field listed is in them. Rules at the top of exports.yml.
+  def test_data_page_lists_every_exported_field
+    check = ExportCheck.new(YAML.load_file(File.expand_path("../_data/exports.yml", __dir__))["files"])
+    check.run(OUT)
+    assert_empty check.errors, check.errors.first(20).join("\n")
+  end
+
+  # Every file and folder in data/out/ is on the page, each with its section.
+  def test_data_page_covers_every_exported_file
+    files = YAML.load_file(File.expand_path("../_data/exports.yml", __dir__))["files"]
+    listed = files.map { |f| f["path"].split("/").first }
+    assert_equal Dir.children(OUT).sort, listed.sort
+    page = File.read(File.expand_path("../data/index.html", __dir__))
+    files.each { |f| assert_includes page, %(include export_file.html id="#{f["id"]}"), f["path"] }
+  end
+end
+
+# Walks the exported JSON and compares each field with exports.yml.
+class ExportCheck
+  TYPES = { "string" => [String], "integer" => [Integer], "number" => [Integer, Float],
+            "boolean" => [TrueClass, FalseClass], "object" => [Hash], "list" => [Array] }.freeze
+
+  # Each problem once, not once per vote or member.
+  def errors
+    @errors.uniq
+  end
+
+  def initialize(files)
+    @docs = files.to_h { |f| [f["path"], f["fields"].to_h { |x| [x["name"], x] }] }
+    @errors = []
+    @seen = Hash.new { |h, k| h[k] = {} }     # file -> field names found in the data
+    @entered = Hash.new { |h, k| h[k] = {} }  # file -> lists and maps with an entry
+  end
+
+  def run(out)
+    @docs.each_key do |path|
+      found = Dir[File.join(out, path.gsub(/\{[^}]+\}/, "*"))]
+      @errors << "#{path}: no file" if found.empty?
+      found.each { |f| children(JSON.parse(File.read(f)), "", path) }
+    end
+    @docs.each do |path, fields|
+      fields.each do |name, field|
+        next if @seen[path][name] || field["optional"] || !@entered[path].fetch(parent(name), parent(name).empty?)
+
+        @errors << "#{path}: #{name} is listed but not in the data"
+      end
+    end
+  end
+
+  private
+
+  # The container a field sits in: "votes" for "votes[].vote_id", "" at the top.
+  def parent(name)
+    name.include?(".") ? name.sub(/\.[^.]+\z/, "").delete_suffix("[]") : ""
+  end
+
+  def children(hash, base, path)
+    @entered[path][base.delete_suffix("[]")] = true unless base.empty?
+    prefix = base.empty? ? "" : "#{base}."
+    map_key = @docs[path].keys.find { |k| k.match?(/\A#{Regexp.escape(prefix)}\{[^}.]+\}\z/) }
+    hash.each { |key, value| field(value, map_key || "#{prefix}#{key}", path) }
+  end
+
+  def field(value, name, path)
+    doc = @docs[path][name]
+    return @errors << "#{path}: #{name} is in the data but not listed" unless doc
+
+    @seen[path][name] = true
+    type, nullable = doc["type"].split(" or ")
+    ok = value.nil? ? nullable == "null" : TYPES.fetch(type).any? { |t| value.is_a?(t) }
+    @errors << "#{path}: #{name} is #{value.inspect[0, 40]}, not #{doc["type"]}" unless ok
+    if doc["same_as"]
+      path, name = doc["same_as"].split(" ", 2)
+    end
+    case value
+    when Hash then children(value, name, path)
+    when Array then value.each { |item| children(item, "#{name}[]", path) if item.is_a?(Hash) }
+    end
+  end
 end
