@@ -41,7 +41,7 @@ description: Changes to the official record of votes shown on Yeas & Nays, and e
       {%- if ours.size > 0 %}
       <ul>
         {%- for c in ours %}
-        <li><strong>{{ c.date | ap_date }}</strong>: <a href="{{ c.url | escape }}">{{ c.page | escape }}</a>. {{ c.change | escape }}</li>
+        <li><strong>{{ c.date | ap_date }}</strong>: {% if c.url %}<a href="{{ c.url | escape }}">{{ c.page | escape }}</a>{% else %}{{ c.page | escape }}{% endif %}. {{ c.change | escape }}</li>
         {%- endfor %}
       </ul>
       {%- else %}
