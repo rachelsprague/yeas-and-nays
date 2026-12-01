@@ -1,6 +1,6 @@
 name: Data check
 
-# Checks the site's definitions and district map against the exported data
+# Checks the site's definitions, district map and /data/ field list against the exported data
 # (`make datatest`), apart from the Tests workflow: the data changes hourly, so
 # a new kind of vote would otherwise first fail an unrelated PR. Runs after each
 # data run, and when a file the checks read changes. Nothing waits on it: a
@@ -13,6 +13,8 @@ on:
     branches: [main]
     paths: &paths
       - "site/_data/procedures.yml"
+      - "site/_data/exports.yml"
+      - "site/data/index.html"
       - "site/_maps/**"
       - "site/_plugins/**"
       - "site/test/data_test.rb"

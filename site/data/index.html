@@ -1,0 +1,91 @@
+---
+search_type: About this site
+layout: default
+title: Download the data
+description: The JSON files behind every page on Yeas & Nays, updated hourly, with each file's fields, sources and license terms.
+---
+{%- comment -%}
+  The exported files and their fields come from _data/exports.yml, which
+  site/test/data_test.rb checks against data/out/ after each data run.
+{%- endcomment -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">About this site</span>
+    <h1 class="vote-h">Download the data</h1>
+    <p class="soft intro">Every page on this site is built from a set of JSON files: every recorded vote, every member's position on it, and the members themselves. The files are in this site's public repository on GitHub, updated every hour.</p>
+    {% include share.html %}
+  </section>
+
+  {% include toc.html %}
+
+  <div class="prose">
+    <section id="files">
+      <h2>The files</h2>
+      <p>All the files are in the <a href="{{ site.github }}/tree/main/data/out"><code>data/out</code> folder</a> of the repository. Start with <code>votes.json</code> for the list of votes, then open a vote's own file for each member's position.</p>
+      <ul>
+        {%- for f in site.data.exports.files %}
+        <li><a href="#{{ f.id | escape }}"><code>{{ f.path | escape }}</code></a>: {{ f.title | escape }}</li>
+        {%- endfor %}
+      </ul>
+      <p>Every file is UTF-8 JSON. Dates are written <code>YYYY-MM-DD</code>; times are Eastern. Members are identified by their ID in the <a href="https://bioguide.congress.gov">Biographical Directory of the United States Congress</a> (bioguide ID), and votes by a vote ID such as <code>h119-1-0042</code>: chamber, Congress, session and roll number.</p>
+    </section>
+
+    <section id="updates">
+      <h2>Updates</h2>
+      <p>Each hour the site checks the House Clerk, the Senate and Congress.gov for new data, and rewrites a file only when its contents change. Each change is a commit in the repository, so the <a href="{{ site.github }}/commits/main/data/out">history of the folder</a> keeps every earlier version of every file.</p>
+      <p>When the House Clerk or the Senate revises a vote's official record, the vote's file is updated to the record as it stands. A change to its result, counts or any member's position is listed in <code>corrections.json</code> and on <a href="/corrections/">Corrections</a>; <a href="/about/#corrections">how changes are found</a> describes which are. How this site counts party majorities and missed votes is described in the <a href="/about/#definitions">definitions</a>.</p>
+    </section>
+
+    <section id="sources">
+      <h2>Sources and licenses</h2>
+      <dl>
+        <dt>Roll call votes</dt>
+        <dd>Office of the Clerk, U.S. House of Representatives (<a href="https://clerk.house.gov">clerk.house.gov</a>), and the United States Senate (<a href="https://www.senate.gov">senate.gov</a>). Each vote's <code>source_url</code> links its official record.</dd>
+        <dt>Bills, sponsors, actions and summaries</dt>
+        <dd>The Library of Congress, through the <a href="https://api.congress.gov">Congress.gov API</a>. Summaries are written by the Congressional Research Service and included as published.</dd>
+        <dt>Floor schedules and sessions</dt>
+        <dd>The House Majority Leader's weekly floor schedule (<a href="https://docs.house.gov/floor/">docs.house.gov</a>), the House Clerk's floor proceedings, and the Senate's floor activity and session days (senate.gov).</dd>
+        <dt>Biographies</dt>
+        <dd>The Congressional Directory, published by the Joint Committee on Printing on <a href="https://www.govinfo.gov/app/collection/cdir">govinfo.gov</a>. The directory notes that biographies are furnished or authorized by each member's office.</dd>
+        <dt>Members: names, parties, terms and official links</dt>
+        <dd>congress-legislators, an open dataset maintained by the @unitedstates project (<a href="https://github.com/unitedstates/congress-legislators">github.com/unitedstates/congress-legislators</a>), dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</dd>
+      </dl>
+      <p>The records from the House, the Senate, the Library of Congress and GovInfo are works of the U.S. government, which are not subject to copyright in the United States (<a href="https://www.copyright.gov/title17/92chap1.html#105">17 U.S.C. § 105</a>). To the extent this site holds any rights in the files on this page, they are dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>: they may be copied, changed and shared for any purpose, without asking. The site's own writing and charts (not the official records or summaries it shows) are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: they may be reused with credit to Yeas &amp; Nays. The site's code is under the <a href="{{ site.github }}/blob/main/LICENSE">MIT License</a>.</p>
+    </section>
+
+    <section id="votes">
+      <h2>Votes</h2>
+      {% include export_file.html id="votes" %}
+    </section>
+
+    <section id="vote-files">
+      <h2>One vote</h2>
+      {% include export_file.html id="vote-files" %}
+    </section>
+
+    <section id="members">
+      <h2>Members</h2>
+      {% include export_file.html id="members" %}
+    </section>
+
+    <section id="member-files">
+      <h2>One member</h2>
+      {% include export_file.html id="member-files" %}
+    </section>
+
+    <section id="floor-schedule">
+      <h2>Floor schedule</h2>
+      {% include export_file.html id="floor-schedule" %}
+    </section>
+
+    <section id="corrections">
+      <h2>Corrections</h2>
+      {% include export_file.html id="corrections" %}
+    </section>
+
+    <section id="meta">
+      <h2>Summary</h2>
+      {% include export_file.html id="meta" %}
+    </section>
+  </div>
+</main>

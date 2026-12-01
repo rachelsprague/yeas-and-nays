@@ -1,0 +1,677 @@
+# The files in data/out/, for the /data/ page: what each one holds and each
+# field in it. site/test/data_test.rb (`make datatest`) checks this list
+# against the exported files both ways: every field in the data is listed
+# here, every field listed here is in the data, and each value has the type
+# given. So a field added to the export (src/yan/export/json_export.py) needs
+# a line here before the next data run.
+#
+# Field names are paths: `votes[].vote_id` is the vote_id of each entry in the
+# votes list; `{...}` stands for a key that varies, such as a member's
+# bioguide ID. A list's items are listed only when they're objects.
+#
+# type: string, integer, number, boolean, object or list, plus " or null"
+# when the value can be null. Dates are strings, YYYY-MM-DD.
+# optional: true for a field that only some entries have (it may be missing
+# from the data altogether). Fields under a list or map are checked only when
+# the list or map has entries.
+# same_as: the field has the same fields as the one named (file and path).
+
+files:
+  - path: votes.json
+    id: votes
+    title: Votes
+    about: Every roll call vote on the site, House and Senate, newest first, with its question, result, tally and the measure voted on.
+    fields:
+      - name: congress
+        type: integer
+        about: The current Congress (the site's own), e.g. 119.
+      - name: votes
+        type: list
+        about: One entry per roll call vote, newest first.
+      - name: votes[].vote_id
+        type: string
+        about: "The vote's ID: h or s for the chamber, then the Congress, session and roll number (four digits), e.g. h119-1-0042."
+      - name: votes[].chamber
+        type: string
+        about: house or senate.
+      - name: votes[].congress
+        type: integer
+        about: The Congress the vote was taken in.
+      - name: votes[].session
+        type: integer
+        about: The session of that Congress, 1 or 2.
+      - name: votes[].roll_number
+        type: integer
+        about: The roll call number. Numbering restarts each session in each chamber.
+      - name: votes[].vote_date
+        type: string
+        about: The date of the vote.
+      - name: votes[].vote_time_et
+        type: string
+        about: The time of the vote, Eastern, as recorded (YYYY-MM-DDTHH:MM:SS, no offset).
+      - name: votes[].question
+        type: string
+        about: The question voted on, as officially recorded.
+      - name: votes[].result
+        type: string
+        about: The result as officially recorded. For a Speaker election, the candidate with the most votes, as the Clerk lists that member, e.g. "Johnson (LA)".
+      - name: votes[].result_text
+        type: string or null
+        about: Senate only. The Senate's full result line, e.g. "Nomination Confirmed (59-36)". Null for House votes.
+      - name: votes[].result_bioguide_id
+        type: string or null
+        about: Speaker elections only. The bioguide ID of the member named in result. Null on other votes, and when the name matches no member on the roll call or more than one.
+      - name: votes[].carried
+        type: boolean or null
+        about: Whether the question carried, read from the official result. Null for a result that isn't a yes or no (Speaker elections).
+      - name: votes[].yea_count
+        type: integer or null
+        about: Yeas (or Ayes) in the official tally. Null for votes tallied by candidate (Speaker elections).
+      - name: votes[].nay_count
+        type: integer or null
+        about: Nays (or Noes) in the official tally. Null as for yea_count.
+      - name: votes[].present_count
+        type: integer or null
+        about: Members recorded as Present. Null as for yea_count.
+      - name: votes[].not_voting_count
+        type: integer or null
+        about: Members recorded as Not Voting. Null as for yea_count.
+      - name: votes[].member_count
+        type: integer
+        about: Members with a recorded position on the vote, Not Voting included.
+      - name: votes[].vote_type
+        type: string or null
+        about: House only. The Clerk's vote type, e.g. "YEA-AND-NAY", "2/3 YEA-AND-NAY", "RECORDED VOTE". Null for Senate votes.
+      - name: votes[].majority_requirement
+        type: string or null
+        about: Senate only. The share of the vote required, as recorded, e.g. "1/2", "3/5". Null for House votes.
+      - name: votes[].required_share
+        type: string or null
+        about: The share of the vote the question needed, 1/2, 3/5 or 2/3. Senate votes as recorded; House votes 2/3 when the Clerk's vote type says so or the question is one that needs it (suspending the rules, overriding a veto, proposing a constitutional amendment), otherwise 1/2. Null when no member voted Yea or Nay.
+      - name: votes[].yeas_needed
+        type: integer or null
+        about: The fewest Yeas that carry the question under required_share, not counting a Vice President's tie-breaking vote. Null when it can't be worked out, or when it disagrees with the official result and no tie was broken.
+      - name: votes[].tie_breaker_by
+        type: string or null
+        about: Senate only. Who broke a tie, as recorded ("Vice President of the United States"). Null when no tie was broken.
+      - name: votes[].tie_breaker_vote
+        type: string or null
+        about: Senate only. The tie-breaking vote, as recorded (Yea or Nay). Null when no tie was broken.
+      - name: votes[].against_party_majority_count
+        type: integer
+        about: Members who voted Yea or Nay opposite their caucus's majority. Independents are counted with the party they caucus with.
+      - name: votes[].vote_title
+        type: string or null
+        about: Senate only. The Senate's title for the vote, as recorded. Null for House votes.
+      - name: votes[].measure_number
+        type: string or null
+        about: The measure voted on, as officially recorded, e.g. "H R 3100", "PN12-4". Null when none is recorded, as on quorum calls.
+      - name: votes[].measure_label
+        type: string or null
+        about: The measure number in citation form, e.g. "H.R. 3100", "H.Res. 1655". Null with no measure number.
+      - name: votes[].measure_title
+        type: string or null
+        about: The measure's title, as officially recorded. Null when the record gives none, as on most House votes on amendments and on motions to adjourn.
+      - name: votes[].bill_type
+        type: string or null
+        about: The Congress.gov bill type (hr, s, hres, sres, hjres, sjres, hconres, sconres), from the measure number. Null for nominations and votes on no bill.
+      - name: votes[].bill_number
+        type: string or null
+        about: The bill or resolution number, without its type, e.g. "3100". Null with no bill_type.
+      - name: votes[].amendment_number
+        type: string or null
+        about: The amendment voted on, as recorded (e.g. "S.Amdt. 6883"), when the vote is on an amendment.
+      - name: votes[].amendment_author
+        type: string or null
+        about: House only. The amendment's author, as the Clerk records it.
+      - name: votes[].amendment_purpose
+        type: string or null
+        about: Senate only. The amendment's purpose, as the Senate records it.
+      - name: votes[].policy_area
+        type: string or null
+        about: The Congressional Research Service's policy area for the measure, from Congress.gov, e.g. "Health". Null for votes on no bill, and bills not assigned one yet.
+      - name: votes[].introduced_date
+        type: string or null
+        about: The date the measure was introduced, from Congress.gov. Null for votes on no bill.
+      - name: votes[].sponsor_bioguide_id
+        type: string or null
+        about: The member who introduced the measure, from Congress.gov. Null for votes on no bill, and the few measures with no sponsor.
+      - name: votes[].sponsor_party
+        type: string or null
+        about: The sponsor's party on the day the measure was introduced (D, I, R).
+      - name: votes[].sponsor_chamber
+        type: string or null
+        about: The chamber the sponsor served in on that day.
+      - name: votes[].sponsor_state
+        type: string or null
+        about: The sponsor's state on that day (two-letter code).
+      - name: votes[].sponsor_district
+        type: integer or null
+        about: The sponsor's House district on that day (0 for at-large seats and delegates). Null for senators.
+      - name: votes[].cosponsor_count
+        type: integer or null
+        about: Current cosponsors as of the latest fetch from Congress.gov; cosponsors who withdrew are not counted.
+      - name: votes[].congress_gov_url
+        type: string or null
+        about: The measure's page on Congress.gov. Null with no bill_type.
+      - name: votes[].source_url
+        type: string
+        about: The official vote record on clerk.house.gov or senate.gov.
+      - name: votes[].xml_url
+        type: string
+        about: The official vote record as XML, the file this site reads.
+      - name: votes[].bot_posts
+        type: boolean
+        about: Whether the vote is one the Bluesky account posts, under the post rules on the About page.
+
+  - path: votes/{vote_id}.json
+    id: vote-files
+    title: One vote
+    about: "One file per vote, named by its vote ID (e.g. votes/h119-1-0042.json): the vote, every member's position, totals by party, and the measure's summary and path."
+    example: votes/h119-1-0001.json
+    fields:
+      - name: vote
+        type: object
+        about: The vote's entry from votes.json, with the same fields.
+        same_as: votes.json votes[]
+      - name: positions
+        type: object
+        about: Every member's position, by bioguide ID.
+      - name: "positions.{bioguide_id}"
+        type: string
+        about: The member's position as officially recorded (Yea, Aye, Nay, No, Present, Not Voting, or a candidate's name in a Speaker election).
+      - name: party_totals
+        type: object
+        about: Positions counted by party, as of the vote date.
+      - name: "party_totals.{party}"
+        type: object
+        about: One party (D, I, R).
+      - name: "party_totals.{party}.{position}"
+        type: integer
+        about: Members of the party with this position. Positions are yes (Yea or Aye), no (Nay or No), present, not_voting, and other (a candidate's name). A position no member of the party took is left out.
+      - name: caucus_majority_position
+        type: object
+        about: Each caucus's majority on the vote, by party (independents are counted with the party they caucus with).
+      - name: "caucus_majority_position.{party}"
+        type: string or null
+        about: yes or no, the position taken by more than half of the caucus's members who voted Yea or Nay. Null on an even split, and when no member of it voted Yea or Nay.
+      - name: against_party_majority
+        type: list
+        about: Members who voted Yea or Nay opposite their caucus's majority, by name.
+      - name: "against_party_majority[].bioguide_id"
+        type: string
+        about: The member's bioguide ID.
+      - name: "against_party_majority[].member_label"
+        type: string
+        about: The member's name with party, state and district on the vote date, e.g. "Lawler (R-NY-17)".
+      - name: "against_party_majority[].position"
+        type: string
+        about: The member's position as officially recorded.
+      - name: members_as_of_vote
+        type: object
+        about: The party and seat on the vote date of each member whose party, caucus or seat differs from their latest entry in members.json, by bioguide ID. Members not listed held the same party and seat then as now.
+      - name: "members_as_of_vote.{bioguide_id}"
+        type: object
+        about: One member.
+      - name: "members_as_of_vote.{bioguide_id}.chamber"
+        type: string
+        about: house or senate.
+      - name: "members_as_of_vote.{bioguide_id}.state"
+        type: string
+        about: The state of the seat held (two-letter code).
+      - name: "members_as_of_vote.{bioguide_id}.district"
+        type: integer or null
+        about: The House district (0 for at-large seats and delegates). Null for senators.
+      - name: "members_as_of_vote.{bioguide_id}.party"
+        type: string
+        about: The member's party (D, I, R).
+      - name: "members_as_of_vote.{bioguide_id}.caucus_party"
+        type: string
+        about: The party the member caucused with.
+      - name: summary
+        type: object or null
+        about: The Congressional Research Service summary of the measure, from Congress.gov, for the version in effect on the vote date (else the earliest later one). Null when there is none.
+      - name: summary.html
+        type: string
+        about: The summary as published, with its HTML reduced to formatting tags (paragraphs, lists, emphasis).
+      - name: summary.version
+        type: string
+        about: The version of the measure summarized, as Congress.gov labels it, e.g. "Introduced in House".
+      - name: summary.version_date
+        type: string
+        about: The date of that version.
+      - name: summary.version_code
+        type: string
+        about: Congress.gov's code for that version.
+      - name: path
+        type: object or null
+        about: The measure's path from introduction to law, as shown on the vote page. Null for votes on no bill or resolution.
+      - name: path.track
+        type: string
+        about: "The kind of path: law (bills and joint resolutions), amendment (constitutional amendments), concurrent or simple (resolutions)."
+      - name: path.steps
+        type: list
+        about: The steps on that path, in order.
+      - name: "path.steps[].key"
+        type: string
+        about: The step, e.g. introduced, committee, passed_house, became_law.
+      - name: "path.steps[].label"
+        type: string
+        about: The step's name as the page shows it, e.g. "Passed House".
+      - name: "path.steps[].status"
+        type: string
+        about: done, failed, skipped, in_progress or upcoming.
+      - name: "path.steps[].date"
+        type: string or null
+        about: The date the measure reached the step. Null when it hasn't, or when only a later step shows it did.
+      - name: "path.steps[].current"
+        type: boolean
+        about: True for the step this vote was taken at.
+      - name: "path.steps[].anchor"
+        type: string
+        about: The section of /how/bills/ that explains the step.
+      - name: corrections
+        type: list
+        optional: true
+        about: Only on a vote whose official record has changed since this site first exported it. Each change, oldest first, as in corrections.json.
+      - name: "corrections[].seen_on"
+        type: string
+        about: The date this site first saw the change.
+      - name: "corrections[].fields"
+        type: object
+        about: Each changed result or count field, with its old and new value.
+      - name: "corrections[].fields.{field}"
+        type: list
+        about: "[old, new]."
+      - name: "corrections[].positions"
+        type: object
+        about: Each changed member position, by bioguide ID.
+      - name: "corrections[].positions.{bioguide_id}"
+        type: list
+        about: "[old, new], as recorded. Null for a member not on one of the two versions."
+
+  - path: members.json
+    id: members
+    title: Members
+    about: Every member of the House and Senate who served in a Congress on the site, with their party, seat, official links and vote counts for their latest Congress.
+    fields:
+      - name: congress
+        type: integer
+        about: The current Congress (the site's own).
+      - name: members
+        type: list
+        about: One entry per member, by bioguide ID.
+      - name: "members[].bioguide_id"
+        type: string
+        about: The member's ID in the Biographical Directory of the United States Congress, the key used in every file.
+      - name: "members[].lis_id"
+        type: string or null
+        about: The member's Senate ID, used in Senate vote records. Null for members who never served in the Senate.
+      - name: "members[].official_full_name"
+        type: string
+        about: The member's full name as officially listed.
+      - name: "members[].first_name"
+        type: string
+        about: First name.
+      - name: "members[].last_name"
+        type: string
+        about: Last name.
+      - name: "members[].member_label"
+        type: string
+        about: The name the site uses, with party, state and district, e.g. "Murkowski (R-AK)", "Lawler (R-NY-17)".
+      - name: "members[].chamber"
+        type: string
+        about: The member's latest chamber, house or senate.
+      - name: "members[].state"
+        type: string
+        about: The state of the member's latest seat (two-letter code).
+      - name: "members[].district"
+        type: integer or null
+        about: The House district of that seat (0 for at-large seats and delegates). Null for senators.
+      - name: "members[].party"
+        type: string
+        about: The member's party in their latest period of service (D, I, R).
+      - name: "members[].caucus_party"
+        type: string
+        about: The party the member caucuses with. Independents are counted with this party for party majorities.
+      - name: "members[].is_current"
+        type: boolean
+        about: True for a member in office now, per congress-legislators.
+      - name: "members[].is_voting_member"
+        type: boolean
+        about: False for the House's delegates and resident commissioner (American Samoa, D.C., Guam, Northern Mariana Islands, Puerto Rico, Virgin Islands).
+      - name: "members[].last_congress"
+        type: integer
+        about: The latest Congress on the site the member served in or is recorded on a roll call in. The vote counts below are for this Congress.
+      - name: "members[].served_in_congress"
+        type: boolean
+        about: True when the member has a term in last_congress, per congress-legislators. False for someone listed on a roll call without one, such as a member-elect who never took the seat.
+      - name: "members[].served_from"
+        type: string or null
+        about: First day of service in last_congress. Null when served_in_congress is false.
+      - name: "members[].served_to"
+        type: string or null
+        about: Last day of service in last_congress (the Congress's end date for sitting members). Null when served_in_congress is false.
+      - name: "members[].chamber_terms"
+        type: integer or null
+        about: Terms begun so far in the member's latest chamber, every Congress included. A partial term after an appointment or special election counts as one. Null only for a member with no term in that chamber in congress-legislators.
+      - name: "members[].chamber_first_term_start"
+        type: string or null
+        about: The start of the member's first term in their latest chamber. Null as for chamber_terms.
+      - name: "members[].other_chamber_from_year"
+        type: integer or null
+        about: The first year of the member's service in the other chamber, before or after. Null if none.
+      - name: "members[].other_chamber_to_year"
+        type: integer or null
+        about: The last year of that service. Null if none.
+      - name: "members[].roll_calls"
+        type: integer
+        about: Roll calls held in the member's chamber in last_congress while they were in office.
+      - name: "members[].votes_cast"
+        type: integer
+        about: Those roll calls with any recorded position other than Not Voting.
+      - name: "members[].missed_votes"
+        type: integer
+        about: Those roll calls with the position Not Voting.
+      - name: "members[].missed_votes_pct"
+        type: number
+        about: missed_votes as a percentage of roll_calls, to one decimal place.
+      - name: "members[].party_majority_votes"
+        type: integer
+        about: Roll calls on which the member voted Yea or Nay and their caucus had a majority.
+      - name: "members[].with_party_majority_votes"
+        type: integer
+        about: Those roll calls on which the member voted with their caucus's majority.
+      - name: "members[].against_party_majority_votes"
+        type: integer
+        about: Those roll calls on which the member voted against it.
+      - name: "members[].with_party_majority_pct"
+        type: number or null
+        about: with_party_majority_votes as a percentage of party_majority_votes, to one decimal place. Null when party_majority_votes is 0.
+      - name: "members[].congresses"
+        type: list
+        about: The same dates and counts for each Congress on the site the member served in or is recorded in, newest first.
+      - name: "members[].congresses[].congress"
+        type: integer
+        about: The Congress.
+      - name: "members[].congresses[].served_in_congress"
+        type: boolean
+        about: As served_in_congress above, for this Congress.
+      - name: "members[].congresses[].served_from"
+        type: string or null
+        about: First day of service in this Congress.
+      - name: "members[].congresses[].served_to"
+        type: string or null
+        about: Last day of service in this Congress.
+      - name: "members[].congresses[].roll_calls"
+        type: integer or null
+        about: As roll_calls above, for this Congress. The counts are null when the member has no recorded position in it.
+      - name: "members[].congresses[].votes_cast"
+        type: integer or null
+        about: As votes_cast above.
+      - name: "members[].congresses[].missed_votes"
+        type: integer or null
+        about: As missed_votes above.
+      - name: "members[].congresses[].missed_votes_pct"
+        type: number or null
+        about: As missed_votes_pct above.
+      - name: "members[].congresses[].party_majority_votes"
+        type: integer or null
+        about: As party_majority_votes above.
+      - name: "members[].congresses[].with_party_majority_votes"
+        type: integer or null
+        about: As with_party_majority_votes above.
+      - name: "members[].congresses[].against_party_majority_votes"
+        type: integer or null
+        about: As against_party_majority_votes above.
+      - name: "members[].congresses[].with_party_majority_pct"
+        type: number or null
+        about: As with_party_majority_pct above.
+      - name: "members[].website_url"
+        type: string or null
+        about: Official website, from congress-legislators. This and the other official links are null for members no longer in office.
+      - name: "members[].contact_form_url"
+        type: string or null
+        about: Official contact form, when congress-legislators lists one (mostly senators).
+      - name: "members[].phone"
+        type: string or null
+        about: Washington office phone as recorded, e.g. "202-224-3441".
+      - name: "members[].phone_tel"
+        type: string or null
+        about: The same number for tel links, e.g. "+12022243441". Null unless it has 10 digits.
+      - name: "members[].office"
+        type: string or null
+        about: Washington office as recorded, e.g. "511 Hart Senate Office Building".
+      - name: "members[].x_url"
+        type: string or null
+        about: Official X account, from congress-legislators.
+      - name: "members[].facebook_url"
+        type: string or null
+        about: Official Facebook account.
+      - name: "members[].instagram_url"
+        type: string or null
+        about: Official Instagram account.
+      - name: "members[].youtube_url"
+        type: string or null
+        about: Official YouTube channel.
+      - name: "members[].mastodon_url"
+        type: string or null
+        about: Official Mastodon account.
+      - name: "members[].bluesky_url"
+        type: string or null
+        about: Official Bluesky account.
+
+  - path: members/{bioguide_id}.json
+    id: member-files
+    title: One member
+    about: "One file per member, named by bioguide ID (e.g. members/A000055.json): the bills and resolutions they introduced and cosponsored, and their Congressional Directory biography."
+    example: members/A000055.json
+    fields:
+      - name: bioguide_id
+        type: string
+        about: The member's bioguide ID.
+      - name: sponsored
+        type: list or null
+        about: The bills and resolutions the member introduced, one group per Congress, newest first. Null until the member's list has been fetched from Congress.gov.
+      - name: "sponsored[].congress"
+        type: integer
+        about: The Congress.
+      - name: "sponsored[].bills"
+        type: list
+        about: The measures introduced in that Congress, newest first.
+      - name: "sponsored[].bills[].bill_id"
+        type: string
+        about: "The measure's ID: Congress, bill type and number, e.g. 119-hr-1013."
+      - name: "sponsored[].bills[].bill_type"
+        type: string
+        about: The Congress.gov bill type, e.g. hr, s, hres.
+      - name: "sponsored[].bills[].bill_number"
+        type: string
+        about: The number, without its type.
+      - name: "sponsored[].bills[].measure_label"
+        type: string
+        about: The measure in citation form, e.g. "H.R. 1013".
+      - name: "sponsored[].bills[].title"
+        type: string
+        about: The measure's title, from Congress.gov.
+      - name: "sponsored[].bills[].introduced_date"
+        type: string
+        about: The date it was introduced.
+      - name: "sponsored[].bills[].latest_action_date"
+        type: string or null
+        about: The date of its latest action, from Congress.gov.
+      - name: "sponsored[].bills[].latest_action_text"
+        type: string or null
+        about: Its latest action, as Congress.gov records it.
+      - name: "sponsored[].bills[].policy_area"
+        type: string or null
+        about: The Congressional Research Service's policy area. Null when not assigned yet.
+      - name: "sponsored[].bills[].congress_gov_url"
+        type: string
+        about: The measure's page on Congress.gov.
+      - name: "sponsored[].bills[].latest_vote_id"
+        type: string or null
+        about: The most recent roll call on the measure, by vote ID. Null when it hasn't had one.
+      - name: cosponsored
+        type: list or null
+        about: The bills and resolutions the member cosponsored, with the same fields as sponsored. Null until the member's list has been fetched; lists are fetched over several hourly updates.
+        same_as: "members/{bioguide_id}.json sponsored"
+      - name: bio
+        type: object or null
+        about: The member's biography from the newest Congressional Directory, as printed. The directory notes that biographies are furnished or authorized by each member's office. Null when that edition has none.
+      - name: bio.edition
+        type: string
+        about: The directory edition, as GovInfo names it, e.g. "CDIR-2026-02-20".
+      - name: bio.date_issued
+        type: string
+        about: The date that edition was issued.
+      - name: bio.opening
+        type: string
+        about: The biography's first part after the name and party, as printed, e.g. "of Oakland, CA; born in San Francisco, CA, January 29, 1977".
+      - name: bio.education
+        type: string or null
+        about: Education, as printed.
+      - name: bio.professional_history
+        type: string or null
+        about: Professional history, as printed.
+      - name: bio.military_service
+        type: string or null
+        about: Military service, as printed.
+
+  - path: floor_schedule.json
+    id: floor-schedule
+    title: Floor schedule
+    about: What may come up for a vote (the House's weekly floor schedule and Senate cloture motions filed), and when each chamber convened or next convenes. Items are often moved or dropped.
+    fields:
+      - name: items
+        type: list
+        about: One entry per scheduled item.
+      - name: "items[].item_id"
+        type: string
+        about: The item's ID on this site.
+      - name: "items[].chamber"
+        type: string
+        about: house or senate.
+      - name: "items[].week_date"
+        type: string or null
+        about: House only. The Monday of the schedule's week. Null for Senate items.
+      - name: "items[].filed_date"
+        type: string or null
+        about: Senate only. The day the cloture motion was filed. Null for House items.
+      - name: "items[].category"
+        type: string or null
+        about: House only. The schedule's heading for the item, e.g. "Items that may be considered under suspension of the rules".
+      - name: "items[].question"
+        type: string or null
+        about: Senate only. The question for the expected cloture vote.
+      - name: "items[].measure_number"
+        type: string or null
+        about: The bill, resolution, amendment or nomination number as listed.
+      - name: "items[].measure_label"
+        type: string or null
+        about: The number in citation form, e.g. "H.Res. 1650"; for an amendment, what it amends, e.g. "Amendment to H.R. 2347".
+      - name: "items[].bill_type"
+        type: string or null
+        about: The Congress.gov bill type, when the item is a bill or resolution.
+      - name: "items[].bill_number"
+        type: string or null
+        about: The number, without its type.
+      - name: "items[].title"
+        type: string or null
+        about: The item's title as listed.
+      - name: "items[].amends"
+        type: string or null
+        about: For an amendment, the measure it amends.
+      - name: "items[].congress_gov_url"
+        type: string or null
+        about: The measure's page on Congress.gov.
+      - name: "items[].vote_id"
+        type: string or null
+        about: The roll call on the item since it was scheduled or filed. Null until there is one.
+      - name: "items[].decided_date"
+        type: string or null
+        about: House only. The day the House decided the item without a roll call. Null until it does.
+      - name: "items[].decided_question"
+        type: string or null
+        about: The question decided, as the Clerk records it, e.g. "On motion to suspend the rules and pass the bill".
+      - name: "items[].decided_outcome"
+        type: string or null
+        about: How it was decided, as the Clerk records it, e.g. "Agreed to by voice vote".
+      - name: senate_next_convene_et
+        type: string or null
+        about: When the Senate is next set to convene, Eastern (no offset). Null while it's in session.
+      - name: floor_status
+        type: object
+        about: Each chamber's floor status as of the latest data, under house and senate.
+      - name: "floor_status.{chamber}"
+        type: object
+        about: One chamber.
+      - name: "floor_status.{chamber}.convened_at"
+        type: string or null
+        about: When the chamber convened, if it hasn't adjourned since, with its Eastern offset. Null otherwise.
+      - name: "floor_status.{chamber}.next_convene_at"
+        type: string or null
+        about: When the chamber next convenes, once it has adjourned, with its Eastern offset.
+      - name: "floor_status.{chamber}.next_convene_pro_forma"
+        type: boolean or null
+        about: Senate only. Whether that is a pro forma session. Null when not recorded.
+
+  - path: corrections.json
+    id: corrections
+    title: Corrections
+    about: Every change this site has seen to a vote's official result, counts or member positions, oldest first.
+    fields:
+      - name: corrections
+        type: list
+        about: One entry per change seen, oldest first.
+      - name: "corrections[].vote_id"
+        type: string
+        about: The vote changed.
+      - name: "corrections[].seen_on"
+        type: string
+        about: The date this site first saw the change. The official files don't date their revisions.
+      - name: "corrections[].fields"
+        type: object
+        about: Each changed field (result, yea_count, nay_count, present_count, not_voting_count).
+      - name: "corrections[].fields.{field}"
+        type: list
+        about: "[old, new]."
+      - name: "corrections[].positions"
+        type: object
+        about: Each changed member position, by bioguide ID.
+      - name: "corrections[].positions.{bioguide_id}"
+        type: list
+        about: "[old, new], as recorded. Null for a member not on one of the two versions."
+
+  - path: meta.json
+    id: meta
+    title: Summary
+    about: Counts and the latest roll call numbers, for a quick check of what's new.
+    fields:
+      - name: congress
+        type: integer
+        about: The current Congress (the site's own).
+      - name: vote_count
+        type: integer
+        about: Votes in votes.json.
+      - name: member_count
+        type: integer
+        about: Members in members.json.
+      - name: latest_vote_date
+        type: string or null
+        about: The date of the newest vote.
+      - name: latest_roll_number
+        type: object
+        about: "The latest roll call number by chamber, Congress and session: latest_roll_number.house[\"119\"][\"2\"]."
+      - name: "latest_roll_number.{chamber}"
+        type: object
+        about: One chamber.
+      - name: "latest_roll_number.{chamber}.{congress}"
+        type: object
+        about: One Congress, by number.
+      - name: "latest_roll_number.{chamber}.{congress}.{session}"
+        type: integer
+        about: The latest roll call number in that session.
+      - name: has_sponsored_bills
+        type: boolean
+        about: False when no member's sponsored list has been fetched from Congress.gov.

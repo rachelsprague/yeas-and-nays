@@ -121,3 +121,7 @@ The `pipeline` environment's deployment branches are limited to `main`, so a run
 `.github/workflows/site.yml` builds the site and deploys it to GitHub Pages after each successful data run, and on pushes that change `site/`. Pages must be set to deploy from GitHub Actions.
 
 `.github/workflows/test.yml` runs `pytest` and the site plugin tests on every pull request and push to `main`. dbt tests run in the hourly data job.
+
+## License
+
+The code is under the MIT License (`LICENSE`). The site's own writing and charts (page text, explainers and graphics, not the official records or CRS summaries it shows) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): they may be reused with credit to Yeas & Nays. To the extent this project holds any rights in it, the exported data in `data/out/` is dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); its sources are U.S. government records and congress-legislators (also CC0). The files and their fields are described at [yeasandnaysdata.com/data/](https://yeasandnaysdata.com/data/).

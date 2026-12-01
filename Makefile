@@ -46,7 +46,7 @@ toctest:         ## build the site and check its contents lists (about 30 s)
 jstest:          ## tests for the site's JS (Node and jsdom, pinned in site/package-lock.json)
 	cd site && npm ci --ignore-scripts --no-audit --no-fund && node --test "test/*.test.js"
 
-datatest:        ## check the site's definitions and district map against data/out/
+datatest:        ## check the site's definitions, district map and /data/ field list against data/out/
 	cd site && bundle install --quiet && bundle exec ruby test/data_test.rb
 
 clean:           ## remove local intermediate files (keeps raw downloads)
