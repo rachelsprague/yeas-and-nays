@@ -85,6 +85,14 @@ sources:
         description: >
           One row per member per committee or subcommittee in congress-legislators'
           committee membership file (current assignments only). Empty until the file is saved.
+      - name: committee_meetings
+        description: >
+          One row per House and Senate committee meeting saved from the Congress.gov API
+          committee-meeting endpoint (this Congress and the next). Empty until fetched.
+      - name: committee_meeting_committees
+        description: >
+          One row per committee listed on a saved committee meeting, by the API's committee
+          system code.
       - name: directory_bios
         description: >
           One row per biography in the newest Congressional Directory (GovInfo collection

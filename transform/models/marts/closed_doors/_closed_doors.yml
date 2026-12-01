@@ -1,0 +1,63 @@
+version: 2
+
+# Tests here warn instead of failing the build (see dbt_project.yml): committee
+# meetings are a secondary source, and a quirk in them must not stop the hourly
+# run before votes are exported and posted.
+
+models:
+  - name: committee_meetings
+    description: >
+      One row per House and Senate committee meeting saved from the Congress.gov API, with
+      whether it's closed to the public: the Senate records it in the meeting type, and a
+      House meeting counts as closed when its official title says so (see the model).
+    columns:
+      - name: meeting_id
+        description: Chamber letter and the chamber's event ID, e.g. s-338910.
+        data_tests: [unique, not_null]
+      - name: chamber
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["house", "senate"]
+      - name: meeting_time_et
+        description: When the meeting starts, Eastern time.
+        data_tests: [not_null]
+      - name: meeting_status
+        description: As the API records it, in lower case.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["scheduled", "canceled", "postponed", "rescheduled"]
+      - name: closed_basis
+        description: >
+          How the meeting is known to be closed: "type" (the Senate's meeting type) or "title"
+          (the House meeting's official title). Null for meetings not known to be closed.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["type", "title"]
+      - name: url
+        description: The meeting's page on Congress.gov.
+        data_tests: [not_null]
+
+  - name: committee_meeting_committees
+    description: >
+      One row per committee per meeting in committee_meetings. committee_id is null for a
+      committee not in congress-legislators' current list; name then is the API's.
+    columns:
+      - name: meeting_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('committee_meetings')
+                field: meeting_id
+      - name: committee_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('committees')
+                field: committee_id
+      - name: name
+        data_tests: [not_null]

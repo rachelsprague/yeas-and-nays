@@ -13,6 +13,9 @@
                                   floor schedule and pending Senate cloture motions,
                                   plus when the Senate next convenes and each
                                   chamber's floor status (in session or next convening)
+    data/out/closed_meetings.json House and Senate committee meetings closed to the
+                                  public, this Congress and later, earliest first
+                                  (Congress.gov API)
     data/out/votes.json           one entry per vote (metadata + tallies, and whether
                                   the bot posts it), newest first
     data/out/votes/{vote_id}.json one vote: metadata, party totals, caucus majorities,
@@ -206,6 +209,18 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from committee_members
             order by committee_id, side, rank nulls last, bioguide_id
         """)
+        closed_meetings = _rows(con, f"""
+            select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
+                   meeting_status, title, building, room, closed_basis, url
+            from committee_meetings
+            where is_closed and congress >= {CONGRESS} and meeting_time_et is not null
+            order by meeting_time_et, chamber, meeting_id
+        """)
+        meeting_committees = _rows(con, """
+            select meeting_id, committee_id, name
+            from committee_meeting_committees
+            order by meeting_id, name, committee_id
+        """)
     finally:
         con.close()
 
@@ -295,6 +310,11 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         out_dir / "floor_schedule.json", dumps(floor_schedule_document(floor_items, senate_sessions, house_days))
     )
 
+    changed += write_if_changed(
+        out_dir / "closed_meetings.json",
+        dumps({"meetings": closed_meetings_document(closed_meetings, meeting_committees)}),
+    )
+
     meta = meta_document(votes, members)
     # False when no Congress.gov sponsored list has been fetched (e.g. no API key), so the
     # site can hide the section instead of showing every member with no bills.
@@ -304,6 +324,15 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
 
 
 CHAMBER_ORDER = {"house": 0, "senate": 1, "joint": 2}
+
+
+def closed_meetings_document(meetings: list[dict], committees: list[dict]) -> list[dict]:
+    """Closed committee meetings, earliest first, each with the committees meeting (in the
+    order given; a meeting the API lists no committee for has none)."""
+    by_meeting = defaultdict(list)
+    for c in committees:
+        by_meeting[c["meeting_id"]].append({"committee_id": c["committee_id"], "name": c["name"]})
+    return [{**m, "committees": by_meeting.get(m["meeting_id"], [])} for m in meetings]
 
 
 def committees_document(committees: list[dict], members: list[dict]) -> list[dict]:

@@ -30,3 +30,6 @@ data_tests:
       # stop the run before votes are exported and posted.
       floor:
         +severity: warn
+      # Likewise committee meetings (closed committee sessions).
+      closed_doors:
+        +severity: warn

@@ -41,7 +41,7 @@ ALLOWED = [
 ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
 # Export writes these on every run; without them, replacing data/out would
 # empty the site, or drop the history of corrections (out/corrections.json).
-REQUIRED = ["out/committees.json", "out/corrections.json", "out/floor_schedule.json", "out/members.json",
+REQUIRED = ["out/closed_meetings.json", "out/committees.json", "out/corrections.json", "out/floor_schedule.json", "out/members.json",
             "out/meta.json", "out/votes.json", "bot/state.json"]
 
 # Today: largest file about 2 MB, about 120 MB and 2,200 files in all. The caps

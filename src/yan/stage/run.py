@@ -7,7 +7,7 @@ import pyarrow.parquet as pq
 
 from yan.config import RAW_DIR, STAGED_DIR
 from yan.measures import parse_measure
-from yan.stage import committees, congress_gov, directory, floor, house, legislators, senate
+from yan.stage import committee_meetings, committees, congress_gov, directory, floor, house, legislators, senate
 
 log = logging.getLogger(__name__)
 
@@ -92,6 +92,11 @@ STRING_COLUMNS = {
         "jurisdiction", "jurisdiction_source",
     ],
     "committee_memberships": ["committee_id", "bioguide_id", "side", "title", "chamber"],
+    "committee_meetings": [
+        "source_file", "congress", "chamber", "event_id", "meeting_date", "meeting_type", "meeting_status",
+        "title", "building", "room", "update_date",
+    ],
+    "committee_meeting_committees": ["chamber", "event_id", "system_code", "name"],
     "directory_bios": [
         "source_file", "edition", "date_issued", "state", "chamber", "printed_name", "opening",
         "education", "professional_history", "military_service", "election_history",
@@ -157,5 +162,8 @@ def run() -> None:
     committee_rows, membership_rows = committees.parse_dir(RAW_DIR / "legislators")
     write("committees", committee_rows)
     write("committee_memberships", membership_rows)
+    meetings, meeting_committees = committee_meetings.parse_dir(RAW_DIR / "committee_meetings")
+    write("committee_meetings", meetings)
+    write("committee_meeting_committees", meeting_committees)
 
     write("directory_bios", directory.parse_dir(RAW_DIR / "directory"))
