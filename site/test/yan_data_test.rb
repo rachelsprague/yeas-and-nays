@@ -1321,6 +1321,8 @@ class LayoutTest < Minitest::Test
     screens = pages.fetch("/board/index.html").scan(/data-screen="([^"]+)"/).flatten
     assert_equal %w[today votes floor week recent house], screens
     assert_equal screens, html.scan(%r{<a href="/board/\?screen=([^"]+)">}).flatten
+    # /schedule/ links the board's session screen and its schedule screen.
+    assert_equal %w[today floor], pages.fetch("/schedule/index.html").scan(%r{<a class="link" href="/board/\?screen=([^"]+)">}).flatten
     assert_includes html, '<a href="https://bsky.app/profile/yeasandnaysdata.com">@yeasandnaysdata.com</a>'
     assert_includes html, '<a href="/about/#bluesky">'
     floor = pages.fetch("/index.html")[%r{<ul aria-labelledby="foot-floor">.*?</ul>}m]
