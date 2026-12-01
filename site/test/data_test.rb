@@ -39,10 +39,12 @@ class DataTest < Minitest::Test
     assert_empty check.errors, check.errors.first(20).join("\n")
   end
 
-  # Every file and folder in data/out/ is on the page, each with its section.
+  # Every file and folder in data/out/ is on the page, each with its section. A
+  # pending file (exports.yml) may be listed before the first data run writes it.
   def test_data_page_covers_every_exported_file
     files = YAML.load_file(File.expand_path("../_data/exports.yml", __dir__))["files"]
-    listed = files.map { |f| f["path"].split("/").first }
+    listed = files.reject { |f| f["pending"] && Dir[File.join(OUT, f["path"].gsub(/\{[^}]+\}/, "*"))].empty? }
+                  .map { |f| f["path"].split("/").first }
     assert_equal Dir.children(OUT).reject { |c| c.start_with?(".") }.sort, listed.sort
     page = File.read(File.expand_path("../data/index.html", __dir__))
     files.each { |f| assert_includes page, %(include export_file.html id="#{f["id"]}"), f["path"] }
@@ -61,6 +63,7 @@ class ExportCheck
 
   def initialize(files)
     @errors = []
+    @pending = files.select { |f| f["pending"] }.map { |f| f["path"] }
     @docs = files.to_h do |f|
       names = f["fields"].map { |x| x["name"] }
       names.tally.each { |name, n| @errors << "#{f["path"]}: #{name} is listed #{n} times" if n > 1 }
@@ -73,13 +76,18 @@ class ExportCheck
     @entered = Hash.new { |h, k| h[k] = {} }  # file -> lists and maps with an entry
   end
 
+  # A pending file that isn't in `out` yet is skipped; once it is, it's checked like any other.
   def run(out)
+    missing = []
     @docs.each_key do |path|
       found = Dir[File.join(out, path.gsub(/\{[^}]+\}/, "*"))]
-      @errors << "#{path}: no file" if found.empty?
+      missing << path if found.empty?
+      @errors << "#{path}: no file" if found.empty? && !@pending.include?(path)
       found.each { |f| children(JSON.parse(File.read(f)), "", path) }
     end
     @docs.each do |path, fields|
+      next if missing.include?(path)
+
       fields.each do |name, field|
         next if @seen[path][name] || field["optional"] || !@entered[path].fetch(parent(name), parent(name).empty?)
 

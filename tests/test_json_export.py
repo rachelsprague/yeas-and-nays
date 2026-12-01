@@ -3,8 +3,10 @@ import json
 
 from yan.export.json_export import (
     EASTERN,
+    committees_document,
     dumps,
     floor_schedule_document,
+    member_assignments,
     members_as_of_vote,
     meta_document,
     summary_document,
@@ -114,7 +116,8 @@ def test_summary_carries_the_version_it_describes():
     assert summary_document(None) is None
 
 
-def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), sponsored_lists=()):
+def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), sponsored_lists=(),
+               committees=True):
     """A minimal warehouse with the tables run() reads: two members, one vote."""
     import duckdb
 
@@ -127,6 +130,7 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    ('A000001', 120, true, date '2027-01-03', date '2029-01-03', 1),
                    ('B000002', 119, true, date '2025-01-03', date '2025-06-01', null))
                    t(bioguide_id, congress, served_in_congress, served_from, served_to, votes_cast)""")
+    _committee_tables(con, committees)
     con.execute("""create table votes as select 'h119-1-0001' as vote_id, 'house' as chamber, 1 as session,
                    1 as roll_number, date '2025-01-03' as vote_date, timestamp '2025-01-03 12:00' as vote_time_et,
                    'H R 1' as measure_number, 'On Passage' as question, 'Passed' as result,
@@ -170,6 +174,23 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
     con.close()
 
 
+def _committee_tables(con, with_rows: bool) -> None:
+    """One committee with one subcommittee, A000001 on both; or the tables empty, as they
+    are when the raw folder predates the committee files."""
+    con.execute("""create table committees (committee_id varchar, parent_committee_id varchar, chamber varchar,
+                   name varchar, url varchar, minority_url varchar, jurisdiction varchar,
+                   jurisdiction_source varchar, member_count bigint)""")
+    con.execute("""create table committee_members (committee_id varchar, bioguide_id varchar, side varchar,
+                   rank bigint, title varchar)""")
+    if with_rows:
+        con.execute("""insert into committees values
+                       ('HSXX', null, 'house', 'House Committee on Examples', 'https://example.house.gov/', null,
+                        'Examples.', null, 1),
+                       ('HSXX01', 'HSXX', 'house', 'Small Examples', null, null, null, null, 1)""")
+        con.execute("""insert into committee_members values
+                       ('HSXX', 'A000001', 'majority', 1, 'Chair'), ('HSXX01', 'A000001', 'majority', 1, null)""")
+
+
 def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
     from yan.export.json_export import run
 
@@ -192,9 +213,14 @@ def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
         "edition": "CDIR-2026-02-20", "date_issued": "2026-02-20", "opening": "of Town, AL; born in Town, AL",
         "education": "B.A., Example College", "professional_history": "teacher", "military_service": None,
     }
+    assert [(c["committee_id"], c["title"]) for c in a["committees"]] == [("HSXX", "Chair"), ("HSXX01", None)]
     assert json.loads((out / "members" / "B000002.json").read_text()) == {
-        "bioguide_id": "B000002", "sponsored": None, "cosponsored": None, "bio": None,
+        "bioguide_id": "B000002", "sponsored": None, "cosponsored": None, "bio": None, "committees": [],
     }
+    [committee] = json.loads((out / "committees.json").read_text())["committees"]
+    assert committee["committee_id"] == "HSXX"
+    assert committee["members"] == [{"bioguide_id": "A000001", "side": "majority", "rank": 1, "title": "Chair"}]
+    assert [s["committee_id"] for s in committee["subcommittees"]] == ["HSXX01"]
     assert sorted(p.name for p in (out / "members").iterdir()) == ["A000001.json", "B000002.json"]
     assert json.loads((out / "meta.json").read_text())["has_sponsored_bills"] is True
 
@@ -455,3 +481,68 @@ def test_floor_status_times_carry_the_eastern_offset_in_summer_too():
                  "next_convene_time_et": dt.datetime(2026, 7, 2, 10), "next_convene_pro_forma": False}]
     doc = json.loads(dumps(floor_schedule_document([], sessions, [])))
     assert doc["floor_status"]["senate"]["next_convene_at"] == "2026-07-02T10:00:00-04:00"
+
+
+def test_run_writes_no_committees_when_none_are_staged(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [], committees=False)
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    assert json.loads((out / "committees.json").read_text()) == {"committees": []}
+    assert json.loads((out / "members" / "A000001.json").read_text())["committees"] == []
+
+
+def _committee(committee_id, chamber, name, parent=None):
+    return {"committee_id": committee_id, "parent_committee_id": parent, "chamber": chamber, "name": name,
+            "url": None, "minority_url": None, "jurisdiction": None, "jurisdiction_source": None,
+            "member_count": 0}
+
+
+COMMITTEES = [
+    _committee("HSAA", "house", "House Committee on Zebras"),
+    _committee("HSAA02", "house", "Stripes", parent="HSAA"),
+    _committee("HSAA01", "house", "Hooves", parent="HSAA"),
+    _committee("HSBB", "house", "House Committee on Apples"),
+    _committee("JSAA", "joint", "Joint Committee on Aardvarks"),
+    _committee("SSAA", "senate", "Senate Committee on Bees"),
+]
+
+
+def test_committees_document_orders_by_chamber_then_name_with_subcommittees_by_name():
+    members = [
+        {"committee_id": "HSAA", "bioguide_id": "X000001", "side": "majority", "rank": 1, "title": "Chair"},
+        {"committee_id": "HSAA01", "bioguide_id": "X000001", "side": "majority", "rank": 1, "title": None},
+    ]
+    docs = committees_document(COMMITTEES, members)
+
+    assert [d["committee_id"] for d in docs] == ["HSBB", "HSAA", "SSAA", "JSAA"]
+    zebras = docs[1]
+    assert "parent_committee_id" not in zebras
+    assert zebras["members"] == [{"bioguide_id": "X000001", "side": "majority", "rank": 1, "title": "Chair"}]
+    assert [(s["committee_id"], s["name"]) for s in zebras["subcommittees"]] == [
+        ("HSAA01", "Hooves"), ("HSAA02", "Stripes")]
+    assert zebras["subcommittees"][0]["members"] == [
+        {"bioguide_id": "X000001", "side": "majority", "rank": 1, "title": None}]
+    assert docs[0]["members"] == [] and docs[0]["subcommittees"] == []
+
+
+def test_member_assignments_follow_each_committee_with_its_subcommittees():
+    def row(committee_id, title=None):
+        return {"committee_id": committee_id, "bioguide_id": "X000001", "side": "minority", "rank": 2,
+                "title": title}
+
+    # Listed out of order, and a subcommittee (HSAA02) whose committee the member isn't on.
+    by_member = member_assignments(COMMITTEES, [row("HSAA01"), row("SSAA", "Ranking Member"),
+                                                row("HSBB"), row("HSAA02")])
+    rows = by_member["X000001"]
+
+    # Apples, then Zebras' subcommittees (under their committee's name), then Bees.
+    assert [r["committee_id"] for r in rows] == ["HSBB", "HSAA01", "HSAA02", "SSAA"]
+    assert rows[1] == {"committee_id": "HSAA01", "name": "Hooves", "chamber": "house",
+                       "parent_committee_id": "HSAA", "parent_name": "House Committee on Zebras",
+                       "side": "minority", "rank": 2, "title": None}
+    assert rows[3]["title"] == "Ranking Member"
+    assert rows[3]["parent_name"] is None

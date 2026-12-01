@@ -16,6 +16,58 @@ models:
               config:
                 severity: warn
 
+  - name: stg_legislators__committees
+    description: >
+      One row per committee and subcommittee in congress-legislators' current list. These
+      tests warn because committees are secondary to votes.
+    columns:
+      - name: committee_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+      - name: parent_committee_id
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_legislators__committees')
+                field: committee_id
+              config:
+                severity: warn
+      - name: chamber
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [house, senate, joint]
+              config:
+                severity: warn
+      - name: name
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: stg_legislators__committee_memberships
+    description: >
+      One row per member per committee or subcommittee in congress-legislators' membership
+      file. These tests warn because committees are secondary to votes.
+    columns:
+      - name: side
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [majority, minority]
+              config:
+                severity: warn
+      - name: rank
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
   - name: stg_congress_gov__bill_actions
     description: >
       One row per Congress.gov action on a bill or resolution with a recorded vote. An action

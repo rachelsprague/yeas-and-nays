@@ -112,6 +112,99 @@ models:
           media file (x_url, facebook_url, instagram_url, youtube_url, mastodon_url,
           bluesky_url). The file's other services, such as Threads, are not staged.
 
+  - name: committees
+    description: >
+      One row per House, Senate and joint committee and subcommittee in congress-legislators'
+      current list. Only current committees are published there, so this isn't kept per
+      Congress. Tests warn because committees are secondary to votes.
+    columns:
+      - name: committee_id
+        description: >
+          Committee code as congress-legislators and Congress.gov's older THOMAS IDs give it,
+          e.g. "SSAF"; a subcommittee adds its two digits, e.g. "SSAF14".
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+      - name: parent_committee_id
+        description: The committee a subcommittee belongs to; null for a full committee.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('committees')
+                field: committee_id
+              config:
+                severity: warn
+      - name: chamber
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [house, senate, joint]
+              config:
+                severity: warn
+      - name: name
+        description: >
+          Official name, e.g. "Senate Committee on Agriculture, Nutrition, and Forestry"; a
+          subcommittee's is its own name only, e.g. "Rural Development, Energy, and Credit".
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: url
+        description: Official website (full committees only); http or https links only, others null.
+      - name: minority_url
+        description: The minority's website, where the committee has one.
+      - name: jurisdiction
+        description: The committee's jurisdiction as congress-legislators quotes it.
+      - name: jurisdiction_source
+        description: Where the jurisdiction text comes from (usually the committee's site).
+      - name: member_count
+        description: Current members listed, in committee_members.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
+  - name: committee_members
+    description: >
+      One row per current member per committee or subcommittee, from congress-legislators'
+      membership file. Assignments for members who aren't current, or for committees not in
+      the list, are left out (tests/committee_assignments_left_out.sql).
+    columns:
+      - name: committee_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - relationships:
+              arguments:
+                to: ref('committees')
+                field: committee_id
+              config:
+                severity: warn
+      - name: bioguide_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+          - relationships:
+              arguments:
+                to: ref('members')
+                field: bioguide_id
+              config:
+                severity: warn
+      - name: side
+        description: Majority or minority, as listed; the member's party is in members.
+      - name: rank
+        description: Order on that side, 1 first (the chair or ranking member, usually).
+      - name: title
+        description: >
+          Title as listed (Chairman, Chair, Ranking Member, Vice Chair, Ex Officio, ...); null
+          for most members.
+
   - name: member_bios
     description: >
       One row per member with a biography in the newest Congressional Directory (GovInfo),
