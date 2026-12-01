@@ -855,7 +855,7 @@ class LayoutTest < Minitest::Test
   def test_keep_up_shows_a_picture_of_each_board_screen
     html = build.fetch("/keep-up/index.html")
     screens = html.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten
-    assert_equal %w[votes floor week recent house], screens
+    assert_equal %w[today votes floor week recent house], screens
     # A gallery: one card per screen, holding its name, description and picture.
     cards = html.scan(%r{<div class="shot-card">(.*?)</dd></div>}m).flatten
     assert_equal screens, cards.map { |c| c[%r{\A<dt><a href="/board/\?screen=(\w+)">}, 1] }
@@ -1108,7 +1108,7 @@ class LayoutTest < Minitest::Test
     refute_includes html, "data-totop"
     assert_includes html, '<link rel="stylesheet" href="/assets/css/board.css">'
     pages.except("/board/index.html").each { |path, page| refute_includes page, "board.css", path }
-    assert_equal %w[votes floor week recent house], html.scan(/data-screen="([^"]+)"/).flatten
+    assert_equal %w[today votes floor week recent house], html.scan(/data-screen="([^"]+)"/).flatten
     # board.js reads the screens before vote-map.js draws into them; no map's own scripts or zoom.
     assert_equal %w[live-floor.js board.js vote-map.js], html.scan(%r{<script src="/assets/js/([^"]+)" defer></script>}).flatten.last(3)
     refute_includes html, "map-zoom.js"
@@ -1121,7 +1121,7 @@ class LayoutTest < Minitest::Test
     assert_equal 2, html.scan(%r{<h3 class="board-title"><a class="headline-link" href="/votes/119/house/1/1/">#{Regexp.escape(title)}</a></h3>}).size
     # One h1 for the page; each screen's heading is an h2.
     assert_equal ['<h1 class="visually-hidden">Status board</h1>'], html.scan(%r{<h1[^>]*>.*?</h1>})
-    assert_equal 5, html.scan('<h2 id="b-').size
+    assert_equal 6, html.scan('<h2 id="b-').size
     assert_equal 1, html.scan('class="vote-item"').size
     assert_includes html, "No cloture motions on file."
     assert_includes html, "No items listed on the House floor schedule."
@@ -1147,7 +1147,11 @@ class LayoutTest < Minitest::Test
         "category" => "Items that may be considered under suspension of the rules", "question" => nil,
         "measure_number" => "H.R. #{n}", "bill_type" => nil, "measure_label" => "H.R. #{n}", "title" => "House item #{n}",
         "amends" => nil, "congress_gov_url" => nil, "vote_id" => nil }
-    end +
+    end
+    # The fifth was decided by voice vote on the build date.
+    items[4].merge!("decided_question" => "On motion to suspend the rules and pass the bill",
+                    "decided_outcome" => "Agreed to by voice vote", "decided_date" => "2026-11-13")
+    items +=
             [{ "chamber" => "senate", "item_id" => "s1", "filed_date" => "2026-11-12", "question" => "On the Cloture Motion",
                "measure_number" => nil, "bill_type" => nil, "measure_label" => "PN1272-3", "title" => "A nomination",
                "amends" => nil, "congress_gov_url" => nil, "vote_id" => nil }]
@@ -1173,12 +1177,32 @@ class LayoutTest < Minitest::Test
     assert_includes senate_floor, "Cloture filed Nov. 12, 2026"
     assert_equal (1..4).map { |n| "House item #{n}" }, house_floor.scan(%r{<span class="t">(.*?)</span>}).flatten
     assert_includes house_floor, '<span class="small soft">Under suspension of the rules</span>'
-    assert_includes senate_floor, '<p class="live-line" data-live-from="2026-11-16T15:00:00-05:00">'
-    assert_includes senate_floor, '<span class="live-dot" aria-hidden="true"></span>Scheduled session</span>'
-    assert_includes house_floor, '<p class="live-line" data-live-from="2026-11-13T12:00:04-05:00">'
-    assert_includes house_floor, '<span class="live-dot pulse" aria-hidden="true"></span>In session</span>'
+    refute_includes floor, "live-line"
     refute_includes floor, "No cloture motions on file."
     refute_includes floor, "No items listed"
+
+    # The Today screen: the build date, then each chamber's session line,
+    # roll calls that day and the House items decided that day without one.
+    today = screen.("today")
+    assert_includes today, '<h2 id="b-today-h" class="board-h">Friday, Nov. 13, 2026</h2>'
+    house_today, senate_today = today.split('<h3 class="board-sub">Senate</h3>')
+    assert_includes house_today, '<p class="board-session" data-live-from="2026-11-13T12:00:04-05:00">'
+    assert_includes house_today, '<span class="live-dot pulse" aria-hidden="true"></span>In session</span>'
+    assert_includes house_today, '<span class="nums">Convened at noon ET</span>'
+    assert_includes house_today, "Decided without a recorded vote: 1</p>"
+    assert_equal ["House item 5"], house_today.scan(%r{<span class="t">(.*?)</span>}).flatten
+    assert_includes house_today, "On motion to suspend the rules and pass the bill: Agreed to by voice vote, Nov. 13, 2026"
+    assert_includes senate_today, '<p class="board-session" data-live-from="2026-11-16T15:00:00-05:00">'
+    assert_includes senate_today, '<span class="live-dot" aria-hidden="true"></span>Scheduled session</span>'
+    assert_includes senate_today, '<span class="nums">Next set to convene Monday, Nov. 16, 2026, at 3 p.m. ET</span>'
+    refute_includes senate_today, "Decided without"
+    assert_equal ['<span class="fig">0</span> <span class="soft">recorded votes</span>'] * 2,
+                 today.scan(%r{<p class="board-fig nums">(.*?)</p>}).flatten
+
+    # Neither chamber has a roll call on the build date, so each latest vote says since when.
+    assert_equal ["No recorded House votes since Nov. 9, 2026. On Nov. 13, 2026, the House decided 1 measure without a recorded vote.",
+                  "No recorded Senate votes since Nov. 11, 2026."],
+                 votes.scan(%r{<p class="board-quiet nums">(.*?)</p>}).flatten
 
     figures = screen.("week").scan(%r{<p class="board-fig nums">(.*?)</p>}).flatten
     assert_equal ['<span class="fig">1</span> <span class="soft">House roll call, week of Nov. 9, 2026</span>',
@@ -1187,7 +1211,7 @@ class LayoutTest < Minitest::Test
 
     # Breakdown screens, House then Senate, each with its chamber's newest
     # posted vote, and its own pattern ids for the grid and the static map.
-    assert_equal %w[votes floor week recent house senate], html.scan(/data-screen="([^"]+)"/).flatten
+    assert_equal %w[today votes floor week recent house senate], html.scan(/data-screen="([^"]+)"/).flatten
     { "house" => ["/votes/119/house/1/1/", "District"], "senate" => ["/votes/119/senate/2/8/", "state"] }.each do |chamber, (url, where)|
       s = screen.(chamber)
       name = chamber.capitalize
@@ -1224,6 +1248,43 @@ class LayoutTest < Minitest::Test
     assert_equal [], Yan.board_breakdowns(votes.map { |v| v.except("bot_posts") }, views)
   end
 
+  # A session line names its day unless it's the build date's own.
+  def test_today_session
+    day = Date.new(2026, 11, 30)
+    line = ->(from, in_session) { { "from" => from, "label" => "Convened at 3 p.m. ET", "in_session" => in_session } }
+    assert_nil Yan.today_session(nil, day)
+    assert_equal({ "text" => "Convened at 3 p.m. ET", "from" => "2026-11-30T15:00:00-05:00", "in_session" => true },
+                 Yan.today_session(line.("2026-11-30T15:00:00-05:00", true), day))
+    assert_equal "Next set to convene Tuesday, Dec. 1, 2026, at 10 a.m. ET",
+                 Yan.today_session(line.("2026-12-01T10:00:00-05:00", false), day)["text"]
+    assert_equal "Convened Nov. 29, 2026, at 3 p.m. ET", Yan.today_session(line.("2026-11-29T15:00:00-05:00", true), day)["text"]
+  end
+
+  # A chamber's "since" line: none with a roll call on the build date or none
+  # on file; House items decided without one count only on the latest day
+  # after its last roll call, and an item with a roll call never counts.
+  def test_quiet_since
+    now = Time.new(2026, 11, 30, 19, 0, 0, "-05:00")
+    votes = [{ "chamber" => "senate", "vote_date" => "2026-11-30" }, { "chamber" => "house", "vote_date" => "2026-11-19" }]
+    item = ->(date, vote_id = nil) { { "chamber" => "house", "decided_label" => "x", "decided_date" => date, "vote_id" => vote_id } }
+    items = [item.("2026-11-18"), item.("2026-11-24"), item.("2026-11-30"), item.("2026-11-30"), item.("2026-11-30", "h1")]
+    assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026. On Nov. 30, 2026, the House decided 2 measures without a recorded vote." },
+                 Yan.quiet_since(items, votes, now))
+    assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026. On Nov. 24, 2026, the House decided 1 measure without a recorded vote." },
+                 Yan.quiet_since(items.first(2), votes, now))
+    assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026." }, Yan.quiet_since([], votes.last(1), now))
+    assert_equal({}, Yan.quiet_since(items, [], now))
+  end
+
+  # The home page's lead vote and /votes/ say since when, when a chamber has
+  # had no roll call on the build date.
+  def test_quiet_lines_on_home_and_votes_pages
+    pages = build
+    line = pages.fetch("/index.html")[%r{<p class="small soft nums lead-quiet">(.*?)</p>}, 1]
+    assert_match(/\ANo recorded House votes since [A-Z][a-z.]* \d+, \d{4}\.\z/, line)
+    assert_includes pages.fetch("/votes/index.html"), %(<p class="small soft nums" data-pagefind-ignore>#{line}</p>)
+  end
+
   def test_updated_label
     assert_equal "Updated 3:05 p.m. ET, Nov. 30, 2026", Yan.updated_label(Time.new(2026, 11, 30, 15, 5, 0, "-05:00"))
     assert_equal "Updated 9 a.m. ET, Jan. 3, 2027", Yan.updated_label(Time.new(2027, 1, 3, 9, 0, 0, "-05:00"))
@@ -1235,8 +1296,8 @@ class LayoutTest < Minitest::Test
     home_week = Yan.method(:home_week)
     Yan.define_singleton_method(:home_week) { |*| nil }
     html = build.fetch("/board/index.html")
-    assert_equal %w[votes floor recent house], html.scan(/data-screen="([^"]+)"/).flatten
-    refute_includes html, "board-fig"
+    assert_equal %w[today votes floor recent house], html.scan(/data-screen="([^"]+)"/).flatten
+    refute_includes html, "board-week"
   ensure
     Yan.define_singleton_method(:home_week, home_week)
   end
@@ -1252,7 +1313,7 @@ class LayoutTest < Minitest::Test
     # Every screen the board has, in its order: the fixture has no Senate vote,
     # so no Senate breakdown screen and no link to one.
     screens = pages.fetch("/board/index.html").scan(/data-screen="([^"]+)"/).flatten
-    assert_equal %w[votes floor week recent house], screens
+    assert_equal %w[today votes floor week recent house], screens
     assert_equal screens, html.scan(%r{<a href="/board/\?screen=([^"]+)">}).flatten
     assert_includes html, '<a href="https://bsky.app/profile/yeasandnaysdata.com">@yeasandnaysdata.com</a>'
     assert_includes html, '<a href="/about/#bluesky">'

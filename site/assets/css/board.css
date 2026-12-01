@@ -44,6 +44,13 @@ html { background: var(--surface); }
 .board .bar { height: 0.8em; }
 
 .board-floor { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* The Today screen's session line: always shown; its In session (or
+   Scheduled session) flag only once live-floor.js marks the time as come. */
+.board-session { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
+.board-session .live-flag { display: none; }
+.board-session.is-live .live-flag { display: inline-flex; }
+/* "No recorded votes since ..." under a chamber's latest vote. */
+.board-quiet { margin: 0; font-size: 0.8em; color: var(--ink-soft); }
 .board .vote-item .t {
   font-size: 1.15em; line-height: 1.2;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;

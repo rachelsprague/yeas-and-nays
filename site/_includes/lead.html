@@ -5,6 +5,10 @@
   {% include vote_kicker.html vote=v %}
   <h2 class="lead-h"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h2>
   <span class="kicker result">{{ v.result_label | escape }}</span>
+  {%- comment -%} When this vote's chamber has had no roll call since its day (Yan.quiet_since). {%- endcomment %}
+  {%- if site.data.quiet[v.chamber] %}
+  <p class="small soft nums lead-quiet">{{ site.data.quiet[v.chamber] | escape }}</p>
+  {%- endif %}
   {%- include procedure.html vote=v %}
   {% include tally.html view=view %}
   {%- unless view.has_other %}
