@@ -111,7 +111,7 @@ files:
         about: The measure number in citation form, e.g. "H.R. 3100", "H.Res. 1655". Null with no measure number.
       - name: votes[].measure_title
         type: string or null
-        about: The measure's title, as officially recorded.
+        about: The measure's title, as officially recorded. Null when the record gives none, as on most House votes on amendments and on motions to adjourn.
       - name: votes[].bill_type
         type: string or null
         about: The Congress.gov bill type (hr, s, hres, sres, hjres, sjres, hconres, sconres), from the measure number. Null for nominations and votes on no bill.
@@ -354,7 +354,7 @@ files:
         about: Last day of service in last_congress (the Congress's end date for sitting members). Null when served_in_congress is false.
       - name: "members[].chamber_terms"
         type: integer or null
-        about: Terms begun so far in the member's latest chamber, every Congress included. A partial term after an appointment or special election counts as one. Null when served_in_congress is false.
+        about: Terms begun so far in the member's latest chamber, every Congress included. A partial term after an appointment or special election counts as one. Null only for a member with no term in that chamber in congress-legislators.
       - name: "members[].chamber_first_term_start"
         type: string or null
         about: The start of the member's first term in their latest chamber. Null as for chamber_terms.

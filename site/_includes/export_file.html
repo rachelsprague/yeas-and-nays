@@ -8,9 +8,9 @@
 {%- assign raw = site.github | replace: "https://github.com/", "https://raw.githubusercontent.com/" | append: "/main/data/out/" -%}
 <p><code>{{ f.path | escape }}</code>: {{ f.about | escape }}</p>
 {%- if f.example %}
-<p class="small"><a href="{{ site.github }}/tree/main/data/out/{{ f.path | split: '/' | first }}">Browse the files on GitHub</a> · Example: <a href="{{ raw }}{{ f.example }}">{{ f.example | escape }}</a></p>
+<p class="small"><a href="{{ site.github }}/tree/main/data/out/{{ f.path | split: '/' | first | escape }}">Browse the files on GitHub</a> · Example: <a href="{{ raw }}{{ f.example | escape }}">{{ f.example | escape }}</a></p>
 {%- else %}
-<p class="small"><a href="{{ raw }}{{ f.path }}">Download {{ f.path | escape }}</a> · <a href="{{ site.github }}/blob/main/data/out/{{ f.path }}">View on GitHub</a></p>
+<p class="small"><a href="{{ raw }}{{ f.path | escape }}">Download {{ f.path | escape }}</a> · <a href="{{ site.github }}/blob/main/data/out/{{ f.path | escape }}">View on GitHub</a></p>
 {%- endif %}
 <div class="scroll">
   <table class="roll fields">

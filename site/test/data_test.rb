@@ -43,7 +43,7 @@ class DataTest < Minitest::Test
   def test_data_page_covers_every_exported_file
     files = YAML.load_file(File.expand_path("../_data/exports.yml", __dir__))["files"]
     listed = files.map { |f| f["path"].split("/").first }
-    assert_equal Dir.children(OUT).sort, listed.sort
+    assert_equal Dir.children(OUT).reject { |c| c.start_with?(".") }.sort, listed.sort
     page = File.read(File.expand_path("../data/index.html", __dir__))
     files.each { |f| assert_includes page, %(include export_file.html id="#{f["id"]}"), f["path"] }
   end
@@ -60,8 +60,15 @@ class ExportCheck
   end
 
   def initialize(files)
-    @docs = files.to_h { |f| [f["path"], f["fields"].to_h { |x| [x["name"], x] }] }
     @errors = []
+    @docs = files.to_h do |f|
+      names = f["fields"].map { |x| x["name"] }
+      names.tally.each { |name, n| @errors << "#{f["path"]}: #{name} is listed #{n} times" if n > 1 }
+      f["fields"].each do |x|
+        @errors << "#{f["path"]}: #{x["name"]} has unknown type #{x["type"].inspect}" unless TYPES.key?(x["type"].to_s.split(" or ").first)
+      end
+      [f["path"], f["fields"].to_h { |x| [x["name"], x] }]
+    end
     @seen = Hash.new { |h, k| h[k] = {} }     # file -> field names found in the data
     @entered = Hash.new { |h, k| h[k] = {} }  # file -> lists and maps with an entry
   end
@@ -101,7 +108,7 @@ class ExportCheck
 
     @seen[path][name] = true
     type, nullable = doc["type"].split(" or ")
-    ok = value.nil? ? nullable == "null" : TYPES.fetch(type).any? { |t| value.is_a?(t) }
+    ok = value.nil? ? nullable == "null" : TYPES.fetch(type, []).any? { |t| value.is_a?(t) }
     @errors << "#{path}: #{name} is #{value.inspect[0, 40]}, not #{doc["type"]}" unless ok
     if doc["same_as"]
       path, name = doc["same_as"].split(" ", 2)
