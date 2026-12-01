@@ -1,0 +1,40 @@
+---
+layout: default
+title: Committees
+nav: members
+description: Every current House, Senate and joint committee of Congress, with its members and subcommittees.
+---
+{%- assign groups = "house:House committees,senate:Senate committees,joint:Joint committees" | split: "," -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">Congress</span>
+    <h1 class="vote-h">Committees</h1>
+    <p class="soft">Every current House, Senate and joint committee, with its members and subcommittees. Joint committees have members from both chambers.</p>
+    {% include share.html %}
+  </section>
+
+  {%- if site.data.committees.size > 0 %}
+  {%- for pair in groups %}
+  {%- assign kv = pair | split: ":" -%}
+  {%- assign list = site.data.committees | where: "chamber", kv[0] -%}
+  {%- if list.size > 0 %}
+  <section aria-labelledby="{{ kv[0] }}-h" style="display: flex; flex-direction: column; gap: 12px">
+    <div class="head-row">
+      <h2 id="{{ kv[0] }}-h" class="section-h">{{ kv[1] }}</h2>
+      <span class="small muted nums">{{ list.size }}</span>
+    </div>
+    <ul class="committee-list">
+      {%- for c in list %}
+      {%- assign n = c.sides.majority.size | plus: c.sides.minority.size %}
+      <li><a class="link" href="{{ c.url }}">{{ c.name | escape }}</a> <span class="small muted nums">· {{ n }} member{% if n != 1 %}s{% endif %}{% if c.subcommittees.size > 0 %} · {{ c.subcommittees.size }} subcommittee{% if c.subcommittees.size != 1 %}s{% endif %}{% endif %}</span></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+  {%- else %}
+  <p class="empty">Committee lists aren't available yet.</p>
+  {%- endif %}
+
+  <p class="small soft" data-pagefind-ignore>Current committees and assignments as published by <a class="link" href="https://github.com/unitedstates/congress-legislators">congress-legislators</a>. Only current assignments are published, so there's no history; after a new Congress convenes, assignments change as committees organize. <a class="link" href="/data/#committees">About this data</a></p>
+</main>

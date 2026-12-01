@@ -134,9 +134,10 @@ module SiteBuild
   # time (Eastern) and members' bill files ({ bioguide_id => file }) when given.
   # `pages` adds pages the source doesn't have, as [[dir, name]] pairs; `cards`
   # is the link card folder, relative to the source (none by default);
-  # `corrections` is corrections.json's list (no file by default).
+  # `corrections` is corrections.json's list and `committees` committees.json's
+  # (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
-                 congress: 119, corrections: nil)
+                 congress: 119, corrections: nil, committees: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -149,11 +150,15 @@ module SiteBuild
       members.each do |m|
         file = member_files.fetch(m["bioguide_id"], { "sponsored" => [], "cosponsored" => [] })
         # Bills given as a plain list are the 119th's; the export groups them by Congress.
-        file = file.to_h { |k, v| [k, v.is_a?(Array) && !v.first&.key?("bills") ? [{ "congress" => 119, "bills" => v }] : v] }
+        file = file.to_h do |k, v|
+          grouped = %w[sponsored cosponsored].include?(k) && v.is_a?(Array) && !v.first&.key?("bills")
+          [k, grouped ? [{ "congress" => 119, "bills" => v }] : v]
+        end
         write.call("members/#{m["bioguide_id"]}.json", file)
       end
       write.call("floor_schedule.json", schedule) if schedule
       write.call("corrections.json", { "corrections" => corrections }) if corrections
+      write.call("committees.json", { "committees" => committees }) if committees
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -835,7 +840,7 @@ class LayoutTest < Minitest::Test
   CURRENT = {
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
-    "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
+    "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
     "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/keep-up/"
   }.freeze
 
@@ -3292,5 +3297,153 @@ class CorrectionsTest < Minitest::Test
     member = MEMBER.merge(MemberCongressesTest::STATS_119)
     html = build_site([member], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/members/Z000001/index.html")
     assert_includes html, %(The official record does not give a reason for a missed vote. <a class="link" href="/how/missed-votes/">How missed votes work</a>)
+  end
+end
+
+# /committees/, a page per committee from committees.json, and the Committees
+# section of member profiles from member files' `committees`.
+class CommitteesTest < Minitest::Test
+  include SiteBuild
+
+  MEMBER = EscapingTest::MEMBER
+  # A senator with no roll calls, so no member page to link to.
+  SENATOR = {
+    "bioguide_id" => "Y000001", "first_name" => "Sam", "last_name" => "Young", "party" => "D", "caucus_party" => "D",
+    "chamber" => "senate", "state" => "AL", "district" => nil, "is_current" => true, "is_voting_member" => true
+  }.freeze
+
+  def assignment(id, side, rank, title = nil) = { "bioguide_id" => id, "side" => side, "rank" => rank, "title" => title }
+
+  COMMITTEE = {
+    "committee_id" => "HSZZ", "chamber" => "house", "name" => %q(House Committee on "Zz" <zz> O'Zed & Co),
+    "url" => "https://zz.house.gov", "minority_url" => "javascript:alert(1)",
+    "jurisdiction" => %q(Jurisdiction over "Zz" <zz> O'Zed & Co matters.), "jurisdiction_source" => "https://zz.house.gov/about",
+    "member_count" => 3,
+    "members" => [
+      # Out of rank order, and one ID members.json doesn't have.
+      { "bioguide_id" => "X999999", "side" => "minority", "rank" => 2, "title" => nil },
+      { "bioguide_id" => "Y000001", "side" => "minority", "rank" => 1, "title" => "Ranking Member" },
+      { "bioguide_id" => "Z000001", "side" => "majority", "rank" => 1, "title" => %q(Chair "Zz" <zz> O'Zed & Co) }
+    ],
+    "subcommittees" => [
+      { "committee_id" => "HSZZ01", "name" => %q(Subcommittee "Zz" <zz> O'Zed & Co), "member_count" => 1,
+        "members" => [{ "bioguide_id" => "Z000001", "side" => "majority", "rank" => 1, "title" => "Vice Chair" }] }
+    ]
+  }.freeze
+
+  JOINT = {
+    "committee_id" => "JSZZ", "chamber" => "joint", "name" => "Joint Committee on Zz", "url" => nil, "minority_url" => nil,
+    "jurisdiction" => nil, "jurisdiction_source" => nil, "member_count" => 2, "subcommittees" => [],
+    "members" => [{ "bioguide_id" => "Y000001", "side" => "majority", "rank" => 1, "title" => "Chairman" },
+                  { "bioguide_id" => "Z000001", "side" => "minority", "rank" => 1, "title" => nil }]
+  }.freeze
+
+  MEMBER_COMMITTEES = [
+    { "committee_id" => "HSZZ", "name" => COMMITTEE["name"], "chamber" => "house", "parent_committee_id" => nil,
+      "parent_name" => nil, "side" => "majority", "rank" => 1, "title" => "Chair" },
+    { "committee_id" => "HSZZ01", "name" => "Subcommittee on Zz", "chamber" => "house", "parent_committee_id" => "HSZZ",
+      "parent_name" => COMMITTEE["name"], "side" => "majority", "rank" => 1, "title" => "Vice Chair" },
+    # A subcommittee without its committee, on a committee with no page here.
+    { "committee_id" => "HSYY02", "name" => "Subcommittee on Yy", "chamber" => "house", "parent_committee_id" => "HSYY",
+      "parent_name" => "House Committee on Yy", "side" => "minority", "rank" => 3, "title" => nil }
+  ].freeze
+
+  def build(committees: [COMMITTEE, JOINT], member_committees: MEMBER_COMMITTEES)
+    build_site([MEMBER, SENATOR], [[EscapingTest::VOTE, EscapingTest::DOC]], committees: committees,
+               member_files: { "Z000001" => { "sponsored" => nil, "cosponsored" => nil, "committees" => member_committees } })
+  end
+
+  def test_committee_ids_are_checked_before_they_make_a_path
+    assert_equal "/committees/HSAG/", Yan.committee_url("HSAG")
+    ["hsag", "HSAG15", "HSAG/..", "XSAG", "", nil].each do |id|
+      assert_raises(ArgumentError, id.inspect) { Yan.committee_url(id) }
+    end
+    assert_equal "HSAG15", Yan.subcommittee_anchor("HSAG15", "HSAG")
+    ["HSBA15", "HSAG1", "HSAG15x", nil].each do |id|
+      assert_raises(ArgumentError, id.inspect) { Yan.subcommittee_anchor(id, "HSAG") }
+    end
+  end
+
+  def test_committees_view_splits_sides_by_rank_and_checks_links
+    by_id = { "Z000001" => { "last_name" => "Doe" }, "Y000001" => { "last_name" => "Young" } }
+    c = Yan.committees_view([COMMITTEE], by_id).first
+    assert_equal "/committees/HSZZ/", c["url"]
+    assert_equal "House", c["chamber_name"]
+    assert_equal "https://zz.house.gov", c["official_url"]
+    assert_nil c["minority_url"]
+    assert_equal [by_id["Z000001"]], c["sides"]["majority"].map { |r| r["member"] }
+    assert_equal [by_id["Y000001"]], c["sides"]["minority"].map { |r| r["member"] }
+    assert_equal "Ranking Member", c["sides"]["minority"].first["title"]
+    assert_equal [{ "committee_id" => "HSZZ01", "url" => "/committees/HSZZ/#HSZZ01" }],
+                 c["subcommittees"].map { |s| s.slice("committee_id", "url") }
+    refute c.key?("members")
+    assert_equal [], Yan.committees_view(nil, by_id)
+  end
+
+  def test_member_committees_groups_subcommittees_under_their_committee
+    pages = { "HSZZ" => { "url" => "/committees/HSZZ/" } }
+    groups = Yan.member_committees(MEMBER_COMMITTEES, pages)
+    assert_equal [COMMITTEE["name"], "House Committee on Yy"], groups.map { |g| g["name"] }
+    assert_equal ["/committees/HSZZ/", nil], groups.map { |g| g["url"] }
+    assert_equal ["Chair", nil], groups.map { |g| g["title"] }
+    assert_equal [[{ "name" => "Subcommittee on Zz", "title" => "Vice Chair", "url" => "/committees/HSZZ/#HSZZ01" }],
+                  [{ "name" => "Subcommittee on Yy", "title" => nil, "url" => nil }]], groups.map { |g| g["subcommittees"] }
+    assert_equal [], Yan.member_committees(nil, pages)
+  end
+
+  def test_committee_pages_list_members_by_side_and_escape_text
+    built = build
+    page = without_footer(built.fetch("/committees/HSZZ/index.html"))
+    assert_includes page, %(<h1 class="vote-h">House Committee on &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co</h1>)
+    assert_includes page, %(<p class="soft">Jurisdiction over &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co matters.</p>)
+    assert_includes page, %(<a class="link" href="https://zz.house.gov">Committee website</a>)
+    assert_includes page, %(<a class="link" href="https://zz.house.gov/about">Jurisdiction source</a>)
+    refute_includes page, "javascript:"
+    assert_includes page, "2 members"
+    majority = page[/id="members-majority".*?<\/ul>/m]
+    assert_includes majority, %(<a class="headline-link" href="/members/Z000001/">)
+    assert_includes majority, "Chair &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co"
+    # No roll calls, so no page: the row is text.
+    minority = page[/id="members-minority".*?<\/ul>/m]
+    assert_includes minority, %(<span class="row">)
+    refute_includes minority, "/members/Y000001/"
+    assert_includes minority, "Ranking Member"
+    assert_includes page, %(<details class="crs" id="HSZZ01">)
+    assert_includes page, "Subcommittee &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co"
+    assert_includes page, %(id="HSZZ01-majority")
+    ["O'Zed", "& Co", "<zz>", %("Zz")].each { |raw| refute_includes page, raw }
+
+    # Joint committees name each member's chamber.
+    joint = built.fetch("/committees/JSZZ/index.html")
+    assert_includes joint, %(<span class="kicker muted">U.S. Senate · Chairman</span>)
+    assert_includes joint, %(<span class="kicker muted">U.S. House</span>)
+    refute_includes joint, "Subcommittees"
+    assert_includes joint, %(<meta name="description" content="Members of the Joint Committee on Zz, as published by congress-legislators.">)
+    assert_includes page, %(content="Members and subcommittees of the House Committee on &quot;Zz&quot;)
+
+    index = without_footer(built.fetch("/committees/index.html"))
+    assert_includes index, %(<a class="link" href="/committees/HSZZ/">House Committee on &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co</a>)
+    assert_includes index, "· 2 members · 1 subcommittee</span>"
+    assert_includes index, %(<h2 id="joint-h" class="section-h">Joint committees</h2>)
+    refute_includes index, %(id="senate-h")
+    assert_includes built.fetch("/index.html")[%r{<footer.*</footer>}m], %(<a href="/committees/">Committees</a>)
+    assert_includes built.fetch("/members/index.html"), %(<a href="/committees/">committees and their members</a>)
+  end
+
+  def test_member_profile_lists_committees_with_titles_and_subcommittees
+    section = build.fetch("/members/Z000001/index.html")[%r{<section aria-labelledby="committees-h".*?</section>}m]
+    assert_includes section, %(<a class="link" href="/committees/HSZZ/">House Committee on &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co</a> · Chair)
+    assert_includes section, %(<li class="small"><a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on Zz</a> · Vice Chair</li>)
+    # No page for that committee here, so names without links.
+    assert_includes section, "House Committee on Yy\n"
+    assert_includes section, %(<li class="small">Subcommittee on Yy</li>)
+  end
+
+  def test_no_section_or_pages_without_assignments_or_the_file
+    built = build_site([MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    assert_includes built.fetch("/committees/index.html"), "Committee lists aren't available yet."
+    assert_equal ["/committees/index.html"], built.keys.grep(%r{\A/committees/})
+    refute_includes built.fetch("/members/Z000001/index.html"), "committees-h"
+    refute_includes build(member_committees: []).fetch("/members/Z000001/index.html"), "committees-h"
   end
 end
