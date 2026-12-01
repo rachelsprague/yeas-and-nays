@@ -4,8 +4,11 @@
     data/out/members.json         one entry per member, with their stats this Congress
     data/out/members/{bioguide}.json  one member: bills and resolutions they introduced
                                   and cosponsored this Congress, newest first
-                                  (each list is null until first fetched), and their
-                                  Congressional Directory biography (null if none)
+                                  (each list is null until first fetched), their
+                                  Congressional Directory biography (null if none),
+                                  and their current committee assignments
+    data/out/committees.json      every current committee, with its members and its
+                                  subcommittees and theirs (congress-legislators)
     data/out/floor_schedule.json  what may come up for a vote: the House's weekly
                                   floor schedule and pending Senate cloture motions,
                                   plus when the Senate next convenes and each
@@ -192,6 +195,17 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
                 from vote_summaries
             """)
         }
+        committees = _rows(con, """
+            select committee_id, parent_committee_id, chamber, name, url, minority_url,
+                   jurisdiction, jurisdiction_source, member_count
+            from committees
+            order by committee_id
+        """)
+        committee_members = _rows(con, """
+            select committee_id, bioguide_id, side, rank, title
+            from committee_members
+            order by committee_id, side, rank nulls last, bioguide_id
+        """)
     finally:
         con.close()
 
@@ -248,6 +262,10 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         for bill in bills:
             bill["measure_label"] = bill_label(bill["bill_type"], bill["bill_number"])
             by_list[(bill.pop("bioguide_id"), bill.pop("congress"))].append(bill)
+    changed += write_if_changed(out_dir / "committees.json",
+                                dumps({"committees": committees_document(committees, committee_members)}))
+    assignments_by = member_assignments(committees, committee_members)
+
     member_dir = out_dir / "members"
     expected = set()
     for member in members:
@@ -263,6 +281,9 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             "cosponsored": member_lists(bioguide_id, cosponsored_fetched, cosponsored_by),
             # From the newest Congressional Directory, as printed; null when it has none.
             "bio": bios.get(bioguide_id),
+            # Current assignments only (congress-legislators publishes no others); empty
+            # for former members and before committees are assigned.
+            "committees": assignments_by.get(bioguide_id, []),
         }
         changed += write_if_changed(member_dir / name, dumps(doc))
     for path in member_dir.glob("*.json"):
@@ -280,6 +301,61 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     meta["has_sponsored_bills"] = bool(sponsored_fetched)
     changed += write_if_changed(out_dir / "meta.json", dumps(meta))
     log.info("export: %d votes, %d members, %d files changed", len(votes), len(members), changed)
+
+
+CHAMBER_ORDER = {"house": 0, "senate": 1, "joint": 2}
+
+
+def committees_document(committees: list[dict], members: list[dict]) -> list[dict]:
+    """Full committees by chamber (House, Senate, joint) and name, each with its members
+    (majority first, by rank) and its subcommittees by name, each with theirs."""
+    roster = defaultdict(list)
+    for m in members:
+        roster[m["committee_id"]].append({k: v for k, v in m.items() if k != "committee_id"})
+    subs = defaultdict(list)
+    for c in committees:
+        if c["parent_committee_id"]:
+            subs[c["parent_committee_id"]].append({
+                "committee_id": c["committee_id"], "name": c["name"],
+                "member_count": c["member_count"], "members": roster[c["committee_id"]],
+            })
+    docs = []
+    for c in committees:
+        if c["parent_committee_id"]:
+            continue
+        doc = {k: v for k, v in c.items() if k != "parent_committee_id"}
+        doc["members"] = roster[c["committee_id"]]
+        doc["subcommittees"] = sorted(subs[c["committee_id"]], key=lambda s: (s["name"] or "", s["committee_id"]))
+        docs.append(doc)
+    return sorted(docs, key=lambda d: (CHAMBER_ORDER.get(d["chamber"], 3), d["name"] or "", d["committee_id"]))
+
+
+def member_assignments(committees: list[dict], members: list[dict]) -> dict[str, list[dict]]:
+    """Each member's assignments: committees by name, each followed by the member's
+    subcommittees on it by name. A subcommittee names its committee, so one listed
+    without its committee still shows where it belongs."""
+    by_id = {c["committee_id"]: c for c in committees}
+    assignments = defaultdict(list)
+    for m in members:
+        c = by_id[m["committee_id"]]
+        parent = by_id.get(c["parent_committee_id"]) if c["parent_committee_id"] else None
+        assignments[m["bioguide_id"]].append({
+            "committee_id": c["committee_id"],
+            "name": c["name"],
+            "chamber": c["chamber"],
+            "parent_committee_id": c["parent_committee_id"],
+            "parent_name": parent["name"] if parent else None,
+            "side": m["side"],
+            "rank": m["rank"],
+            "title": m["title"],
+        })
+
+    def order(a: dict) -> tuple:
+        committee = a["parent_name"] if a["parent_committee_id"] else a["name"]
+        return (committee or "", a["parent_committee_id"] or a["committee_id"],
+                a["parent_committee_id"] is not None, a["name"] or "", a["committee_id"])
+
+    return {bioguide_id: sorted(rows, key=order) for bioguide_id, rows in assignments.items()}
 
 
 def merge_corrections(logged: list[dict], found: list[dict]) -> list[dict]:

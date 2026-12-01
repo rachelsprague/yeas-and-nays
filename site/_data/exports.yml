@@ -537,6 +537,97 @@ files:
       - name: bio.military_service
         type: string or null
         about: Military service, as printed.
+      - name: committees
+        type: list
+        about: The member's current committee and subcommittee assignments, each committee followed by the member's subcommittees on it. Only current assignments are published, so this is empty for former members, and for everyone between a new Congress convening and its committees being assigned.
+      - name: "committees[].committee_id"
+        type: string
+        about: The committee's code, e.g. "SSAF"; a subcommittee's adds two digits, e.g. "SSAF14". See committees.json.
+      - name: "committees[].name"
+        type: string
+        about: The committee's official name; for a subcommittee, the subcommittee's own name.
+      - name: "committees[].chamber"
+        type: string
+        about: house, senate or joint.
+      - name: "committees[].parent_committee_id"
+        type: string or null
+        about: For a subcommittee, the committee it belongs to. Null for a full committee.
+      - name: "committees[].parent_name"
+        type: string or null
+        about: For a subcommittee, its committee's name. Null for a full committee.
+      - name: "committees[].side"
+        type: string
+        about: majority or minority, as listed.
+      - name: "committees[].rank"
+        type: integer or null
+        about: The member's rank on their side, 1 first, as listed.
+      - name: "committees[].title"
+        type: string or null
+        about: The member's title, as listed (e.g. Chairman, Chair, Ranking Member, Vice Chair, Ex Officio). Null for most members.
+
+  - path: committees.json
+    id: committees
+    title: Committees
+    about: "Every current House, Senate and joint committee, with its members and its subcommittees and theirs, from congress-legislators. Only current committees and assignments are published, so there's no history: after a new Congress convenes, assignments change as committees organize."
+    fields:
+      - name: committees
+        type: list
+        about: One entry per full committee, House first, then Senate, then joint, each by name.
+      - name: "committees[].committee_id"
+        type: string
+        about: The committee's code, e.g. "HSAG" or "SSAF".
+      - name: "committees[].chamber"
+        type: string
+        about: house, senate or joint.
+      - name: "committees[].name"
+        type: string
+        about: The committee's official name, e.g. "House Committee on Agriculture".
+      - name: "committees[].url"
+        type: string or null
+        about: The committee's official website.
+      - name: "committees[].minority_url"
+        type: string or null
+        about: The minority's website, where the committee has one.
+      - name: "committees[].jurisdiction"
+        type: string or null
+        about: The committee's jurisdiction, as congress-legislators quotes it.
+      - name: "committees[].jurisdiction_source"
+        type: string or null
+        about: Where the jurisdiction text comes from, usually a page on the committee's site.
+      - name: "committees[].member_count"
+        type: integer
+        about: How many current members are listed.
+      - name: "committees[].members"
+        type: list
+        about: The committee's members, majority side first, each side by rank.
+      - name: "committees[].members[].bioguide_id"
+        type: string
+        about: The member's bioguide ID (see members.json).
+      - name: "committees[].members[].side"
+        type: string
+        about: majority or minority, as listed.
+      - name: "committees[].members[].rank"
+        type: integer or null
+        about: Rank on that side, 1 first, as listed.
+      - name: "committees[].members[].title"
+        type: string or null
+        about: Title, as listed (e.g. Chairman, Ranking Member). Null for most members.
+      - name: "committees[].subcommittees"
+        type: list
+        about: The committee's subcommittees, by name.
+      - name: "committees[].subcommittees[].committee_id"
+        type: string
+        about: The subcommittee's code, its committee's code plus two digits, e.g. "HSAG15".
+      - name: "committees[].subcommittees[].name"
+        type: string
+        about: The subcommittee's name, e.g. "Forestry and Horticulture".
+      - name: "committees[].subcommittees[].member_count"
+        type: integer
+        about: How many current members are listed.
+      - name: "committees[].subcommittees[].members"
+        type: list
+        about: The subcommittee's members, with the same fields as the committee's.
+        same_as: "committees.json committees[].members"
 
   - path: floor_schedule.json
     id: floor-schedule

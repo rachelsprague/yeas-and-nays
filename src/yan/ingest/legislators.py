@@ -1,8 +1,10 @@
-"""Download member data from unitedstates/congress-legislators.
+"""Download member and committee data from unitedstates/congress-legislators.
 
 Both member files are needed: members who left during the 119th Congress
 (resignations, deaths, appointments) move to the historical file. The
-social media file lists current members' official accounts.
+social media file lists current members' official accounts. The committee
+files list current committees and subcommittees, and each one's members
+(only current assignments are published).
 
 Read from the YAML on the project's main branch, where its data is kept, and
 saved as JSON. The JSON copies it publishes on GitHub Pages can fall weeks
@@ -21,7 +23,12 @@ from yan.http import Client, write_atomic
 log = logging.getLogger(__name__)
 
 BASE_URL = "https://raw.githubusercontent.com/unitedstates/congress-legislators/main"
-FILES = ["legislators-current", "legislators-historical", "legislators-social-media"]
+FILES = [
+    "legislators-current", "legislators-historical", "legislators-social-media",
+    "committees-current", "committee-membership-current",
+]
+# Keyed by committee ID rather than a list of entries.
+MAPPING_FILES = {"committee-membership-current"}
 
 
 def ingest(client: Client) -> None:
@@ -34,13 +41,18 @@ def ingest(client: Client) -> None:
 
 
 def to_json(content: bytes, name: str) -> bytes:
-    """A YAML file's entries as JSON; raises when it isn't a list with entries."""
+    """A YAML file's entries as JSON; raises when it isn't a list with entries (for the
+    files in MAPPING_FILES, a mapping with entries whose values are all lists: an error
+    page such as `404: Not Found` reads as a mapping too)."""
     try:
         # The C loader: the Python one takes far longer on the historical file.
         entries = yaml.load(content, Loader=yaml.CSafeLoader)
     except yaml.YAMLError as e:
         raise ValueError(f"legislators: {name} is not valid YAML") from e
-    if not isinstance(entries, list) or not entries:
+    if name in MAPPING_FILES:
+        if not isinstance(entries, dict) or not entries or not all(isinstance(v, list) for v in entries.values()):
+            raise ValueError(f"legislators: {name} is not a mapping of lists")
+    elif not isinstance(entries, list) or not entries:
         raise ValueError(f"legislators: {name} is not a list of entries")
     return json.dumps(entries, ensure_ascii=False, default=_date).encode()
 

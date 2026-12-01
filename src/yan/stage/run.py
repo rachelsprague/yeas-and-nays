@@ -7,7 +7,7 @@ import pyarrow.parquet as pq
 
 from yan.config import RAW_DIR, STAGED_DIR
 from yan.measures import parse_measure
-from yan.stage import congress_gov, directory, floor, house, legislators, senate
+from yan.stage import committees, congress_gov, directory, floor, house, legislators, senate
 
 log = logging.getLogger(__name__)
 
@@ -87,6 +87,11 @@ STRING_COLUMNS = {
         "source_file", "congress", "action_id", "action_code", "action_time", "measure_number",
         "action_text", "bill_type", "bill_number",
     ],
+    "committees": [
+        "committee_id", "parent_committee_id", "committee_type", "name", "url", "minority_url",
+        "jurisdiction", "jurisdiction_source",
+    ],
+    "committee_memberships": ["committee_id", "bioguide_id", "side", "title", "chamber"],
     "directory_bios": [
         "source_file", "edition", "date_issued", "state", "chamber", "printed_name", "opening",
         "education", "professional_history", "military_service", "election_history",
@@ -95,6 +100,7 @@ STRING_COLUMNS = {
 SCHEMAS = {name: pa.schema([(c, pa.string()) for c in cols]) for name, cols in STRING_COLUMNS.items()}
 SCHEMAS["legislator_terms"] = SCHEMAS["legislator_terms"].append(pa.field("district", pa.int64()))
 SCHEMAS["directory_bios"] = SCHEMAS["directory_bios"].append(pa.field("district", pa.int64()))
+SCHEMAS["committee_memberships"] = SCHEMAS["committee_memberships"].append(pa.field("rank", pa.int64()))
 SCHEMAS["legislators"] = pa.schema([
     ("bioguide_id", pa.string()), ("lis_id", pa.string()), ("first_name", pa.string()),
     ("last_name", pa.string()), ("official_full_name", pa.string()), ("is_current", pa.bool_()),
@@ -148,5 +154,8 @@ def run() -> None:
     write("legislator_terms", terms)
     write("legislator_party_affiliations", affiliations)
     write("legislator_social_media", legislators.parse_social_dir(RAW_DIR / "legislators"))
+    committee_rows, membership_rows = committees.parse_dir(RAW_DIR / "legislators")
+    write("committees", committee_rows)
+    write("committee_memberships", membership_rows)
 
     write("directory_bios", directory.parse_dir(RAW_DIR / "directory"))

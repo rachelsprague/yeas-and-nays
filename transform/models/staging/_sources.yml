@@ -77,6 +77,14 @@ sources:
           One row per current member in congress-legislators' social media file: official
           account names on X (recorded as twitter), Facebook, Instagram, YouTube, Mastodon,
           and Bluesky.
+      - name: committees
+        description: >
+          One row per current House, Senate and joint committee and subcommittee in
+          congress-legislators' committee file. Empty until the file is saved.
+      - name: committee_memberships
+        description: >
+          One row per member per committee or subcommittee in congress-legislators'
+          committee membership file (current assignments only). Empty until the file is saved.
       - name: directory_bios
         description: >
           One row per biography in the newest Congressional Directory (GovInfo collection

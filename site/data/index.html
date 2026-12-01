@@ -47,7 +47,7 @@ description: The JSON files behind every page on Yeas & Nays, updated hourly, wi
         <dd>The House Majority Leader's weekly floor schedule (<a href="https://docs.house.gov/floor/">docs.house.gov</a>), the House Clerk's floor proceedings, and the Senate's floor activity and session days (senate.gov).</dd>
         <dt>Biographies</dt>
         <dd>The Congressional Directory, published by the Joint Committee on Printing on <a href="https://www.govinfo.gov/app/collection/cdir">govinfo.gov</a>. The directory notes that biographies are furnished or authorized by each member's office.</dd>
-        <dt>Members: names, parties, terms and official links</dt>
+        <dt>Members: names, parties, terms, official links and committee assignments</dt>
         <dd>congress-legislators, an open dataset maintained by the @unitedstates project (<a href="https://github.com/unitedstates/congress-legislators">github.com/unitedstates/congress-legislators</a>), dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>.</dd>
       </dl>
       <p>The records from the House, the Senate, the Library of Congress and GovInfo are works of the U.S. government, which are not subject to copyright in the United States (<a href="https://www.copyright.gov/title17/92chap1.html#105">17 U.S.C. § 105</a>). To the extent this site holds any rights in the files on this page, they are dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>: they may be copied, changed and shared for any purpose, without asking. The site's own writing and charts (not the official records or summaries it shows) are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: they may be reused with credit to Yeas &amp; Nays. The site's code is under the <a href="{{ site.github }}/blob/main/LICENSE">MIT License</a>.</p>
@@ -71,6 +71,11 @@ description: The JSON files behind every page on Yeas & Nays, updated hourly, wi
     <section id="member-files">
       <h2>One member</h2>
       {% include export_file.html id="member-files" %}
+    </section>
+
+    <section id="committees">
+      <h2>Committees</h2>
+      {% include export_file.html id="committees" %}
     </section>
 
     <section id="floor-schedule">
