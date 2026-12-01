@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Status board
-description: A full-screen board of the latest recorded votes, the floor schedule, the week's roll calls, and how each chamber voted on its latest vote that decides a measure, for a wall display.
+description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's roll calls, and how each chamber voted on its latest vote that decides a measure, for a wall display.
 sitemap: false
 search: false
 noindex: true
@@ -33,6 +33,45 @@ stylesheet: board.css
   <h1 class="visually-hidden">Status board</h1>
 
   <div class="board-screens" data-board-screens>
+    {%- comment -%}
+      The build date's floor (Yan.board_today), headed by the date rather than
+      "Today": the site is rebuilt only when data changes, so the page can
+      still be up the next day. live-floor.js flags a session line once its
+      time has come.
+    {%- endcomment %}
+    {%- assign today = site.data.board.today %}
+    <section class="board-screen" data-screen="today" aria-labelledby="b-today-h">
+      <h2 id="b-today-h" class="board-h">{{ today.label }}</h2>
+      <div class="board-cols">
+        {%- for c in today.chambers %}
+        <div class="board-floor board-today">
+          <h3 class="board-sub">{{ c.name }}</h3>
+          {%- if c.session %}
+          <p class="board-session" data-live-from="{{ c.session.from | escape }}">
+            <span class="live-flag kicker"><span class="live-dot{% if c.session.in_session %} pulse{% endif %}" aria-hidden="true"></span>{% if c.session.in_session %}In session{% else %}Scheduled session{% endif %}</span>
+            <span class="nums">{{ c.session.text | escape }}</span>
+          </p>
+          {%- else %}
+          <p class="board-session soft">No session time on file.</p>
+          {%- endif %}
+          <p class="board-fig nums"><span class="fig">{{ c.roll_calls }}</span> <span class="soft">recorded vote{% if c.roll_calls != 1 %}s{% endif %}</span></p>
+          {%- if c.decided.size > 0 %}
+          <p class="kicker muted nums">Decided without a recorded vote: {{ c.decided.size }}</p>
+          <ul class="ruled">
+            {%- for item in c.decided limit: 3 %}
+              {%- include schedule_item.html item=item %}
+            {%- endfor %}
+          </ul>
+          {%- if c.decided.size > 3 %}
+          <p class="small muted nums">And {{ c.decided.size | minus: 3 }} more.</p>
+          {%- endif %}
+          {%- endif %}
+        </div>
+        {%- endfor %}
+      </div>
+      <p class="small muted">Session times from each chamber's floor records. House floor schedule items decided without a recorded vote, such as by voice vote, are from the House Clerk's floor summary; the Senate's are not yet in this site's data.</p>
+    </section>
+
     <section class="board-screen" data-screen="votes" aria-labelledby="b-votes-h">
       <h2 id="b-votes-h" class="board-h">Latest recorded votes</h2>
       <div class="board-cols">
@@ -45,6 +84,9 @@ stylesheet: board.css
           <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
           <span class="kicker result">{{ v.result_label | escape }}</span>
           {% include tally.html view=view %}
+          {%- if site.data.quiet[chamber] %}
+          <p class="board-quiet nums">{{ site.data.quiet[chamber] | escape }}</p>
+          {%- endif %}
         </article>
         {%- endif %}
         {%- endfor %}
@@ -52,20 +94,13 @@ stylesheet: board.css
     </section>
 
     <section class="board-screen" data-screen="floor" aria-labelledby="b-floor-h">
-      <h2 id="b-floor-h" class="board-h">On the floor</h2>
+      <h2 id="b-floor-h" class="board-h">Coming up on the floor</h2>
       <div class="board-cols">
         {%- for chamber in floor_chambers %}
         {%- assign key = "upcoming_" | append: chamber %}
         {%- assign items = schedule[key] %}
         <div class="board-floor">
           <h3 class="board-sub">{% if chamber == "senate" %}Senate{% if schedule.senate_next_convene %} · Convenes {{ schedule.senate_next_convene }}{% endif %}{% else %}House{% if schedule.upcoming_week %} · Week of {{ schedule.upcoming_week | ap_date }}{% endif %}{% endif %}</h3>
-          {%- for l in site.data.live_floor %}{% if l.chamber == chamber %}
-          {%- comment -%} Shown by live-floor.js only from its time on, as on the home page. {%- endcomment %}
-          <p class="live-line" data-live-from="{{ l.from | escape }}">
-            <span class="live-flag kicker"><span class="live-dot{% if l.in_session %} pulse{% endif %}" aria-hidden="true"></span>{% if l.in_session %}In session{% else %}Scheduled session{% endif %}</span>
-            <span class="nums">{{ l.label | escape }}</span>
-          </p>
-          {%- endif %}{% endfor %}
           {%- if items.size > 0 %}
           <ul class="ruled">
             {%- for item in items limit: 4 %}
@@ -125,6 +160,9 @@ stylesheet: board.css
           <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
           <span class="kicker result">{{ v.result_label | escape }}</span>
           {% include tally.html view=view %}
+          {%- if site.data.quiet[v.chamber] %}
+          <p class="board-quiet nums">{{ site.data.quiet[v.chamber] | escape }}</p>
+          {%- endif %}
           {%- include party_grid.html view=view id=v.chamber scale=4.5 %}
         </article>
         {%- if smap.src %}

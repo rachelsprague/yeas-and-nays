@@ -230,6 +230,65 @@ module Yan
     "#{question}: #{outcome}, #{Filters.ap_date(Date.parse(date))}"
   end
 
+  # The board's first screen: each chamber on the build date (`now`, in ET).
+  # Its session line, the roll calls taken that day, and (House only) the
+  # schedule items the Clerk shows decided that day without a roll call; the
+  # Senate's are in no source yet. The heading names the date rather than
+  # saying "today": the site is rebuilt only when the data changes, so the
+  # page can still be up the next day. `live` is live_floor's result.
+  def self.board_today(items, votes, live, now)
+    day = now.to_date
+    chambers = %w[house senate].map do |chamber|
+      decided = items.select do |i|
+        i["chamber"] == chamber && !i["vote_id"] && i["decided_label"] && i["decided_date"] == day.to_s
+      end
+      { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber],
+        "session" => today_session(live.find { |l| l["chamber"] == chamber }, day),
+        "roll_calls" => votes.count { |v| v["chamber"] == chamber && v["vote_date"] == day.to_s },
+        "decided" => decided }
+    end
+    { "date" => day.to_s, "label" => "#{Date::DAYNAMES[day.wday]}, #{Filters.ap_date(day)}", "chambers" => chambers }
+  end
+
+  # A chamber's session line for the day `day`, from its live_floor entry:
+  # the entry's own label when its time falls on that day ("Convened at
+  # 12 p.m. ET"), else the day it names; nil with no entry. "from" lets
+  # live-floor.js flag it once its time has come, as on the home page.
+  def self.today_session(line, day)
+    return unless line
+
+    t = DateTime.iso8601(line["from"])
+    text = if t.to_date == day then line["label"]
+           elsif t.to_date > day then "Next set to convene #{convene_label(t.strftime("%Y-%m-%dT%H:%M:%S"))}"
+           else "Convened #{Filters.ap_date(t)}, at #{clock_label(t)} ET"
+           end
+    { "text" => text, "from" => line["from"], "in_session" => line["in_session"] }
+  end
+
+  # For each chamber whose newest roll call is from before the build date
+  # (`now`, in ET), a line saying so, plus, for the House, the measures it
+  # decided without a roll call on the latest day since then, from the floor
+  # schedule. Dates are named, as the page may be read a day later. Chambers
+  # with no roll calls on file, or one on the build date, have no line.
+  def self.quiet_since(items, votes, now)
+    today = now.to_date.to_s
+    %w[house senate].each_with_object({}) do |chamber, out|
+      last = votes.find { |v| v["chamber"] == chamber } or next
+      next if last["vote_date"] >= today
+
+      name = CHAMBER_NAMES[chamber]
+      line = "No recorded #{name} votes since #{Filters.ap_date(last["vote_date"])}."
+      decided = items.select do |i|
+        i["chamber"] == chamber && !i["vote_id"] && i["decided_label"] && i["decided_date"].to_s > last["vote_date"]
+      end
+      if (day = decided.map { |i| i["decided_date"] }.max)
+        n = decided.count { |i| i["decided_date"] == day }
+        line += " On #{Filters.ap_date(day)}, the #{name} decided #{n} #{n == 1 ? "measure" : "measures"} on its floor schedule without a recorded vote."
+      end
+      out[chamber] = line
+    end
+  end
+
   CALENDAR_WEEKS_BACK = 2
 
   # The floor schedule as weeks of days, for /schedule/. The sources give no
@@ -1292,7 +1351,10 @@ module Yan
         "against" => Yan.against_votes(votes, views),
         "areas" => Yan.home_areas(site.data["policy_volume"])
       }
-      site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views), "updated" => Yan.updated_label(site.time) }
+      shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
+      site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)
+      site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views), "updated" => Yan.updated_label(site.time),
+                             "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time) }
     end
   end
 
