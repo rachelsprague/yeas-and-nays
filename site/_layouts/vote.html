@@ -104,6 +104,10 @@ layout: default
   {% include bill_path.html vote=v steps=page.bill_path %}
   {%- endif %}
 
+  {%- if page.measure_votes and v.measure_label %}
+  {% include measure_votes.html vote=v group=page.measure_votes %}
+  {%- endif %}
+
   {%- comment -%} On a bill, whether or not its Congress.gov link passed the http(s) check. {%- endcomment %}
   {%- if v.bill_type %}
   <section class="section" aria-labelledby="summary-h">

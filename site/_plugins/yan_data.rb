@@ -1051,6 +1051,46 @@ module Yan
     view.empty? ? nil : view
   end
 
+  # The measure a vote is on, for grouping the roll calls on it: a bill or
+  # resolution by Congress, type and number, or a nomination by its PN number.
+  # nil for votes on no measure (a quorum call, the Speaker election, a motion
+  # to adjourn).
+  def self.measure_key(v)
+    if v["bill_type"] && v["bill_number"]
+      [v["congress"].to_i, v["bill_type"].to_s, v["bill_number"].to_s]
+    elsif v["measure_number"].to_s.match?(/\APN\d/)
+      [v["congress"].to_i, v["measure_number"].to_s]
+    end
+  end
+
+  # Every roll call on a measure, both chambers, procedural votes included,
+  # for the vote pages' "Roll calls on" table: { vote_id => rows }, the same
+  # rows for each vote on the measure, which marks its own. Measures with one
+  # roll call have none. Rows run in date order, then by chamber and roll
+  # number (the official sequence; recorded times can run out of it). Each
+  # row's party split is Yea–Nay by party as of the vote, as in bot posts
+  # (STYLE.md): D and R, and I only when an independent voted Yea or Nay.
+  def self.measure_votes(votes, views)
+    votes.group_by { |v| measure_key(v) }.each_with_object({}) do |(key, list), out|
+      next if key.nil? || list.size < 2
+
+      rows = list.sort_by { |v| [v["vote_date"].to_s, v["chamber"].to_s, v["session"].to_i, v["roll_number"].to_i] }.map do |v|
+        by_party = views.dig(v["vote_id"], "by_party") || []
+        split = by_party.filter_map do |p|
+          "#{p["party"]} #{p["yes"]}–#{p["no"]}" if p["party"] != "I" || (p["yes"] + p["no"]).positive?
+        end
+        amendment = v["amendment_number"].to_s.strip
+        amendment = "Amendment #{amendment}" if amendment.match?(/\A\d+\z/)
+        { "vote_id" => v["vote_id"], "url" => v["url"], "date" => v["vote_date"], "chamber" => CHAMBER_NAMES[v["chamber"]],
+          "question" => v["question"], "amendment" => (amendment unless amendment.empty?),
+          "result" => v["result"], "split" => split.join(" · ") }
+      end
+      counts = rows.map { |r| r["chamber"] }.tally
+      group = { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) }
+      list.each { |v| out[v["vote_id"]] = group }
+    end
+  end
+
   # A CRS summary as the vote page shows it, or nil when it has no text
   # (only tags, whitespace or the invisible text of BLANK_CHAR), which reads as no
   # summary. A version date that isn't an ISO date, or a blank version
@@ -1270,6 +1310,7 @@ module Yan
 
       positions_by_member = Hash.new { |h, k| h[k] = [] }
       views = {}
+      vote_pages = {}
       votes.each do |v|
         v["url"] = Yan.vote_url(v)
         v["source_url"] = Yan.web_url(v["source_url"])
@@ -1303,8 +1344,10 @@ module Yan
         end
         rows.sort_by! { |r| r["sort"] }
         rows.each { |r| r.delete("sort") }
-        site.pages << VotePage.new(site, view, rows)
+        site.pages << (vote_pages[v["vote_id"]] = VotePage.new(site, view, rows))
       end
+      # Each vote's view is built in the loop above, so the measure tables come after it.
+      Yan.measure_votes(votes, views).each { |id, group| vote_pages[id].data["measure_votes"] = group }
 
       votes_by_id = votes.to_h { |v| [v["vote_id"], v] }
       # Absent until the pipeline first exports it.
