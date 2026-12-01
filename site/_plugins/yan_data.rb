@@ -283,7 +283,7 @@ module Yan
       end
       if (day = decided.map { |i| i["decided_date"] }.max)
         n = decided.count { |i| i["decided_date"] == day }
-        line += " On #{Filters.ap_date(day)}, the #{name} decided #{n} #{n == 1 ? "measure" : "measures"} without a recorded vote."
+        line += " On #{Filters.ap_date(day)}, the #{name} decided #{n} #{n == 1 ? "measure" : "measures"} on its floor schedule without a recorded vote."
       end
       out[chamber] = line
     end

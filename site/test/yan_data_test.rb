@@ -1125,6 +1125,9 @@ class LayoutTest < Minitest::Test
     assert_equal 1, html.scan('class="vote-item"').size
     assert_includes html, "No cloture motions on file."
     assert_includes html, "No items listed on the House floor schedule."
+    # With no floor status, the Today screen says so for each chamber.
+    today = html[%r{<section class="board-screen" data-screen="today".*?</section>}m]
+    assert_equal 2, today.scan('<p class="board-session soft">No session time on file.</p>').size
   end
 
   # The board with a floor schedule, both chambers' live lines and a Senate
@@ -1200,7 +1203,7 @@ class LayoutTest < Minitest::Test
                  today.scan(%r{<p class="board-fig nums">(.*?)</p>}).flatten
 
     # Neither chamber has a roll call on the build date, so each latest vote says since when.
-    assert_equal ["No recorded House votes since Nov. 9, 2026. On Nov. 13, 2026, the House decided 1 measure without a recorded vote.",
+    assert_equal ["No recorded House votes since Nov. 9, 2026. On Nov. 13, 2026, the House decided 1 measure on its floor schedule without a recorded vote.",
                   "No recorded Senate votes since Nov. 11, 2026."],
                  votes.scan(%r{<p class="board-quiet nums">(.*?)</p>}).flatten
 
@@ -1255,6 +1258,9 @@ class LayoutTest < Minitest::Test
     assert_nil Yan.today_session(nil, day)
     assert_equal({ "text" => "Convened at 3 p.m. ET", "from" => "2026-11-30T15:00:00-05:00", "in_session" => true },
                  Yan.today_session(line.("2026-11-30T15:00:00-05:00", true), day))
+    scheduled = { "from" => "2026-11-30T15:00:00-05:00", "label" => "Scheduled to convene at 3 p.m. ET", "in_session" => false }
+    assert_equal({ "text" => "Scheduled to convene at 3 p.m. ET", "from" => "2026-11-30T15:00:00-05:00", "in_session" => false },
+                 Yan.today_session(scheduled, day))
     assert_equal "Next set to convene Tuesday, Dec. 1, 2026, at 10 a.m. ET",
                  Yan.today_session(line.("2026-12-01T10:00:00-05:00", false), day)["text"]
     assert_equal "Convened Nov. 29, 2026, at 3 p.m. ET", Yan.today_session(line.("2026-11-29T15:00:00-05:00", true), day)["text"]
@@ -1268,9 +1274,9 @@ class LayoutTest < Minitest::Test
     votes = [{ "chamber" => "senate", "vote_date" => "2026-11-30" }, { "chamber" => "house", "vote_date" => "2026-11-19" }]
     item = ->(date, vote_id = nil) { { "chamber" => "house", "decided_label" => "x", "decided_date" => date, "vote_id" => vote_id } }
     items = [item.("2026-11-18"), item.("2026-11-24"), item.("2026-11-30"), item.("2026-11-30"), item.("2026-11-30", "h1")]
-    assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026. On Nov. 30, 2026, the House decided 2 measures without a recorded vote." },
+    assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026. On Nov. 30, 2026, the House decided 2 measures on its floor schedule without a recorded vote." },
                  Yan.quiet_since(items, votes, now))
-    assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026. On Nov. 24, 2026, the House decided 1 measure without a recorded vote." },
+    assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026. On Nov. 24, 2026, the House decided 1 measure on its floor schedule without a recorded vote." },
                  Yan.quiet_since(items.first(2), votes, now))
     assert_equal({ "house" => "No recorded House votes since Nov. 19, 2026." }, Yan.quiet_since([], votes.last(1), now))
     assert_equal({}, Yan.quiet_since(items, [], now))
