@@ -1,0 +1,14 @@
+# Errors on this site's own pages, listed on /corrections/ ("Errors on this
+# site"), newest first. Changes to the official record are logged by the
+# pipeline instead (data/out/corrections.json) and need no entry here.
+#
+# Add an entry when a page was wrong, after fixing it:
+#
+#   - date: 2026-12-01            # the day the page was fixed (YYYY-MM-DD)
+#     page: How missed votes work
+#     url: /how/missed-votes/
+#     change: The page named the wrong clause of House Rule III. It now names clause 1.
+#
+# Wording (STYLE.md): state what the page said and what it says now, plainly.
+
+[]

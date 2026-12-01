@@ -133,9 +133,10 @@ module SiteBuild
   # members and [vote, vote file] pairs, plus a floor schedule export, a build
   # time (Eastern) and members' bill files ({ bioguide_id => file }) when given.
   # `pages` adds pages the source doesn't have, as [[dir, name]] pairs; `cards`
-  # is the link card folder, relative to the source (none by default).
+  # is the link card folder, relative to the source (none by default);
+  # `corrections` is corrections.json's list (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
-                 congress: 119)
+                 congress: 119, corrections: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -152,6 +153,7 @@ module SiteBuild
         write.call("members/#{m["bioguide_id"]}.json", file)
       end
       write.call("floor_schedule.json", schedule) if schedule
+      write.call("corrections.json", { "corrections" => corrections }) if corrections
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -3173,5 +3175,46 @@ class CorrectionsTest < Minitest::Test
     plain_page = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes plain_page, 'id="corrections"'
     refute_includes plain_page, 'href="#corrections"'
+  end
+
+  def test_record_list_is_newest_first_and_says_what_changed_in_general_terms
+    votes = { "h119-1-0001" => EscapingTest::VOTE.merge("url" => "/votes/119/house/1/1/") }
+    entries = [
+      CORRECTION.merge("vote_id" => "h119-1-0001"),
+      { "vote_id" => "h119-1-0001", "seen_on" => "2026-11-29", "fields" => {}, "positions" => { "Z000001" => %w[Aye No] } },
+      # A vote no longer in votes.json: named by ID, no link.
+      { "vote_id" => "s119-1-0009", "seen_on" => "2026-11-28", "fields" => { "yea_count" => [50, 51] }, "positions" => {} }
+    ]
+    assert_equal [
+      { "seen_on" => "2026-11-29", "vote" => "House roll call 1, Jan. 3, 2025", "url" => "/votes/119/house/1/1/#corrections",
+        "what" => "1 member's position" },
+      # Same day: the later entry in the log first.
+      { "seen_on" => "2026-11-28", "vote" => "s119-1-0009", "url" => nil, "what" => "Counts" },
+      { "seen_on" => "2026-11-28", "vote" => "House roll call 1, Jan. 3, 2025", "url" => "/votes/119/house/1/1/#corrections",
+        "what" => "Result, counts, 2 members' positions" }
+    ], Yan.record_corrections(entries, votes)
+    # Before the pipeline first exports the log.
+    assert_equal [], Yan.record_corrections(nil, votes)
+  end
+
+  def test_corrections_page_lists_record_changes_and_says_when_a_list_is_empty
+    built = build_site([MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       corrections: [CORRECTION.merge("vote_id" => "h119-1-0001")])
+    page = without_footer(built.fetch("/corrections/index.html"))
+    assert_includes page, %(<li><strong>Nov. 28, 2026</strong>: <a href="/votes/119/house/1/1/#corrections">House roll call 1, Jan. 3, 2025</a>. Result, counts, 2 members&#39; positions changed.</li>)
+    # _data/corrections.yml starts empty.
+    assert_includes page, "No errors have been corrected so far."
+    refute_includes page, "No changes to the official record"
+    assert_includes built.fetch("/about/index.html"), %(<a href="/corrections/">Corrections</a>)
+    assert_includes built.fetch("/index.html")[%r{<footer.*</footer>}m], %(<a href="/corrections/">Corrections</a>)
+
+    empty = without_footer(build_site([MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/corrections/index.html"))
+    assert_includes empty, "No changes to the official record have been seen so far."
+  end
+
+  def test_member_page_says_the_record_gives_no_reason_for_a_missed_vote
+    member = MEMBER.merge(MemberCongressesTest::STATS_119)
+    html = build_site([member], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/members/Z000001/index.html")
+    assert_includes html, %(The official record does not give a reason for a missed vote. <a class="link" href="/how/missed-votes/">How missed votes work</a>)
   end
 end

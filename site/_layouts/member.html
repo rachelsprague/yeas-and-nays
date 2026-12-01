@@ -95,6 +95,7 @@ layout: default
         {%- if m.median.with_party_majority_pct %}<span class="med">{{ m.median.name }} median: {{ m.median.with_party_majority_pct }}%</span>{% endif %}
       </div>
     </div>
+    <p class="small soft">The official record does not give a reason for a missed vote. <a class="link" href="/how/missed-votes/">How missed votes work</a></p>
     {%- if page.months %}
     <h3 class="kicker soft">Roll calls by month</h3>
     {%- include member_months.html months=page.months %}
