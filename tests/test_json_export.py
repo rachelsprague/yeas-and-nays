@@ -116,7 +116,8 @@ def test_summary_carries_the_version_it_describes():
     assert summary_document(None) is None
 
 
-def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), sponsored_lists=()):
+def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), sponsored_lists=(),
+               committees=True):
     """A minimal warehouse with the tables run() reads: two members, one vote."""
     import duckdb
 
@@ -129,6 +130,7 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    ('A000001', 120, true, date '2027-01-03', date '2029-01-03', 1),
                    ('B000002', 119, true, date '2025-01-03', date '2025-06-01', null))
                    t(bioguide_id, congress, served_in_congress, served_from, served_to, votes_cast)""")
+    _committee_tables(con, committees)
     con.execute("""create table votes as select 'h119-1-0001' as vote_id, 'house' as chamber, 1 as session,
                    1 as roll_number, date '2025-01-03' as vote_date, timestamp '2025-01-03 12:00' as vote_time_et,
                    'H R 1' as measure_number, 'On Passage' as question, 'Passed' as result,
@@ -169,17 +171,24 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
                    null::varchar as military_service""")
-    con.execute("""create table committees as select * from (values
-                   ('HSXX', null, 'house', 'House Committee on Examples', 'https://example.house.gov/', null,
-                    'Examples.', null, 1),
-                   ('HSXX01', 'HSXX', 'house', 'Small Examples', null, null, null, null, 1))
-                   t(committee_id, parent_committee_id, chamber, name, url, minority_url, jurisdiction,
-                     jurisdiction_source, member_count)""")
-    con.execute("""create table committee_members as select * from (values
-                   ('HSXX', 'A000001', 'majority', 1, 'Chair'),
-                   ('HSXX01', 'A000001', 'majority', 1, null))
-                   t(committee_id, bioguide_id, side, rank, title)""")
     con.close()
+
+
+def _committee_tables(con, with_rows: bool) -> None:
+    """One committee with one subcommittee, A000001 on both; or the tables empty, as they
+    are when the raw folder predates the committee files."""
+    con.execute("""create table committees (committee_id varchar, parent_committee_id varchar, chamber varchar,
+                   name varchar, url varchar, minority_url varchar, jurisdiction varchar,
+                   jurisdiction_source varchar, member_count bigint)""")
+    con.execute("""create table committee_members (committee_id varchar, bioguide_id varchar, side varchar,
+                   rank bigint, title varchar)""")
+    if with_rows:
+        con.execute("""insert into committees values
+                       ('HSXX', null, 'house', 'House Committee on Examples', 'https://example.house.gov/', null,
+                        'Examples.', null, 1),
+                       ('HSXX01', 'HSXX', 'house', 'Small Examples', null, null, null, null, 1)""")
+        con.execute("""insert into committee_members values
+                       ('HSXX', 'A000001', 'majority', 1, 'Chair'), ('HSXX01', 'A000001', 'majority', 1, null)""")
 
 
 def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
@@ -472,6 +481,18 @@ def test_floor_status_times_carry_the_eastern_offset_in_summer_too():
                  "next_convene_time_et": dt.datetime(2026, 7, 2, 10), "next_convene_pro_forma": False}]
     doc = json.loads(dumps(floor_schedule_document([], sessions, [])))
     assert doc["floor_status"]["senate"]["next_convene_at"] == "2026-07-02T10:00:00-04:00"
+
+
+def test_run_writes_no_committees_when_none_are_staged(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [], committees=False)
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    assert json.loads((out / "committees.json").read_text()) == {"committees": []}
+    assert json.loads((out / "members" / "A000001.json").read_text())["committees"] == []
 
 
 def _committee(committee_id, chamber, name, parent=None):

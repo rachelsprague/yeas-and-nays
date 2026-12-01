@@ -131,6 +131,13 @@ models:
                 severity: warn
       - name: parent_committee_id
         description: The committee a subcommittee belongs to; null for a full committee.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('committees')
+                field: committee_id
+              config:
+                severity: warn
       - name: chamber
         data_tests:
           - accepted_values:
@@ -142,8 +149,12 @@ models:
         description: >
           Official name, e.g. "Senate Committee on Agriculture, Nutrition, and Forestry"; a
           subcommittee's is its own name only, e.g. "Rural Development, Energy, and Credit".
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
       - name: url
-        description: Official website (full committees only).
+        description: Official website (full committees only); http or https links only, others null.
       - name: minority_url
         description: The minority's website, where the committee has one.
       - name: jurisdiction
@@ -152,6 +163,10 @@ models:
         description: Where the jurisdiction text comes from (usually the committee's site).
       - name: member_count
         description: Current members listed, in committee_members.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
 
   - name: committee_members
     description: >

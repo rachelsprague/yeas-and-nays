@@ -15,6 +15,7 @@ import datetime as dt
 import json
 import logging
 
+import httpx
 import yaml
 
 from yan.config import RAW_DIR
@@ -29,13 +30,22 @@ FILES = [
 ]
 # Keyed by committee ID rather than a list of entries.
 MAPPING_FILES = {"committee-membership-current"}
+# Secondary to votes: a failed download or a bad file is logged and the last saved copy
+# kept, so it can't stop the rest of the hourly ingest (legislators runs first).
+OPTIONAL_FILES = {"committees-current", "committee-membership-current"}
 
 
 def ingest(client: Client) -> None:
     for name in FILES:
-        resp = client.get(f"{BASE_URL}/{name}.yaml")
-        resp.raise_for_status()
-        content = to_json(resp.content, name)
+        try:
+            resp = client.get(f"{BASE_URL}/{name}.yaml")
+            resp.raise_for_status()
+            content = to_json(resp.content, name)
+        except (httpx.HTTPError, ValueError) as e:
+            if name not in OPTIONAL_FILES:
+                raise
+            log.warning("legislators: %s not saved, keeping the last copy (%s)", name, e)
+            continue
         write_atomic(RAW_DIR / "legislators" / f"{name}.json", content)
         log.info("legislators: saved %s (%d bytes)", name, len(content))
 

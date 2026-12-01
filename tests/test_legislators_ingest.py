@@ -78,14 +78,33 @@ def test_a_file_that_is_not_a_list_of_entries_fails_and_keeps_the_last_one(raw_d
 
 
 @pytest.mark.parametrize("text", ["", "{}", "- HSXX: []", "404: Not Found", "HSXX: [unclosed"])
-def test_a_membership_file_that_is_not_a_mapping_of_entries_fails_and_keeps_the_last_one(raw_dir, text):
+def test_a_membership_file_that_is_not_a_mapping_of_lists_is_logged_and_the_last_one_kept(raw_dir, text, caplog):
     raw_dir.mkdir()
     saved = raw_dir / "committee-membership-current.json"
     saved.write_text("{}")
     c, _ = client({"committee-membership-current.yaml": (200, text)})
-    with pytest.raises(ValueError, match="committee-membership-current is not"):
-        legislators.ingest(c)
+    legislators.ingest(c)
     assert saved.read_text() == "{}"
+    assert "committee-membership-current not saved" in caplog.text
+    # The other files are still saved.
+    assert (raw_dir / "committees-current.json").exists()
+
+
+@pytest.mark.parametrize("name", ["committees-current", "committee-membership-current"])
+def test_a_committee_file_that_fails_to_download_does_not_stop_the_ingest(raw_dir, name, caplog):
+    c, urls = client({f"{name}.yaml": (404, "404: Not Found")})
+    legislators.ingest(c)
+    assert len(urls) == len(legislators.FILES)
+    assert not (raw_dir / f"{name}.json").exists()
+    assert (raw_dir / "legislators-current.json").exists()
+    assert f"{name} not saved" in caplog.text
+
+
+def test_a_committee_file_that_is_not_a_list_is_logged_and_skipped(raw_dir, caplog):
+    c, _ = client({"committees-current.yaml": (200, "HSXX: []")})
+    legislators.ingest(c)
+    assert not (raw_dir / "committees-current.json").exists()
+    assert "committees-current not saved" in caplog.text
 
 
 def test_an_http_error_fails(raw_dir):
