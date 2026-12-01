@@ -1,0 +1,74 @@
+---
+layout: default
+---
+{%- assign c = page.committee -%}
+{%- assign joint = false -%}{% if c.chamber == "joint" %}{% assign joint = true %}{% endif -%}
+{%- assign count = c.sides.majority.size | plus: c.sides.minority.size -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <a class="back" href="/committees/" data-pagefind-ignore>← All committees</a>
+    <span class="kicker muted">{{ c.chamber_name }}</span>
+    <h1 class="vote-h">{{ c.name | escape }}</h1>
+    {%- if c.jurisdiction %}
+    <p class="soft">{{ c.jurisdiction | escape }}</p>
+    {%- endif %}
+    {%- if c.official_url or c.minority_url or c.jurisdiction_source %}
+    <p class="small" data-pagefind-ignore>
+      {%- if c.official_url %}<a class="link" href="{{ c.official_url | escape }}">Committee website</a>{% endif %}
+      {%- if c.minority_url %}{% if c.official_url %} · {% endif %}<a class="link" href="{{ c.minority_url | escape }}">Minority website</a>{% endif %}
+      {%- if c.jurisdiction and c.jurisdiction_source %}{% if c.official_url or c.minority_url %} · {% endif %}<a class="link" href="{{ c.jurisdiction_source | escape }}">Jurisdiction source</a>{% endif %}
+    </p>
+    {%- endif %}
+    {% include share.html title=c.name %}
+  </section>
+
+  <section aria-labelledby="members-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
+    <div class="head-row">
+      <h2 id="members-h" class="section-h">Members</h2>
+      <span class="small muted nums">{{ count }} member{% if count != 1 %}s{% endif %}</span>
+    </div>
+    {%- if count > 0 %}
+    {% include committee_sides.html sides=c.sides joint=joint id="members" %}
+    {%- else %}
+    <p class="empty">No members listed.</p>
+    {%- endif %}
+  </section>
+
+  {%- if c.subcommittees.size > 0 %}
+  <section aria-labelledby="subs-h" style="display: flex; flex-direction: column; gap: 12px">
+    <div class="head-row">
+      <h2 id="subs-h" class="section-h">Subcommittees</h2>
+      <span class="small muted nums">{{ c.subcommittees.size }}</span>
+    </div>
+    <div>
+      {%- for s in c.subcommittees %}
+      {%- assign n = s.sides.majority.size | plus: s.sides.minority.size %}
+      <details class="crs" id="{{ s.committee_id }}">
+        <summary>{{ s.name | escape }} <span class="small muted nums">· {{ n }} member{% if n != 1 %}s{% endif %}</span></summary>
+        <div data-pagefind-ignore>
+          {%- if n > 0 %}
+          {% include committee_sides.html sides=s.sides joint=joint id=s.committee_id %}
+          {%- else %}
+          <p class="empty">No members listed.</p>
+          {%- endif %}
+        </div>
+      </details>
+      {%- endfor %}
+    </div>
+  </section>
+  <script>
+    // A link to a subcommittee (#HSAG22) opens its section.
+    (function () {
+      function open() {
+        var id = decodeURIComponent(location.hash.slice(1));
+        var d = id && document.getElementById(id);
+        if (d && d.tagName === "DETAILS") { d.open = true; d.scrollIntoView(); }
+      }
+      open();
+      window.addEventListener("hashchange", open);
+    })();
+  </script>
+  {%- endif %}
+
+  <p class="small soft" data-pagefind-ignore>Current members and titles as published by <a class="link" href="https://github.com/unitedstates/congress-legislators">congress-legislators</a>, with each side listed by rank. Only current assignments are published, so there's no history; after a new Congress convenes, assignments change as committees organize. <a class="link" href="/data/#committees">About this data</a></p>
+</main>

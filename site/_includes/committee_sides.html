@@ -1,0 +1,33 @@
+{%- comment -%}
+  A committee's or subcommittee's members, majority side then minority side,
+  each by rank as listed (Yan.committee_sides). include.joint names each
+  member's chamber, for joint committees. include.id prefixes the headings' ids.
+{%- endcomment -%}
+{%- assign labels = "majority:Majority,minority:Minority" | split: "," -%}
+{%- for pair in labels %}
+{%- assign kv = pair | split: ":" -%}
+{%- assign side = kv[0] -%}
+{%- assign rows = include.sides[side] -%}
+{%- if rows.size > 0 %}
+<div class="committee-side">
+  <h3 id="{{ include.id }}-{{ kv[0] }}" class="kicker soft">{{ kv[1] }} <span class="nums">({{ rows.size }})</span></h3>
+  <ul class="member-list" aria-labelledby="{{ include.id }}-{{ kv[0] }}">
+    {%- for r in rows %}
+    {%- assign m = r.member %}
+    <li>
+      {% if m.has_page %}<a class="headline-link" href="{{ m.url }}">{% else %}<span class="row">{% endif %}
+        {% include portrait.html member=m size="sm" %}
+        <span style="display: flex; flex-direction: column; gap: 2px; min-width: 0">
+          {%- if r.title or include.joint %}
+          <span class="kicker muted">{% if include.joint %}{{ m.chamber_name }}{% if r.title %} · {% endif %}{% endif %}{{ r.title | escape }}</span>
+          {%- endif %}
+          <span class="n">{{ m.name | escape }}</span>
+          <span class="d">{{ m.party | escape }} · {{ m.where | escape }}</span>
+        </span>
+      {% if m.has_page %}</a>{% else %}</span>{% endif %}
+    </li>
+    {%- endfor %}
+  </ul>
+</div>
+{%- endif %}
+{%- endfor %}

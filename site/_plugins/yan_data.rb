@@ -12,9 +12,10 @@
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
 #   site.data["home"]      the home page's modules: week, closest, against, areas
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
+#   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
-# each session) and /members/{bioguide_id}/.
+# each session), /members/{bioguide_id}/ and /committees/{committee_id}/.
 
 require "date"
 require "json"
@@ -374,6 +375,81 @@ module Yan
 
   def self.member_url(id)
     "/members/#{id}/"
+  end
+
+  COMMITTEE_CHAMBERS = { "house" => "House", "senate" => "Senate", "joint" => "Joint" }.freeze
+
+  # Stops the build on a committee ID outside staging's pattern ([HSJ] and three
+  # letters; a subcommittee adds two digits to its committee's), rather than
+  # writing it into a page path or anchor.
+  def self.committee_url(id)
+    raise ArgumentError, "committee #{id.inspect}: bad ID" unless id.is_a?(String) && id.match?(/\A[HSJ][A-Z]{3}\z/)
+
+    "/committees/#{id}/"
+  end
+
+  def self.subcommittee_anchor(id, parent_id)
+    raise ArgumentError, "subcommittee #{id.inspect}: bad ID" unless id.is_a?(String) && id.match?(/\A#{parent_id}\d{2}\z/)
+
+    id
+  end
+
+  # One committee's (or subcommittee's) members split by side, each side by rank as
+  # listed, with each member's display fields. An ID members.json doesn't have
+  # (dbt tests that every one resolves) is left out rather than shown nameless.
+  def self.committee_sides(list, members_by_id)
+    rows = (list || []).filter_map do |a|
+      m = members_by_id[a["bioguide_id"]]
+      m && { "member" => m, "title" => a["title"], "side" => a["side"], "rank" => a["rank"] }
+    end
+    %w[majority minority].to_h do |side|
+      [side, rows.select { |r| r["side"] == side }
+                 .sort_by { |r| [r["rank"] || Float::INFINITY, r["member"]["last_name"].to_s, r["member"]["bioguide_id"].to_s] }]
+    end
+  end
+
+  # committees.json's committees, prepared for /committees/ and a page each:
+  # url, chamber name, checked links, and members (and each subcommittee's)
+  # by side with their member records.
+  def self.committees_view(committees, members_by_id)
+    (committees || []).map do |c|
+      url = committee_url(c["committee_id"])
+      subs = (c["subcommittees"] || []).map do |s|
+        { "committee_id" => subcommittee_anchor(s["committee_id"], c["committee_id"]), "name" => s["name"],
+          "url" => "#{url}##{s["committee_id"]}", "sides" => committee_sides(s["members"], members_by_id) }
+      end
+      # "url" becomes the page's own path; the committee's website is "official_url".
+      { "committee_id" => c["committee_id"], "name" => c["name"], "chamber" => c["chamber"],
+        "chamber_name" => COMMITTEE_CHAMBERS.fetch(c["chamber"]), "url" => url,
+        "official_url" => web_url(c["url"]), "minority_url" => web_url(c["minority_url"]),
+        "jurisdiction" => c["jurisdiction"], "jurisdiction_source" => web_url(c["jurisdiction_source"]),
+        "sides" => committee_sides(c["members"], members_by_id), "subcommittees" => subs }
+    end
+  end
+
+  # A member file's committees (each committee followed by the member's
+  # subcommittees on it) grouped by committee for the profile: the committee's
+  # name, page and the member's title there, then the subcommittees. A
+  # subcommittee whose committee the member isn't listed on still gets its
+  # committee's heading, without a title. Links only to pages and sections
+  # that exist (`pages` is committees_view's, by committee ID).
+  def self.member_committees(list, pages)
+    groups = {}
+    (list || []).each do |a|
+      parent = a["parent_committee_id"]
+      key = parent || a["committee_id"]
+      g = groups[key] ||= { "committee_id" => key, "name" => parent ? a["parent_name"] : a["name"],
+                            "url" => pages[key] && pages[key]["url"], "title" => nil, "subcommittees" => [] }
+      if parent
+        # Only a subcommittee its committee's page lists (IDs checked there) gets a link.
+        sub = pages[key] && pages[key]["subcommittees"].find { |s| s["committee_id"] == a["committee_id"] }
+        g["subcommittees"] << { "name" => a["name"], "title" => a["title"], "url" => sub && sub["url"] }
+      else
+        g["name"] = a["name"]
+        g["title"] = a["title"]
+      end
+    end
+    groups.values
   end
 
   # One Congress's bills from a member's sponsored or cosponsored lists (one group per
@@ -1259,6 +1335,18 @@ module Yan
     end
   end
 
+  class CommitteePage < Jekyll::PageWithoutAFile
+    def initialize(site, committee)
+      super(site, site.source, committee["url"], "index.html")
+      data["layout"] = "committee"
+      data["title"] = committee["name"]
+      what = committee["subcommittees"].empty? ? "Members" : "Members and subcommittees"
+      data["description"] = "#{what} of the #{committee["name"]}, as published by congress-legislators."
+      data["nav"] = "members"
+      data["committee"] = committee
+    end
+  end
+
   # /activity/rollcalls.json (Yan.activity_votes), as plain JSON with no layout.
   class ActivityVotesFile < Jekyll::PageWithoutAFile
     def initialize(site, rows)
@@ -1352,6 +1440,12 @@ module Yan
       # Each vote's view is built in the loop above, so the measure tables come after it.
       Yan.measure_votes(votes, views).each { |id, group| vote_pages[id].data["measure_votes"] = group }
 
+      # Absent until the pipeline first exports it: then /committees/ says so and no committee pages are built.
+      committees = Yan.committees_view((read_optional.call("committees.json") || {})["committees"], by_id)
+      committees.each { |c| site.pages << CommitteePage.new(site, c) }
+      committees_by_id = committees.to_h { |c| [c["committee_id"], c] }
+      site.data["committees"] = committees
+
       votes_by_id = votes.to_h { |v| [v["vote_id"], v] }
       # Absent until the pipeline first exports it.
       site.data["record_corrections"] = Yan.record_corrections((read_optional.call("corrections.json") || {})["corrections"], votes_by_id)
@@ -1381,6 +1475,7 @@ module Yan
         lists["sponsored_areas"] = Yan.member_areas(lists["sponsored"])
         lists["cosponsored_areas"] = Yan.member_areas(lists["cosponsored"])
         lists["bio"] = Yan.member_bio(bills["bio"])
+        lists["committees"] = Yan.member_committees(bills["committees"], committees_by_id)
         congress = m["last_congress"].to_i
         lists["months"] = Yan.member_months(list.select { |p| p["vote"]["congress"].to_i == congress && p["vote"]["chamber"] == m["chamber"] },
                                             chamber_months[[m["chamber"], congress]])

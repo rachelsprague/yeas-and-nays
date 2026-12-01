@@ -69,6 +69,27 @@ layout: default
   </section>
   {%- endif %}
 
+  {%- if page.committees.size > 0 %}
+  <section aria-labelledby="committees-h" class="facts">
+    <h2 id="committees-h" class="kicker soft">Committees</h2>
+    <ul class="committee-list">
+      {%- for g in page.committees %}
+      <li>
+        {% if g.url %}<a class="link" href="{{ g.url | escape }}">{{ g.name | escape }}</a>{% else %}{{ g.name | escape }}{% endif %}{% if g.title %} · {{ g.title | escape }}{% endif %}
+        {%- if g.subcommittees.size > 0 %}
+        <ul>
+          {%- for s in g.subcommittees %}
+          <li class="small">{% if s.url %}<a class="link" href="{{ s.url | escape }}">{{ s.name | escape }}</a>{% else %}{{ s.name | escape }}{% endif %}{% if s.title %} · {{ s.title | escape }}{% endif %}</li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    <p class="small soft" data-pagefind-ignore>Current assignments as published by congress-legislators. <a class="link" href="/committees/">All committees</a></p>
+  </section>
+  {%- endif %}
+
   {%- if m.roll_calls or m.earlier_congresses.size > 0 %}
   <section aria-labelledby="stats-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
     <div class="head-row">
