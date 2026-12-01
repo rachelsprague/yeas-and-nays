@@ -17,7 +17,8 @@
 # same_as: the field has the same fields as the one named (file and path).
 # pending: true on a file the export writes but data/out/ won't have until the
 # first data run after the change merges; the check skips the file until it's
-# there, then checks it in full. Remove the flag once the file is in data/out/.
+# there (in the field check and the file list), then checks it in full. Remove
+# the flag once the file is in data/out/.
 
 files:
   - path: votes.json
@@ -542,7 +543,7 @@ files:
         about: Military service, as printed.
       - name: committees
         type: list
-        # Until the first data run writes it (as pending, for committees.json); then remove.
+        # Remove once the first data run after this field was added has written it.
         optional: true
         about: The member's current committee and subcommittee assignments, each committee followed by the member's subcommittees on it. Only current assignments are published, so this is empty for former members, and for everyone between a new Congress convening and its committees being assigned.
       - name: "committees[].committee_id"
