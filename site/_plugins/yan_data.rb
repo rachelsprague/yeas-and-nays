@@ -11,6 +11,7 @@
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
 #   site.data["home"]      the home page's modules: week, closest, against, areas
+#   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
 # each session) and /members/{bioguide_id}/.
@@ -1099,6 +1100,26 @@ module Yan
     end
   end
 
+  # The /corrections/ page's list of changes to the official record
+  # (data/out/corrections.json), newest first: the date this site first saw
+  # each, its vote (linked when the vote has a page) and what changed, in
+  # general terms. Each vote page lists the old and new values.
+  def self.record_corrections(entries, votes_by_id)
+    (entries || []).each_with_index.map do |c, i|
+      v = votes_by_id[c["vote_id"]]
+      fields = c["fields"] || {}
+      n = (c["positions"] || {}).size
+      what = []
+      what << "Result" if fields.key?("result")
+      what << "Counts" if fields.keys.any? { |k| k.end_with?("_count") }
+      what << "#{n} #{n == 1 ? "member's position" : "members' positions"}" if n.positive?
+      what = what.join(", ").capitalize
+      vote = v ? "#{CHAMBER_NAMES[v["chamber"]]} roll call #{v["roll_number"]}, #{Filters.ap_date(v["vote_date"])}" : c["vote_id"]
+      { "seen_on" => c["seen_on"], "vote" => vote, "url" => v && v["url"] && "#{v["url"]}#corrections",
+        "what" => what, "sort" => [c["seen_on"].to_s, i] }
+    end.sort_by { |r| r.delete("sort") }.reverse
+  end
+
   # Everything the tally, by-party and against-majority blocks need for one vote.
   # members_by_id is as of the vote (members_as_of), except latest_by_id, the
   # fallback for the sponsor.
@@ -1286,6 +1307,8 @@ module Yan
       end
 
       votes_by_id = votes.to_h { |v| [v["vote_id"], v] }
+      # Absent until the pipeline first exports it.
+      site.data["record_corrections"] = Yan.record_corrections((read_optional.call("corrections.json") || {})["corrections"], votes_by_id)
       chamber_months = Yan.chamber_months(votes)
 
       # Newest first already (votes.json order), so each member's list is too.
