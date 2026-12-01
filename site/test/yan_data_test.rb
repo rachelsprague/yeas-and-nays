@@ -1858,7 +1858,7 @@ class VotePageTest < Minitest::Test
     assert_equal %w[h119-1-0003 h119-1-0005 s119-1-0009], bill["rows"].map { |r| r["vote_id"] }
     assert_equal [2, 1], [bill["house"], bill["senate"]]
     assert_equal({ "vote_id" => "h119-1-0005", "url" => "/h119-1-0005/", "date" => "2025-02-01", "chamber" => "House",
-                   "question" => "Q5", "amendment" => "Amendment 18", "result" => "Passed",
+                   "question" => "Q5", "amendment" => "Amendment 18", "result" => "Passed", "tie" => nil,
                    "split" => "D 200–10 · R 3–210" }, bill["rows"][1])
     # I shows when an independent voted Yea or Nay.
     assert_equal "D 40–5 · I 0–2 · R 50–0", bill["rows"][2]["split"]
@@ -1875,17 +1875,24 @@ class VotePageTest < Minitest::Test
                                                "bill_number" => "1", "measure_label" => "H.R. 1").merge(extra)
     }
     yea = doc({ "A000001" => "Yea" }, { "yes" => 1 })
+    tied = { "tie_breaker_by" => "Vice President", "tie_breaker_vote" => "Yea" }
     built = build_site([member("A000001", "AL", 1)],
-                       [[on_hr[1], yea], [on_hr[2, "amendment_number" => "7"], yea], [vote(3, "On Passage"), yea]])
+                       [[on_hr[1], yea], [on_hr[2, { "amendment_number" => "7" }.merge(tied)], yea], [vote(3, "On Passage"), yea]])
     html = built.fetch("/votes/119/house/1/1/index.html")
     assert_includes html, '<h2 id="measure-votes-h" class="section-h sm">Roll calls on H.R. 1</h2>'
     assert_includes html, "2 roll calls, procedural votes included: 2 in the House."
     assert_match %r{<tr class="current" aria-current="page">\s*<td class="nums date">Jan\. 3, 2025 <span class="small soft">House</span></td>\s*<td class="question"><span class="kicker">This vote</span> On Question 1</td>}, html
     assert_includes html, '<a class="headline-link" href="/votes/119/house/1/2/">On Question 2</a> <span class="soft">(Amendment 7)</span>'
     assert_includes html, '<td class="nums split">R 1–0</td>'
+    # The party split leaves out a tie-breaking vote, so the row names it.
+    assert_includes html, '<td>Passed <span class="small soft tie">The Vice President voted Yea to break the tie.</span></td>'
+    assert_equal 1, html.scan("to break the tie.</span>").size
     refute_includes html, "Show all 2"
     refute_includes built.fetch("/votes/119/house/1/3/index.html"), "measure-votes-h"
 
+    # Ten rows show as they are; eleven collapse.
+    ten = build_site([member("A000001", "AL", 1)], (1..10).map { |r| [on_hr[r], yea] })
+    refute_includes ten.fetch("/votes/119/house/1/10/index.html"), "Show all"
     many = build_site([member("A000001", "AL", 1)], (1..11).map { |r| [on_hr[r], yea] })
     assert_includes many.fetch("/votes/119/house/1/11/index.html"), '<summary class="small">Show all 11</summary>'
   end

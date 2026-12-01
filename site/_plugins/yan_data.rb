@@ -1081,9 +1081,12 @@ module Yan
         end
         amendment = v["amendment_number"].to_s.strip
         amendment = "Amendment #{amendment}" if amendment.match?(/\A\d+\z/)
+        # The party split leaves out the tie-breaking vote, so the row names it, as the vote page does.
+        tie = "The #{v["tie_breaker_by"]} voted #{v["tie_breaker_vote"]} to break the tie." unless
+          v["tie_breaker_by"].to_s.empty? || v["tie_breaker_vote"].to_s.empty?
         { "vote_id" => v["vote_id"], "url" => v["url"], "date" => v["vote_date"], "chamber" => CHAMBER_NAMES[v["chamber"]],
           "question" => v["question"], "amendment" => (amendment unless amendment.empty?),
-          "result" => v["result"], "split" => split.join(" · ") }
+          "result" => v["result"], "tie" => tie, "split" => split.join(" · ") }
       end
       counts = rows.map { |r| r["chamber"] }.tally
       group = { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) }

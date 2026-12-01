@@ -480,7 +480,7 @@ table.roll { border-collapse: collapse; width: 100%; }
    date and split on one line, the question wide enough to read on phones. */
 .measure-votes tr.current td { background: var(--surface-alt); }
 .measure-votes :is(.date, .split) { white-space: nowrap; }
-.measure-votes :is(.kicker, .date span) { display: block; }
+.measure-votes :is(.kicker, .date span, .tie) { display: block; }
 .measure-votes .question { min-width: 13em; }
 
 .mini { border-collapse: collapse; font-size: 14px; line-height: 20px; align-self: flex-start; min-width: 240px; }
