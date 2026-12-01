@@ -1821,6 +1821,82 @@ class VotePageTest < Minitest::Test
     refute_includes built.fetch("/votes/119/house/1/2/index.html"), 'id="path-h"'
   end
 
+  def measure_vote(id, chamber, date, roll, extra = {})
+    { "vote_id" => id, "congress" => 119, "chamber" => chamber, "session" => 1, "roll_number" => roll,
+      "vote_date" => date, "question" => "Q#{roll}", "result" => "Passed", "url" => "/#{id}/" }.merge(extra)
+  end
+
+  def party_view(parties)
+    { "by_party" => parties.map { |p, yes, no| { "party" => p, "yes" => yes, "no" => no } } }
+  end
+
+  # Votes group by bill (Congress, type, number) or by nomination (PN
+  # number), across chambers; a measure with one roll call, and votes on no
+  # measure, get no table. Rows run by date, then chamber and roll number.
+  def test_measure_votes_group_by_measure_in_date_and_roll_order
+    hr1 = { "bill_type" => "hr", "bill_number" => "1" }
+    votes = [
+      measure_vote("s119-1-0009", "senate", "2025-03-01", 9, hr1),
+      measure_vote("h119-1-0005", "house", "2025-02-01", 5, hr1.merge("amendment_number" => "18")),
+      measure_vote("h119-1-0003", "house", "2025-02-01", 3, hr1),
+      measure_vote("h120-1-0001", "house", "2027-02-01", 1, hr1.merge("congress" => 120)),
+      measure_vote("h119-1-0006", "house", "2025-02-02", 6, { "bill_type" => "hres", "bill_number" => "1" }),
+      measure_vote("s119-1-0002", "senate", "2025-01-10", 2, { "measure_number" => "PN11-22", "amendment_number" => "S.Amdt. 9" }),
+      measure_vote("s119-1-0001", "senate", "2025-01-09", 1, { "measure_number" => "PN11-22" }),
+      measure_vote("h119-1-0007", "house", "2025-02-03", 7, { "measure_number" => "QUORUM" }),
+      measure_vote("h119-1-0008", "house", "2025-02-03", 8, { "measure_number" => "QUORUM" }),
+    ]
+    views = {
+      "s119-1-0009" => party_view([["D", 40, 5], ["I", 0, 2], ["R", 50, 0]]),
+      "h119-1-0005" => party_view([["D", 200, 10], ["I", 0, 0], ["R", 3, 210]]),
+      "h119-1-0003" => party_view([["D", 1, 2], ["R", 3, 4]]),
+    }
+    groups = Yan.measure_votes(votes, views)
+    assert_equal %w[h119-1-0003 h119-1-0005 s119-1-0009 s119-1-0001 s119-1-0002].sort, groups.keys.sort
+    bill = groups["s119-1-0009"]
+    assert_same bill, groups["h119-1-0003"]
+    assert_equal %w[h119-1-0003 h119-1-0005 s119-1-0009], bill["rows"].map { |r| r["vote_id"] }
+    assert_equal [2, 1], [bill["house"], bill["senate"]]
+    assert_equal({ "vote_id" => "h119-1-0005", "url" => "/h119-1-0005/", "date" => "2025-02-01", "chamber" => "House",
+                   "question" => "Q5", "amendment" => "Amendment 18", "result" => "Passed", "tie" => nil,
+                   "split" => "D 200–10 · R 3–210" }, bill["rows"][1])
+    # I shows when an independent voted Yea or Nay.
+    assert_equal "D 40–5 · I 0–2 · R 50–0", bill["rows"][2]["split"]
+    nomination = groups["s119-1-0001"]
+    assert_equal %w[s119-1-0001 s119-1-0002], nomination["rows"].map { |r| r["vote_id"] }
+    assert_equal ["S.Amdt. 9", ""], nomination["rows"].reverse.map { |r| r["amendment"].to_s }
+  end
+
+  # Each vote page on a measure with several roll calls lists them all, its own
+  # marked and the others linked; a measure with more than 10 collapses them.
+  def test_a_vote_page_lists_the_roll_calls_on_its_measure
+    on_hr = ->(roll, extra = {}) {
+      vote(roll, "On Question #{roll}").merge("vote_id" => "h119-1-#{format("%04d", roll)}", "bill_type" => "hr",
+                                               "bill_number" => "1", "measure_label" => "H.R. 1").merge(extra)
+    }
+    yea = doc({ "A000001" => "Yea" }, { "yes" => 1 })
+    tied = { "tie_breaker_by" => "Vice President", "tie_breaker_vote" => "Yea" }
+    built = build_site([member("A000001", "AL", 1)],
+                       [[on_hr[1], yea], [on_hr[2, { "amendment_number" => "7" }.merge(tied)], yea], [vote(3, "On Passage"), yea]])
+    html = built.fetch("/votes/119/house/1/1/index.html")
+    assert_includes html, '<h2 id="measure-votes-h" class="section-h sm">Roll calls on H.R. 1</h2>'
+    assert_includes html, "2 roll calls, procedural votes included: 2 in the House."
+    assert_match %r{<tr class="current" aria-current="page">\s*<td class="nums date">Jan\. 3, 2025 <span class="small soft">House</span></td>\s*<td class="question"><span class="kicker">This vote</span> On Question 1</td>}, html
+    assert_includes html, '<a class="headline-link" href="/votes/119/house/1/2/">On Question 2</a> <span class="soft">(Amendment 7)</span>'
+    assert_includes html, '<td class="nums split">R 1–0</td>'
+    # The party split leaves out a tie-breaking vote, so the row names it.
+    assert_includes html, '<td>Passed <span class="small soft tie">The Vice President voted Yea to break the tie.</span></td>'
+    assert_equal 1, html.scan("to break the tie.</span>").size
+    refute_includes html, "Show all 2"
+    refute_includes built.fetch("/votes/119/house/1/3/index.html"), "measure-votes-h"
+
+    # Ten rows show as they are; eleven collapse.
+    ten = build_site([member("A000001", "AL", 1)], (1..10).map { |r| [on_hr[r], yea] })
+    refute_includes ten.fetch("/votes/119/house/1/10/index.html"), "Show all"
+    many = build_site([member("A000001", "AL", 1)], (1..11).map { |r| [on_hr[r], yea] })
+    assert_includes many.fetch("/votes/119/house/1/11/index.html"), '<summary class="small">Show all 11</summary>'
+  end
+
   def test_the_path_view_keeps_only_known_statuses_anchors_and_dates
     path = { "steps" => [
       { "label" => "A", "status" => "done", "date" => "2025-13-99x", "anchor" => "elsewhere", "current" => "yes" },
