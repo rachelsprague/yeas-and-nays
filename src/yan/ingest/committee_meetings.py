@@ -21,8 +21,9 @@ new Congress are scheduled before CONGRESS changes. A list the API doesn't
 have yet (HTTP 404, or no meetings) is skipped.
 
 Committee meetings are secondary to votes: a failure is logged and the run goes
-on. MAX_FAILURES_IN_A_ROW failures with no meeting fetched (not on a rate limit)
-fail the run, so a change in the API can't go unnoticed.
+on. A list that fails (after the client's retries), or MAX_FAILURES_IN_A_ROW
+meetings that fail, with no meeting fetched and no rate limit, fail the run, so a
+change in the API or a bad key can't go unnoticed.
 
 The API key is read from CONGRESS_API_KEY and sent only in the X-Api-Key
 header, never in a URL. Without a key this step is skipped.
@@ -119,7 +120,9 @@ def list_entry(entry) -> tuple[str, str, str, dt.datetime] | None:
 def changed_meetings(client: Client, key: str, congress: int, since: dt.datetime) -> tuple[list, bool]:
     """List entries updated after `since`, newest first, and whether the list was read to
     `since` (False when it ran past MAX_LIST_PAGES). A list the API doesn't have yet is
-    empty. Relies on the list's newest-first order, which each page is checked against."""
+    empty. Relies on the list's newest-first order, which each page is checked against.
+    The list ends where the response gives no next page (not at a short page, so a lower
+    page cap in the API can't end it early)."""
     entries, previous = [], None
     for page in range(MAX_LIST_PAGES):
         url = LIST_URL.format(congress=congress, limit=PAGE_SIZE, offset=page * PAGE_SIZE)
@@ -128,7 +131,8 @@ def changed_meetings(client: Client, key: str, congress: int, since: dt.datetime
             log.info("committee meetings: no list for the %dth Congress yet", congress)
             return [], True
         resp.raise_for_status()
-        listed = resp.json().get("committeeMeetings")
+        doc = resp.json()
+        listed = doc.get("committeeMeetings") if isinstance(doc, dict) else None
         if not isinstance(listed, list):
             raise ValueError(f"committee meetings: {congress} list page {page} has no committeeMeetings")
         for raw in listed:
@@ -142,7 +146,8 @@ def changed_meetings(client: Client, key: str, congress: int, since: dt.datetime
             if when <= since:
                 return entries, True
             entries.append(entry)
-        if len(listed) < PAGE_SIZE:
+        pagination = doc.get("pagination")
+        if not listed or not (isinstance(pagination, dict) and pagination.get("next")):
             return entries, True
     log.warning("committee meetings: %d list read %d pages without reaching %s", congress, MAX_LIST_PAGES,
                 since.isoformat())
@@ -167,7 +172,7 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
     now = now or dt.datetime.now(dt.UTC)
     state = read_state()
     budget = DETAIL_BUDGET
-    fetched = failed = in_a_row = 0
+    fetched = failed = in_a_row = lists_failed = 0
     rate_limited = False
     for congress in MEETINGS_CONGRESSES:
         mark = _when(state.get(str(congress)))
@@ -179,10 +184,14 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
             log.warning("committee meetings: %d list failed (%s, HTTP %s); skipping", congress,
                         type(e).__name__, status)
             rate_limited = rate_limited or status == 429
+            lists_failed += status != 429
             continue
-        for chamber, event_id, update, _ in entries:
+        for chamber, event_id, update, when in entries:
             path = meeting_path(congress, chamber, event_id)
-            if saved_update(path) == update:
+            # Compared as times, so a difference in how the list and the meeting write the
+            # same time can't make every meeting look changed.
+            saved = _when(saved_update(path))
+            if saved is not None and saved >= when:
                 continue
             if budget <= 0 or rate_limited or in_a_row >= MAX_FAILURES_IN_A_ROW:
                 complete = False
@@ -196,7 +205,7 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
                             type(e).__name__, status)
                 failed += 1
                 in_a_row += 1
-                rate_limited = status == 429
+                rate_limited = rate_limited or status == 429
                 complete = False
                 continue
             write_atomic(path, content)
@@ -210,6 +219,12 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
         log.info("committee meetings: %d: %d changed since %s%s", congress, len(entries),
                  since.strftime("%Y-%m-%dT%H:%M:%SZ"), "" if complete else " (more next run)")
     write_atomic(state_path(), json.dumps(state, sort_keys=True).encode())
-    log.info("committee meetings: %d fetched, %d failed", fetched, failed)
-    if failed >= MAX_FAILURES_IN_A_ROW and not fetched and not rate_limited:
+    log.info("committee meetings: %d fetched, %d failed, %d lists failed", fetched, failed, lists_failed)
+    if rate_limited or fetched:
+        return
+    # A list that fails (a bad key, a list out of order, a changed response) would
+    # otherwise leave the data stale with only a warning.
+    if lists_failed:
+        raise RuntimeError(f"committee meetings: {lists_failed} lists failed and no meetings were fetched")
+    if failed >= MAX_FAILURES_IN_A_ROW:
         raise RuntimeError(f"committee meetings: {failed} meetings failed and none were fetched")

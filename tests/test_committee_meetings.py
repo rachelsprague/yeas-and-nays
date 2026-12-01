@@ -22,8 +22,10 @@ def detail(chamber, event_id, update, **extra):
 class FakeClient:
     """Serves list pages per Congress and meeting details; records every URL."""
 
-    def __init__(self, lists, details=None, fail=()):
-        self.lists, self.details, self.fail, self.urls = lists, details or {}, set(fail), []
+    def __init__(self, lists, details=None, fail=(), status=500):
+        """`lists` maps a Congress to its entries, or to an HTTP status for a failing list;
+        meetings in `fail` answer `status`."""
+        self.lists, self.details, self.fail, self.status, self.urls = lists, details or {}, set(fail), status, []
 
     def get(self, url, headers=None):
         assert headers == {"X-Api-Key": "k"}
@@ -35,12 +37,18 @@ class FakeClient:
             congress = int(parts[0])
             if congress not in self.lists:
                 return httpx.Response(404, request=request)
-            offset = int(url.split("offset=")[1])
-            page = self.lists[congress][offset:offset + cm.PAGE_SIZE]
-            return httpx.Response(200, json={"committeeMeetings": page}, request=request)
+            if isinstance(self.lists[congress], int):
+                return httpx.Response(self.lists[congress], request=request)
+            offset = int(url.split("offset=")[1].split("&")[0])
+            entries = self.lists[congress]
+            page = entries[offset:offset + cm.PAGE_SIZE]
+            more = offset + cm.PAGE_SIZE < len(entries)
+            return httpx.Response(200, json={"committeeMeetings": page,
+                                             "pagination": {"next": "https://next" if more else None}},
+                                  request=request)
         _, chamber, event_id = parts
         if event_id in self.fail:
-            return httpx.Response(500, request=request)
+            return httpx.Response(self.status, request=request)
         doc = self.details.get(event_id) or detail(chamber.title(), event_id, "x")
         return httpx.Response(200, json=doc, request=request)
 
@@ -117,13 +125,63 @@ def test_the_run_fails_when_every_meeting_fails(monkeypatch, raw):
     assert len(client.detail_urls()) == cm.MAX_FAILURES_IN_A_ROW
 
 
-def test_a_list_out_of_order_is_skipped_not_trusted(raw):
+def test_a_list_out_of_order_isnt_trusted_and_fails_the_run(raw):
     client = FakeClient({119: [
         entry("House", "1", "2026-11-20T00:00:00Z"),
         entry("House", "2", "2026-12-01T00:00:00Z"),
     ]})
+    with pytest.raises(RuntimeError, match="lists failed"):
+        cm.ingest(client, now=NOW)
+    assert not client.detail_urls()
+    assert "119" not in json.loads((raw / "state.json").read_text())
+
+
+def test_a_failed_list_fails_the_run_when_nothing_was_fetched(raw):
+    with pytest.raises(RuntimeError, match="1 lists failed"):
+        cm.ingest(FakeClient({119: 403}), now=NOW)
+
+
+def test_a_failed_list_doesnt_fail_a_run_that_fetched_meetings(raw):
+    cm.ingest(FakeClient({119: [entry("House", "1", "2026-12-01T00:00:00Z")], 120: 500}), now=NOW)
+    assert (raw / "119" / "house" / "1.json").exists()
+
+
+def test_a_rate_limited_list_doesnt_fail_the_run(raw):
+    cm.ingest(FakeClient({119: 429}), now=NOW)
+
+
+def test_a_rate_limit_stops_the_run_even_after_another_failure(raw):
+    entries = [entry("House", str(n), f"2026-12-01T{20 - n:02d}:00:00Z") for n in range(4)]
+    client = FakeClient({119: entries}, fail={"0"}, status=429)
+    cm.ingest(client, now=NOW)
+    assert len(client.detail_urls()) == 1
+
+
+def test_saved_meetings_are_compared_by_time_not_text(raw):
+    saved = raw / "119" / "house" / "1.json"
+    saved.parent.mkdir(parents=True)
+    saved.write_text(json.dumps(detail("House", "1", "2026-12-01T10:00:00.000+00:00")))
+    client = FakeClient({119: [entry("House", "1", "2026-12-01T10:00:00Z")]})
     cm.ingest(client, now=NOW)
     assert not client.detail_urls()
+
+
+def test_the_list_is_read_page_by_page_until_there_is_no_next(monkeypatch, raw):
+    monkeypatch.setattr(cm, "PAGE_SIZE", 2)
+    entries = [entry("House", str(n), f"2026-12-01T{20 - n:02d}:00:00Z") for n in range(5)]
+    client = FakeClient({119: entries})
+    cm.ingest(client, now=NOW)
+    assert len(client.detail_urls()) == 5
+    assert json.loads((raw / "state.json").read_text())["119"] == "2026-12-01T20:00:00Z"
+
+
+def test_a_list_longer_than_the_page_limit_keeps_the_mark(monkeypatch, raw):
+    monkeypatch.setattr(cm, "PAGE_SIZE", 1)
+    monkeypatch.setattr(cm, "MAX_LIST_PAGES", 2)
+    entries = [entry("House", str(n), f"2026-12-01T{20 - n:02d}:00:00Z") for n in range(3)]
+    client = FakeClient({119: entries})
+    cm.ingest(client, now=NOW)
+    assert len(client.detail_urls()) == 2
     assert "119" not in json.loads((raw / "state.json").read_text())
 
 
