@@ -15,6 +15,9 @@
 # from the data altogether). Fields under a list or map are checked only when
 # the list or map has entries.
 # same_as: the field has the same fields as the one named (file and path).
+# pending: true on a file the export writes but data/out/ won't have until the
+# first data run after the change merges; the check skips the file until it's
+# there, then checks it in full. Remove the flag once the file is in data/out/.
 
 files:
   - path: votes.json
@@ -539,6 +542,8 @@ files:
         about: Military service, as printed.
       - name: committees
         type: list
+        # Until the first data run writes it (as pending, for committees.json); then remove.
+        optional: true
         about: The member's current committee and subcommittee assignments, each committee followed by the member's subcommittees on it. Only current assignments are published, so this is empty for former members, and for everyone between a new Congress convening and its committees being assigned.
       - name: "committees[].committee_id"
         type: string
@@ -567,6 +572,7 @@ files:
 
   - path: committees.json
     id: committees
+    pending: true
     title: Committees
     about: "Every current House, Senate and joint committee, with its members and its subcommittees and theirs, from congress-legislators. Only current committees and assignments are published, so there's no history: after a new Congress convenes, assignments change as committees organize."
     fields:
