@@ -58,21 +58,23 @@ class _NotYetClient:
         return httpx.Response(200, json={"bill": {}, "summaries": [], "actions": []}, request=request)
 
 
-def _voted(monkeypatch, tmp_path, numbers):
+def _voted(monkeypatch, tmp_path, caplog, numbers):
     from yan.ingest import congress_gov
 
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
     monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
     monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(119, "hres", n): TODAY for n in numbers})
+    caplog.set_level("INFO", logger=congress_gov.log.name)  # the run summary line
     return congress_gov
 
 
 def test_a_bill_not_on_congress_gov_yet_is_skipped_and_tried_next_run(monkeypatch, tmp_path, caplog):
-    congress_gov = _voted(monkeypatch, tmp_path, ["1678", "2"])
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1678", "2"])
 
     congress_gov.ingest(_NotYetClient(missing=["1678"]), TODAY)
     assert "119/hres1678 not found (HTTP 404)" in caplog.text
+    assert "3 files fetched, 1 not on Congress.gov yet" in caplog.text
     for kind in ("bills", "summaries", "actions"):
         assert not congress_gov.raw_path(119, "hres", "1678", kind).exists()
         assert congress_gov.raw_path(119, "hres", "2", kind).exists()  # the rest still fetched
@@ -83,11 +85,29 @@ def test_a_bill_not_on_congress_gov_yet_is_skipped_and_tried_next_run(monkeypatc
     assert congress_gov.raw_path(119, "hres", "1678", "bills").exists()
 
 
-@pytest.mark.parametrize("status", [401, 429, 500])
-def test_other_bill_fetch_errors_still_fail_the_run(monkeypatch, tmp_path, status):
+def test_a_404_after_a_bill_file_is_saved_keeps_it_and_counts_it(monkeypatch, tmp_path, caplog):
     import httpx
 
-    congress_gov = _voted(monkeypatch, tmp_path, ["1"])
+    class SummariesMissing(_NotYetClient):
+        def get(self, url, headers=None):
+            if "/hres/5/summaries" in url:
+                return httpx.Response(404, request=httpx.Request("GET", url))
+            return super().get(url, headers)
+
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["5", "6"])
+    congress_gov.ingest(SummariesMissing(), TODAY)
+    assert congress_gov.raw_path(119, "hres", "5", "bills").exists()
+    assert not congress_gov.raw_path(119, "hres", "5", "summaries").exists()
+    assert not congress_gov.raw_path(119, "hres", "5", "actions").exists()
+    # H.Res. 5's details count, along with H.Res. 6's three files.
+    assert "4 files fetched, 1 not on Congress.gov yet" in caplog.text
+
+
+@pytest.mark.parametrize("status", [401, 429, 500])
+def test_other_bill_fetch_errors_still_fail_the_run(monkeypatch, tmp_path, caplog, status):
+    import httpx
+
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1"])
     with pytest.raises(httpx.HTTPStatusError):
         congress_gov.ingest(_NotYetClient(broken=["1"], other=status), TODAY)
 
