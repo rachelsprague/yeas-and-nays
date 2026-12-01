@@ -75,11 +75,11 @@ layout: default
     <ul class="committee-list">
       {%- for g in page.committees %}
       <li>
-        {% if g.url %}<a class="link" href="{{ g.url }}">{{ g.name | escape }}</a>{% else %}{{ g.name | escape }}{% endif %}{% if g.title %} · {{ g.title | escape }}{% endif %}
+        {% if g.url %}<a class="link" href="{{ g.url | escape }}">{{ g.name | escape }}</a>{% else %}{{ g.name | escape }}{% endif %}{% if g.title %} · {{ g.title | escape }}{% endif %}
         {%- if g.subcommittees.size > 0 %}
         <ul>
           {%- for s in g.subcommittees %}
-          <li class="small">{% if s.url %}<a class="link" href="{{ s.url }}">{{ s.name | escape }}</a>{% else %}{{ s.name | escape }}{% endif %}{% if s.title %} · {{ s.title | escape }}{% endif %}</li>
+          <li class="small">{% if s.url %}<a class="link" href="{{ s.url | escape }}">{{ s.name | escape }}</a>{% else %}{{ s.name | escape }}{% endif %}{% if s.title %} · {{ s.title | escape }}{% endif %}</li>
           {%- endfor %}
         </ul>
         {%- endif %}

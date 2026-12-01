@@ -403,7 +403,8 @@ module Yan
       m && { "member" => m, "title" => a["title"], "side" => a["side"], "rank" => a["rank"] }
     end
     %w[majority minority].to_h do |side|
-      [side, rows.select { |r| r["side"] == side }.sort_by { |r| [r["rank"] || Float::INFINITY, r["member"]["last_name"].to_s] }]
+      [side, rows.select { |r| r["side"] == side }
+                 .sort_by { |r| [r["rank"] || Float::INFINITY, r["member"]["last_name"].to_s, r["member"]["bioguide_id"].to_s] }]
     end
   end
 
@@ -430,7 +431,8 @@ module Yan
   # subcommittees on it) grouped by committee for the profile: the committee's
   # name, page and the member's title there, then the subcommittees. A
   # subcommittee whose committee the member isn't listed on still gets its
-  # committee's heading, without a title. Links only to pages that exist.
+  # committee's heading, without a title. Links only to pages and sections
+  # that exist (`pages` is committees_view's, by committee ID).
   def self.member_committees(list, pages)
     groups = {}
     (list || []).each do |a|
@@ -439,8 +441,9 @@ module Yan
       g = groups[key] ||= { "committee_id" => key, "name" => parent ? a["parent_name"] : a["name"],
                             "url" => pages[key] && pages[key]["url"], "title" => nil, "subcommittees" => [] }
       if parent
-        g["subcommittees"] << { "name" => a["name"], "title" => a["title"],
-                                "url" => g["url"] && "#{g["url"]}##{a["committee_id"]}" }
+        # Only a subcommittee its committee's page lists (IDs checked there) gets a link.
+        sub = pages[key] && pages[key]["subcommittees"].find { |s| s["committee_id"] == a["committee_id"] }
+        g["subcommittees"] << { "name" => a["name"], "title" => a["title"], "url" => sub && sub["url"] }
       else
         g["name"] = a["name"]
         g["title"] = a["title"]

@@ -3343,6 +3343,9 @@ class CommitteesTest < Minitest::Test
       "parent_name" => nil, "side" => "majority", "rank" => 1, "title" => "Chair" },
     { "committee_id" => "HSZZ01", "name" => "Subcommittee on Zz", "chamber" => "house", "parent_committee_id" => "HSZZ",
       "parent_name" => COMMITTEE["name"], "side" => "majority", "rank" => 1, "title" => "Vice Chair" },
+    # Not on its committee's page (out of step, or a bad ID), so not linked.
+    { "committee_id" => %q(HSZZ09"><x), "name" => "Subcommittee on Ww", "chamber" => "house", "parent_committee_id" => "HSZZ",
+      "parent_name" => COMMITTEE["name"], "side" => "majority", "rank" => 2, "title" => nil },
     # A subcommittee without its committee, on a committee with no page here.
     { "committee_id" => "HSYY02", "name" => "Subcommittee on Yy", "chamber" => "house", "parent_committee_id" => "HSYY",
       "parent_name" => "House Committee on Yy", "side" => "minority", "rank" => 3, "title" => nil }
@@ -3381,14 +3384,35 @@ class CommitteesTest < Minitest::Test
   end
 
   def test_member_committees_groups_subcommittees_under_their_committee
-    pages = { "HSZZ" => { "url" => "/committees/HSZZ/" } }
+    pages = Yan.committees_view([COMMITTEE], {}).to_h { |c| [c["committee_id"], c] }
     groups = Yan.member_committees(MEMBER_COMMITTEES, pages)
     assert_equal [COMMITTEE["name"], "House Committee on Yy"], groups.map { |g| g["name"] }
     assert_equal ["/committees/HSZZ/", nil], groups.map { |g| g["url"] }
     assert_equal ["Chair", nil], groups.map { |g| g["title"] }
-    assert_equal [[{ "name" => "Subcommittee on Zz", "title" => "Vice Chair", "url" => "/committees/HSZZ/#HSZZ01" }],
+    assert_equal [[{ "name" => "Subcommittee on Zz", "title" => "Vice Chair", "url" => "/committees/HSZZ/#HSZZ01" },
+                   { "name" => "Subcommittee on Ww", "title" => nil, "url" => nil }],
                   [{ "name" => "Subcommittee on Yy", "title" => nil, "url" => nil }]], groups.map { |g| g["subcommittees"] }
     assert_equal [], Yan.member_committees(nil, pages)
+  end
+
+  def test_committee_sides_order_is_rank_then_name_then_id_and_drops_unknown_sides
+    by_id = %w[A1 A2 B1 C1].to_h { |id| [id, { "bioguide_id" => id, "last_name" => id[0] }] }
+    list = [assignment("C1", "majority", nil), assignment("A2", "majority", 2), assignment("A1", "majority", 2),
+            assignment("B1", "majority", 1), assignment("C1", "other", 1)]
+    sides = Yan.committee_sides(list, by_id)
+    assert_equal %w[B1 A1 A2 C1], sides["majority"].map { |r| r["member"]["bioguide_id"] }
+    assert_equal [], sides["minority"]
+    assert_equal %w[majority minority], sides.keys
+    assert_raises(KeyError) { Yan.committees_view([COMMITTEE.merge("chamber" => "other")], by_id) }
+  end
+
+  # Committee pages are data pages: their own "Show" type, without the explainers' search weight.
+  def test_committee_pages_search_as_committees_without_extra_weight
+    built = build
+    ["/committees/HSZZ/index.html", "/committees/index.html"].each do |path|
+      assert_includes built.fetch(path), %(<span hidden data-pagefind-filter="Show:Committees"></span>), path
+      refute_includes built.fetch(path), 'data-pagefind-weight="4"', path
+    end
   end
 
   def test_committee_pages_list_members_by_side_and_escape_text
@@ -3434,6 +3458,8 @@ class CommitteesTest < Minitest::Test
     section = build.fetch("/members/Z000001/index.html")[%r{<section aria-labelledby="committees-h".*?</section>}m]
     assert_includes section, %(<a class="link" href="/committees/HSZZ/">House Committee on &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co</a> · Chair)
     assert_includes section, %(<li class="small"><a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on Zz</a> · Vice Chair</li>)
+    assert_includes section, %(<li class="small">Subcommittee on Ww</li>)
+    refute_includes section, "HSZZ09"
     # No page for that committee here, so names without links.
     assert_includes section, "House Committee on Yy\n"
     assert_includes section, %(<li class="small">Subcommittee on Yy</li>)
