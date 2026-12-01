@@ -171,3 +171,12 @@ models:
         description: The question decided without a roll call, as recorded. Null for any other action.
       - name: outcome
         description: How it was decided, e.g. "Agreed to by voice vote". Null for any other action.
+
+  - name: stg_congress_gov__committee_meetings
+    description: >
+      One row per committee meeting saved from the Congress.gov API, its start time in
+      Eastern time. A time that doesn't parse is null, and shows in committee_meetings' tests.
+  - name: stg_congress_gov__committee_meeting_committees
+    description: >
+      One row per committee per saved meeting, with the congress-legislators committee ID
+      read from the API's system code (null when the code isn't of that shape).

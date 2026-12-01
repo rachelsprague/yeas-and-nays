@@ -1,0 +1,57 @@
+version: 2
+
+unit_tests:
+  - name: committee_meetings_closed_by_senate_type_or_house_title
+    description: >
+      A Senate meeting is closed by its type, never its title. A House meeting is closed when
+      its title names a closed hearing, briefing, meeting, markup or session, or says
+      "(closed)" or "closed to the public"; a title that only mentions something closed is
+      not. Meetings under neither chamber are left out.
+    model: committee_meetings
+    given:
+      - input: ref('stg_congress_gov__committee_meetings')
+        rows:
+          - {meeting_id: s-1, congress: 119, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Closed Hearing, meeting_status: Scheduled, title: To receive a briefing.}
+          - {meeting_id: s-2, congress: 119, chamber: senate, event_id: "2", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearings to examine closed hospitals.}
+          - {meeting_id: s-3, congress: 119, chamber: senate, event_id: "3", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Closed Business Meeting, meeting_status: Canceled, title: Business meeting.}
+          - {meeting_id: h-4, congress: 119, chamber: house, event_id: "4", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Hearing, meeting_status: Scheduled, title: "Closed Hearing: Worldwide Threats"}
+          - {meeting_id: h-5, congress: 119, chamber: house, event_id: "5", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Meeting, meeting_status: Scheduled, title: Member Briefing on Cyber Threats (Closed)}
+          - {meeting_id: h-6, congress: 119, chamber: house, event_id: "6", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Meeting, meeting_status: Scheduled, title: Closed member briefing}
+          - {meeting_id: h-7, congress: 119, chamber: house, event_id: "7", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Markup, meeting_status: Scheduled, title: Markup closed to the public}
+          - {meeting_id: h-8, congress: 119, chamber: house, event_id: "8", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Hearing, meeting_status: Scheduled, title: Why Are Rural Hospitals Closed?}
+          - {meeting_id: h-9, congress: 119, chamber: house, event_id: "9", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Hearing, meeting_status: Scheduled, title: Closed-Door Deals at the Agency}
+          - {meeting_id: h-10, congress: 119, chamber: house, event_id: "10", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Hearing, meeting_status: Scheduled, title: null}
+          - {meeting_id: n-11, congress: 119, chamber: nochamber, event_id: "11", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Closed Hearing, meeting_status: Scheduled, title: Closed hearing}
+    expect:
+      rows:
+        - {meeting_id: s-1, is_closed: true, closed_basis: type, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/senate-event/1"}
+        - {meeting_id: s-2, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/senate-event/2"}
+        - {meeting_id: s-3, is_closed: true, closed_basis: type, meeting_status: canceled, url: "https://www.congress.gov/event/119th-congress/senate-event/3"}
+        - {meeting_id: h-4, is_closed: true, closed_basis: title, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/4"}
+        - {meeting_id: h-5, is_closed: true, closed_basis: title, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/5"}
+        - {meeting_id: h-6, is_closed: true, closed_basis: title, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/6"}
+        - {meeting_id: h-7, is_closed: true, closed_basis: title, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/7"}
+        - {meeting_id: h-8, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/8"}
+        - {meeting_id: h-9, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/9"}
+        - {meeting_id: h-10, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/10"}
+
+  - name: committee_meeting_committees_names_from_congress_legislators
+    description: >
+      A committee in congress-legislators' list takes its name and ID there; one that isn't
+      keeps the API's name, with no ID.
+    model: committee_meeting_committees
+    given:
+      - input: ref('stg_congress_gov__committee_meeting_committees')
+        rows:
+          - {meeting_id: s-1, committee_id: SLIN, system_code: slin00, name: Senate Intelligence (Select)}
+          - {meeting_id: s-1, committee_id: SSZZ, system_code: sszz00, name: Senate Example}
+      - input: ref('committee_meetings')
+        rows:
+          - {meeting_id: s-1}
+      - input: ref('committees')
+        rows:
+          - {committee_id: SLIN, name: Senate Select Committee on Intelligence}
+    expect:
+      rows:
+        - {meeting_id: s-1, committee_id: SLIN, name: Senate Select Committee on Intelligence}
+        - {meeting_id: s-1, committee_id: null, name: Senate Example}

@@ -1,0 +1,54 @@
+{#-
+  One row per House and Senate committee meeting, with whether it's closed to
+  the public and how that's known (closed_basis):
+
+  - type: the Senate records it in the meeting type ("Closed Hearing",
+    "Closed Business Meeting"; open ones are "Open Hearing", ...).
+  - title: the House records no type of that kind ("Hearing", "Meeting",
+    "Markup"), so a House meeting counts as closed when its official title says
+    so: "closed hearing", "closed briefing", "closed meeting", "closed markup",
+    "closed session" (with "member" or "business" before the noun allowed),
+    "(closed)" or "closed to the public". A bare "closed" isn't enough: a
+    hearing can be about something closed ("Why Are Rural Hospitals
+    Closed?"). A closed House meeting whose title doesn't say so is missed.
+
+  The committees meeting are in committee_meeting_committees. url is the
+  meeting's page on Congress.gov. Meetings listed under neither chamber are
+  left out (Congress.gov has no page address for them).
+-#}
+
+with meetings as (
+    select * from {{ ref('stg_congress_gov__committee_meetings') }}
+    where chamber in ('house', 'senate')
+)
+
+select
+    meeting_id,
+    event_id,
+    congress,
+    chamber,
+    meeting_time_et,
+    cast(meeting_time_et as date) as meeting_date,
+    meeting_type,
+    lower(meeting_status) as meeting_status,
+    title,
+    building,
+    room,
+    closed_basis is not null as is_closed,
+    closed_basis,
+    'https://www.congress.gov/event/' || congress || 'th-congress/' || chamber || '-event/' || event_id as url,
+    updated_at
+from (
+    select
+        *,
+        case
+            when chamber = 'senate' and regexp_matches(meeting_type, '^\s*closed\b', 'i') then 'type'
+            when chamber = 'house' and regexp_matches(
+                title,
+                '\bclosed\s+(member\s+|business\s+)?(hearing|briefing|meeting|markup|session)s?\b'
+                || '|\(closed\)|\bclosed\s+to\s+the\s+public\b',
+                'i'
+            ) then 'title'
+        end as closed_basis
+    from meetings
+)

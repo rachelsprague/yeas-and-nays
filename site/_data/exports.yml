@@ -636,6 +636,61 @@ files:
         about: The subcommittee's members, with the same fields as the committee's.
         same_as: "committees.json committees[].members"
 
+  - path: closed_meetings.json
+    id: closed-meetings
+    pending: true
+    title: Closed committee meetings
+    about: "House and Senate committee meetings closed to the public, this Congress and after, earliest first, from the Congress.gov API. The Senate records whether a meeting is closed in its type. The House records no such type, so a House meeting is listed when its official title says it's closed (\"closed hearing\", \"closed briefing\", \"(closed)\" and the like); a closed House meeting whose title doesn't say so isn't listed. Times are Eastern."
+    fields:
+      - name: meetings
+        type: list
+        about: One entry per closed meeting, earliest first.
+      - name: "meetings[].meeting_id"
+        type: string
+        about: The chamber's letter and its event ID on Congress.gov, e.g. "s-338910".
+      - name: "meetings[].chamber"
+        type: string
+        about: house or senate.
+      - name: "meetings[].congress"
+        type: integer
+        about: The Congress the meeting is listed under.
+      - name: "meetings[].meeting_time_et"
+        type: string
+        about: When the meeting starts, Eastern time, e.g. "2026-12-01T15:00:00".
+      - name: "meetings[].meeting_date"
+        type: string
+        about: The meeting's date, Eastern time.
+      - name: "meetings[].meeting_type"
+        type: string or null
+        about: The type as listed, e.g. "Closed Hearing" or "Closed Business Meeting" (Senate), or "Hearing", "Meeting" or "Markup" (House).
+      - name: "meetings[].meeting_status"
+        type: string or null
+        about: scheduled, canceled, postponed or rescheduled, as listed.
+      - name: "meetings[].title"
+        type: string or null
+        about: The meeting's official title or description.
+      - name: "meetings[].building"
+        type: string or null
+        about: The building, as listed.
+      - name: "meetings[].room"
+        type: string or null
+        about: The room, as listed (the Senate sometimes lists TBA).
+      - name: "meetings[].closed_basis"
+        type: string
+        about: How the meeting is known to be closed. "type" (the Senate's meeting type) or "title" (the House meeting's official title).
+      - name: "meetings[].url"
+        type: string
+        about: The meeting's page on Congress.gov.
+      - name: "meetings[].committees"
+        type: list
+        about: The committees meeting, as listed. Empty when none is listed.
+      - name: "meetings[].committees[].committee_id"
+        type: string or null
+        about: The committee's code (see committees.json). Null for a committee not in the current list.
+      - name: "meetings[].committees[].name"
+        type: string
+        about: The committee's name.
+
   - path: floor_schedule.json
     id: floor-schedule
     title: Floor schedule

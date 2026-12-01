@@ -28,6 +28,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 - **District map:** Census Bureau congressional district boundaries (119th: cartographic boundary file `cb_2024_us_cd119_500k`; 120th: 2026 TIGER/Line `tl_2026_{state}_cd120`), place boundaries (`cb_2024_us_place_500k`) and 2024 city and town population estimates; see `scripts/build_district_map.py`
 - **ZIP code search:** Census Bureau ZIP Code Tabulation Area to block relationship file (`tab20_zcta520_tabblock20_natl`) and block equivalency files for each Congress's districts (`NationalCD119`, `NationalCD120`), checked against the 119th ZCTA-to-district relationship file (`tab20_cd11920_zcta520_natl`); see `scripts/build_zip_lookup.py`
 - **Bills:** Congress.gov API, `/bill/{congress}/{type}/{number}`, `.../summaries`, `/member/{bioguide_id}/sponsored-legislation`, and `/member/{bioguide_id}/cosponsored-legislation` (key sent as the `X-Api-Key` header)
+- **Committee meetings:** Congress.gov API, `/committee-meeting/{congress}` and `/committee-meeting/{congress}/{chamber}/{event_id}`, this Congress and the next, fetched when new or updated
 
 ## Models
 
@@ -48,6 +49,8 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `floor_schedule` | one row per item that may come up for a vote: House weekly schedule items (removed items dropped) and Senate cloture motions filed but not yet voted on, each with the roll call that followed, or the House's decision without one, if any | `item_id`, e.g. `h-2026-11-16-409831`, `s-pn1272-3`, `s-h-r-2347-measure` |
 | `senate_sessions` | one row per time the Senate convened this session, with when it's set to convene next and whether that's a pro forma session | `convene_time_et` |
 | `house_floor_days` | the House's latest legislative day: when it convened, whether it has adjourned, and when it next convenes | `legislative_day` |
+| `committee_meetings` | one row per House and Senate committee meeting, with whether it's closed to the public (Senate: the meeting type; House: the official title says so) | `meeting_id`, e.g. `s-338910` |
+| `committee_meeting_committees` | one row per committee per meeting | `meeting_id` + `system_code` |
 
 **Joining members across chambers.** House records carry the Bioguide ID. Senate records carry an LIS member ID, which is mapped to the Bioguide ID through congress-legislators. Party and caucus are taken from the term (or, for a mid-term party change, the affiliation period) in effect on the vote date.
 
@@ -61,6 +64,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `members.json` | All members, with their stats for their last Congress and `congresses`: dates and stats for each Congress, newest first |
 | `members/{bioguide_id}.json` | One member: the bills and resolutions they introduced and cosponsored, one group per Congress, newest first (each is null until a list is first fetched), their Congressional Directory biography, and their current committee assignments |
 | `committees.json` | Current House, Senate and joint committees from congress-legislators, each with its members (majority first, by rank) and its subcommittees and theirs |
+| `closed_meetings.json` | Committee meetings closed to the public, this Congress and later, earliest first, each with its committees and its Congress.gov link |
 | `floor_schedule.json` | `floor_schedule` items with display labels, when the Senate next convenes, and each chamber's floor status (when it convened if it hadn't adjourned, else when it next convenes), for the home page's floor band |
 | `votes.json` | All votes: metadata, official tallies, source links, newest first |
 | `votes/{vote_id}.json` | One vote: metadata, totals by party, caucus majority positions, members who voted against their party majority, every member's position as recorded, the party, caucus and seat held on the vote's date by members whose latest differ, and the CRS summary of the measure (HTML reduced to formatting tags), or null |

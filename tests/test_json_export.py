@@ -189,6 +189,25 @@ def _committee_tables(con, with_rows: bool) -> None:
                        ('HSXX01', 'HSXX', 'house', 'Small Examples', null, null, null, null, 1)""")
         con.execute("""insert into committee_members values
                        ('HSXX', 'A000001', 'majority', 1, 'Chair'), ('HSXX01', 'A000001', 'majority', 1, null)""")
+    con.execute("""create table committee_meetings (meeting_id varchar, chamber varchar, congress integer,
+                   meeting_time_et timestamp, meeting_date date, meeting_type varchar, meeting_status varchar,
+                   title varchar, building varchar, room varchar, is_closed boolean, closed_basis varchar,
+                   url varchar)""")
+    con.execute("""create table committee_meeting_committees (meeting_id varchar, committee_id varchar,
+                   name varchar)""")
+    if with_rows:
+        con.execute("""insert into committee_meetings values
+            ('s-2', 'senate', 119, timestamp '2026-12-02 15:00', date '2026-12-02', 'Closed Hearing', 'scheduled',
+             'To receive a closed briefing.', 'Hart', '219', true, 'type', 'https://www.congress.gov/event/2'),
+            ('h-1', 'house', 119, timestamp '2026-12-01 10:00', date '2026-12-01', 'Hearing', 'scheduled',
+             'Closed Hearing: Threats', null, null, true, 'title', 'https://www.congress.gov/event/1'),
+            ('h-3', 'house', 119, timestamp '2026-12-01 09:00', date '2026-12-01', 'Hearing', 'scheduled',
+             'An open hearing', null, null, false, null, 'https://www.congress.gov/event/3'),
+            ('h-4', 'house', 118, timestamp '2024-12-01 09:00', date '2024-12-01', 'Hearing', 'scheduled',
+             'Closed hearing', null, null, true, 'title', 'https://www.congress.gov/event/4')""")
+        con.execute("""insert into committee_meeting_committees values
+            ('s-2', 'SLIN', 'Intelligence'), ('h-1', 'HSXX', 'House Committee on Examples'),
+            ('h-1', null, 'Joint Panel')""")
 
 
 def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
@@ -493,6 +512,27 @@ def test_run_writes_no_committees_when_none_are_staged(tmp_path):
 
     assert json.loads((out / "committees.json").read_text()) == {"committees": []}
     assert json.loads((out / "members" / "A000001.json").read_text())["committees"] == []
+    assert json.loads((out / "closed_meetings.json").read_text()) == {"meetings": []}
+
+
+def test_run_writes_closed_meetings_this_congress_earliest_first(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    meetings = json.loads((out / "closed_meetings.json").read_text())["meetings"]
+    # Open meetings and past Congresses' are left out.
+    assert [m["meeting_id"] for m in meetings] == ["h-1", "s-2"]
+    assert meetings[0]["meeting_time_et"] == "2026-12-01T10:00:00"
+    assert meetings[0]["closed_basis"] == "title"
+    assert meetings[0]["committees"] == [
+        {"committee_id": "HSXX", "name": "House Committee on Examples"},
+        {"committee_id": None, "name": "Joint Panel"},
+    ]
+    assert meetings[1]["committees"] == [{"committee_id": "SLIN", "name": "Intelligence"}]
 
 
 def _committee(committee_id, chamber, name, parent=None):

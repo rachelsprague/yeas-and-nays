@@ -13,7 +13,7 @@ def main(argv: list[str] | None = None) -> None:
     ingest = sub.add_parser("ingest", help="download raw source files into data/raw/")
     ingest.add_argument(
         "--source",
-        choices=["legislators", "house", "senate", "floor", "congress_gov", "directory"],
+        choices=["legislators", "house", "senate", "floor", "congress_gov", "committee_meetings", "directory"],
         action="append",
         help="limit to one source (repeatable); default is all",
     )
@@ -37,13 +37,14 @@ def main(argv: list[str] | None = None) -> None:
     logging.getLogger("httpx").setLevel(logging.WARNING)
 
     if args.command == "ingest":
-        from yan.ingest import congress_gov, directory, floor, house, legislators, senate
+        from yan.ingest import committee_meetings, congress_gov, directory, floor, house, legislators, senate
 
         # congress_gov reads the votes the House and Senate steps download, so it runs after
-        # them; directory, a weekly check, runs last.
+        # them; committee meetings, secondary to votes, follow; directory, a weekly check,
+        # runs last.
         modules = {
             "legislators": legislators, "house": house, "senate": senate, "floor": floor,
-            "congress_gov": congress_gov, "directory": directory,
+            "congress_gov": congress_gov, "committee_meetings": committee_meetings, "directory": directory,
         }
         with Client() as client:
             for name in args.source or modules:
