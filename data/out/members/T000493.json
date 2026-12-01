@@ -1,6 +1,10 @@
 {
   "bio": null,
   "bioguide_id": "T000493",
-  "cosponsored": null,
-  "sponsored": null
+  "cosponsored": [
+    {"bills":[],"congress":119}
+  ],
+  "sponsored": [
+    {"bills":[],"congress":119}
+  ]
 }
