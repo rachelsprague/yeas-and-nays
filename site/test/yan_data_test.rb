@@ -1121,6 +1121,7 @@ class LayoutTest < Minitest::Test
     # board.js reads the screens before vote-map.js draws into them; no map's own scripts or zoom.
     assert_equal %w[live-floor.js board.js vote-map.js], html.scan(%r{<script src="/assets/js/([^"]+)" defer></script>}).flatten.last(3)
     refute_includes html, "map-zoom.js"
+    assert_includes html, '<span class="kicker muted nums board-count" data-board-count aria-hidden="true"></span>'
     assert_includes html, '<span class="board-dots" data-board-dots aria-hidden="true"></span>'
     assert_match %r{<span class="kicker muted nums board-updated" data-board-updated>Updated [^<]+ ET, [^<]+</span>}, html
     # The fixture's one vote is a House vote: it leads the votes screen and the

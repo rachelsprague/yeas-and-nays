@@ -1,7 +1,8 @@
 // The status board (/board/): shows one [data-screen] at a time, the next
 // every CYCLE_MS, with a cross-fade in CSS. ?screen=<name> pins one screen.
-// A row of dots in the header ([data-board-dots]) marks the screen showing,
-// one dot per screen; a pinned board has none.
+// The header marks the screen showing with a count ([data-board-count],
+// "3 / 8") and a row of dots ([data-board-dots], one per screen, up to
+// MAX_DOTS screens); a pinned board has neither.
 // The site is rebuilt hourly, so every REFRESH_MS the page re-reads itself
 // and, if the screens' markup changed, swaps the new screens in place,
 // staying on the screen it was on, and draws any vote maps in them
@@ -16,6 +17,9 @@
   var REFRESH_MS = 5 * 60 * 1000;
   var SHIFT_MS = 3 * 60 * 1000;
   var SHIFTS = [[0, 0], [2, 1], [1, 2], [-1, 1], [-2, -1], [1, -2]];
+  // Past this many screens (a day with many vote screens), the dots are too
+  // many to count from across a room, so only the "6 / 20" count shows.
+  var MAX_DOTS = 10;
 
   // The screens' markup as built: live-floor.js may already have marked a
   // line live, and a served page never has that mark.
@@ -42,15 +46,18 @@
     var pin = false;
     var current = null;
     var dots = board.querySelector("[data-board-dots]");
+    var count = board.querySelector("[data-board-count]");
 
     function screens() {
       return Array.prototype.slice.call(holder.querySelectorAll("[data-screen]"));
     }
 
     function mark(list, target) {
+      var cycling = !pin && list.length > 1;
+      if (count) count.textContent = cycling ? (list.indexOf(target) + 1) + " / " + list.length : "";
       if (!dots) return;
       dots.textContent = "";
-      if (pin || list.length < 2) return;
+      if (!cycling || list.length > MAX_DOTS) return;
       list.forEach(function (s) {
         var dot = document.createElement("span");
         if (s === target) dot.className = "on";

@@ -27,6 +27,7 @@ stylesheet: board.css
     <a class="board-name" href="/">Yeas &amp; Nays</a>
     <span class="kicker muted nums">{{ meta.congress | ordinal }} Congress · Recorded votes, from the official record</span>
     <span class="kicker muted nums board-updated" data-board-updated>{{ site.data.board.updated | escape }}</span>
+    <span class="kicker muted nums board-count" data-board-count aria-hidden="true"></span>
     <span class="board-dots" data-board-dots aria-hidden="true"></span>
     <span class="kicker muted board-site">yeasandnaysdata.com</span>
   </header>
