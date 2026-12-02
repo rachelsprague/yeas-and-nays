@@ -1663,7 +1663,7 @@ module Yan
       }
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
       site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)
-      site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views, site.time),"updated" => Yan.updated_label(site.time),
+      site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views, site.time), "updated" => Yan.updated_label(site.time),
                              "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time) }
     end
   end

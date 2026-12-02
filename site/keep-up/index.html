@@ -59,7 +59,7 @@ nav: keep-up
         {%- assign breakdowns = site.data.board.breakdowns | map: "vote" | map: "chamber" %}
         {%- if breakdowns contains "house" %}
         <div class="shot-card"><dt><a href="/board/?screen=house">How the House voted</a></dt>
-        <dd><p>One screen for each House vote that day that decides a measure, the kind posted on Bluesky, in the order taken, or the latest one on a day with none: its tally, a square for each member by party, and a map of how each district's representative voted. This link shows the latest.</p>
+        <dd><p>One screen for each House vote of the day that decides a measure, the kind posted on Bluesky, in the order taken, or the latest one on a day with none. Each shows its tally, a square for each member by party, and a map of how each district's representative voted. This link shows the newest.</p>
           {%- if shots.taken %}
           <img class="board-shot" src="/assets/img/board/house.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The How the House voted screen: a House vote's title, result and tally, with a grid of squares for each party's members on one side and a map of House districts filled by each representative's vote on the other.">
           {%- endif %}</dd></div>

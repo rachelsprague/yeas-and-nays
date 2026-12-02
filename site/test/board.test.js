@@ -232,6 +232,29 @@ test("the dots and count follow a refresh that adds a screen", async () => {
   assert.equal(page.count(), "1 / 4");
 });
 
+test("a refresh that removes the screen showing moves to the first screen, count and dots following", async () => {
+  const page = await loadWithHeader({ served: withHeader(screen("votes") + screen("recent")) });
+  await page.tick(CYCLE);
+  assert.equal(page.count(), "2 / 3"); // floor
+  await page.tick(REFRESH);
+  assert.equal(page.document.querySelector(".is-current").dataset.screen, "votes");
+  assert.equal(page.count(), "1 / 2");
+  assert.equal(page.dots(), "●○");
+});
+
+test("a pinned screen that a refresh removes unpins the board, which then cycles", async () => {
+  const page = await loadWithHeader({ search: "?screen=house-5", inner: THREE + screen("house-5"),
+                                      served: withHeader(THREE + screen("house")) });
+  assert.equal(page.count(), "");
+  assert.equal(page.timers.filter((t) => t.ms === CYCLE).length, 0);
+  await page.tick(REFRESH);
+  assert.equal(page.document.querySelector(".is-current").dataset.screen, "votes");
+  assert.equal(page.count(), "1 / 4");
+  assert.equal(page.timers.filter((t) => t.ms === CYCLE).length, 1);
+  await page.tick(CYCLE);
+  assert.equal(page.count(), "2 / 4");
+});
+
 test("past ten screens, only the count shows", async () => {
   const many = (n) => Array.from({ length: n }, (_, i) => screen(`s${i + 1}`)).join("");
   const ten = await loadWithHeader({ inner: many(10) });

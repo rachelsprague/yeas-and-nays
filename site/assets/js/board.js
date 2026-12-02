@@ -1,5 +1,6 @@
 // The status board (/board/): shows one [data-screen] at a time, the next
-// every CYCLE_MS, with a cross-fade in CSS. ?screen=<name> pins one screen.
+// every CYCLE_MS, with a cross-fade in CSS. ?screen=<name> pins one screen,
+// until a refresh no longer has it.
 // The header marks the screen showing with a count ([data-board-count],
 // "3 / 8") and a row of dots ([data-board-dots], one per screen, up to
 // MAX_DOTS screens); a pinned board has neither.
@@ -109,7 +110,11 @@
           built = fresh.innerHTML;
           keepLive(fresh);
           holder.innerHTML = fresh.innerHTML;
+          // A pinned screen that's gone (an earlier vote's screen, the next
+          // day) unpins the board, so it cycles instead of sitting on the first.
+          if (pin && !has(pinned)) pin = false;
           show(current);
+          cycle();
           if (window.YanVoteMap) holder.querySelectorAll("[data-vmap]").forEach(window.YanVoteMap);
         })
         .catch(function () {}); // keep showing what's there; try again next time
@@ -128,10 +133,22 @@
       navigator.wakeLock.request("screen").catch(function () {});
     }
 
+    function has(name) {
+      return screens().some(function (s) { return s.dataset.screen === name; });
+    }
+
+    // Starts the cycle once there's more than one screen and no pin.
+    var cycling = false;
+    function cycle() {
+      if (cycling || pin || screens().length < 2) return;
+      cycling = true;
+      setInterval(next, CYCLE_MS);
+    }
+
     board.classList.add("is-cycling");
-    pin = !!pinned && screens().some(function (s) { return s.dataset.screen === pinned; });
+    pin = !!pinned && has(pinned);
     show(pin ? pinned : null);
-    if (!pin && screens().length > 1) setInterval(next, CYCLE_MS);
+    cycle();
     setInterval(refresh, REFRESH_MS);
     setInterval(move, SHIFT_MS);
     awake();
