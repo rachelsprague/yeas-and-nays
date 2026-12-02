@@ -53,6 +53,33 @@ nav: votes
   </section>
   <script src="/assets/js/live-floor.js" defer></script>
   {%- endif %}
+  {%- comment -%}
+    Closed committee meetings on the build date, one line per chamber (filtered
+    by the chamber tabs), linked to the full list on Activity. Shown with or
+    without JS; nothing on a day with none. The line names the date rather than
+    saying "today": the site is rebuilt only when the data changes.
+  {%- endcomment %}
+  {%- assign closed_today = site.data.closed_meetings.today %}
+  {%- if closed_today.house.size > 0 or closed_today.senate.size > 0 %}
+  {%- assign closed_chambers = "senate,house" | split: "," %}
+  <section class="closed-band" aria-label="Closed committee meetings">
+    {%- for chamber in closed_chambers %}
+    {%- assign list = closed_today[chamber] %}
+    {%- if list.size > 0 %}
+    <p class="closed-line small" data-row data-chamber="{{ chamber }}">
+      <span class="kicker">{% if chamber == "senate" %}Senate{% else %}House{% endif %} committees · {{ list.size }} closed meeting{% if list.size != 1 %}s{% endif %} · {{ list.first.day }}</span>
+      <span class="nums">
+        {%- for m in list limit: 3 -%}
+        {% if m.names %}{{ m.names | escape }}, {% endif %}{{ m.time }}{% if m.status %} ({{ m.status | escape }}){% endif %}{% unless forloop.last %}; {% endunless %}
+        {%- endfor -%}
+        {%- if list.size > 3 %}; and {{ list.size | minus: 3 }} more{% endif -%}
+      </span>
+      <a class="link" href="/activity/#closed">Closed committee meetings</a>
+    </p>
+    {%- endif %}
+    {%- endfor %}
+  </section>
+  {%- endif %}
   <div class="head-row">
     <h1 class="module-h">Latest recorded votes</h1>
     <div class="tabs js-only" role="group" aria-label="Filter by chamber">

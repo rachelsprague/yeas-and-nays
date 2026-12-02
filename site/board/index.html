@@ -66,27 +66,47 @@ stylesheet: board.css
           <p class="small muted nums">And {{ c.decided.size | minus: 3 }} more.</p>
           {%- endif %}
           {%- endif %}
+          {%- assign closed = site.data.closed_meetings.today[c.chamber] %}
+          {%- if closed.size > 0 %}
+          <p class="kicker muted nums">Closed committee meetings: {{ closed.size }}</p>
+          <ul class="ruled">
+            {%- for m in closed limit: 3 %}
+              {%- include closed_meeting.html meeting=m short=true %}
+            {%- endfor %}
+          </ul>
+          {%- if closed.size > 3 %}
+          <p class="small muted nums">And {{ closed.size | minus: 3 }} more.</p>
+          {%- endif %}
+          {%- endif %}
         </div>
         {%- endfor %}
       </div>
-      <p class="small muted">Session times from each chamber's floor records. House floor schedule items decided without a recorded vote, such as by voice vote, are from the House Clerk's floor summary; the Senate's are not yet in this site's data.</p>
+      <p class="small muted">Session times from each chamber's floor records. House floor schedule items decided without a recorded vote, such as by voice vote, are from the House Clerk's floor summary; the Senate's are not yet in this site's data. Closed committee meetings are from Congress.gov; a closed House meeting is listed only when its official title says it's closed.</p>
     </section>
 
     <section class="board-screen" data-screen="votes" aria-labelledby="b-votes-h">
       <h2 id="b-votes-h" class="board-h">Latest recorded votes</h2>
-      <div class="board-cols">
+      {%- comment -%}
+        Each vote in two parts, its heading and its result, so board.css can
+        line the results up across the columns however long either title runs.
+      {%- endcomment %}
+      <div class="board-cols board-votes">
         {%- for chamber in chambers %}
         {%- assign view = leads[chamber] %}
         {%- if view %}
         {%- assign v = view.vote %}
         <article class="board-vote">
-          {% include vote_kicker.html vote=v %}
-          <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
-          <span class="kicker result">{{ v.result_label | escape }}</span>
-          {% include tally.html view=view %}
-          {%- if site.data.quiet[chamber] %}
-          <p class="board-quiet nums">{{ site.data.quiet[chamber] | escape }}</p>
-          {%- endif %}
+          <div class="board-vote-head">
+            {% include vote_kicker.html vote=v %}
+            <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
+          </div>
+          <div class="board-vote-body">
+            <span class="kicker result">{{ v.result_label | escape }}</span>
+            {% include tally.html view=view %}
+            {%- if site.data.quiet[chamber] %}
+            <p class="board-quiet nums">{{ site.data.quiet[chamber] | escape }}</p>
+            {%- endif %}
+          </div>
         </article>
         {%- endif %}
         {%- endfor %}

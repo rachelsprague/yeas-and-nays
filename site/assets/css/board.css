@@ -31,7 +31,14 @@ html { background: var(--surface); }
 .board-cols { display: grid; gap: clamp(24px, 4vw, 96px); }
 @media (min-width: 900px) { .board-cols { grid-template-columns: 1fr 1fr; } }
 
-.board-vote { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.board-vote, .board-vote-head, .board-vote-body { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+/* Latest votes side by side: each vote's heading and result share two grid
+   rows across the columns (subgrid), so both results start at the same height
+   even when one title runs longer. */
+@media (min-width: 900px) {
+  .board-votes { grid-template-rows: auto auto; row-gap: 12px; }
+  .board-votes .board-vote { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
+}
 .board-vote .kicker { font-size: 0.7em; }
 .board-vote .question { font-size: 0.85em; color: var(--ink-soft); }
 .board-title {
