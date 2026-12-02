@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Status board
-description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's roll calls, and how each chamber voted on its latest vote that decides a measure, for a wall display.
+description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's roll calls, and how each chamber voted on the day's votes that decide a measure, for a wall display.
 sitemap: false
 search: false
 noindex: true
@@ -97,6 +97,7 @@ stylesheet: board.css
         {%- assign v = view.vote %}
         <article class="board-vote">
           <div class="board-vote-head">
+            {%- include board_area.html vote=v %}
             {% include vote_kicker.html vote=v %}
             <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
           </div>
@@ -164,18 +165,21 @@ stylesheet: board.css
     </section>
 
     {%- comment -%}
-      One screen per chamber: its newest vote of the kinds the Bluesky bot
-      posts (Yan.board_breakdowns), by party and on the map. The map is static
+      Per chamber, one screen per vote of the kinds the Bluesky bot posts taken
+      on the build date, in the order taken, or its newest one on a day with
+      none (Yan.board_breakdowns): by party and on the map. The map is static
       (no zoom or hover) and each map and grid has its own pattern ids, since
-      both chambers' screens are on the page at once.
+      every screen is on the page at once.
     {%- endcomment %}
     {%- for view in site.data.board.breakdowns %}
     {%- assign v = view.vote %}
     {%- assign smap = view.state_map %}
-    <section class="board-screen" data-screen="{{ v.chamber }}" aria-labelledby="b-{{ v.chamber }}-h">
-      <h2 id="b-{{ v.chamber }}-h" class="board-h">How the {{ v.chamber_name }} voted</h2>
+    {%- assign sid = view.screen %}
+    <section class="board-screen" data-screen="{{ sid }}" aria-labelledby="b-{{ sid }}-h">
+      <h2 id="b-{{ sid }}-h" class="board-h">How the {{ v.chamber_name }} voted</h2>
       <div class="board-cols board-breakdown">
         <article class="board-vote">
+          {%- include board_area.html vote=v %}
           {% include vote_kicker.html vote=v %}
           <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
           <span class="kicker result">{{ v.result_label | escape }}</span>
@@ -183,16 +187,16 @@ stylesheet: board.css
           {%- if site.data.quiet[v.chamber] %}
           <p class="board-quiet nums">{{ site.data.quiet[v.chamber] | escape }}</p>
           {%- endif %}
-          {%- include party_grid.html view=view id=v.chamber scale=4.5 %}
+          {%- include party_grid.html view=view id=sid scale=4.5 %}
         </article>
         {%- if smap.src %}
         <div class="board-map">
-          {%- assign map_id = "vmap-" | append: v.chamber %}
+          {%- assign map_id = "vmap-" | append: sid %}
           {%- include vote_map.html map=smap words=view.words id=map_id static=true %}
         </div>
         {%- endif %}
       </div>
-      <p class="small muted">The {{ v.chamber_name }}'s latest vote that decides a measure, the kind posted on Bluesky. Each square is one member, by party as of the vote.{% if smap.src %} {% if smap.chamber == "house" %}Each district shows its representative's vote.{% else %}Each state is split in two, one side per senator.{% endif %}{% endif %}</p>
+      <p class="small muted">{{ view.caption }} Each square is one member, by party as of the vote.{% if smap.src %} {% if smap.chamber == "house" %}Each district shows its representative's vote.{% else %}Each state is split in two, one side per senator.{% endif %}{% endif %}</p>
     </section>
     {%- endfor %}
   </div>

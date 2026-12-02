@@ -1243,21 +1243,87 @@ class LayoutTest < Minitest::Test
     assert_includes html, '<span class="kicker muted nums board-updated" data-board-updated>Updated noon ET, Nov. 13, 2026</span>'
   end
 
-  # Breakdown screens show each chamber's newest vote the bot posts, skipping
-  # newer ones it doesn't and votes with no party grid (a Speaker election);
-  # none before the export carries bot_posts.
+  # The board on a day with roll calls in both chambers: one breakdown screen
+  # per posted vote that day, in the order taken; the policy area label only
+  # on a bill with one; the Today screen counts each chamber's roll calls
+  # ("1 recorded vote") and lists three decided items, then "And N more"; and
+  # with a roll call on the build date there's no "since" line.
+  def test_status_board_on_a_day_with_votes
+    senator = EscapingTest::MEMBER.merge("bioguide_id" => "S000001", "chamber" => "senate", "district" => nil)
+    house = EscapingTest::VOTE.merge("vote_date" => "2026-11-13", "policy_area" => "Government Operations & Politics")
+    senate = ->(roll) do
+      EscapingTest::VOTE.merge("vote_id" => format("s119-2-%04d", roll), "chamber" => "senate", "session" => 2,
+                               "roll_number" => roll, "vote_date" => "2026-11-13", "question" => "On the Nomination",
+                               "result" => "Confirmed", "bill_type" => nil, "measure_title" => nil,
+                               "congress_gov_url" => nil, "vote_title" => "Nomination of Pat Doe #{roll}")
+    end
+    doc = EscapingTest::DOC.merge("positions" => { "S000001" => "Nay" },
+                                  "against_party_majority" => [{ "bioguide_id" => "S000001", "position" => "Nay" }])
+    items = (1..5).map do |n|
+      { "chamber" => "house", "item_id" => "h#{n}", "week_date" => "2026-11-09",
+        "category" => "Items that may be considered under suspension of the rules", "question" => nil,
+        "measure_number" => "H.R. #{n}", "bill_type" => nil, "measure_label" => "H.R. #{n}", "title" => "House item #{n}",
+        "amends" => nil, "congress_gov_url" => nil, "vote_id" => nil,
+        "decided_question" => "On motion to suspend the rules and pass the bill",
+        "decided_outcome" => "Agreed to by voice vote", "decided_date" => "2026-11-13" }
+    end
+    html = build_site([EscapingTest::MEMBER, senator],
+                      [[senate.(8), doc], [senate.(7), doc], [house, EscapingTest::DOC]],
+                      files: "board/index.html", time: "2026-11-13 18:00:00 -0500",
+                      schedule: { "items" => items }).fetch("/board/index.html")
+    screen = ->(name) { html[%r{<section class="board-screen" data-screen="#{name}".*?</section>}m] }
+
+    assert_equal %w[today votes floor week recent house senate-7 senate], html.scan(/data-screen="([^"]+)"/).flatten
+    assert_includes screen.("senate-7"), '<h2 id="b-senate-7-h" class="board-h">How the Senate voted</h2>'
+    assert_includes screen.("senate-7"), "/votes/119/senate/2/7/"
+    assert_includes screen.("senate-7"), %(<pattern id="vmap-senate-7-nay")
+    assert_includes screen.("senate-7"), "The Senate's 1st of 2 votes on Nov. 13, 2026 that decide a measure, the kind posted on Bluesky, in the order taken."
+    assert_includes screen.("senate"), "/votes/119/senate/2/8/"
+    assert_includes screen.("senate"), "The Senate's 2nd of 2 votes on Nov. 13, 2026"
+    assert_includes screen.("house"), "The House's vote on Nov. 13, 2026 that decides a measure, the kind posted on Bluesky."
+
+    # The policy area, escaped, on the House bill's two screens; none on the nominations.
+    area = '<span class="kicker board-area">Government Operations &amp; Politics</span>'
+    assert_equal 1, screen.("votes").scan(area).size
+    assert_equal 1, screen.("house").scan(area).size
+    assert_equal 2, html.scan("board-area").size
+
+    today = screen.("today")
+    assert_equal ['<span class="fig">1</span> <span class="soft">recorded vote</span>',
+                  '<span class="fig">2</span> <span class="soft">recorded votes</span>'],
+                 today.scan(%r{<p class="board-fig nums">(.*?)</p>}).flatten
+    assert_includes today, "Decided without a recorded vote: 5</p>"
+    assert_equal (1..3).map { |n| "House item #{n}" }, today.scan(%r{<span class="t">(.*?)</span>}).flatten
+    assert_includes today, '<p class="small muted nums">And 2 more.</p>'
+    refute_includes html, "board-quiet"
+  end
+
+  # Breakdown screens: each chamber's votes the bot posts on the build date,
+  # oldest first, or its newest one on a day with none, skipping votes it
+  # doesn't post and votes with no party grid (a Speaker election); none
+  # before the export carries bot_posts. The newest keeps the chamber's name.
   def test_board_breakdowns
-    view = ->(grid) { { "party_grid" => grid ? [{}] : [] } }
-    votes = [
-      { "vote_id" => "h3", "chamber" => "house", "bot_posts" => false },
-      { "vote_id" => "s2", "chamber" => "senate", "bot_posts" => true },
-      { "vote_id" => "h2", "chamber" => "house", "bot_posts" => true },
-      { "vote_id" => "h1", "chamber" => "house", "bot_posts" => true }
+    now = Time.new(2026, 11, 13, 12, 0, 0, "-05:00")
+    vote = ->(id, chamber, roll, date, posts = true) do
+      { "vote_id" => id, "chamber" => chamber, "roll_number" => roll, "vote_date" => date, "bot_posts" => posts }
+    end
+    votes = [ # newest first, as the export lists them
+      vote.("h4", "house", 4, "2026-11-13", false), vote.("h3", "house", 3, "2026-11-13"),
+      vote.("s2", "senate", 2, "2026-11-12"), vote.("h2", "house", 2, "2026-11-13"),
+      vote.("h1", "house", 1, "2026-11-12"), vote.("s1", "senate", 1, "2026-11-11")
     ]
-    views = { "h3" => view.(true), "s2" => view.(true), "h2" => view.(true), "h1" => view.(true) }
-    assert_equal [views["h2"], views["s2"]], Yan.board_breakdowns(votes, views)
-    assert_equal [views["s2"]], Yan.board_breakdowns(votes, views.merge("h2" => view.(false)))
-    assert_equal [], Yan.board_breakdowns(votes.map { |v| v.except("bot_posts") }, views)
+    views = votes.to_h { |v| [v["vote_id"], { "vote" => v, "party_grid" => [{}] }] }
+    shown = lambda do |vs, ws = views|
+      Yan.board_breakdowns(vs, ws, now).map { |b| [b["vote"]["vote_id"], b["screen"], b["caption"]] }
+    end
+    on_day = ->(n) { "The House's #{n} of 2 votes on Nov. 13, 2026 that decide a measure, the kind posted on Bluesky, in the order taken." }
+    assert_equal [["h2", "house-2", on_day.("1st")], ["h3", "house", on_day.("2nd")],
+                  ["s2", "senate", "The Senate's latest vote that decides a measure, the kind posted on Bluesky."]], shown.(votes)
+    assert_equal [["h2", "house", "The House's vote on Nov. 13, 2026 that decides a measure, the kind posted on Bluesky."]],
+                 shown.(votes, views.merge("h3" => { "vote" => votes[1], "party_grid" => [] })).first(1)
+    assert_equal [["h1", "house", "The House's latest vote that decides a measure, the kind posted on Bluesky."]],
+                 shown.(votes.reject { |v| v["vote_date"] == "2026-11-13" }).first(1)
+    assert_equal [], shown.(votes.map { |v| v.except("bot_posts") })
   end
 
   # A session line names its day unless it's the build date's own.
