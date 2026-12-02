@@ -36,7 +36,7 @@ OUT = ROOT / "site" / "assets" / "img" / "board"
 DATA = ROOT / "site" / "_data" / "board_screenshots.yml"
 
 # The board's screens, in its own order (site/board/index.html).
-SCREENS = ["today", "votes", "floor", "week", "recent", "house", "senate"]
+SCREENS = ["today", "votes", "floor", "hearings", "week", "recent", "house", "senate"]
 # Rendered at a TV's shape, then scaled down so each file stays small.
 VIEWPORT = {"width": 1600, "height": 900}
 WIDTH = 1200

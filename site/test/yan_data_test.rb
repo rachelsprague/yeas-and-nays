@@ -3801,5 +3801,61 @@ class HearingsTest < Minitest::Test
                        time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE])
     refute_includes built.fetch("/activity/index.html"), "hearings-h"
     refute_includes built.fetch("/committees/HSZZ/index.html"), "hearings-h"
+    refute_includes built.fetch("/board/index.html"), 'data-screen="hearings"'
+    refute_includes built.fetch("/keep-up/index.html"), "screen=hearings"
+  end
+
+  # The board screen: per chamber, the first few of the week's hearings by day,
+  # canceled ones left out, and a count of the rest; nil with none at all.
+  def test_board_hearings_per_chamber_capped_without_canceled
+    shown = Yan::BOARD_HEARINGS_SHOWN
+    house = (1..shown + 2).map { |n| hearing("h-#{n}", "house", format("2026-12-%02dT10:00:00", n.clamp(1, 3))) }
+    canceled = hearing("h-0", "house", "2026-12-01T09:00:00", meeting_status: "canceled")
+    postponed = hearing("s-1", "senate", "2026-12-02T09:30:00", meeting_status: "postponed")
+    board = Yan.board_hearings(Yan.hearings([canceled, *house, postponed], {}, NOW)["week"])
+    house_view, senate_view = board["chambers"]
+    assert_equal %w[house senate], board["chambers"].map { |c| c["chamber"] }
+    assert_equal [["Tuesday, Dec. 1, 2026", %w[h-1]], ["Wednesday, Dec. 2, 2026", %w[h-2]],
+                  ["Thursday, Dec. 3, 2026", house.drop(2).first(shown - 2).map { |h| h["meeting_id"] }]],
+                 house_view["days"].map { |d| [d["day"], d["hearings"].map { |h| h["meeting_id"] }] }
+    assert_equal 2, house_view["more"]
+    assert_equal [["Wednesday, Dec. 2, 2026", %w[s-1]]],
+                 senate_view["days"].map { |d| [d["day"], d["hearings"].map { |h| h["meeting_id"] }] }
+    assert_equal 0, senate_view["more"]
+    assert_nil Yan.board_hearings(Yan.hearings([canceled], {}, NOW)["week"])
+    assert_nil Yan.board_hearings([])
+  end
+
+  def test_board_shows_them_after_the_floor_screen_with_text_escaped
+    odd = hearing("h-1", "house", "2026-12-01T10:00:00", title: "Hearing on #{ODD}", building: ODD, room: "2128",
+                  committees: [{ "committee_id" => "HSZZ01", "name" => "Subcommittee on #{ODD}" }],
+                  witnesses: [{ "name" => "Ms. #{ODD}", "organization" => ODD, "position" => "Director" }])
+    later = (2..Yan::BOARD_HEARINGS_SHOWN + 1).map { |n| hearing("h-#{n}", "house", "2026-12-03T14:00:00", title: "Hearing #{n}") }
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE],
+                       hearings: [odd, *later])
+    html = built.fetch("/board/index.html")
+    assert_equal %w[today votes floor hearings], html.scan(/data-screen="([^"]+)"/).flatten.first(4)
+    screen = html[%r{<section class="board-screen" data-screen="hearings".*?</section>}m]
+    assert_includes screen, '<h2 id="b-hearings-h" class="board-h">Committee hearings</h2>'
+    house, senate = screen.split('<h3 class="board-sub">Senate</h3>')
+    assert_equal ["Tuesday, Dec. 1, 2026", "Thursday, Dec. 3, 2026"],
+                 house.scan(%r{<h4 class="kicker muted nums board-day">([^<]+)</h4>}).flatten
+    assert_includes house, %(<a class="link" href="https://www.congress.gov/event/h-1">Hearing on #{ESC}</a>)
+    assert_includes house, %(<a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on #{ESC}</a>)
+    # Each column is headed by its chamber, so a line's kicker is its time.
+    assert_includes house, '<span class="kicker muted nums">10 a.m. ET</span>'
+    assert_equal Yan::BOARD_HEARINGS_SHOWN, house.scan('class="hearing-item"').size
+    assert_includes house, "And 1 more this week."
+    # No room or witnesses on the wall display.
+    refute_includes screen, "2128"
+    refute_includes screen, "witness"
+    refute_includes screen, ODD
+    assert_includes senate, "No open hearings listed this week."
+    # /keep-up/ shows the screen's card, after the floor screen's, with its picture.
+    keep = built.fetch("/keep-up/index.html")
+    assert_equal %w[today votes floor hearings], keep.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten.first(4)
+    assert_includes keep, 'src="/assets/img/board/hearings.webp"'
+    assert File.exist?(File.join(SiteBuild::SOURCE, "assets/img/board/hearings.webp"))
   end
 end

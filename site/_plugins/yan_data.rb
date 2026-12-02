@@ -386,6 +386,27 @@ module Yan
     { "week" => week, "by_committee" => by_committee }
   end
 
+  BOARD_HEARINGS_SHOWN = 4
+
+  # The status board's hearings screen, from hearings' "week" (today and the
+  # days ahead): per chamber (House, then Senate), its first
+  # BOARD_HEARINGS_SHOWN hearings by day and "more", the count left out, so the
+  # screen fits a wall display. Canceled ones are left out: the board has no
+  # room for a hearing that won't happen. nil when neither chamber has one.
+  def self.board_hearings(week)
+    lines = week.flat_map { |d| d["hearings"] }.reject { |l| l["canceled"] }
+    return nil if lines.empty?
+
+    chambers = %w[house senate].map do |chamber|
+      held = lines.select { |l| l["chamber"] == chamber }
+      shown = held.first(BOARD_HEARINGS_SHOWN)
+      days = shown.chunk_while { |a, b| a["date"] == b["date"] }
+                  .map { |day| { "day" => day.first["day"], "hearings" => day } }
+      { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber], "days" => days, "more" => held.size - shown.size }
+    end
+    { "chambers" => chambers }
+  end
+
   def self.closed_meeting_committee(c, committees_by_id)
     id = c["committee_id"].to_s
     page = committees_by_id[id[0, 4]]
@@ -1664,7 +1685,8 @@ module Yan
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
       site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)
       site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views, site.time), "updated" => Yan.updated_label(site.time),
-                             "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time) }
+                             "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time),
+                             "hearings" => Yan.board_hearings(site.data["hearings"]["week"]) }
     end
   end
 
