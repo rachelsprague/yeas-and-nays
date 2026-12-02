@@ -543,8 +543,6 @@ files:
         about: Military service, as printed.
       - name: committees
         type: list
-        # Remove once the first data run after this field was added has written it.
-        optional: true
         about: The member's current committee and subcommittee assignments, each committee followed by the member's subcommittees on it. Only current assignments are published, so this is empty for former members, and for everyone between a new Congress convening and its committees being assigned.
       - name: "committees[].committee_id"
         type: string
@@ -573,7 +571,6 @@ files:
 
   - path: committees.json
     id: committees
-    pending: true
     title: Committees
     about: "Every current House, Senate and joint committee, with its members and its subcommittees and theirs, from congress-legislators. Only current committees and assignments are published, so there's no history: after a new Congress convenes, assignments change as committees organize."
     fields:
@@ -638,7 +635,6 @@ files:
 
   - path: closed_meetings.json
     id: closed-meetings
-    pending: true
     title: Closed committee meetings
     about: "House and Senate committee meetings closed to the public, this Congress and after, earliest first, from the Congress.gov API. The Senate records whether a meeting is closed in its type. The House records no such type, so a House meeting is listed when its official title says it's closed (\"closed hearing\", \"closed briefing\", \"(closed)\" and the like); a closed House meeting whose title doesn't say so isn't listed. Times are Eastern."
     fields:
