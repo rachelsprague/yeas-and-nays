@@ -125,6 +125,10 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     </ul>
     {%- endfor %}
     <p class="small muted">From the Congress.gov API. Witnesses are as listed there; the API lists them for House hearings only, not Senate hearings. Markups and business meetings aren't listed here. Times are Eastern.</p>
+    {%- comment -%} The board's screen leaves out canceled hearings, so it's missing when they're all canceled. {%- endcomment %}
+    {%- if site.data.board.hearings %}
+    <p class="small soft" data-pagefind-ignore>The first of these also appear on the <a class="link" href="/board/?screen=hearings">status board</a>, a large-type view for a wall display.</p>
+    {%- endif %}
   </section>
   {%- endif %}
 

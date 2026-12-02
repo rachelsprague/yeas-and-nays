@@ -3857,5 +3857,19 @@ class HearingsTest < Minitest::Test
     assert_equal %w[today votes floor hearings], keep.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten.first(4)
     assert_includes keep, 'src="/assets/img/board/hearings.webp"'
     assert File.exist?(File.join(SiteBuild::SOURCE, "assets/img/board/hearings.webp"))
+    # Activity's hearings section links the screen.
+    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
+    assert_includes activity, '<a class="link" href="/board/?screen=hearings">status board</a>'
+  end
+
+  # Every hearing this week canceled: Activity lists them, but there's no board screen to link.
+  def test_no_board_link_when_every_hearing_is_canceled
+    canceled = hearing("h-1", "house", "2026-12-01T10:00:00", meeting_status: "canceled")
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       time: "2026-12-01 12:00:00 -0500", hearings: [canceled])
+    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
+    assert_includes activity, "Canceled"
+    refute_includes activity, "screen=hearings"
+    refute_includes built.fetch("/board/index.html"), 'data-screen="hearings"'
   end
 end
