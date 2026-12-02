@@ -690,6 +690,7 @@ files:
   - path: hearings.json
     id: hearings
     title: Committee hearings
+    pending: true
     about: "House and Senate committee hearings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Hearing\" and Senate \"Open Hearing\" meetings. Closed meetings are in closed_meetings.json; markups and business meetings aren't listed. The API lists witnesses for House hearings only. Times are Eastern."
     fields:
       - name: hearings
