@@ -70,7 +70,7 @@ nav: votes
       <span class="kicker">{% if chamber == "senate" %}Senate{% else %}House{% endif %} committees · {{ list.size }} closed meeting{% if list.size != 1 %}s{% endif %} · {{ list.first.day }}</span>
       <span class="nums">
         {%- for m in list limit: 3 -%}
-        {{ m.committees | map: "name" | join: " · " | escape }}, {{ m.time }}{% if m.status %} ({{ m.status | escape }}){% endif %}{% unless forloop.last %}; {% endunless %}
+        {% if m.names %}{{ m.names | escape }}, {% endif %}{{ m.time }}{% if m.status %} ({{ m.status | escape }}){% endif %}{% unless forloop.last %}; {% endunless %}
         {%- endfor -%}
         {%- if list.size > 3 %}; and {{ list.size | minus: 3 }} more{% endif -%}
       </span>

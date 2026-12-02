@@ -248,6 +248,8 @@ main.home { gap: 20px; padding-top: 20px; }
 .closed-band:first-child, .live-band + .closed-band { border-top: 1.5px solid var(--ink); }
 .closed-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; }
 .closed-line[hidden] { display: none; }
+/* A chamber tab with no closed meetings that day hides every line: hide the band too. */
+.closed-band:not(:has(.closed-line:not([hidden]))) { display: none; }
 /* "In session" (convened, per the data) gets a pulsing accent dot; "Scheduled
    session" (past its scheduled time) a still one. The pulse stops for reduced motion. */
 .live-flag { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }

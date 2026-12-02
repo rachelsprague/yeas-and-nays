@@ -297,25 +297,33 @@ module Yan
   # closed_meetings.json's meetings (earliest first), for Activity, the home
   # page and /board/: "upcoming" from the build date (`now`, in ET) on,
   # "recent" from the CLOSED_DAYS_BACK days before it (latest first), and
-  # "today" by chamber. Each line keeps the meeting type, title and room as
-  # recorded; "status" is set only when the meeting isn't as scheduled
-  # ("Canceled", "Postponed"). A committee links to its page on this site
+  # "today" by chamber, less canceled meetings. Each line keeps the meeting
+  # type, title and room as recorded (a blank one as nil); "status" is set only
+  # when the meeting isn't as scheduled ("Canceled", "Postponed"). A committee links to its page on this site
   # (a subcommittee to its section there) when there is one.
   def self.closed_meetings(meetings, committees_by_id, now)
     today = now.to_date
     lines = (meetings || []).map do |m|
       t = DateTime.strptime(m["meeting_time_et"], "%Y-%m-%dT%H:%M:%S")
+      status = text_or_nil(m["meeting_status"])
+      committees = (m["committees"] || []).filter_map do |c|
+        closed_meeting_committee(c, committees_by_id) if text_or_nil(c["name"])
+      end
       { "meeting_id" => m["meeting_id"], "chamber" => m["chamber"], "chamber_name" => CHAMBER_NAMES[m["chamber"]],
         "date" => t.to_date.to_s, "time" => "#{clock_label(t)} ET",
         "day" => "#{Date::DAYNAMES[t.wday]}, #{Filters.ap_date(t)}",
-        "type" => m["meeting_type"], "title" => m["title"],
-        "place" => [m["building"], m["room"]].compact.reject(&:empty?).join(", ").then { |s| s.empty? ? nil : s },
-        "status" => (m["meeting_status"] == "scheduled" ? nil : m["meeting_status"].to_s.capitalize),
+        "type" => text_or_nil(m["meeting_type"]), "title" => text_or_nil(m["title"]),
+        "place" => text_or_nil([m["building"], m["room"]].filter_map { |s| text_or_nil(s) }.join(", ")),
+        "status" => (status.nil? || status == "scheduled" ? nil : status.capitalize),
+        "canceled" => status == "canceled",
         "url" => web_url(m["url"]),
-        "committees" => (m["committees"] || []).map { |c| closed_meeting_committee(c, committees_by_id) } }
+        "committees" => committees,
+        # The committees' names, or with none listed, the meeting's title.
+        "names" => committees.empty? ? text_or_nil(m["title"]) : committees.map { |c| c["name"] }.join(" · ") }
     end
+    # A canceled meeting isn't happening that day, so only Activity lists it.
     by_chamber = %w[house senate].to_h do |chamber|
-      [chamber, lines.select { |l| l["chamber"] == chamber && l["date"] == today.to_s }]
+      [chamber, lines.select { |l| l["chamber"] == chamber && l["date"] == today.to_s && !l["canceled"] }]
     end
     { "upcoming" => lines.select { |l| l["date"] >= today.to_s },
       "recent" => lines.select { |l| l["date"] < today.to_s && l["date"] >= (today - CLOSED_DAYS_BACK).to_s }.reverse,
@@ -327,9 +335,14 @@ module Yan
     page = committees_by_id[id[0, 4]]
     url = if page.nil? then nil
           elsif id.length == 4 then page["url"]
-          else page["subcommittees"].find { |s| s["committee_id"] == id }&.fetch("url")
+          else (page["subcommittees"] || []).find { |s| s["committee_id"] == id }&.fetch("url")
           end
-    { "name" => c["name"], "url" => url }
+    { "name" => c["name"].strip, "url" => url }
+  end
+
+  # A string with something in it, stripped; nil for nil, blank or a non-string.
+  def self.text_or_nil(s)
+    s.strip if s.is_a?(String) && !s.strip.empty?
   end
 
   CALENDAR_WEEKS_BACK = 2

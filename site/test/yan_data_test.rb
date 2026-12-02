@@ -3533,7 +3533,7 @@ class ClosedMeetingsTest < Minitest::Test
     odd = meeting("s-4", "senate", "2026-12-01T14:15:00", title: "Briefing on #{ODD}", building: ODD, room: "217",
                   meeting_type: "Closed #{ODD}", committees: [{ "committee_id" => nil, "name" => "Committee on #{ODD}" }])
     meetings = [meeting("s-2", "senate", "2026-11-25T10:00:00"), odd,
-                meeting("h-5", "house", "2026-12-01T09:30:00", status: "canceled",
+                meeting("h-5", "house", "2026-12-01T09:30:00", status: "postponed",
                         committees: [{ "committee_id" => nil, "name" => "House Committee on Zz" }])]
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
                        time: "2026-12-01 12:00:00 -0500", closed_meetings: meetings)
@@ -3546,13 +3546,13 @@ class ClosedMeetingsTest < Minitest::Test
     assert_includes activity, %(<a class="link" href="https://www.congress.gov/event/x">Briefing on #{esc}</a>)
     assert_includes activity, "Committee on #{esc}"
     assert_includes activity, "#{esc}, 217"
-    assert_includes activity, "House · Tuesday, Dec. 1, 2026, 9:30 a.m. ET · Hearing · Canceled"
+    assert_includes activity, "House · Tuesday, Dec. 1, 2026, 9:30 a.m. ET · Hearing · Postponed"
     refute_includes activity, ODD
 
     home = built.fetch("/index.html")[%r{<section class="closed-band".*?</section>}m]
     assert_includes home, "Senate committees · 1 closed meeting · Tuesday, Dec. 1, 2026"
     assert_includes home, "Committee on #{esc}, 2:15 p.m. ET"
-    assert_includes home, "House Committee on Zz, 9:30 a.m. ET (Canceled)"
+    assert_includes home, "House Committee on Zz, 9:30 a.m. ET (Postponed)"
     assert_includes home, %(<a class="link" href="/activity/#closed">)
     refute_includes home, ODD
 
@@ -3561,6 +3561,55 @@ class ClosedMeetingsTest < Minitest::Test
     assert_includes today, "2:15 p.m. ET · Closed #{esc}"
     refute_includes today, "Briefing on"
     refute_includes today, ODD
+  end
+
+  # Blank values count as missing; a committee without a name is dropped, and
+  # with no committees listed the title names the meeting; canceled meetings
+  # are left out of the day's lists.
+  def test_blank_values_no_committees_and_canceled_meetings
+    blank = meeting("s-1", "senate", "2026-12-01T10:00:00", status: nil, meeting_type: " ", title: "",
+                    committees: [{ "committee_id" => "SSFR", "name" => " " }])
+    line = Yan.closed_meetings([blank], {}, NOW)["upcoming"].first
+    assert_equal [nil, nil, nil, [], nil], line.values_at("status", "type", "title", "committees", "names")
+    untitled = meeting("s-2", "senate", "2026-12-01T11:00:00", status: "", title: "A closed briefing")
+    assert_equal ["A closed briefing", nil], Yan.closed_meetings([untitled], {}, NOW)["upcoming"].first.values_at("names", "status")
+    canceled = meeting("s-3", "senate", "2026-12-01T12:00:00", status: "canceled")
+    view = Yan.closed_meetings([untitled, canceled], {}, NOW)
+    assert_equal %w[s-2 s-3], view["upcoming"].map { |l| l["meeting_id"] }
+    assert_equal %w[s-2], view["today"]["senate"].map { |l| l["meeting_id"] }
+    assert_equal [], view["today"]["house"]
+    # A committee page without a subcommittees list doesn't stop the build.
+    sub = { "committee_id" => "SSFR09", "name" => "A subcommittee" }
+    assert_nil Yan.closed_meeting_committee(sub, { "SSFR" => { "url" => "/committees/SSFR/" } })["url"]
+  end
+
+  def test_pages_with_blank_fields_more_than_three_meetings_and_one_chamber
+    committee = ->(n) { [{ "committee_id" => nil, "name" => "Committee #{n}" }] }
+    meetings = [meeting("s-1", "senate", "2026-12-01T09:00:00", status: nil, meeting_type: "", title: "Untitled briefing"),
+                *(2..5).map { |n| meeting("s-#{n}", "senate", "2026-12-01T1#{n}:00:00", committees: committee.(n)) },
+                meeting("s-6", "senate", "2026-12-01T16:00:00", status: "canceled", committees: committee.(6))]
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       time: "2026-12-01 08:00:00 -0500", closed_meetings: meetings)
+
+    home = built.fetch("/index.html")[%r{<section class="closed-band".*?</section>}m]
+    assert_includes home, "Senate committees · 5 closed meetings · Tuesday, Dec. 1, 2026"
+    assert_includes home, "Untitled briefing, 9 a.m. ET; Committee 2, noon ET; Committee 3, 1 p.m. ET; and 2 more"
+    refute_includes home, "Committee 6"
+    refute_includes home, %(data-chamber="house")
+    refute_includes home, " · </span>"
+
+    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="closed".*?</section>}m]
+    first = activity[%r{<li class="vote-item closed-item".*?</li>}m]
+    assert_includes first, "Senate · Tuesday, Dec. 1, 2026, 9 a.m. ET</span>"
+    assert_includes first, %(<span class="t"><a class="link" href="https://www.congress.gov/event/x">Untitled briefing</a></span>)
+    assert_equal 1, first.scan("Untitled briefing").size
+    assert_includes activity, "Committee 6"
+    assert_includes activity, "Canceled"
+
+    today = built.fetch("/board/index.html")[%r{<section class="board-screen" data-screen="today".*?</section>}m]
+    assert_includes today, "Closed committee meetings: 5"
+    assert_includes today, "And 2 more."
+    assert_equal 1, today.scan("Closed committee meetings:").size
   end
 
   def test_no_section_or_lines_without_the_file
