@@ -3668,8 +3668,9 @@ class HearingsTest < Minitest::Test
                 committees: [{ "committee_id" => "HSGO12", "name" => "Sub 12" }])
     other_room = hearing("h-3", "house", "2026-12-02T13:00:00", room: "2128", title: "Joint")
     canceled = hearing("h-4", "house", "2026-12-02T13:00:00", room: "2154", title: "Joint", meeting_status: "canceled")
-    day = Yan.hearings([a, b, other_room, canceled], {}, NOW)["week"].first["hearings"]
-    assert_equal %w[h-1 h-3 h-4], day.map { |h| h["meeting_id"] }
+    untitled = [5, 6].map { |n| hearing("h-#{n}", "house", "2026-12-02T13:00:00", room: nil, title: nil) }
+    day = Yan.hearings([a, b, other_room, canceled, *untitled], {}, NOW)["week"].first["hearings"]
+    assert_equal %w[h-1 h-3 h-4 h-5 h-6], day.map { |h| h["meeting_id"] }
     assert_equal ["Sub 5", "Sub 12"], day.first["committees"].map { |c| c["name"] }
     assert_equal ["Mr. A"], day.first["witnesses"].map { |x| x["name"] }
     assert_equal ["HSGO"], day.first["committee_ids"]

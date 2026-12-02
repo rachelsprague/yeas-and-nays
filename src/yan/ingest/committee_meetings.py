@@ -16,7 +16,9 @@ time isn't fetched again. At most DETAIL_BUDGET meetings are fetched per run;
 a run stopped early by the budget, a failure or a rate limit doesn't move the
 mark, so the next run picks up where it left off.
 
-A meeting that fails in MAX_TRIES runs (rate limits aren't counted) is given
+A meeting that fails in MAX_TRIES runs (counting only its own failures: a 4xx
+other than a rate limit, or a response that isn't the meeting; not a rate
+limit, server error or connection failure, so an outage can't count) is given
 up on with a warning, until the API lists it with a new update time, so one bad
 meeting can't hold the mark back forever. The tries are kept in state.json
 under "failures" and dropped once the mark passes them.
@@ -226,7 +228,10 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
                 failed += 1
                 in_a_row += 1
                 rate_limited = rate_limited or status == 429
-                if status == 429:
+                # Only a failure of the meeting itself counts as a try: a client error
+                # (4xx) or a response that isn't the meeting. A rate limit, server error
+                # or connection failure is the API's, so an outage can't use up the tries.
+                if not (isinstance(e, ValueError) or (status is not None and 400 <= status < 500 and status != 429)):
                     complete = False
                     continue
                 tries = failures.get(failure_key, {}).get("tries", 0) + 1

@@ -111,7 +111,7 @@ def test_a_meeting_failing_every_run_is_given_up_after_max_tries(raw):
     (raw / "state.json").write_text(json.dumps({"119": "2026-11-30T00:00:00Z", "120": "2026-11-30T00:00:00Z"}))
     entries = [entry("Senate", "338910", "2026-12-01T21:08:41Z"), entry("House", "1", "2026-12-01T10:00:00Z")]
     for run in range(1, cm.MAX_TRIES + 1):
-        client = FakeClient({119: entries}, fail={"338910"})
+        client = FakeClient({119: entries}, fail={"338910"}, status=404)
         cm.ingest(client, now=NOW)
         state = json.loads((raw / "state.json").read_text())
         if run < cm.MAX_TRIES:
@@ -134,6 +134,17 @@ def test_a_given_up_meeting_isnt_fetched_again_until_it_is_updated(raw):
     cm.ingest(client, now=NOW)
     assert (raw / "119" / "senate" / "338910.json").exists()
     assert "failures" not in json.loads((raw / "state.json").read_text())
+
+
+def test_server_errors_dont_count_as_tries(raw):
+    # An outage over more runs than MAX_TRIES: the meeting is still fetched once the API is back.
+    entries = [entry("House", "1", "2026-12-01T10:00:00Z"), entry("House", "2", "2026-12-01T09:00:00Z")]
+    for _ in range(cm.MAX_TRIES + 1):
+        cm.ingest(FakeClient({119: entries}, fail={"1"}, status=503), now=NOW)
+        state = json.loads((raw / "state.json").read_text())
+        assert "119" not in state and "failures" not in state
+    cm.ingest(FakeClient({119: entries}), now=NOW)
+    assert (raw / "119" / "house" / "1.json").exists()
 
 
 def test_rate_limits_dont_count_as_tries(raw):

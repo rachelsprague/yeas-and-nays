@@ -347,14 +347,17 @@ module Yan
   # plus its witnesses as listed: name, and position and organization joined as
   # "detail" (nil when neither is listed). A joint hearing of two committees
   # can be listed once per committee, under two event IDs: listings with the
-  # same chamber, start, status, building, room and title are one line, with every
+  # same chamber, start, status, building, room and title (not blank) are one line, with every
   # committee (and every witness, once).
   def self.hearings(hearings, committees_by_id, now)
     today = now.to_date.to_s
     last = (now.to_date + HEARINGS_DAYS_AHEAD).to_s
-    joint = (hearings || []).group_by do |h|
+    # Untitled listings are never merged: the title is what makes two listings one hearing.
+    joint = (hearings || []).each_with_index.group_by do |h, i|
+      next [:untitled, i] unless text_or_nil(h["title"])
+
       [h["chamber"], h["meeting_time_et"], *%w[meeting_status building room title].map { |k| text_or_nil(h[k]) }]
-    end
+    end.transform_values { |pairs| pairs.map(&:first) }
     merged = joint.values.map do |same|
       same.first.merge("committees" => same.flat_map { |h| h["committees"] || [] }.uniq,
                        "witnesses" => same.flat_map { |h| h["witnesses"] || [] }.uniq)

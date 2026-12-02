@@ -19,7 +19,7 @@
     data/out/hearings.json        House and Senate committee hearings open to the public,
                                   this Congress and later, earliest first, with their
                                   witnesses as listed (House only) (Congress.gov API)
-    data/out/votes.json          one entry per vote (metadata + tallies, and whether
+    data/out/votes.json           one entry per vote (metadata + tallies, and whether
                                   the bot posts it), newest first
     data/out/votes/{vote_id}.json one vote: metadata, party totals, caucus majorities,
                                   members who voted against their party majority,
