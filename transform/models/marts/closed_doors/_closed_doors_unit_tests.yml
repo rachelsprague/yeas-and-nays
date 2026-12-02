@@ -35,6 +35,25 @@ unit_tests:
         - {meeting_id: h-9, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/9"}
         - {meeting_id: h-10, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/10"}
 
+  - name: committee_meetings_building_closes_a_cut_off_parenthesis
+    description: >
+      The API cuts off the closing parenthesis of "Capitol Visitor Center (Senate side)";
+      it's added back. Any other building, or none, is kept as recorded.
+    model: committee_meetings
+    given:
+      - input: ref('stg_congress_gov__committee_meetings')
+        rows:
+          - {meeting_id: s-1, congress: 119, chamber: senate, event_id: "1", meeting_type: Closed Hearing, building: Capitol Visitor Center (Senate side}
+          - {meeting_id: s-2, congress: 119, chamber: senate, event_id: "2", meeting_type: Closed Hearing, building: Capitol Visitor Center (Senate side)}
+          - {meeting_id: s-3, congress: 119, chamber: senate, event_id: "3", meeting_type: Closed Hearing, building: Hart Senate Office Building}
+          - {meeting_id: s-4, congress: 119, chamber: senate, event_id: "4", meeting_type: Closed Hearing, building: null}
+    expect:
+      rows:
+        - {meeting_id: s-1, building: Capitol Visitor Center (Senate side)}
+        - {meeting_id: s-2, building: Capitol Visitor Center (Senate side)}
+        - {meeting_id: s-3, building: Hart Senate Office Building}
+        - {meeting_id: s-4, building: null}
+
   - name: committee_meeting_committees_names_from_congress_legislators
     description: >
       A committee in congress-legislators' list takes its name and ID there; one that isn't

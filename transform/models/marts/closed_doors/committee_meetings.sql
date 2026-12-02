@@ -12,6 +12,11 @@
     hearing can be about something closed ("Why Are Rural Hospitals
     Closed?"). A closed House meeting whose title doesn't say so is missed.
 
+  building is as recorded, except that a closing parenthesis is added when the
+  API cuts one off: it lists the Senate side of the Capitol Visitor Center as
+  "Capitol Visitor Center (Senate side", where the Senate's own schedule has
+  room SVC-217.
+
   The committees meeting are in committee_meeting_committees. url is the
   meeting's page on Congress.gov. Meetings listed under neither chamber are
   left out (Congress.gov has no page address for them).
@@ -32,7 +37,12 @@ select
     meeting_type,
     lower(meeting_status) as meeting_status,
     title,
-    building,
+    case
+        when length(building) - length(replace(building, '(', ''))
+            > length(building) - length(replace(building, ')', ''))
+            then building || ')'
+        else building
+    end as building,
     room,
     closed_basis is not null as is_closed,
     closed_basis,
