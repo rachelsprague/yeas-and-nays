@@ -1,0 +1,36 @@
+{%- comment -%}
+  One open committee hearing in a ruled list (Yan.hearings). include.hearing;
+  include.short leaves out the day, for lists already headed by it;
+  include.committees false leaves out the committees, for a committee's own page.
+  The official title links to the hearing's page on Congress.gov (documents,
+  video). Witnesses are as listed (House only). Every text field is free text
+  from the API, so all of it is escaped.
+{%- endcomment -%}
+{%- assign h = include.hearing -%}
+<li class="hearing-item" data-row data-chamber="{{ h.chamber | escape }}">
+  <span class="kicker muted nums">{{ h.chamber_name }} · {% unless include.short %}{{ h.day }}, {% endunless %}{{ h.time }}{% if h.status %} · {{ h.status | escape }}{% endif %}</span>
+  <span class="t">
+    {%- assign title = h.title | default: "Hearing" -%}
+    {%- if h.url %}<a class="link" href="{{ h.url | escape }}">{{ title | escape }}</a>{% else %}{{ title | escape }}{% endif -%}
+  </span>
+  {%- if include.committees != false and h.committees.size > 0 %}
+  <span class="small soft">
+    {%- for c in h.committees -%}
+    {%- if c.url %}<a class="link" href="{{ c.url | escape }}">{{ c.name | escape }}</a>{% else %}{{ c.name | escape }}{% endif %}{% if c.parent %}<span class="muted"> ({{ c.parent | escape }})</span>{% endif %}{% unless forloop.last %} · {% endunless %}
+    {%- endfor -%}
+  </span>
+  {%- endif %}
+  {%- if h.place %}
+  <span class="small muted">{{ h.place | escape }}</span>
+  {%- endif %}
+  {%- if h.witnesses.size > 0 %}
+  <details class="small witnesses">
+    <summary>{{ h.witnesses.size }} witness{% if h.witnesses.size != 1 %}es{% endif %}</summary>
+    <ul>
+      {%- for w in h.witnesses %}
+      <li>{{ w.name | escape }}{% if w.detail %}<span class="muted">, {{ w.detail | escape }}</span>{% endif %}</li>
+      {%- endfor %}
+    </ul>
+  </details>
+  {%- endif %}
+</li>

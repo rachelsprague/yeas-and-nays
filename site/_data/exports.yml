@@ -735,8 +735,8 @@ files:
         type: string or null
         about: The committee's code (see committees.json). Null for a committee not in the current list.
       - name: "hearings[].committees[].name"
-        type: string
-        about: The committee's name.
+        type: string or null
+        about: The committee's name. Null when the committee isn't in the current list and the API gives no name.
       - name: "hearings[].witnesses"
         type: list
         about: The witnesses as listed, in the listed order. Empty for Senate hearings (the API lists none) and for a House hearing with none listed yet.

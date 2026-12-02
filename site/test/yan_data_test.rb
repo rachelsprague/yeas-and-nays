@@ -135,9 +135,9 @@ module SiteBuild
   # `pages` adds pages the source doesn't have, as [[dir, name]] pairs; `cards`
   # is the link card folder, relative to the source (none by default);
   # `corrections` is corrections.json's list, `committees` committees.json's and
-  # `closed_meetings` closed_meetings.json's (no file by default).
+  # `closed_meetings` closed_meetings.json's and `hearings` hearings.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
-                 congress: 119, corrections: nil, committees: nil, closed_meetings: nil)
+                 congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -160,6 +160,7 @@ module SiteBuild
       write.call("corrections.json", { "corrections" => corrections }) if corrections
       write.call("committees.json", { "committees" => committees }) if committees
       write.call("closed_meetings.json", { "meetings" => closed_meetings }) if closed_meetings
+      write.call("hearings.json", { "hearings" => hearings }) if hearings
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -3617,5 +3618,120 @@ class ClosedMeetingsTest < Minitest::Test
     refute_includes built.fetch("/activity/index.html"), "closed-h"
     refute_includes built.fetch("/index.html"), "closed-band"
     refute_includes built.fetch("/board/index.html"), "Closed committee meetings:"
+  end
+end
+
+class HearingsTest < Minitest::Test
+  include SiteBuild
+
+  NOW = Time.new(2026, 12, 1, 12, 0, 0, "-05:00")
+  ODD = %q("Zz" <zz> O'Zed & Co)
+  ESC = "&quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co"
+
+  def hearing(id, chamber, time, committees: [], witnesses: [], **rest)
+    { "meeting_id" => id, "chamber" => chamber, "congress" => 119, "meeting_time_et" => time,
+      "meeting_date" => time[0, 10], "meeting_type" => chamber == "senate" ? "Open Hearing" : "Hearing",
+      "meeting_status" => "scheduled", "title" => "Hearing #{id}", "building" => nil, "room" => nil,
+      "url" => "https://www.congress.gov/event/#{id}", "committees" => committees,
+      "witnesses" => witnesses }.merge(rest.transform_keys(&:to_s))
+  end
+
+  def zz(sub = nil) = [{ "committee_id" => "HSZZ#{sub}", "name" => sub ? "Subcommittee on Zz" : "Zz" }]
+
+  def test_this_week_by_day_and_each_committees_upcoming_and_earlier
+    hearings = [
+      hearing("h-1", "house", "2026-11-20T10:00:00", committees: zz),
+      hearing("h-2", "house", "2026-11-30T10:00:00", committees: zz("01")),
+      hearing("s-3", "senate", "2026-12-01T09:00:00"),
+      hearing("h-4", "house", "2026-12-01T10:00:00", committees: zz + [{ "committee_id" => "HSZZ01", "name" => "Sub" }]),
+      hearing("h-5", "house", "2026-12-07T10:00:00", committees: zz, meeting_status: "canceled"),
+      hearing("h-6", "house", "2026-12-08T10:00:00", committees: zz) # past the week
+    ]
+    view = Yan.hearings(hearings, {}, NOW)
+    assert_equal [["Tuesday, Dec. 1, 2026", %w[s-3 h-4]], ["Monday, Dec. 7, 2026", %w[h-5]]],
+                 view["week"].map { |d| [d["day"], d["hearings"].map { |h| h["meeting_id"] }] }
+    assert_equal "Canceled", view["week"].last["hearings"].first["status"]
+    zz_view = view["by_committee"]["HSZZ"]
+    assert_equal %w[h-4 h-5 h-6], zz_view["upcoming"].map { |h| h["meeting_id"] }
+    # Latest first; a subcommittee's hearing counts for its committee, once.
+    assert_equal %w[h-2 h-1], zz_view["earlier"].map { |h| h["meeting_id"] }
+    assert_equal 2, zz_view["earlier_total"]
+    assert_equal ["HSZZ"], view["by_committee"].keys
+    assert_equal({ "week" => [], "by_committee" => {} }, Yan.hearings(nil, {}, NOW))
+  end
+
+  def test_a_joint_hearing_listed_once_per_committee_is_one_line
+    w = [{ "name" => "Mr. A", "organization" => "Org", "position" => nil }]
+    a = hearing("h-1", "house", "2026-12-02T13:00:00", room: "2154", title: "Joint", witnesses: w,
+                committees: [{ "committee_id" => "HSGO05", "name" => "Sub 5" }])
+    b = hearing("h-2", "house", "2026-12-02T13:00:00", room: "2154", title: "Joint", witnesses: w,
+                committees: [{ "committee_id" => "HSGO12", "name" => "Sub 12" }])
+    other_room = hearing("h-3", "house", "2026-12-02T13:00:00", room: "2128", title: "Joint")
+    canceled = hearing("h-4", "house", "2026-12-02T13:00:00", room: "2154", title: "Joint", meeting_status: "canceled")
+    day = Yan.hearings([a, b, other_room, canceled], {}, NOW)["week"].first["hearings"]
+    assert_equal %w[h-1 h-3 h-4], day.map { |h| h["meeting_id"] }
+    assert_equal ["Sub 5", "Sub 12"], day.first["committees"].map { |c| c["name"] }
+    assert_equal ["Mr. A"], day.first["witnesses"].map { |x| x["name"] }
+    assert_equal ["HSGO"], day.first["committee_ids"]
+  end
+
+  def test_earlier_hearings_are_capped_per_committee
+    many = (1..25).map { |n| hearing("h-#{n}", "house", format("2026-11-%02dT10:00:00", n), committees: zz) }
+    zz_view = Yan.hearings(many, {}, NOW)["by_committee"]["HSZZ"]
+    assert_equal Yan::COMMITTEE_HEARINGS_EARLIER, zz_view["earlier"].size
+    assert_equal "h-25", zz_view["earlier"].first["meeting_id"]
+    assert_equal 25, zz_view["earlier_total"]
+  end
+
+  def test_witnesses_as_listed_with_blank_values_dropped
+    h = hearing("h-1", "house", "2026-12-01T10:00:00", witnesses: [
+      { "name" => "Ms. A", "organization" => "Org A", "position" => "Director" },
+      { "name" => "Mr. B", "organization" => " ", "position" => nil },
+      { "name" => " ", "organization" => "Nobody named" }
+    ])
+    line = Yan.hearings([h], {}, NOW)["week"].first["hearings"].first
+    assert_equal [{ "name" => "Ms. A", "detail" => "Director, Org A" }, { "name" => "Mr. B", "detail" => nil }],
+                 line["witnesses"]
+  end
+
+  def test_activity_and_committee_page_show_them_with_text_escaped
+    odd = hearing("h-1", "house", "2026-12-01T10:00:00", title: "Hearing on #{ODD}", building: ODD, room: "2128",
+                  committees: [{ "committee_id" => "HSZZ01", "name" => "Subcommittee on #{ODD}" }],
+                  witnesses: [{ "name" => "Ms. #{ODD}", "organization" => ODD, "position" => "Director" }])
+    senate = hearing("s-2", "senate", "2026-12-02T09:30:00", url: "javascript:alert(1)")
+    earlier = hearing("h-3", "house", "2026-11-20T10:00:00", committees: zz)
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE],
+                       hearings: [earlier, odd, senate])
+
+    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
+    assert_includes activity, "Tuesday, Dec. 1, 2026"
+    assert_includes activity, "House · 10 a.m. ET"
+    assert_includes activity, %(<a class="link" href="https://www.congress.gov/event/h-1">Hearing on #{ESC}</a>)
+    assert_includes activity, %(<a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on #{ESC}</a>) +
+                              %(<span class="muted"> (House Committee on #{ESC})</span>)
+    assert_includes activity, "#{ESC}, 2128"
+    assert_includes activity, "<summary>1 witness</summary>"
+    assert_includes activity, "Ms. #{ESC}<span class=\"muted\">, Director, #{ESC}</span>"
+    # A link that isn't the web's is dropped; the title stays.
+    assert_includes activity, "Senate · 9:30 a.m. ET"
+    refute_includes activity, "javascript:"
+    refute_includes activity, "h-3"
+    refute_includes activity, ODD
+
+    page = built.fetch("/committees/HSZZ/index.html")[%r{<section aria-labelledby="hearings-h".*?</section>}m]
+    assert_includes page, "Coming up"
+    assert_includes page, "House · Tuesday, Dec. 1, 2026, 10 a.m. ET"
+    assert_includes page, "Earlier"
+    assert_includes page, "Hearing h-3"
+    refute_includes page, "Hearing s-2"
+    refute_includes page, ODD
+  end
+
+  def test_nothing_shown_without_hearings
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE])
+    refute_includes built.fetch("/activity/index.html"), "hearings-h"
+    refute_includes built.fetch("/committees/HSZZ/index.html"), "hearings-h"
   end
 end

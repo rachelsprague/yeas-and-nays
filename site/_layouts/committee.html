@@ -70,5 +70,30 @@ layout: default
   </script>
   {%- endif %}
 
+  {%- assign hearings = c.hearings %}
+  {%- if hearings %}
+  <section aria-labelledby="hearings-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
+    <div class="head-row">
+      <h2 id="hearings-h" class="section-h">Hearings</h2>
+    </div>
+    <p class="small soft">Hearings open to the public held by the committee or its subcommittees, as listed on Congress.gov, with witnesses as listed (House only). Times are Eastern.</p>
+    {%- if hearings.upcoming.size > 0 %}
+    <h3 class="small soft">Coming up</h3>
+    <ul class="ruled">
+      {%- for h in hearings.upcoming %}{% include hearing.html hearing=h %}{% endfor %}
+    </ul>
+    {%- endif %}
+    {%- if hearings.earlier.size > 0 %}
+    <h3 class="small soft">Earlier{% if hearings.earlier_total > hearings.earlier.size %} <span class="muted nums">· latest {{ hearings.earlier.size }} of {{ hearings.earlier_total }}</span>{% endif %}</h3>
+    <ul class="ruled">
+      {%- for h in hearings.earlier %}{% include hearing.html hearing=h %}{% endfor %}
+    </ul>
+    {%- if hearings.earlier_total > hearings.earlier.size %}
+    <p class="small muted">Every hearing is in <a class="link" href="/data/#hearings">hearings.json</a>.</p>
+    {%- endif %}
+    {%- endif %}
+  </section>
+  {%- endif %}
+
   <p class="small soft" data-pagefind-ignore>Current members and titles as published by <a class="link" href="https://github.com/unitedstates/congress-legislators">congress-legislators</a>, with each side listed by rank. Only current assignments are published, so there's no history; after a new Congress convenes, assignments change as committees organize. <a class="link" href="/data/#committees">About this data</a></p>
 </main>
