@@ -16,6 +16,11 @@ time isn't fetched again. At most DETAIL_BUDGET meetings are fetched per run;
 a run stopped early by the budget, a failure or a rate limit doesn't move the
 mark, so the next run picks up where it left off.
 
+A meeting that fails in MAX_TRIES runs (rate limits aren't counted) is given
+up on with a warning, until the API lists it with a new update time, so one bad
+meeting can't hold the mark back forever. The tries are kept in state.json
+under "failures" and dropped once the mark passes them.
+
 The next Congress's list is read too, as in yan.ingest.floor: meetings of the
 new Congress are scheduled before CONGRESS changes. A list the API doesn't
 have yet (HTTP 404, or no meetings) is skipped.
@@ -53,6 +58,7 @@ MAX_LIST_PAGES = 20
 DETAIL_BUDGET = 100
 BACKFILL = dt.timedelta(days=30)
 MAX_FAILURES_IN_A_ROW = 5
+MAX_TRIES = 3
 CHAMBERS = {"house", "senate", "nochamber"}
 # Event IDs go into file names, so only digits are accepted.
 EVENT_ID = re.compile(r"[0-9]{1,12}")
@@ -82,12 +88,21 @@ def _when(value) -> dt.datetime | None:
     return when if when.tzinfo else when.replace(tzinfo=dt.UTC)
 
 
-def read_state() -> dict[str, str]:
+def read_state() -> tuple[dict[str, str], dict[str, dict]]:
+    """The marks (Congress -> update time) and the failures (congress/chamber/event ID ->
+    {"update": update time, "tries": failed runs}) in state.json; what's malformed is dropped."""
     try:
         state = json.loads(state_path().read_text())
     except (FileNotFoundError, ValueError):
-        return {}
-    return {k: v for k, v in state.items() if isinstance(v, str)} if isinstance(state, dict) else {}
+        return {}, {}
+    if not isinstance(state, dict):
+        return {}, {}
+    marks = {k: v for k, v in state.items() if isinstance(v, str)}
+    failures = state.get("failures") if isinstance(state.get("failures"), dict) else {}
+    failures = {k: v for k, v in failures.items()
+                if isinstance(v, dict) and isinstance(v.get("update"), str)
+                and isinstance(v.get("tries"), int) and not isinstance(v.get("tries"), bool)}
+    return marks, failures
 
 
 def saved_update(path) -> str | None:
@@ -170,7 +185,7 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
         log.warning("committee meetings: CONGRESS_API_KEY not set; skipping")
         return
     now = now or dt.datetime.now(dt.UTC)
-    state = read_state()
+    state, failures = read_state()
     budget = DETAIL_BUDGET
     fetched = failed = in_a_row = lists_failed = 0
     rate_limited = False
@@ -193,6 +208,11 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
             saved = _when(saved_update(path))
             if saved is not None and saved >= when:
                 continue
+            failure_key = f"{congress}/{chamber}/{event_id}"
+            if failures.get(failure_key, {}).get("update") != update:
+                failures.pop(failure_key, None)
+            if failures.get(failure_key, {}).get("tries", 0) >= MAX_TRIES:
+                continue  # given up on (logged when it happened) until it's updated again
             if budget <= 0 or rate_limited or in_a_row >= MAX_FAILURES_IN_A_ROW:
                 complete = False
                 break
@@ -206,8 +226,18 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
                 failed += 1
                 in_a_row += 1
                 rate_limited = rate_limited or status == 429
-                complete = False
+                if status == 429:
+                    complete = False
+                    continue
+                tries = failures.get(failure_key, {}).get("tries", 0) + 1
+                failures[failure_key] = {"update": update, "tries": tries}
+                if tries < MAX_TRIES:
+                    complete = False
+                else:
+                    log.warning("committee meetings: giving up on %s %s after %d runs, until it's updated",
+                                chamber, event_id, tries)
                 continue
+            failures.pop(failure_key, None)
             write_atomic(path, content)
             fetched += 1
             in_a_row = 0
@@ -218,7 +248,14 @@ def ingest(client: Client, now: dt.datetime | None = None) -> None:
             state[str(congress)] = since.strftime("%Y-%m-%dT%H:%M:%SZ")
         log.info("committee meetings: %d: %d changed since %s%s", congress, len(entries),
                  since.strftime("%Y-%m-%dT%H:%M:%SZ"), "" if complete else " (more next run)")
-    write_atomic(state_path(), json.dumps(state, sort_keys=True).encode())
+    # A failure the mark has passed is never listed again.
+    for failure_key, failure in list(failures.items()):
+        mark = _when(state.get(failure_key.split("/")[0]))
+        when = _when(failure["update"])
+        if mark is not None and (when is None or when <= mark):
+            del failures[failure_key]
+    write_atomic(state_path(), json.dumps({**state, "failures": failures} if failures else state,
+                                          sort_keys=True).encode())
     log.info("committee meetings: %d fetched, %d failed, %d lists failed", fetched, failed, lists_failed)
     if rate_limited or fetched:
         return

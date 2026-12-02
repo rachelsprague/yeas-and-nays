@@ -106,6 +106,43 @@ def test_a_failed_meeting_keeps_the_mark_so_the_next_run_retries(raw):
     assert json.loads((raw / "state.json").read_text())["119"] == "2026-11-30T00:00:00Z"
 
 
+def test_a_meeting_failing_every_run_is_given_up_after_max_tries(raw):
+    raw.mkdir(parents=True)
+    (raw / "state.json").write_text(json.dumps({"119": "2026-11-30T00:00:00Z", "120": "2026-11-30T00:00:00Z"}))
+    entries = [entry("Senate", "338910", "2026-12-01T21:08:41Z"), entry("House", "1", "2026-12-01T10:00:00Z")]
+    for run in range(1, cm.MAX_TRIES + 1):
+        client = FakeClient({119: entries}, fail={"338910"})
+        cm.ingest(client, now=NOW)
+        state = json.loads((raw / "state.json").read_text())
+        if run < cm.MAX_TRIES:
+            assert state["119"] == "2026-11-30T00:00:00Z"
+            assert state["failures"] == {"119/senate/338910": {"update": "2026-12-01T21:08:41Z", "tries": run}}
+    # The last try gives up: the mark moves past the meeting and its failure is dropped.
+    assert state == {"119": "2026-12-01T21:08:41Z", "120": "2026-11-30T00:00:00Z"}
+
+
+def test_a_given_up_meeting_isnt_fetched_again_until_it_is_updated(raw):
+    raw.mkdir(parents=True)
+    failure = {"119/senate/338910": {"update": "2026-12-01T21:08:41Z", "tries": cm.MAX_TRIES}}
+    # The mark held back by something else, so the given-up meeting is still listed.
+    (raw / "state.json").write_text(json.dumps({"119": "2026-11-30T00:00:00Z", "failures": failure}))
+    client = FakeClient({119: [entry("Senate", "338910", "2026-12-01T21:08:41Z")]})
+    cm.ingest(client, now=NOW)
+    assert not client.detail_urls()
+    client = FakeClient({119: [entry("Senate", "338910", "2026-12-01T23:00:00Z")]})
+    (raw / "state.json").write_text(json.dumps({"119": "2026-11-30T00:00:00Z", "failures": failure}))
+    cm.ingest(client, now=NOW)
+    assert (raw / "119" / "senate" / "338910.json").exists()
+    assert "failures" not in json.loads((raw / "state.json").read_text())
+
+
+def test_rate_limits_dont_count_as_tries(raw):
+    for _ in range(cm.MAX_TRIES + 1):
+        cm.ingest(FakeClient({119: [entry("House", "1", "2026-12-01T10:00:00Z")]}, fail={"1"}, status=429), now=NOW)
+    state = json.loads((raw / "state.json").read_text())
+    assert "119" not in state and "failures" not in state
+
+
 def test_the_budget_stops_fetching_and_keeps_the_mark(monkeypatch, raw):
     monkeypatch.setattr(cm, "DETAIL_BUDGET", 1)
     client = FakeClient({119: [
