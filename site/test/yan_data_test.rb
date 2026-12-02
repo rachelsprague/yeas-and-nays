@@ -1262,7 +1262,7 @@ class LayoutTest < Minitest::Test
       EscapingTest::VOTE.merge("vote_id" => format("s119-2-%04d", roll), "chamber" => "senate", "session" => 2,
                                "roll_number" => roll, "vote_date" => "2026-11-13", "question" => "On the Nomination",
                                "result" => "Confirmed", "bill_type" => nil, "measure_title" => nil,
-                               "congress_gov_url" => nil, "vote_title" => "Nomination of Pat Doe #{roll}")
+                               "congress_gov_url" => nil, "vote_title" => "Nomination of Pat Doe #{roll}", "measure_label" => "PN#{roll}")
     end
     doc = EscapingTest::DOC.merge("positions" => { "S000001" => "Nay" },
                                   "against_party_majority" => [{ "bioguide_id" => "S000001", "position" => "Nay" }])
@@ -1296,7 +1296,8 @@ class LayoutTest < Minitest::Test
     assert_equal 2, html.scan("board-area").size
 
     # The bill's path under the House screen's map: its own ids, "This vote" on
-    # its step, no links, the source in the caption; none on the nominations.
+    # its step, no links, the source in the caption; none on the nominations,
+    # which have a measure label but no path.
     path = screen.("house")[%r{<div class="board-path".*?</div>}m]
     assert_includes path, '<div class="board-path" role="group" aria-labelledby="b-house-path-h" data-pagefind-ignore>'
     assert_includes path, '<h3 id="b-house-path-h" class="board-sub">Path of H.R. 1</h3>'

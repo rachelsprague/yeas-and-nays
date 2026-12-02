@@ -14,7 +14,7 @@
       <span class="pip" aria-hidden="true"></span>
       <span class="step-text">
         {%- if s.current %}<span class="kicker">{% if include.board %}This vote{% else %}This vote was taken here{% endif %}</span>{% endif %}
-        {% if s.anchor and include.board == nil %}<a class="link" href="/how/bills/#{{ s.anchor }}">{{ s.label | escape }}</a>{% else %}<span>{{ s.label | escape }}</span>{% endif %}
+        {% if include.board or s.anchor == nil %}<span>{{ s.label | escape }}</span>{% else %}<a class="link" href="/how/bills/#{{ s.anchor }}">{{ s.label | escape }}</a>{% endif %}
         <span class="small soft nums">
           {%- case s.status -%}
           {%- when "skipped" -%}Not needed
