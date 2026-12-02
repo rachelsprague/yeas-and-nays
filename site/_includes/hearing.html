@@ -1,12 +1,14 @@
 {%- comment -%}
   One open committee hearing in a ruled list (Yan.hearings). include.hearing;
-  include.short leaves out the day, for lists already headed by it. The official title links to the hearing's page on Congress.gov (documents,
+  include.short leaves out the day, for lists already headed by it;
+  include.board also leaves out the chamber (each column is headed by it),
+  the room and witnesses, for the status board's wall display. The official title links to the hearing's page on Congress.gov (documents,
   video). Witnesses are as listed (House only). Every text field is free text
   from the API, so all of it is escaped.
 {%- endcomment -%}
 {%- assign h = include.hearing -%}
 <li class="hearing-item" data-row data-chamber="{{ h.chamber | escape }}">
-  <span class="kicker muted nums">{{ h.chamber_name }} · {% unless include.short %}{{ h.day }}, {% endunless %}{{ h.time }}{% if h.status %} · {{ h.status | escape }}{% endif %}</span>
+  <span class="kicker muted nums">{% unless include.board %}{{ h.chamber_name }} · {% endunless %}{% unless include.short %}{{ h.day }}, {% endunless %}{{ h.time }}{% if h.status %} · {{ h.status | escape }}{% endif %}</span>
   <span class="t">
     {%- assign title = h.title | default: "Hearing" -%}
     {%- if h.url %}<a class="link" href="{{ h.url | escape }}">{{ title | escape }}</a>{% else %}{{ title | escape }}{% endif -%}
@@ -18,6 +20,7 @@
     {%- endfor -%}
   </span>
   {%- endif %}
+  {%- unless include.board %}
   {%- if h.place %}
   <span class="small muted">{{ h.place | escape }}</span>
   {%- endif %}
@@ -31,4 +34,5 @@
     </ul>
   </details>
   {%- endif %}
+  {%- endunless %}
 </li>

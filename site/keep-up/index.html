@@ -45,6 +45,14 @@ nav: keep-up
           {%- if shots.taken %}
           <img class="board-shot" src="/assets/img/board/floor.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Coming up on the floor screen: the Senate's next convening time and cloture motions on one side, and the House's first scheduled measures on the other.">
           {%- endif %}</dd></div>
+        {%- comment -%} On the board only when a hearing is listed for the week. {%- endcomment %}
+        {%- if site.data.board.hearings %}
+        <div class="shot-card"><dt><a href="/board/?screen=hearings">Committee hearings</a></dt>
+        <dd><p>The first open committee hearings listed in each chamber, today and the next six days, with the time, the title and the committee.</p>
+          {%- if shots.taken %}
+          <img class="board-shot" src="/assets/img/board/hearings.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Committee hearings screen: the House and Senate side by side, each listing its upcoming hearings by day with the time, the hearing's title and the committee holding it.">
+          {%- endif %}</dd></div>
+        {%- endif %}
         <div class="shot-card"><dt><a href="/board/?screen=week">Roll calls by week</a></dt>
         <dd><p>How many roll calls each chamber has taken this week, beside the weeks before it.</p>
           {%- if shots.taken %}
@@ -72,7 +80,7 @@ nav: keep-up
           {%- endif %}</dd></div>
         {%- endif %}
       </dl>
-      <p>Each link above opens the board on that screen only. To show one screen, add <code>?screen=today</code> (or <code>votes</code>, <code>floor</code>, <code>week</code>, <code>recent</code>, <code>house</code> or <code>senate</code>) to the board's address.</p>
+      <p>Each link above opens the board on that screen only. To show one screen, add <code>?screen=today</code> (or <code>votes</code>, <code>floor</code>, <code>hearings</code>, <code>week</code>, <code>recent</code>, <code>house</code> or <code>senate</code>) to the board's address.</p>
     </section>
 
     <section id="bluesky">

@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Status board
-description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's roll calls, and how each chamber voted on the day's votes that decide a measure, for a wall display.
+description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's committee hearings, the week's roll calls, and how each chamber voted on the day's votes that decide a measure, for a wall display.
 sitemap: false
 search: false
 noindex: true
@@ -137,6 +137,38 @@ stylesheet: board.css
       </div>
       <p class="small muted">From the House floor schedule and Senate cloture motions on file. Listed items may or may not come up for a vote.</p>
     </section>
+
+    {%- comment -%}
+      Open committee hearings on the build date and the days ahead, a few per
+      chamber (Yan.board_hearings). No screen when neither chamber has one.
+    {%- endcomment %}
+    {%- assign hearings = site.data.board.hearings %}
+    {%- if hearings %}
+    <section class="board-screen" data-screen="hearings" aria-labelledby="b-hearings-h">
+      <h2 id="b-hearings-h" class="board-h">Committee hearings</h2>
+      <div class="board-cols">
+        {%- for c in hearings.chambers %}
+        <div class="board-floor">
+          <h3 class="board-sub">{{ c.name }}</h3>
+          {%- if c.days.size > 0 %}
+          {%- for d in c.days %}
+          <h4 class="kicker muted nums board-day">{{ d.day }}</h4>
+          <ul class="ruled">
+            {%- for h in d.hearings %}{% include hearing.html hearing=h short=true board=true %}{% endfor %}
+          </ul>
+          {%- endfor %}
+          {%- if c.more > 0 %}
+          <p class="small muted nums">And {{ c.more }} more this week.</p>
+          {%- endif %}
+          {%- else %}
+          <p class="soft">No open hearings listed this week.</p>
+          {%- endif %}
+        </div>
+        {%- endfor %}
+      </div>
+      <p class="small muted">Committee hearings open to the public, today and the next six days, as listed on Congress.gov. Times are Eastern.</p>
+    </section>
+    {%- endif %}
 
     {%- if week %}
     <section class="board-screen" data-screen="week" aria-labelledby="b-week-h">
