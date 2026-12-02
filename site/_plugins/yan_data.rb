@@ -1014,13 +1014,38 @@ module Yan
   end
 
   # The status board's breakdown screens: in each chamber (House, then Senate),
-  # the view of the newest vote the bot posts (votes that decide a measure),
-  # if it has a party grid. Empty until the export carries bot_posts.
-  def self.board_breakdowns(votes, views)
-    %w[house senate].filter_map do |chamber|
-      v = votes.find { |x| x["chamber"] == chamber && x["bot_posts"] }
-      view = v && views[v["vote_id"]]
-      view if view && !view["party_grid"].empty?
+  # one per vote the bot posts (votes that decide a measure) taken on the build
+  # date (`now`), in the order taken; on a day with none, just the newest one.
+  # Only votes with a party grid count. Each is the vote's view, plus its
+  # screen name and a caption: the newest keeps the chamber's name (so
+  # ?screen=house still pins the latest), earlier ones add the roll number.
+  # Empty until the export carries bot_posts.
+  def self.board_breakdowns(votes, views, now)
+    day = now.to_date.to_s
+    %w[house senate].flat_map do |chamber|
+      posted = votes.filter_map do |v|
+        next unless v["chamber"] == chamber && v["bot_posts"]
+
+        view = views[v["vote_id"]]
+        view if view && !view["party_grid"].empty?
+      end
+      today = posted.select { |view| view["vote"]["vote_date"] == day }.reverse # the export is newest first
+      breakdown_screens(chamber, today.empty? ? posted.first(1) : today, today.size)
+    end
+  end
+
+  def self.breakdown_screens(chamber, shown, count)
+    name = CHAMBER_NAMES[chamber]
+    shown.each_with_index.map do |view, i|
+      v = view["vote"]
+      newest = i == shown.size - 1
+      caption =
+        if count.zero? then "The #{name}'s latest vote that decides a measure, the kind posted on Bluesky."
+        elsif count == 1 then "The #{name}'s vote on #{Filters.ap_date(v["vote_date"])} that decides a measure, the kind posted on Bluesky."
+        else "The #{name}'s #{Filters.ordinal(i + 1)} of #{count} votes on #{Filters.ap_date(v["vote_date"])} " \
+             "that decide a measure, the kind posted on Bluesky, in the order taken."
+        end
+      view.merge("screen" => newest ? chamber : "#{chamber}-#{v["roll_number"]}", "caption" => caption)
     end
   end
 
@@ -1638,7 +1663,7 @@ module Yan
       }
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
       site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)
-      site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views), "updated" => Yan.updated_label(site.time),
+      site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views, site.time), "updated" => Yan.updated_label(site.time),
                              "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time) }
     end
   end

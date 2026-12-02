@@ -1,0 +1,6 @@
+{%- comment -%} The status board's policy area label: a vote's CRS policy area (official, from
+Congress.gov), as a small kicker above the vote. Only measures with an assigned area have one;
+nominations and others show nothing rather than a placeholder. {%- endcomment -%}
+{%- if include.vote.policy_area and include.vote.policy_area != "" %}
+<span class="kicker board-area">{{ include.vote.policy_area | escape }}</span>
+{%- endif %}

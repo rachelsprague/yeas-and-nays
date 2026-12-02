@@ -40,6 +40,8 @@ html { background: var(--surface); }
   .board-votes .board-vote { display: grid; grid-row: span 2; grid-template-rows: subgrid; }
 }
 .board-vote .kicker { font-size: 0.7em; }
+/* A vote's CRS policy area (board_area.html): an outlined label above its kicker. */
+.board-vote .board-area { align-self: flex-start; padding: 0.2em 0.6em; border: 1px solid var(--line); color: var(--ink-soft); }
 .board-vote .question { font-size: 0.85em; color: var(--ink-soft); }
 .board-title {
   margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.9em; line-height: 1.15;

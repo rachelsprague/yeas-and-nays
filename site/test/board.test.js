@@ -183,13 +183,13 @@ test("the board's contents shift a pixel or two at a time against burn-in", asyn
   assert.equal(el.style.transform, "");
 });
 
-// A board with its header: the "Updated" time and the dots.
+// A board with its header: the "Updated" time, the count and the dots.
 const withHeader = (inner, updated = "Updated 3 p.m. ET, Nov. 30, 2026") =>
-  `<main data-board><header><span data-board-updated>${updated}</span><span data-board-dots></span></header>` +
-  `<div data-board-screens>${inner}</div></main>`;
+  `<main data-board><header><span data-board-updated>${updated}</span><span data-board-count></span>` +
+  `<span data-board-dots></span></header><div data-board-screens>${inner}</div></main>`;
 
 async function loadWithHeader(opts = {}) {
-  const dom = new JSDOM(`<!doctype html><body>${withHeader(THREE)}</body>`, {
+  const dom = new JSDOM(`<!doctype html><body>${withHeader(opts.inner || THREE)}</body>`, {
     url: `https://example.test/board/${opts.search || ""}`,
     runScripts: "outside-only",
   });
@@ -202,28 +202,68 @@ async function loadWithHeader(opts = {}) {
   await ready;
   p.tick = (ms) => Promise.all(p.timers.filter((t) => t.ms === ms).map((t) => t.fn()));
   p.dots = () => [...window.document.querySelectorAll("[data-board-dots] span")].map((d) => (d.className === "on" ? "●" : "○")).join("");
+  p.count = () => window.document.querySelector("[data-board-count]").textContent;
   return p;
 }
 
-test("the dots show one per screen, the current one filled, and follow the cycle", async () => {
+test("the dots and count show one per screen, the current one marked, and follow the cycle", async () => {
   const page = await loadWithHeader();
   assert.equal(page.dots(), "●○○");
+  assert.equal(page.count(), "1 / 3");
   await page.tick(CYCLE);
   assert.equal(page.dots(), "○●○");
+  assert.equal(page.count(), "2 / 3");
   await page.tick(CYCLE);
   await page.tick(CYCLE);
   assert.equal(page.dots(), "●○○");
+  assert.equal(page.count(), "1 / 3");
 });
 
-test("a pinned board has no dots", async () => {
+test("a pinned board has no dots or count", async () => {
   const page = await loadWithHeader({ search: "?screen=floor" });
   assert.equal(page.dots(), "");
+  assert.equal(page.count(), "");
 });
 
-test("the dots follow a refresh that adds a screen", async () => {
+test("the dots and count follow a refresh that adds a screen", async () => {
   const page = await loadWithHeader({ served: withHeader(THREE + screen("house")) });
   await page.tick(REFRESH);
   assert.equal(page.dots(), "●○○○");
+  assert.equal(page.count(), "1 / 4");
+});
+
+test("a refresh that removes the screen showing moves to the first screen, count and dots following", async () => {
+  const page = await loadWithHeader({ served: withHeader(screen("votes") + screen("recent")) });
+  await page.tick(CYCLE);
+  assert.equal(page.count(), "2 / 3"); // floor
+  await page.tick(REFRESH);
+  assert.equal(page.document.querySelector(".is-current").dataset.screen, "votes");
+  assert.equal(page.count(), "1 / 2");
+  assert.equal(page.dots(), "●○");
+});
+
+test("a pinned screen that a refresh removes unpins the board, which then cycles", async () => {
+  const page = await loadWithHeader({ search: "?screen=house-5", inner: THREE + screen("house-5"),
+                                      served: withHeader(THREE + screen("house")) });
+  assert.equal(page.count(), "");
+  assert.equal(page.timers.filter((t) => t.ms === CYCLE).length, 0);
+  await page.tick(REFRESH);
+  assert.equal(page.document.querySelector(".is-current").dataset.screen, "votes");
+  assert.equal(page.count(), "1 / 4");
+  assert.equal(page.timers.filter((t) => t.ms === CYCLE).length, 1);
+  await page.tick(CYCLE);
+  assert.equal(page.count(), "2 / 4");
+});
+
+test("past ten screens, only the count shows", async () => {
+  const many = (n) => Array.from({ length: n }, (_, i) => screen(`s${i + 1}`)).join("");
+  const ten = await loadWithHeader({ inner: many(10) });
+  assert.equal(ten.dots().length, 10);
+  const page = await loadWithHeader({ inner: many(11) });
+  assert.equal(page.dots(), "");
+  assert.equal(page.count(), "1 / 11");
+  await page.tick(CYCLE);
+  assert.equal(page.count(), "2 / 11");
 });
 
 test("each refresh takes the Updated time from the page, even with the screens unchanged", async () => {
