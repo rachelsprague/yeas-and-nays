@@ -1251,7 +1251,13 @@ class LayoutTest < Minitest::Test
   # with a roll call on the build date there's no "since" line.
   def test_status_board_on_a_day_with_votes
     senator = EscapingTest::MEMBER.merge("bioguide_id" => "S000001", "chamber" => "senate", "district" => nil)
-    house = EscapingTest::VOTE.merge("vote_date" => "2026-11-13", "policy_area" => "Government Operations & Politics")
+    house = EscapingTest::VOTE.merge("vote_date" => "2026-11-13", "policy_area" => "Government Operations & Politics",
+                                     "measure_label" => "H.R. 1")
+    house_doc = EscapingTest::DOC.merge("path" => { "steps" => [
+      { "label" => "Introduced", "status" => "done", "date" => "2025-01-03", "anchor" => "introduced" },
+      { "label" => "Passed House", "status" => "done", "date" => "2026-11-13", "anchor" => "first-chamber", "current" => true },
+      { "label" => "Became law", "status" => "upcoming", "anchor" => "president" },
+    ] })
     senate = ->(roll) do
       EscapingTest::VOTE.merge("vote_id" => format("s119-2-%04d", roll), "chamber" => "senate", "session" => 2,
                                "roll_number" => roll, "vote_date" => "2026-11-13", "question" => "On the Nomination",
@@ -1269,7 +1275,7 @@ class LayoutTest < Minitest::Test
         "decided_outcome" => "Agreed to by voice vote", "decided_date" => "2026-11-13" }
     end
     html = build_site([EscapingTest::MEMBER, senator],
-                      [[senate.(8), doc], [senate.(7), doc], [house, EscapingTest::DOC]],
+                      [[senate.(8), doc], [senate.(7), doc], [house, house_doc]],
                       files: "board/index.html", time: "2026-11-13 18:00:00 -0500",
                       schedule: { "items" => items }).fetch("/board/index.html")
     screen = ->(name) { html[%r{<section class="board-screen" data-screen="#{name}".*?</section>}m] }
@@ -1288,6 +1294,18 @@ class LayoutTest < Minitest::Test
     assert_equal 1, screen.("votes").scan(area).size
     assert_equal 1, screen.("house").scan(area).size
     assert_equal 2, html.scan("board-area").size
+
+    # The bill's path under the House screen's map: its own ids, "This vote" on
+    # its step, no links, the source in the caption; none on the nominations.
+    path = screen.("house")[%r{<div class="board-path".*?</div>}m]
+    assert_includes path, '<div class="board-path" role="group" aria-labelledby="b-house-path-h" data-pagefind-ignore>'
+    assert_includes path, '<h3 id="b-house-path-h" class="board-sub">Path of H.R. 1</h3>'
+    assert_match %r{<li class="step done current" aria-current="step">.*?<span class="kicker">This vote</span>\s+<span>Passed House</span>}m, path
+    assert_includes path, "Nov. 13, 2026"
+    refute_includes path, "<a "
+    assert_includes screen.("house"), "The path is from Congress.gov's record of actions, which can trail the floor by several days.</p>"
+    assert_equal 1, html.scan("board-path").size
+    %w[senate senate-7].each { |s| refute_includes screen.(s), "The path is from", s }
 
     today = screen.("today")
     assert_equal ['<span class="fig">1</span> <span class="soft">recorded vote</span>',

@@ -1,14 +1,20 @@
-{%- comment -%} A measure's path from introduction to law (src/yan/export/bill_path.py), with the step this vote was taken at. {%- endcomment -%}
+{%- comment -%}
+  A measure's path from introduction to law (src/yan/export/bill_path.py), with the step this vote was taken at.
+  board=true (the status board's breakdown screens, with id= the screen's id): a row with no links, its
+  heading one level down, a shorter "This vote" mark to fit a narrow column, and no note, since the
+  screen's caption names the source.
+{%- endcomment -%}
 {%- assign v = include.vote -%}
-<section class="section" aria-labelledby="path-h" data-pagefind-ignore>
-  <h2 id="path-h" class="section-h sm">Path of {{ v.measure_label | escape }}</h2>
+{%- if include.board -%}{%- assign path_h = "b-" | append: include.id | append: "-path-h" -%}{%- else -%}{%- assign path_h = "path-h" -%}{%- endif -%}
+<{% if include.board %}div class="board-path" role="group"{% else %}section class="section"{% endif %} aria-labelledby="{{ path_h }}" data-pagefind-ignore>
+  {% if include.board %}<h3 id="{{ path_h }}" class="board-sub">Path of {{ v.measure_label | escape }}</h3>{% else %}<h2 id="{{ path_h }}" class="section-h sm">Path of {{ v.measure_label | escape }}</h2>{% endif %}
   <ol class="bill-path">
     {%- for s in include.steps %}
     <li class="step {{ s.status }}{% if s.current %} current{% endif %}"{% if s.current %} aria-current="step"{% endif %}>
       <span class="pip" aria-hidden="true"></span>
       <span class="step-text">
-        {%- if s.current %}<span class="kicker">This vote was taken here</span>{% endif %}
-        {% if s.anchor %}<a class="link" href="/how/bills/#{{ s.anchor }}">{{ s.label | escape }}</a>{% else %}<span>{{ s.label | escape }}</span>{% endif %}
+        {%- if s.current %}<span class="kicker">{% if include.board %}This vote{% else %}This vote was taken here{% endif %}</span>{% endif %}
+        {% if s.anchor and include.board == nil %}<a class="link" href="/how/bills/#{{ s.anchor }}">{{ s.label | escape }}</a>{% else %}<span>{{ s.label | escape }}</span>{% endif %}
         <span class="small soft nums">
           {%- case s.status -%}
           {%- when "skipped" -%}Not needed
@@ -21,5 +27,7 @@
     </li>
     {%- endfor %}
   </ol>
+  {%- unless include.board %}
   <p class="small soft">From Congress.gov's record of actions on {{ v.measure_label | escape }}, which can trail the floor by several days, and the recorded votes on this site. A step with no date was reached, but its date isn't recorded yet. <a class="link" href="/how/bills/">How a bill becomes law</a></p>
-</section>
+  {%- endunless %}
+</{% if include.board %}div{% else %}section{% endif %}>

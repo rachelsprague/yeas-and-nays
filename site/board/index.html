@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Status board
-description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's committee hearings, the week's roll calls, and how each chamber voted on the day's votes that decide a measure, for a wall display.
+description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's committee hearings, the week's roll calls, and how each chamber voted on the day's votes that decide a measure, with the measure's path to law, for a wall display.
 sitemap: false
 search: false
 noindex: true
@@ -200,7 +200,8 @@ stylesheet: board.css
     {%- comment -%}
       Per chamber, one screen per vote of the kinds the Bluesky bot posts taken
       on the build date, in the order taken, or its newest one on a day with
-      none (Yan.board_breakdowns): by party and on the map. The map is static
+      none (Yan.board_breakdowns): by party and on the map, with the path of
+      the measure it's on, if any (not a nomination's). The map is static
       (no zoom or hover) and each map and grid has its own pattern ids, since
       every screen is on the page at once.
     {%- endcomment %}
@@ -222,14 +223,23 @@ stylesheet: board.css
           {%- endif %}
           {%- include party_grid.html view=view id=sid scale=4.5 %}
         </article>
-        {%- if smap.src %}
-        <div class="board-map">
-          {%- assign map_id = "vmap-" | append: sid %}
-          {%- include vote_map.html map=smap words=view.words id=map_id static=true %}
+        {%- assign path = view.bill_path %}
+        {%- unless v.measure_label %}{% assign path = nil %}{% endunless %}
+        {%- if smap.src or path %}
+        <div class="board-side">
+          {%- if smap.src %}
+          <div class="board-map">
+            {%- assign map_id = "vmap-" | append: sid %}
+            {%- include vote_map.html map=smap words=view.words id=map_id static=true %}
+          </div>
+          {%- endif %}
+          {%- if path %}
+          {% include bill_path.html vote=v steps=path board=true id=sid %}
+          {%- endif %}
         </div>
         {%- endif %}
       </div>
-      <p class="small muted">{{ view.caption }} Each square is one member, by party as of the vote.{% if smap.src %} {% if smap.chamber == "house" %}Each district shows its representative's vote.{% else %}Each state is split in two, one side per senator.{% endif %}{% endif %}</p>
+      <p class="small muted">{{ view.caption }} Each square is one member, by party as of the vote.{% if smap.src %} {% if smap.chamber == "house" %}Each district shows its representative's vote.{% else %}Each state is split in two, one side per senator.{% endif %}{% endif %}{% if path %} The path is from Congress.gov's record of actions, which can trail the floor by several days.{% endif %}</p>
     </section>
     {%- endfor %}
   </div>
