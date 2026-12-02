@@ -96,6 +96,25 @@ html { background: var(--surface); }
 .board-map .vmap svg { max-width: none; max-height: 52vh; }
 .board-map .vmap-key { font-size: 0.7em; }
 
+/* A bill's path under the map (bill_path.html, board=true): the vote page's
+   row of steps (site.css), sized in em to grow with the board's type. The map
+   gives up some height to make room. */
+.board-side { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 40px); min-width: 0; }
+.board-path { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+.board-path .step-text { font-size: 0.8em; line-height: 1.25; }
+.board-path .step-text .kicker, .board-path .step-text .small { font-size: 0.85em; }
+/* A row from 900px, where the board turns two-column (site.css's own row
+   starts at 960px). These match site.css's selectors in specificity, so they
+   win only by loading after it (default.html). */
+@media (min-width: 900px) {
+  .board-path .bill-path { flex-direction: row; }
+  .board-path .bill-path .step { flex: 1 1 0; flex-direction: column; gap: 0.4em; padding-bottom: 0; padding-right: 0.5em; }
+  .board-path .pip { width: 0.8em; height: 0.8em; margin-top: 0; }
+  .board-path .step:not(:last-child)::before { left: calc(0.8em + 6px); right: 2px; top: calc(0.4em - 0.75px); bottom: auto; width: auto; height: 1.5px; }
+  .board-path .step.done:not(:last-child)::before { left: calc(0.8em + 6px); top: calc(0.4em - 1.25px); width: auto; height: 2.5px; }
+}
+.board-side:has(.board-path) .vmap svg { max-height: 44vh; }
+
 /* Header: when the page was built, and one dot per screen (board.js), the current one filled. */
 .board-dots { display: inline-flex; gap: 8px; align-self: center; }
 .board-dots span { width: 10px; height: 10px; border-radius: 50%; border: 1.5px solid var(--ink-muted); box-sizing: border-box; }
