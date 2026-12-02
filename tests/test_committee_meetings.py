@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 
-from yan.export.json_export import closed_meetings_document
+from yan.export.json_export import closed_meetings_document, hearings_document
 from yan.ingest import committee_meetings as cm
 from yan.stage import committee_meetings as stage
 
@@ -249,7 +249,8 @@ def test_stage_parses_a_meeting_and_its_committees(tmp_path):
         location={"building": "Hart", "room": "219"},
         committees=[{"systemCode": "sslin00", "name": "Senate Intelligence (Select)"}, {"url": "no code"}],
     )))
-    meetings, committees = stage.parse_dir(tmp_path)
+    meetings, committees, witnesses = stage.parse_dir(tmp_path)
+    assert witnesses == []
     assert meetings == [{
         "source_file": "119/senate/338910.json", "congress": "119", "chamber": "Senate", "event_id": "338910",
         "meeting_date": "2026-12-01T19:15:00Z", "meeting_type": "Closed Hearing", "meeting_status": "Scheduled",
@@ -268,7 +269,24 @@ def test_stage_skips_files_that_arent_their_meeting(tmp_path):
     (folder / "1.json").write_text("not json")
     (folder / "2.json").write_text(json.dumps(detail("House", "3", "x")))
     (folder / "4.json").write_text(json.dumps({"error": "x"}))
-    assert stage.parse_dir(tmp_path) == ([], [])
+    assert stage.parse_dir(tmp_path) == ([], [], [])
+
+
+def test_stage_numbers_a_meetings_witnesses_in_order(tmp_path):
+    path = tmp_path / "119" / "house" / "119620.json"
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps(detail("House", "119620", "x", witnesses=[
+        {"name": "Ms. A ", "organization": "Org A", "position": "Director"},
+        "not a witness",
+        {"name": "Mr. B", "organization": None, "position": 7},
+    ])))
+    _, _, witnesses = stage.parse_dir(tmp_path)
+    assert witnesses == [
+        {"chamber": "House", "event_id": "119620", "ordinal": 1, "name": "Ms. A", "organization": "Org A",
+         "position": "Director"},
+        {"chamber": "House", "event_id": "119620", "ordinal": 2, "name": "Mr. B", "organization": None,
+         "position": "7"},
+    ]
 
 
 def test_closed_meetings_document_nests_committees():
@@ -277,4 +295,19 @@ def test_closed_meetings_document_nests_committees():
     assert closed_meetings_document(meetings, committees) == [
         {"meeting_id": "s-1", "title": "A", "committees": [{"committee_id": "SLIN", "name": "Intelligence"}]},
         {"meeting_id": "h-2", "title": "B", "committees": []},
+    ]
+
+
+def test_hearings_document_nests_committees_and_witnesses_in_order():
+    hearings = [{"meeting_id": "h-1", "title": "A"}, {"meeting_id": "s-2", "title": "B"}]
+    committees = [{"meeting_id": "h-1", "committee_id": "HSBA", "name": "Financial Services"}]
+    witnesses = [
+        {"meeting_id": "h-1", "name": "Ms. A", "organization": "Org", "position": None},
+        {"meeting_id": "h-1", "name": "Mr. B", "organization": None, "position": "Chair"},
+    ]
+    assert hearings_document(hearings, committees, witnesses) == [
+        {"meeting_id": "h-1", "title": "A", "committees": [{"committee_id": "HSBA", "name": "Financial Services"}],
+         "witnesses": [{"name": "Ms. A", "organization": "Org", "position": None},
+                       {"name": "Mr. B", "organization": None, "position": "Chair"}]},
+        {"meeting_id": "s-2", "title": "B", "committees": [], "witnesses": []},
     ]

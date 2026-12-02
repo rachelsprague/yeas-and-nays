@@ -16,7 +16,10 @@
     data/out/closed_meetings.json House and Senate committee meetings closed to the
                                   public, this Congress and later, earliest first
                                   (Congress.gov API)
-    data/out/votes.json           one entry per vote (metadata + tallies, and whether
+    data/out/hearings.json        House and Senate committee hearings open to the public,
+                                  this Congress and later, earliest first, with their
+                                  witnesses as listed (House only) (Congress.gov API)
+    data/out/votes.json          one entry per vote (metadata + tallies, and whether
                                   the bot posts it), newest first
     data/out/votes/{vote_id}.json one vote: metadata, party totals, caucus majorities,
                                   members who voted against their party majority,
@@ -216,10 +219,22 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             where is_closed and congress >= {CONGRESS} and meeting_time_et is not null
             order by meeting_time_et, chamber, meeting_id
         """)
+        hearings = _rows(con, f"""
+            select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
+                   meeting_status, title, building, room, url
+            from committee_meetings
+            where is_hearing and congress >= {CONGRESS} and meeting_time_et is not null
+            order by meeting_time_et, chamber, meeting_id
+        """)
         meeting_committees = _rows(con, """
             select meeting_id, committee_id, name
             from committee_meeting_committees
             order by meeting_id, name, committee_id
+        """)
+        meeting_witnesses = _rows(con, """
+            select meeting_id, name, organization, position
+            from committee_meeting_witnesses
+            order by meeting_id, ordinal
         """)
     finally:
         con.close()
@@ -314,6 +329,10 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         out_dir / "closed_meetings.json",
         dumps({"meetings": closed_meetings_document(closed_meetings, meeting_committees)}),
     )
+    changed += write_if_changed(
+        out_dir / "hearings.json",
+        dumps({"hearings": hearings_document(hearings, meeting_committees, meeting_witnesses)}),
+    )
 
     meta = meta_document(votes, members)
     # False when no Congress.gov sponsored list has been fetched (e.g. no API key), so the
@@ -333,6 +352,16 @@ def closed_meetings_document(meetings: list[dict], committees: list[dict]) -> li
     for c in committees:
         by_meeting[c["meeting_id"]].append({"committee_id": c["committee_id"], "name": c["name"]})
     return [{**m, "committees": by_meeting.get(m["meeting_id"], [])} for m in meetings]
+
+
+def hearings_document(hearings: list[dict], committees: list[dict], witnesses: list[dict]) -> list[dict]:
+    """Open hearings, earliest first, each with its committees (as closed_meetings_document)
+    and its witnesses in the order given (none for a hearing the API lists none for)."""
+    by_meeting = defaultdict(list)
+    for w in witnesses:
+        by_meeting[w["meeting_id"]].append({k: v for k, v in w.items() if k != "meeting_id"})
+    return [{**h, "witnesses": by_meeting.get(h["meeting_id"], [])}
+            for h in closed_meetings_document(hearings, committees)]
 
 
 def committees_document(committees: list[dict], members: list[dict]) -> list[dict]:

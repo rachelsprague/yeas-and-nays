@@ -1,10 +1,11 @@
-"""Parse saved Congress.gov committee meetings into meetings and their committees.
+"""Parse saved Congress.gov committee meetings into meetings, their committees and witnesses.
 
 Each file under data/raw/committee_meetings/{congress}/{chamber}/ is one
 meeting from the API's committee-meeting detail endpoint. A meeting becomes
 one row (date, type, status, title, room); each committee it lists becomes a
 row of committee_meeting_committees, by the API's committee system code (e.g.
-ssbk00, hsif14).
+ssbk00, hsif14); each witness it lists (the API lists House witnesses only)
+becomes a row of committee_meeting_witnesses, numbered in the API's order.
 
 Values are staged as strings, as recorded. A value of the wrong type is logged
 and staged as null. A file that isn't a meeting, or whose event ID doesn't match
@@ -28,12 +29,12 @@ def _text(value, field: str, label: str) -> str | None:
     return None
 
 
-def parse_meeting(doc, source_file: str) -> tuple[dict | None, list[dict]]:
+def parse_meeting(doc, source_file: str) -> tuple[dict | None, list[dict], list[dict]]:
     meeting = doc.get("committeeMeeting") if isinstance(doc, dict) else None
     event_id = Path(source_file).stem
     if not isinstance(meeting, dict) or str(meeting.get("eventId")) != event_id:
         log.warning("committee meetings: %s isn't meeting %s; skipped", source_file, event_id)
-        return None, []
+        return None, [], []
     label = f"meeting {event_id}"
     location = meeting.get("location") if isinstance(meeting.get("location"), dict) else {}
     row = {
@@ -59,11 +60,23 @@ def parse_meeting(doc, source_file: str) -> tuple[dict | None, list[dict]]:
         }
         for c in committees if isinstance(c, dict)
     ]
-    return row, committee_rows
+    witnesses = meeting.get("witnesses") if isinstance(meeting.get("witnesses"), list) else []
+    witness_rows = [
+        {
+            "chamber": row["chamber"],
+            "event_id": event_id,
+            "ordinal": ordinal,
+            "name": _text(w.get("name"), "witness name", label),
+            "organization": _text(w.get("organization"), "witness organization", label),
+            "position": _text(w.get("position"), "witness position", label),
+        }
+        for ordinal, w in enumerate((w for w in witnesses if isinstance(w, dict)), start=1)
+    ]
+    return row, committee_rows, witness_rows
 
 
-def parse_dir(raw_root: Path) -> tuple[list[dict], list[dict]]:
-    meetings, committees = [], []
+def parse_dir(raw_root: Path) -> tuple[list[dict], list[dict], list[dict]]:
+    meetings, committees, witnesses = [], [], []
     for path in sorted(raw_root.glob("*/*/*.json")):
         source_file = str(path.relative_to(raw_root))
         try:
@@ -71,8 +84,9 @@ def parse_dir(raw_root: Path) -> tuple[list[dict], list[dict]]:
         except ValueError:
             log.warning("committee meetings: %s isn't JSON; skipped", source_file)
             continue
-        row, committee_rows = parse_meeting(doc, source_file)
+        row, committee_rows, witness_rows = parse_meeting(doc, source_file)
         if row:
             meetings.append(row)
             committees.extend(committee_rows)
-    return meetings, committees
+            witnesses.extend(witness_rows)
+    return meetings, committees, witnesses

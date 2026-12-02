@@ -687,6 +687,69 @@ files:
         type: string
         about: The committee's name.
 
+  - path: hearings.json
+    id: hearings
+    title: Committee hearings
+    about: "House and Senate committee hearings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Hearing\" and Senate \"Open Hearing\" meetings. Closed meetings are in closed_meetings.json; markups and business meetings aren't listed. The API lists witnesses for House hearings only. Times are Eastern."
+    fields:
+      - name: hearings
+        type: list
+        about: One entry per hearing, earliest first.
+      - name: "hearings[].meeting_id"
+        type: string
+        about: The chamber's letter and its event ID on Congress.gov, e.g. "h-119620".
+      - name: "hearings[].chamber"
+        type: string
+        about: house or senate.
+      - name: "hearings[].congress"
+        type: integer
+        about: The Congress the hearing is listed under.
+      - name: "hearings[].meeting_time_et"
+        type: string
+        about: When the hearing starts, Eastern time, e.g. "2026-12-02T13:00:00".
+      - name: "hearings[].meeting_date"
+        type: string
+        about: The hearing's date, Eastern time.
+      - name: "hearings[].meeting_type"
+        type: string
+        about: The type as listed, "Hearing" (House) or "Open Hearing" (Senate).
+      - name: "hearings[].meeting_status"
+        type: string or null
+        about: scheduled, canceled, postponed or rescheduled, as listed.
+      - name: "hearings[].title"
+        type: string or null
+        about: The hearing's official title.
+      - name: "hearings[].building"
+        type: string or null
+        about: The building, as listed.
+      - name: "hearings[].room"
+        type: string or null
+        about: The room, as listed.
+      - name: "hearings[].url"
+        type: string
+        about: The hearing's page on Congress.gov, with its documents and, when posted, its video.
+      - name: "hearings[].committees"
+        type: list
+        about: The committees holding the hearing, as listed. Empty when none is listed.
+      - name: "hearings[].committees[].committee_id"
+        type: string or null
+        about: The committee's code (see committees.json). Null for a committee not in the current list.
+      - name: "hearings[].committees[].name"
+        type: string
+        about: The committee's name.
+      - name: "hearings[].witnesses"
+        type: list
+        about: The witnesses as listed, in the listed order. Empty for Senate hearings (the API lists none) and for a House hearing with none listed yet.
+      - name: "hearings[].witnesses[].name"
+        type: string
+        about: The witness's name as listed, with any honorific, e.g. "Mr. Sam Rubin".
+      - name: "hearings[].witnesses[].organization"
+        type: string or null
+        about: The witness's organization, as listed.
+      - name: "hearings[].witnesses[].position"
+        type: string or null
+        about: The witness's position, as listed.
+
   - path: floor_schedule.json
     id: floor-schedule
     title: Floor schedule

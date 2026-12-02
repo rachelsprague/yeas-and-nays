@@ -17,7 +17,12 @@
   "Capitol Visitor Center (Senate side", where the Senate's own schedule has
   room SVC-217.
 
-  The committees meeting are in committee_meeting_committees. url is the
+  is_hearing marks an open hearing: a House meeting of type "Hearing" or a
+  Senate "Open Hearing", and not closed. Markups and business meetings aren't
+  hearings.
+
+  The committees meeting are in committee_meeting_committees, the witnesses
+  (House only) in committee_meeting_witnesses. url is the
   meeting's page on Congress.gov. Meetings listed under neither chamber are
   left out (Congress.gov has no page address for them).
 -#}
@@ -46,6 +51,11 @@ select
     room,
     closed_basis is not null as is_closed,
     closed_basis,
+    closed_basis is null and coalesce(
+        (chamber = 'house' and regexp_full_match(trim(meeting_type), 'hearing', 'i'))
+        or (chamber = 'senate' and regexp_full_match(trim(meeting_type), 'open\s+hearing', 'i')),
+        false
+    ) as is_hearing,
     'https://www.congress.gov/event/' || congress || 'th-congress/' || chamber || '-event/' || event_id as url,
     updated_at
 from (

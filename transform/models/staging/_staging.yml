@@ -180,3 +180,6 @@ models:
     description: >
       One row per committee per saved meeting, with the congress-legislators committee ID
       read from the API's system code (null when the code isn't of that shape).
+  - name: stg_congress_gov__committee_meeting_witnesses
+    description: >
+      One row per named witness per saved meeting, in the API's order (ordinal).
