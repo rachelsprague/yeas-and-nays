@@ -14,6 +14,8 @@
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
 #   site.data["closed_meetings"]  data/out/closed_meetings.json: upcoming, recent and today's (Yan.closed_meetings)
+#   site.data["hearings"]  data/out/hearings.json: this week's, by day (Yan.hearings); each committee
+#                          page's are in its committee's "hearings"
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
 # each session), /members/{bioguide_id}/ and /committees/{committee_id}/.
@@ -303,24 +305,7 @@ module Yan
   # (a subcommittee to its section there) when there is one.
   def self.closed_meetings(meetings, committees_by_id, now)
     today = now.to_date
-    lines = (meetings || []).map do |m|
-      t = DateTime.strptime(m["meeting_time_et"], "%Y-%m-%dT%H:%M:%S")
-      status = text_or_nil(m["meeting_status"])
-      committees = (m["committees"] || []).filter_map do |c|
-        closed_meeting_committee(c, committees_by_id) if text_or_nil(c["name"])
-      end
-      { "meeting_id" => m["meeting_id"], "chamber" => m["chamber"], "chamber_name" => CHAMBER_NAMES[m["chamber"]],
-        "date" => t.to_date.to_s, "time" => "#{clock_label(t)} ET",
-        "day" => "#{Date::DAYNAMES[t.wday]}, #{Filters.ap_date(t)}",
-        "type" => text_or_nil(m["meeting_type"]), "title" => text_or_nil(m["title"]),
-        "place" => text_or_nil([m["building"], m["room"]].filter_map { |s| text_or_nil(s) }.join(", ")),
-        "status" => (status.nil? || status == "scheduled" ? nil : status.capitalize),
-        "canceled" => status == "canceled",
-        "url" => web_url(m["url"]),
-        "committees" => committees,
-        # The committees' names, or with none listed, the meeting's title.
-        "names" => committees.empty? ? text_or_nil(m["title"]) : committees.map { |c| c["name"] }.join(" · ") }
-    end
+    lines = (meetings || []).map { |m| meeting_line(m, committees_by_id) }
     # A canceled meeting isn't happening that day, so only Activity lists it.
     by_chamber = %w[house senate].to_h do |chamber|
       [chamber, lines.select { |l| l["chamber"] == chamber && l["date"] == today.to_s && !l["canceled"] }]
@@ -330,6 +315,77 @@ module Yan
       "today" => by_chamber }
   end
 
+  # One committee meeting from closed_meetings.json or hearings.json, for a line in a list.
+  def self.meeting_line(m, committees_by_id)
+    t = DateTime.strptime(m["meeting_time_et"], "%Y-%m-%dT%H:%M:%S")
+    status = text_or_nil(m["meeting_status"])
+    committees = (m["committees"] || []).filter_map do |c|
+      closed_meeting_committee(c, committees_by_id) if text_or_nil(c["name"])
+    end
+    { "meeting_id" => m["meeting_id"], "chamber" => m["chamber"], "chamber_name" => CHAMBER_NAMES[m["chamber"]],
+      "date" => t.to_date.to_s, "time" => "#{clock_label(t)} ET",
+      "day" => "#{Date::DAYNAMES[t.wday]}, #{Filters.ap_date(t)}",
+      "type" => text_or_nil(m["meeting_type"]), "title" => text_or_nil(m["title"]),
+      "place" => text_or_nil([m["building"], m["room"]].filter_map { |s| text_or_nil(s) }.join(", ")),
+      "status" => (status.nil? || status == "scheduled" ? nil : status.capitalize),
+      "canceled" => status == "canceled",
+      "url" => web_url(m["url"]),
+      "committees" => committees,
+      # The committees' names, or with none listed, the meeting's title.
+      "names" => committees.empty? ? text_or_nil(m["title"]) : committees.map { |c| c["name"] }.join(" · ") }
+  end
+
+  HEARINGS_DAYS_AHEAD = 6
+  COMMITTEE_HEARINGS_EARLIER = 20
+
+  # hearings.json's hearings (earliest first). "week": today (the build date,
+  # `now`, in ET) and the HEARINGS_DAYS_AHEAD days after, by day, canceled ones
+  # included and labeled. "by_committee": each full committee's ID (a
+  # subcommittee's hearing counts for its committee) to its "upcoming" hearings
+  # (earliest first) and "earlier" ones (latest first, at most
+  # COMMITTEE_HEARINGS_EARLIER of "earlier_total"). Each line is meeting_line's
+  # plus its witnesses as listed: name, and position and organization joined as
+  # "detail" (nil when neither is listed). A joint hearing of two committees
+  # can be listed once per committee, under two event IDs: listings with the
+  # same chamber, start, status, building, room and title (not blank) are one line, with every
+  # committee (and every witness, once).
+  def self.hearings(hearings, committees_by_id, now)
+    today = now.to_date.to_s
+    last = (now.to_date + HEARINGS_DAYS_AHEAD).to_s
+    # Untitled listings are never merged: the title is what makes two listings one hearing.
+    joint = (hearings || []).each_with_index.group_by do |h, i|
+      next [:untitled, i] unless text_or_nil(h["title"])
+
+      [h["chamber"], h["meeting_time_et"], *%w[meeting_status building room title].map { |k| text_or_nil(h[k]) }]
+    end.transform_values { |pairs| pairs.map(&:first) }
+    merged = joint.values.map do |same|
+      same.first.merge("committees" => same.flat_map { |h| h["committees"] || [] }.uniq,
+                       "witnesses" => same.flat_map { |h| h["witnesses"] || [] }.uniq)
+    end
+    lines = merged.map do |h|
+      witnesses = (h["witnesses"] || []).filter_map do |w|
+        name = text_or_nil(w["name"])
+        next unless name
+
+        detail = [w["position"], w["organization"]].filter_map { |s| text_or_nil(s) }.join(", ")
+        { "name" => name, "detail" => text_or_nil(detail) }
+      end
+      ids = (h["committees"] || []).filter_map { |c| c["committee_id"].to_s[0, 4] if c["committee_id"].is_a?(String) }
+      meeting_line(h, committees_by_id).merge("witnesses" => witnesses, "committee_ids" => ids.uniq)
+    end
+    week = lines.select { |l| l["date"] >= today && l["date"] <= last }
+                .chunk_while { |a, b| a["date"] == b["date"] }
+                .map { |day| { "day" => day.first["day"], "hearings" => day } }
+    by_committee = lines.flat_map { |l| l["committee_ids"].map { |id| [id, l] } }
+                        .group_by(&:first).transform_values do |pairs|
+      held = pairs.map(&:last)
+      earlier = held.select { |l| l["date"] < today }.reverse
+      { "upcoming" => held.select { |l| l["date"] >= today },
+        "earlier" => earlier.first(COMMITTEE_HEARINGS_EARLIER), "earlier_total" => earlier.size }
+    end
+    { "week" => week, "by_committee" => by_committee }
+  end
+
   def self.closed_meeting_committee(c, committees_by_id)
     id = c["committee_id"].to_s
     page = committees_by_id[id[0, 4]]
@@ -337,7 +393,9 @@ module Yan
           elsif id.length == 4 then page["url"]
           else (page["subcommittees"] || []).find { |s| s["committee_id"] == id }&.fetch("url")
           end
-    { "name" => c["name"].strip, "url" => url }
+    # A subcommittee's name ("Aviation") doesn't say whose it is: "parent" names its committee.
+    parent = page["name"] if page && id.length > 4
+    { "name" => c["name"].strip, "url" => url, "parent" => parent }
   end
 
   # A string with something in it, stripped; nil for nil, blank or a non-string.
@@ -1549,6 +1607,11 @@ module Yan
       # Absent until the pipeline first exports it.
       site.data["closed_meetings"] = Yan.closed_meetings((read_optional.call("closed_meetings.json") || {})["meetings"],
                                                          committees_by_id, site.time)
+      # Absent until the pipeline first exports it. Each committee page shows its own (the
+      # pages share the committee hashes, so this reaches them).
+      hearings = Yan.hearings((read_optional.call("hearings.json") || {})["hearings"], committees_by_id, site.time)
+      site.data["hearings"] = hearings
+      committees.each { |c| c["hearings"] = hearings["by_committee"][c["committee_id"]] }
 
       site.data["meta"] = meta
       site.data["dictionary"] = Yan.dictionary(site.data["procedures"] || {})

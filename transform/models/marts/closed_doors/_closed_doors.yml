@@ -37,6 +37,11 @@ models:
           - accepted_values:
               arguments:
                 values: ["type", "title"]
+      - name: is_hearing
+        description: >
+          An open hearing: a House meeting of type "Hearing" or a Senate "Open Hearing", not
+          closed. Markups and business meetings aren't hearings.
+        data_tests: [not_null]
       - name: url
         description: The meeting's page on Congress.gov.
         data_tests: [not_null]
@@ -61,3 +66,27 @@ models:
                 field: committee_id
       - name: name
         data_tests: [not_null]
+
+  - name: committee_meeting_witnesses
+    description: >
+      One row per witness per meeting in committee_meetings, in the API's order, as listed.
+      The API lists witnesses for House meetings only. One row per meeting_id and ordinal
+      (tests/committee_meeting_witnesses_unique.sql).
+    columns:
+      - name: meeting_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('committee_meetings')
+                field: meeting_id
+      - name: ordinal
+        description: The witness's place in the API's list, from 1.
+        data_tests: [not_null]
+      - name: name
+        description: As listed, with any honorific ("Mr. Sam Rubin").
+        data_tests: [not_null]
+      - name: organization
+        description: As listed; null when none is.
+      - name: position
+        description: As listed; null when none is.

@@ -93,6 +93,10 @@ sources:
         description: >
           One row per committee listed on a saved committee meeting, by the API's committee
           system code.
+      - name: committee_meeting_witnesses
+        description: >
+          One row per witness listed on a saved committee meeting, numbered in the API's
+          order (ordinal). The API lists witnesses for House meetings only.
       - name: directory_bios
         description: >
           One row per biography in the newest Congressional Directory (GovInfo collection

@@ -112,6 +112,22 @@ description: Roll call votes taken each week in the House and Senate, by kind of
   </section>
   {%- endif %}
 
+  {%- comment -%} Off the floor: this week's open committee hearings, by day, from Yan.hearings. {%- endcomment %}
+  {%- assign week = site.data.hearings.week %}
+  {%- if week.size > 0 %}
+  <section class="section" id="hearings" aria-labelledby="hearings-h">
+    <h2 id="hearings-h" class="section-h sm">Committee hearings this week</h2>
+    <p class="soft">House and Senate committee hearings open to the public, today and the next six days, as listed on Congress.gov. Each title links to the hearing's page there, with its documents and, once posted, its video.</p>
+    {%- for d in week %}
+    <h3 class="small soft">{{ d.day }}</h3>
+    <ul class="ruled">
+      {%- for h in d.hearings %}{% include hearing.html hearing=h short=true %}{% endfor %}
+    </ul>
+    {%- endfor %}
+    <p class="small muted">From the Congress.gov API. Witnesses are as listed there; the API lists them for House hearings only, not Senate hearings. Markups and business meetings aren't listed here. Times are Eastern.</p>
+  </section>
+  {%- endif %}
+
   {%- comment -%} Off the floor: closed committee meetings, from Yan.closed_meetings. The home page and /board/ link here. {%- endcomment %}
   {%- assign closed = site.data.closed_meetings %}
   {%- if closed.upcoming.size > 0 or closed.recent.size > 0 %}
