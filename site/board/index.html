@@ -74,19 +74,27 @@ stylesheet: board.css
 
     <section class="board-screen" data-screen="votes" aria-labelledby="b-votes-h">
       <h2 id="b-votes-h" class="board-h">Latest recorded votes</h2>
-      <div class="board-cols">
+      {%- comment -%}
+        Each vote in two parts, its heading and its result, so board.css can
+        line the results up across the columns however long either title runs.
+      {%- endcomment %}
+      <div class="board-cols board-votes">
         {%- for chamber in chambers %}
         {%- assign view = leads[chamber] %}
         {%- if view %}
         {%- assign v = view.vote %}
         <article class="board-vote">
-          {% include vote_kicker.html vote=v %}
-          <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
-          <span class="kicker result">{{ v.result_label | escape }}</span>
-          {% include tally.html view=view %}
-          {%- if site.data.quiet[chamber] %}
-          <p class="board-quiet nums">{{ site.data.quiet[chamber] | escape }}</p>
-          {%- endif %}
+          <div class="board-vote-head">
+            {% include vote_kicker.html vote=v %}
+            <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
+          </div>
+          <div class="board-vote-body">
+            <span class="kicker result">{{ v.result_label | escape }}</span>
+            {% include tally.html view=view %}
+            {%- if site.data.quiet[chamber] %}
+            <p class="board-quiet nums">{{ site.data.quiet[chamber] | escape }}</p>
+            {%- endif %}
+          </div>
         </article>
         {%- endif %}
         {%- endfor %}
