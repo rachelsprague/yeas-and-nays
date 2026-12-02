@@ -13,6 +13,7 @@
 #   site.data["home"]      the home page's modules: week, closest, against, areas
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
+#   site.data["closed_meetings"]  data/out/closed_meetings.json: upcoming, recent and today's (Yan.closed_meetings)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
 # each session), /members/{bioguide_id}/ and /committees/{committee_id}/.
@@ -289,6 +290,46 @@ module Yan
       end
       out[chamber] = line
     end
+  end
+
+  CLOSED_DAYS_BACK = 7
+
+  # closed_meetings.json's meetings (earliest first), for Activity, the home
+  # page and /board/: "upcoming" from the build date (`now`, in ET) on,
+  # "recent" from the CLOSED_DAYS_BACK days before it (latest first), and
+  # "today" by chamber. Each line keeps the meeting type, title and room as
+  # recorded; "status" is set only when the meeting isn't as scheduled
+  # ("Canceled", "Postponed"). A committee links to its page on this site
+  # (a subcommittee to its section there) when there is one.
+  def self.closed_meetings(meetings, committees_by_id, now)
+    today = now.to_date
+    lines = (meetings || []).map do |m|
+      t = DateTime.strptime(m["meeting_time_et"], "%Y-%m-%dT%H:%M:%S")
+      { "meeting_id" => m["meeting_id"], "chamber" => m["chamber"], "chamber_name" => CHAMBER_NAMES[m["chamber"]],
+        "date" => t.to_date.to_s, "time" => "#{clock_label(t)} ET",
+        "day" => "#{Date::DAYNAMES[t.wday]}, #{Filters.ap_date(t)}",
+        "type" => m["meeting_type"], "title" => m["title"],
+        "place" => [m["building"], m["room"]].compact.reject(&:empty?).join(", ").then { |s| s.empty? ? nil : s },
+        "status" => (m["meeting_status"] == "scheduled" ? nil : m["meeting_status"].to_s.capitalize),
+        "url" => web_url(m["url"]),
+        "committees" => (m["committees"] || []).map { |c| closed_meeting_committee(c, committees_by_id) } }
+    end
+    by_chamber = %w[house senate].to_h do |chamber|
+      [chamber, lines.select { |l| l["chamber"] == chamber && l["date"] == today.to_s }]
+    end
+    { "upcoming" => lines.select { |l| l["date"] >= today.to_s },
+      "recent" => lines.select { |l| l["date"] < today.to_s && l["date"] >= (today - CLOSED_DAYS_BACK).to_s }.reverse,
+      "today" => by_chamber }
+  end
+
+  def self.closed_meeting_committee(c, committees_by_id)
+    id = c["committee_id"].to_s
+    page = committees_by_id[id[0, 4]]
+    url = if page.nil? then nil
+          elsif id.length == 4 then page["url"]
+          else page["subcommittees"].find { |s| s["committee_id"] == id }&.fetch("url")
+          end
+    { "name" => c["name"], "url" => url }
   end
 
   CALENDAR_WEEKS_BACK = 2
@@ -1491,6 +1532,10 @@ module Yan
       # site.time is Eastern (timezone in _config.yml), the floor's own clock.
       site.data["schedule_calendar"] = Yan.schedule_calendar(site.data["schedule"], votes, site.time,
                                                              schedule["senate_next_convene_et"])
+
+      # Absent until the pipeline first exports it.
+      site.data["closed_meetings"] = Yan.closed_meetings((read_optional.call("closed_meetings.json") || {})["meetings"],
+                                                         committees_by_id, site.time)
 
       site.data["meta"] = meta
       site.data["dictionary"] = Yan.dictionary(site.data["procedures"] || {})

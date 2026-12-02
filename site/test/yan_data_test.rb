@@ -134,10 +134,10 @@ module SiteBuild
   # time (Eastern) and members' bill files ({ bioguide_id => file }) when given.
   # `pages` adds pages the source doesn't have, as [[dir, name]] pairs; `cards`
   # is the link card folder, relative to the source (none by default);
-  # `corrections` is corrections.json's list and `committees` committees.json's
-  # (no file by default).
+  # `corrections` is corrections.json's list, `committees` committees.json's and
+  # `closed_meetings` closed_meetings.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
-                 congress: 119, corrections: nil, committees: nil)
+                 congress: 119, corrections: nil, committees: nil, closed_meetings: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -159,6 +159,7 @@ module SiteBuild
       write.call("floor_schedule.json", schedule) if schedule
       write.call("corrections.json", { "corrections" => corrections }) if corrections
       write.call("committees.json", { "committees" => committees }) if committees
+      write.call("closed_meetings.json", { "meetings" => closed_meetings }) if closed_meetings
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -3471,5 +3472,101 @@ class CommitteesTest < Minitest::Test
     assert_equal ["/committees/index.html"], built.keys.grep(%r{\A/committees/})
     refute_includes built.fetch("/members/Z000001/index.html"), "committees-h"
     refute_includes build(member_committees: []).fetch("/members/Z000001/index.html"), "committees-h"
+  end
+end
+
+class ClosedMeetingsTest < Minitest::Test
+  include SiteBuild
+
+  NOW = Time.new(2026, 12, 1, 12, 0, 0, "-05:00")
+  ODD = %q("Zz" <zz> O'Zed & Co)
+
+  def meeting(id, chamber, time, committees: [], status: "scheduled", **rest)
+    { "meeting_id" => id, "chamber" => chamber, "congress" => 119, "meeting_time_et" => time,
+      "meeting_date" => time[0, 10], "meeting_type" => chamber == "senate" ? "Closed Hearing" : "Hearing",
+      "meeting_status" => status, "title" => "Closed briefing", "building" => nil, "room" => nil,
+      "closed_basis" => chamber == "senate" ? "type" : "title", "url" => "https://www.congress.gov/event/x",
+      "committees" => committees }.merge(rest.transform_keys(&:to_s))
+  end
+
+  # Earliest first, as the export lists them.
+  MEETINGS = [
+    { id: "s-1", chamber: "senate", time: "2026-11-23T10:00:00" }, # more than a week back: left out
+    { id: "s-2", chamber: "senate", time: "2026-11-25T10:00:00" },
+    { id: "h-3", chamber: "house", time: "2026-11-30T14:00:00" },
+    { id: "s-4", chamber: "senate", time: "2026-12-01T14:15:00" },
+    { id: "h-5", chamber: "house", time: "2026-12-01T09:30:00" },
+    { id: "s-6", chamber: "senate", time: "2026-12-02T12:00:00" }
+  ].freeze
+
+  def test_upcoming_recent_and_today_by_chamber
+    meetings = MEETINGS.map { |m| meeting(m[:id], m[:chamber], m[:time]) }
+    view = Yan.closed_meetings(meetings, {}, NOW)
+    assert_equal %w[s-4 h-5 s-6], view["upcoming"].map { |l| l["meeting_id"] }
+    assert_equal %w[h-3 s-2], view["recent"].map { |l| l["meeting_id"] }
+    assert_equal({ "house" => %w[h-5], "senate" => %w[s-4] }, view["today"].transform_values { |l| l.map { |x| x["meeting_id"] } })
+    s4 = view["upcoming"].first
+    assert_equal ["2026-12-01", "2:15 p.m. ET", "Tuesday, Dec. 1, 2026", "Senate", nil],
+                 s4.values_at("date", "time", "day", "chamber_name", "status")
+    assert_equal({ "upcoming" => [], "recent" => [], "today" => { "house" => [], "senate" => [] } },
+                 Yan.closed_meetings(nil, {}, NOW))
+  end
+
+  def test_status_place_url_and_committee_links
+    committees = { "SSFR" => { "url" => "/committees/SSFR/",
+                               "subcommittees" => [{ "committee_id" => "SSFR09", "url" => "/committees/SSFR/#SSFR09" }] } }
+    m = meeting("s-1", "senate", "2026-12-01T14:15:00", status: "postponed", building: "Capitol Visitor Center (Senate side)",
+                room: "217", url: "javascript:alert(1)",
+                committees: [{ "committee_id" => "SSFR", "name" => "Foreign Relations" },
+                             { "committee_id" => "SSFR09", "name" => "A subcommittee" },
+                             { "committee_id" => "SSFR77", "name" => "A subcommittee not listed" },
+                             { "committee_id" => nil, "name" => "Not in congress-legislators" }])
+    line = Yan.closed_meetings([m], committees, NOW)["upcoming"].first
+    assert_equal "Postponed", line["status"]
+    assert_equal "Capitol Visitor Center (Senate side), 217", line["place"]
+    assert_nil line["url"]
+    assert_equal ["/committees/SSFR/", "/committees/SSFR/#SSFR09", nil, nil], line["committees"].map { |c| c["url"] }
+    assert_nil Yan.closed_meetings([meeting("s-2", "senate", "2026-12-01T10:00:00", room: "")], {}, NOW)["upcoming"].first["place"]
+  end
+
+  def test_activity_home_and_board_show_them_with_text_escaped
+    odd = meeting("s-4", "senate", "2026-12-01T14:15:00", title: "Briefing on #{ODD}", building: ODD, room: "217",
+                  meeting_type: "Closed #{ODD}", committees: [{ "committee_id" => nil, "name" => "Committee on #{ODD}" }])
+    meetings = [meeting("s-2", "senate", "2026-11-25T10:00:00"), odd,
+                meeting("h-5", "house", "2026-12-01T09:30:00", status: "canceled",
+                        committees: [{ "committee_id" => nil, "name" => "House Committee on Zz" }])]
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                       time: "2026-12-01 12:00:00 -0500", closed_meetings: meetings)
+    esc = "&quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co"
+
+    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="closed".*?</section>}m]
+    assert_includes activity, "Coming up"
+    assert_includes activity, "Earlier"
+    assert_includes activity, "Senate · Tuesday, Dec. 1, 2026, 2:15 p.m. ET · Closed #{esc}"
+    assert_includes activity, %(<a class="link" href="https://www.congress.gov/event/x">Briefing on #{esc}</a>)
+    assert_includes activity, "Committee on #{esc}"
+    assert_includes activity, "#{esc}, 217"
+    assert_includes activity, "House · Tuesday, Dec. 1, 2026, 9:30 a.m. ET · Hearing · Canceled"
+    refute_includes activity, ODD
+
+    home = built.fetch("/index.html")[%r{<section class="closed-band".*?</section>}m]
+    assert_includes home, "Senate committees · 1 closed meeting · Tuesday, Dec. 1, 2026"
+    assert_includes home, "Committee on #{esc}, 2:15 p.m. ET"
+    assert_includes home, "House Committee on Zz, 9:30 a.m. ET (Canceled)"
+    assert_includes home, %(<a class="link" href="/activity/#closed">)
+    refute_includes home, ODD
+
+    today = built.fetch("/board/index.html")[%r{<section class="board-screen" data-screen="today".*?</section>}m]
+    assert_includes today, "Closed committee meetings: 1"
+    assert_includes today, "2:15 p.m. ET · Closed #{esc}"
+    refute_includes today, "Briefing on"
+    refute_includes today, ODD
+  end
+
+  def test_no_section_or_lines_without_the_file
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    refute_includes built.fetch("/activity/index.html"), "closed-h"
+    refute_includes built.fetch("/index.html"), "closed-band"
+    refute_includes built.fetch("/board/index.html"), "Closed committee meetings:"
   end
 end

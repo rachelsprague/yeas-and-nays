@@ -1,0 +1,24 @@
+{%- comment -%}
+  One closed committee meeting in a ruled list (Yan.closed_meetings).
+  include.meeting; include.short leaves out the day, the official title and the
+  room, for lists already headed by the day. The committees link to their pages
+  here; the official title links to the meeting's listing on Congress.gov. Every
+  text field is free text from the API, so all of it is escaped.
+{%- endcomment -%}
+{%- assign m = include.meeting -%}
+<li class="vote-item closed-item" data-row data-chamber="{{ m.chamber | escape }}">
+  <span class="kicker muted nums">{% unless include.short %}{{ m.chamber_name }} · {{ m.day }}, {% endunless %}{{ m.time }}{% if m.type %} · {{ m.type | escape }}{% endif %}{% if m.status %} · {{ m.status | escape }}{% endif %}</span>
+  <span class="t">
+    {%- for c in m.committees -%}
+    {%- if c.url %}<a class="link" href="{{ c.url | escape }}">{{ c.name | escape }}</a>{% else %}{{ c.name | escape }}{% endif %}{% unless forloop.last %} · {% endunless %}
+    {%- endfor -%}
+  </span>
+  {%- unless include.short %}
+  {%- if m.title %}
+  <span class="small soft">{% if m.url %}<a class="link" href="{{ m.url | escape }}">{{ m.title | escape }}</a>{% else %}{{ m.title | escape }}{% endif %}</span>
+  {%- endif %}
+  {%- if m.place %}
+  <span class="small muted">{{ m.place | escape }}</span>
+  {%- endif %}
+  {%- endunless %}
+</li>

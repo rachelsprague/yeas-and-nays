@@ -111,5 +111,27 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     </dl></div>
   </section>
   {%- endif %}
+
+  {%- comment -%} Off the floor: closed committee meetings, from Yan.closed_meetings. The home page and /board/ link here. {%- endcomment %}
+  {%- assign closed = site.data.closed_meetings %}
+  {%- if closed.upcoming.size > 0 or closed.recent.size > 0 %}
+  <section class="section" id="closed" aria-labelledby="closed-h">
+    <h2 id="closed-h" class="section-h sm">Closed committee meetings</h2>
+    <p class="soft">House and Senate committee meetings that are not open to the public, as listed on Congress.gov.</p>
+    {%- if closed.upcoming.size > 0 %}
+    <h3 class="small soft">Coming up</h3>
+    <ul class="ruled">
+      {%- for m in closed.upcoming %}{% include closed_meeting.html meeting=m %}{% endfor %}
+    </ul>
+    {%- endif %}
+    {%- if closed.recent.size > 0 %}
+    <h3 class="small soft">Earlier</h3>
+    <ul class="ruled">
+      {%- for m in closed.recent %}{% include closed_meeting.html meeting=m %}{% endfor %}
+    </ul>
+    {%- endif %}
+    <p class="small muted">From the Congress.gov API. The Senate records whether a meeting is closed. The House doesn't, so a House meeting is listed only when its official title says it's closed, and a closed House meeting whose title doesn't say so isn't listed. Times are Eastern.</p>
+  </section>
+  {%- endif %}
 </main>
 <script src="/assets/js/activity.js" defer></script>
