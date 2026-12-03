@@ -137,6 +137,9 @@ select.field { padding: 0 8px; }
   background: var(--ink); color: var(--surface);
   border: 0; border-radius: 0; cursor: pointer; text-decoration: none;
 }
+/* A link styled as a button keeps its text color once visited; a:visited
+   alone would turn it the same ink as its background. */
+.button:visited { color: var(--surface); }
 .button:hover { color: var(--surface); background: var(--ink-soft); }
 
 /* Share button (_includes/share.html, share.js): an outline, quieter than
@@ -377,8 +380,8 @@ main.home { gap: 20px; padding-top: 20px; }
 .vmap .shapes path { fill: var(--ink); stroke: var(--surface); stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
 /* Nay and Present shapes are filled with their own map's pattern by vote-map.js. */
 .vmap .shapes path.nv { fill: var(--surface); stroke: var(--ink); }
-.vmap .shapes path.none { fill: var(--surface-alt); stroke: var(--line); }
-.vmap .seat.on path { stroke: var(--accent); stroke-width: 2px; }
+.vmap .shapes path.none { fill: var(--no-record); stroke: var(--line); }
+.vmap .seat.on path { stroke: var(--map-select); stroke-width: 2px; }
 .vmap .states path { fill: none; stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .vmap pattern rect, .vmap pattern circle { fill: var(--ink); }
 .vmap pattern .bg { fill: var(--surface); }
@@ -396,7 +399,7 @@ main.home { gap: 20px; padding-top: 20px; }
 .vmap-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
 .vmap-key li { display: inline-flex; align-items: center; gap: 6px; }
 .mark.dots { background: radial-gradient(circle, var(--ink) 1.2px, var(--surface) 1.5px) 0 0 / 4px 4px; }
-.mark.none { background: var(--surface-alt); border-color: var(--line); }
+.mark.none { background: var(--no-record); border-color: var(--line); }
 
 /* Floor activity: roll calls per week, stacked by kind of vote. The SVG
    stretches across the width; axis labels are HTML so they keep their size. */
