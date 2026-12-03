@@ -6,14 +6,17 @@ leave keyboard users on a button with no name. map-zoom.js loads first.
 include.words: the vote's Yea/Nay words (default page.words, on a vote page).
 include.id: prefix for the map's pattern and clip ids (default vmap), so two maps on one page each use their own.
 include.static: a map to look at only (the status board): no zoom, no names on hover, and no
-scripts here; the page loads vote-map.js once itself. {%- endcomment -%}
+scripts here; the page loads vote-map.js once itself.
+include.hatch (optional): how often the Nay stripes repeat, in map units (default 6). The status
+board widens it so the stripes survive video compression on a TV. {%- endcomment -%}
 {%- assign map = include.map -%}
 {%- assign words = include.words | default: page.words -%}
 {%- assign id = include.id | default: "vmap" -%}
+{%- assign hatch = include.hatch | default: 6 -%}
 <div class="vmap js-only{% if include.static %} vmap-static{% endif %}" data-vmap data-src="{{ map.src | escape }}" data-chamber="{{ map.chamber | escape }}"{% if include.static %} data-static{% endif %}>
   <svg focusable="false" aria-hidden="true">
     <defs>
-      <pattern id="{{ id }}-nay" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="bg" width="6" height="6"/><rect width="2.5" height="6"/></pattern>
+      <pattern id="{{ id }}-nay" width="{{ hatch }}" height="{{ hatch }}" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect class="bg" width="{{ hatch }}" height="{{ hatch }}"/><rect class="stripe" width="2.5" height="{{ hatch }}"/></pattern>
       <pattern id="{{ id }}-present" width="6" height="6" patternUnits="userSpaceOnUse"><rect class="bg" width="6" height="6"/><circle cx="3" cy="3" r="1.3"/></pattern>
     </defs>
   </svg>

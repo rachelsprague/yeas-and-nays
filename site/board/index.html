@@ -221,7 +221,9 @@ stylesheet: board.css
           {%- if site.data.quiet[v.chamber] %}
           <p class="board-quiet nums">{{ site.data.quiet[v.chamber] | escape }}</p>
           {%- endif %}
-          {%- include party_grid.html view=view id=sid scale=4.5 %}
+          {%- comment -%} The Senate's 100 squares have room to be larger than the House's 435. {%- endcomment -%}
+          {%- if v.chamber == "senate" %}{% assign grid_scale = 8.1 %}{% else %}{% assign grid_scale = 4.5 %}{% endif %}
+          {%- include party_grid.html view=view id=sid scale=grid_scale hatch=7 %}
         </article>
         {%- assign path = view.bill_path %}
         {%- unless v.measure_label %}{% assign path = nil %}{% endunless %}
@@ -230,7 +232,7 @@ stylesheet: board.css
           {%- if smap.src %}
           <div class="board-map">
             {%- assign map_id = "vmap-" | append: sid %}
-            {%- include vote_map.html map=smap words=view.words id=map_id static=true %}
+            {%- include vote_map.html map=smap words=view.words id=map_id static=true hatch=9 %}
           </div>
           {%- endif %}
           {%- if path %}

@@ -1593,6 +1593,19 @@ class PartyGridTest < Minitest::Test
     assert_equal [22, 10], g.values_at("width", "height")
   end
 
+  def test_rows_can_be_narrower
+    g = Yan.party_grid([party("R", yes: 15)], WORDS, 14).first
+    assert_equal({ "x" => 0, "y" => 12 }, g["runs"][0]["cells"][14]) # the 15th square starts row two
+    assert_equal [14 * 12 - 2, 2 * 12 - 2], g.values_at("width", "height")
+  end
+
+  def test_board_senate_grid_puts_one_row_blocks_after_the_others
+    by_party = [party("D", yes: 47), party("I", no: 2), party("R", yes: 1, no: 50)]
+    grid = Yan.board_senate_grid(by_party, WORDS)
+    assert_equal %w[D R I], grid.map { |g| g["party"] }
+    assert_equal [4 * 12 - 2] * 2, grid.first(2).map { |g| g["height"] } # 14 to a row
+  end
+
   def test_parties_with_no_members_recorded_are_left_out
     assert_equal ["D"], Yan.party_grid([party("D", no: 1), party("I")], WORDS).map { |g| g["party"] }
   end
