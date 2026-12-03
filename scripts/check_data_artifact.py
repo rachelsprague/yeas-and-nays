@@ -5,7 +5,8 @@ the commit job holds the only write token. This check stands between them, so
 a compromised or broken update job can't push arbitrary files to main, empty
 the site, move the bot's state backwards (which would repost old votes) or
 past every vote still to come (which would stop posts), or rewrite the
-history of corrections (or break the site build with a malformed one). It uses only the
+history of corrections (or break the site build with a malformed one, or a
+malformed log of Senate actions without a roll call). It uses only the
 standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
@@ -249,6 +250,50 @@ def check_corrections(new_path: Path, committed_path: Path, vote_ids: set[str]) 
             for i, entry in enumerate(new) if i >= len(old) and entry["vote_id"] not in vote_ids]
 
 
+# A Senate action's keys and their types (yan.export.json_export.senate_action_entry).
+SENATE_ACTION_FIELDS = {
+    "action_id": str, "action_date": str, "congress": int, "bill_type": str, "bill_number": str,
+    "measure_label": str, "title": (str, type(None)), "kind": str, "method": str, "action_text": str,
+    "congress_gov_url": (str, type(None)), "floor_log_url": str, "vote_id": (str, type(None)),
+}
+SENATE_ACTION_KINDS = {"passed", "agreed_to", "concurred"}
+SENATE_ACTION_METHODS = {"unanimous_consent", "voice_vote"}
+
+
+def senate_action_problems(entry) -> list[str]:
+    """What's wrong with one entry, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(SENATE_ACTION_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(SENATE_ACTION_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in SENATE_ACTION_FIELDS.items()
+                if not isinstance(entry[k], kind) or isinstance(entry[k], bool)]
+    if problems:
+        return problems
+    if not _is_date(entry["action_date"]):
+        problems.append("action_date isn't a date")
+    if entry["kind"] not in SENATE_ACTION_KINDS:
+        problems.append(f"kind must be one of {', '.join(sorted(SENATE_ACTION_KINDS))}")
+    if entry["method"] not in SENATE_ACTION_METHODS:
+        problems.append(f"method must be one of {', '.join(sorted(SENATE_ACTION_METHODS))}")
+    if entry["vote_id"] is not None and not VOTE_ID.fullmatch(entry["vote_id"]):
+        problems.append("vote_id isn't a vote ID")
+    return problems
+
+
+def check_senate_actions(path: Path) -> list[str]:
+    """The log of Senate actions without a roll call is the shape export writes, so the
+    site build, and the next export, which reads it back, can use it. Whether it keeps
+    every committed entry isn't checked: export drops an entry the Senate has since
+    corrected on a day its floor log still covers."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return []  # check_json reports it
+    if not isinstance(doc, dict) or set(doc) != {"actions"} or not isinstance(doc["actions"], list):
+        return [f'{path.name}: must be {{"actions": [...]}}']
+    return [f"{path.name}: entry {i}: {p}"
+            for i, entry in enumerate(doc["actions"]) for p in senate_action_problems(entry)]
+
+
 def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
     """Each vote file's own corrections, which its page shows, are exactly its
     entries in the log (without vote_id), as export writes them; so they have the
@@ -286,6 +331,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         problems += check_vote_corrections(corrections, vote_files)
     if state in files:
         problems += check_state(state, committed_state, vote_ids)
+    senate_actions = root / "out" / "senate_floor_actions.json"
+    if senate_actions in files:
+        problems += check_senate_actions(senate_actions)
     return problems
 
 

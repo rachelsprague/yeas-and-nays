@@ -28,6 +28,10 @@ MALFORMED = {
         {"activity_date": "2026-11-10", "docnum": "--", "status_order": "0",
          "status_text": "Cloture motion presented in Senate."},
         {"activity_date": "11/12", "docnum": None, "status_order": "first", "status_text": None},
+        # A measure passed without a roll call whose Congress and date don't parse:
+        # senate_floor_actions drops it rather than failing its not-null tests.
+        {"congress": "next", "activity_date": "Dec. 2", "docnum": "S. 5", "bill_type": "s", "bill_number": "5",
+         "status_order": "0", "status_text": "Passed Senate without amendment by Unanimous Consent."},
     ],
     "senate_session_days": [{"legislative_day": None, "convene_time": "noon", "next_convene_time": "later"}],
     "house_floor_days": [{"legislative_day": "Nov. 13", "convene_time": "10", "finished": "?"}],
@@ -66,5 +70,9 @@ def test_malformed_floor_data_warns_and_never_fails_the_build(run_results):
     assert any("accepted_values_floor_schedule_bill_type" in uid for uid in warned)
     assert any("not_null_stg_floor__senate_session_days_convene_time_et" in uid for uid in warned)
     # The House IDs '--' and null, and the Senate docnum '--'.
+    # S. 5's line, whose Congress and date don't parse, is dropped, so the mart's
+    # not-null tests pass rather than warn or fail.
+    not_null = [r for uid, r in run_results.items() if uid.startswith("test.") and "not_null_senate_floor_actions" in uid]
+    assert not_null and all(r["status"] == "pass" for r in not_null)
     [ids] = [r for uid, r in run_results.items() if "floor_ids_have_letters_or_digits" in uid]
     assert (ids["status"], ids["failures"]) == ("warn", 3)
