@@ -7,7 +7,7 @@
 {%- endcomment -%}
 {%- assign a = include.action -%}
 <li class="senate-action">
-  <span class="kicker muted nums">{{ a.measure_label | escape }} · {{ a.method_label }}</span>
+  <span class="kicker muted nums">{{ a.measure_label | escape }} · {{ a.method_label | escape }}</span>
   {%- if include.board %}
   <span class="t">{% if a.title %}{{ a.title | escape }}{% else %}{{ a.measure_label | escape }}{% endif %}</span>
   {%- else %}

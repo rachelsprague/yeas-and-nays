@@ -237,11 +237,13 @@ module Yan
   end
 
   # The board's first screen: each chamber on the build date (`now`, in ET).
-  # Its session line, the roll calls taken that day, and (House only) the
-  # schedule items the Clerk shows decided that day without a roll call; the
-  # Senate's are in no source yet. The heading names the date rather than
-  # saying "today": the site is rebuilt only when the data changes, so the
-  # page can still be up the next day. `live` is live_floor's result.
+  # Its session line, the roll calls taken that day, and what it decided that
+  # day without a roll call: for the House, the schedule items the Clerk shows
+  # decided; for the Senate, the measures its floor log shows passed by
+  # unanimous consent or voice vote (`senate_days`, Yan.senate_actions' days).
+  # The heading names the date rather than saying "today": the site is rebuilt
+  # only when the data changes, so the page can still be up the next day.
+  # `live` is live_floor's result.
   def self.board_today(items, votes, live, now, senate_days = [])
     day = now.to_date
     chambers = %w[house senate].map do |chamber|
