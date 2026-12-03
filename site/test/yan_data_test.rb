@@ -1346,6 +1346,21 @@ class LayoutTest < Minitest::Test
     assert_equal [], shown.(votes.map { |v| v.except("bot_posts") })
   end
 
+  def test_board_breakdowns_narrow_only_the_senate_grid
+    now = Time.new(2026, 11, 13, 12, 0, 0, "-05:00")
+    words = { "yes" => "Yea", "no" => "Nay" }
+    by_party = [{ "party" => "D", "name" => "Democrat", "yes" => 30, "no" => 0, "present" => 0, "not_voting" => 0 }]
+    votes = %w[house senate].map do |c|
+      { "vote_id" => c, "chamber" => c, "roll_number" => 1, "vote_date" => "2026-11-13", "bot_posts" => true }
+    end
+    views = votes.to_h do |v|
+      [v["vote_id"], { "vote" => v, "words" => words, "by_party" => by_party, "party_grid" => Yan.party_grid(by_party, words) }]
+    end
+    widths = Yan.board_breakdowns(votes, views, now).to_h { |b| [b["screen"], b["party_grid"].first["width"]] }
+    assert_equal({ "house" => 25 * 12 - 2, "senate" => 14 * 12 - 2 }, widths)
+    assert_equal 25 * 12 - 2, views["senate"]["party_grid"].first["width"] # the vote page's own view is left as is
+  end
+
   # A session line names its day unless it's the build date's own.
   def test_today_session
     day = Date.new(2026, 11, 30)
