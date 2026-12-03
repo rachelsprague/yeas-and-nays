@@ -65,18 +65,19 @@ html { background: var(--surface); }
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
 .board .vote-item .kicker, .board .vote-item .small { font-size: 0.7em; }
-/* The hearings screen: a day's heading, then its hearings, titles cut at two lines. */
+/* The hearings screen: a day's heading, then its hearings, titles cut at two lines.
+   The Today screen's Senate measures passed without a roll call are cut the same way. */
 .board-day { margin: 0; font-size: 0.7em; }
-.board .hearing-item { gap: 4px; padding: 8px 0; }
+.board :is(.hearing-item, .senate-action) { gap: 4px; padding: 8px 0; }
 /* A joint hearing's committees can run long: two lines at most. */
 .board .hearing-item .small {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.board .hearing-item .t {
+.board :is(.hearing-item, .senate-action) .t {
   font-size: 1.15em; line-height: 1.2;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.board .hearing-item .kicker { font-size: 0.7em; }
+.board :is(.hearing-item, .senate-action) .kicker { font-size: 0.7em; }
 /* Unlined at wall distance, like the vote titles' headline links. */
 .board .hearing-item a { color: inherit; text-decoration-line: none; }
 .board .hearing-item a:hover { text-decoration-line: underline; }

@@ -242,16 +242,18 @@ module Yan
   # Senate's are in no source yet. The heading names the date rather than
   # saying "today": the site is rebuilt only when the data changes, so the
   # page can still be up the next day. `live` is live_floor's result.
-  def self.board_today(items, votes, live, now)
+  def self.board_today(items, votes, live, now, senate_days = [])
     day = now.to_date
     chambers = %w[house senate].map do |chamber|
       decided = items.select do |i|
         i["chamber"] == chamber && !i["vote_id"] && i["decided_label"] && i["decided_date"] == day.to_s
       end
+      # The Senate's measures passed without a roll call that day, from its floor log (Yan.senate_actions).
+      senate_actions = chamber == "senate" ? (senate_days.find { |d| d["date"] == day.to_s } || {})["actions"] : nil
       { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber],
         "session" => today_session(live.find { |l| l["chamber"] == chamber }, day),
         "roll_calls" => votes.count { |v| v["chamber"] == chamber && v["vote_date"] == day.to_s },
-        "decided" => decided }
+        "decided" => decided, "senate_actions" => senate_actions || [] }
     end
     { "date" => day.to_s, "label" => "#{Date::DAYNAMES[day.wday]}, #{Filters.ap_date(day)}", "chambers" => chambers }
   end
@@ -1735,7 +1737,8 @@ module Yan
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
       site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)
       site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views, site.time), "updated" => Yan.updated_label(site.time),
-                             "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time),
+                             "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time,
+                                                                       site.data["senate_actions"]["days"]),
                              "hearings" => Yan.board_hearings(site.data["hearings"]["week"]) }
     end
   end

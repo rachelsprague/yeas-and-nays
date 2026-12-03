@@ -3985,6 +3985,30 @@ class SenateActionsTest < Minitest::Test
     assert_includes vote_page, %(By <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a>, no roll call)
   end
 
+  def test_board_today_lists_the_senate_actions_of_the_build_date_only
+    days = Yan.senate_actions(ACTIONS.map { |l, d| action(l, d) }, {})["days"]
+    today = Yan.board_today([], [], [], Time.new(2026, 12, 2, 18, 0, 0, "-05:00"), days)
+    house, senate = today["chambers"]
+    assert_equal [], house["senate_actions"]
+    assert_equal ["S. 4", "S. 3"], senate["senate_actions"].map { |a| a["measure_label"] }
+    assert_equal [], Yan.board_today([], [], [], Time.new(2026, 12, 3, 9, 0, 0, "-05:00"), days)["chambers"][1]["senate_actions"]
+  end
+
+  def test_board_today_screen_shows_the_first_three_without_links
+    actions = %w[1 2 3 4].map { |n| action("S. #{n}", "2026-12-02", title: n == "1" ? ODD : "Title #{n}") }
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], senate_actions: actions,
+                       time: Time.new(2026, 12, 2, 18, 0, 0, "-05:00"))
+    board = built.fetch("/board/index.html")
+    today = board[%r{data-screen="today".*?</section>}m]
+    senate = today.split('<h3 class="board-sub">Senate</h3>').last
+    assert_includes senate, "Passed without a roll call: 4</p>"
+    assert_equal ["A bill to name the &quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co Post Office", "Title 2", "Title 3"],
+                 senate.scan(%r{<span class="t">(.*?)</span>}).flatten
+    assert_includes senate, "And 1 more."
+    refute_includes senate, "floor_activity"
+    assert_includes today, "bills and resolutions the Senate passed by unanimous consent or voice vote are from its daily floor log"
+  end
+
   def test_path_steps_pass_only_known_methods
     steps = [{ "label" => "Passed Senate", "status" => "done", "method" => "voice_vote" },
              { "label" => "Passed House", "status" => "done", "method" => "<b>" }]
