@@ -498,10 +498,15 @@ def merge_senate_actions(logged: list[dict], floor_log: list[dict], floor_log_da
     for entry in entries.values():
         entry["vote_id"] = latest_votes.get((entry["congress"], entry["bill_type"], entry["bill_number"]))
 
-    def order(e):
-        # Numbers in numeric order within a day: S. 9 before S. 10.
-        return (e["action_date"], e["bill_type"], int(e["bill_number"]) if e["bill_number"].isdigit() else 0)
-    return sorted(entries.values(), key=order, reverse=True)
+    def within_day(e):
+        # Bills, then joint, concurrent and simple resolutions; numbers in numeric order.
+        rank = BILL_TYPE_ORDER.index(e["bill_type"]) if e["bill_type"] in BILL_TYPE_ORDER else len(BILL_TYPE_ORDER)
+        return rank, int(e["bill_number"]) if e["bill_number"].isdigit() else 0, e["action_id"]
+    # Newest day first; sorted is stable, so each day keeps the order above.
+    return sorted(sorted(entries.values(), key=within_day), key=lambda e: e["action_date"], reverse=True)
+
+
+BILL_TYPE_ORDER = ("hr", "s", "hjres", "sjres", "hconres", "sconres", "hres", "sres")
 
 
 def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict]:

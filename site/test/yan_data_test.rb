@@ -137,7 +137,8 @@ module SiteBuild
   # `corrections` is corrections.json's list, `committees` committees.json's and
   # `closed_meetings` closed_meetings.json's and `hearings` hearings.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
-                 congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil)
+                 congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
+                 senate_actions: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -161,6 +162,7 @@ module SiteBuild
       write.call("committees.json", { "committees" => committees }) if committees
       write.call("closed_meetings.json", { "meetings" => closed_meetings }) if closed_meetings
       write.call("hearings.json", { "hearings" => hearings }) if hearings
+      write.call("senate_floor_actions.json", { "actions" => senate_actions }) if senate_actions
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -843,7 +845,8 @@ class LayoutTest < Minitest::Test
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
     "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
-    "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/keep-up/"
+    "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/keep-up/",
+    "/votes/senate-no-roll-call/index.html" => "/votes/"
   }.freeze
 
   def test_masthead_and_footer_link_to_the_schedule_and_activity_and_mark_the_current_page
@@ -2024,7 +2027,8 @@ class VotePageTest < Minitest::Test
       { "label" => "B", "status" => "unknown" },
       { "label" => 5, "status" => "done" },
     ] }
-    assert_equal [{ "label" => "A", "status" => "done", "current" => false, "date" => nil, "anchor" => nil }],
+    assert_equal [{ "label" => "A", "status" => "done", "current" => false, "date" => nil, "anchor" => nil,
+                    "method" => nil }],
                  Yan.bill_path_view(path)
     assert_nil Yan.bill_path_view({ "steps" => [{ "label" => "B", "status" => "unknown" }] })
     assert_nil Yan.bill_path_view(nil)
@@ -3918,5 +3922,79 @@ class HearingsTest < Minitest::Test
     assert_includes activity, "Canceled"
     refute_includes activity, "screen=hearings"
     refute_includes built.fetch("/board/index.html"), 'data-screen="hearings"'
+  end
+end
+
+class SenateActionsTest < Minitest::Test
+  include SiteBuild
+
+  ODD = %q(A bill to name the "Ss" <ss> O'Ess & Co Post Office)
+
+  def action(label, date, method: "unanimous_consent", vote_id: nil, title: "A title")
+    number = label.split.last
+    { "action_id" => "119-s-#{number}:#{date}:passed", "action_date" => date, "congress" => 119,
+      "bill_type" => "s", "bill_number" => number, "measure_label" => label, "title" => title, "kind" => "passed",
+      "method" => method, "action_text" => "Passed Senate without amendment by Unanimous Consent.",
+      "congress_gov_url" => "https://www.congress.gov/bill/119th-congress/senate-bill/#{number}",
+      "floor_log_url" => "https://www.senate.gov/legislative/LIS/floor_activity/x.xml", "vote_id" => vote_id }
+  end
+
+  # Newest first, as the export lists them.
+  ACTIONS = [["S. 4", "2026-12-02"], ["S. 3", "2026-12-02"], ["S. 2", "2026-12-01"], ["S. 1", "2026-11-30"],
+             ["S. 9", "2026-11-19"]].freeze
+
+  def test_actions_by_day_with_the_latest_days_recent
+    view = Yan.senate_actions(ACTIONS.map { |l, d| action(l, d) }, {})
+    assert_equal [["2026-12-02", ["S. 4", "S. 3"]], ["2026-12-01", ["S. 2"]], ["2026-11-30", ["S. 1"]],
+                  ["2026-11-19", ["S. 9"]]],
+                 view["days"].map { |d| [d["date"], d["actions"].map { |a| a["measure_label"] }] }
+    assert_equal %w[2026-12-02 2026-12-01 2026-11-30], view["recent"].map { |d| d["date"] }
+    assert_equal [5, "2026-11-19"], [view["count"], view["since"]]
+    assert_equal "Unanimous consent", view["days"].first["actions"].first["method_label"]
+    # Before the pipeline first exports the log.
+    assert_equal({ "days" => [], "recent" => [], "count" => 0, "since" => nil }, Yan.senate_actions(nil, {}))
+  end
+
+  def test_a_measure_with_a_roll_call_links_its_vote_page
+    votes = { "h119-1-0001" => { "url" => "/votes/119/house/1/1/" } }
+    view = Yan.senate_actions([action("S. 1", "2026-12-02", vote_id: "h119-1-0001"),
+                               action("S. 2", "2026-12-02", vote_id: "h119-1-0099")], votes)
+    assert_equal ["/votes/119/house/1/1/", nil], view["days"].first["actions"].map { |a| a["vote_url"] }
+  end
+
+  def test_page_activity_and_vote_path_show_the_actions_and_escape_titles
+    doc = EscapingTest::DOC.merge("path" => { "track" => "law", "steps" => [
+      { "key" => "passed_senate", "label" => "Passed Senate", "date" => "2026-12-02", "status" => "done",
+        "current" => false, "anchor" => "second-chamber", "method" => "unanimous_consent" }
+    ] })
+    actions = [action("S. 7", "2026-12-02", title: ODD, vote_id: "h119-1-0001"),
+               action("S. 8", "2026-12-01", method: "voice_vote")]
+    vote = EscapingTest::VOTE.merge("measure_label" => "H.R. 1")
+    built = build_site([EscapingTest::MEMBER], [[vote, doc]], senate_actions: actions)
+    page = without_footer(built.fetch("/votes/senate-no-roll-call/index.html"))
+    assert_includes page, "2 measures since Dec. 1, 2026."
+    assert_includes page, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co"
+    refute_includes page, "<ss>"
+    assert_includes page, %(<a class="link" href="/votes/119/house/1/1/">Latest roll call on S. 7</a>)
+    assert_includes page, "S. 8 · Voice vote"
+    activity = built.fetch("/activity/index.html")
+    assert_includes activity, 'id="senate-no-roll-call"'
+    assert_includes activity, %(<a class="link" href="/votes/senate-no-roll-call/">All 2 since Dec. 1, 2026</a>)
+    assert_includes built.fetch("/votes/index.html"), 'href="/votes/senate-no-roll-call/"'
+    vote_page = built.fetch("/votes/119/house/1/1/index.html")
+    assert_includes vote_page, %(By <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a>, no roll call)
+  end
+
+  def test_path_steps_pass_only_known_methods
+    steps = [{ "label" => "Passed Senate", "status" => "done", "method" => "voice_vote" },
+             { "label" => "Passed House", "status" => "done", "method" => "<b>" }]
+    assert_equal ["voice_vote", nil], Yan.bill_path_view({ "steps" => steps }).map { |s| s["method"] }
+  end
+
+  def test_no_log_yet_leaves_the_sections_out
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    refute_includes built.fetch("/activity/index.html"), 'id="senate-no-roll-call"'
+    refute_includes built.fetch("/votes/index.html"), 'href="/votes/senate-no-roll-call/"'
+    assert_includes built.fetch("/votes/senate-no-roll-call/index.html"), "None listed yet."
   end
 end

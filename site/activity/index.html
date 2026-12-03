@@ -112,6 +112,22 @@ description: Roll call votes taken each week in the House and Senate, by kind of
   </section>
   {%- endif %}
 
+  {%- comment -%} The Senate's latest days of measures decided without a roll call, from Yan.senate_actions. {%- endcomment %}
+  {%- assign sa = site.data.senate_actions %}
+  {%- if sa.recent.size > 0 %}
+  <section class="section" id="senate-no-roll-call" aria-labelledby="sa-h">
+    <h2 id="sa-h" class="section-h sm">Passed in the Senate without a roll call</h2>
+    <p class="soft">Bills and resolutions the Senate passed or agreed to by <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a> or <a class="link" href="/how/dictionary/#voice_vote">voice vote</a>, which record no individual votes. They aren't counted in the roll calls above.</p>
+    {%- for d in sa.recent %}
+    <h3 class="small soft nums">{{ d.date | ap_date }}</h3>
+    <ul class="ruled">
+      {%- for a in d.actions %}{% include senate_action.html action=a %}{% endfor %}
+    </ul>
+    {%- endfor %}
+    <p class="small soft"><a class="link" href="/votes/senate-no-roll-call/">All {{ sa.count }} since {{ sa.since | ap_date }}</a>, from the Senate's daily floor log.</p>
+  </section>
+  {%- endif %}
+
   {%- comment -%} Off the floor: this week's open committee hearings, by day, from Yan.hearings. {%- endcomment %}
   {%- assign week = site.data.hearings.week %}
   {%- if week.size > 0 %}

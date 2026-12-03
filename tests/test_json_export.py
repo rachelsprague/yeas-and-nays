@@ -372,15 +372,15 @@ def test_run_logs_senate_actions_without_a_roll_call_and_marks_the_vote_path(tmp
 
     actions = json.loads((out / "senate_floor_actions.json").read_text())["actions"]
     assert [a["action_id"] for a in actions] == [
-        "119-s-9:2025-01-06:passed", "119-hr-1:2025-01-06:passed", "119-s-5:2024-12-20:passed"]
-    assert actions[1] == {
+        "119-hr-1:2025-01-06:passed", "119-s-9:2025-01-06:passed", "119-s-5:2024-12-20:passed"]
+    assert actions[0] == {
         "action_id": "119-hr-1:2025-01-06:passed", "action_date": "2025-01-06", "congress": 119,
         "bill_type": "hr", "bill_number": "1", "measure_label": "H.R. 1", "title": "A title", "kind": "passed",
         "method": "unanimous_consent", "action_text": "Passed Senate without amendment by Unanimous Consent.",
         "congress_gov_url": "https://www.congress.gov/bill/119th-congress/x/1",
         "floor_log_url": "https://www.senate.gov/legislative/LIS/floor_activity/01_06_2025_Senate_Floor.xml",
         "vote_id": "h119-1-0001"}
-    assert actions[0]["vote_id"] is None
+    assert actions[1]["vote_id"] is None
     path = json.loads((out / "votes" / "h119-1-0001.json").read_text())["path"]
     passed = next(s for s in path["steps"] if s["key"] == "passed_senate")
     assert (passed["date"], passed["method"]) == ("2025-01-06", "unanimous_consent")
@@ -397,12 +397,15 @@ def test_merge_senate_actions_replaces_logged_entries_on_days_the_floor_log_cove
     assert [(e["bill_number"], e["vote_id"]) for e in merged] == [("3", None), ("2", "s119-2-0100")]
 
 
-def test_merge_senate_actions_orders_newest_first_and_numbers_numerically():
+def test_merge_senate_actions_orders_newest_day_first_then_bills_before_resolutions():
     from yan.export.json_export import merge_senate_actions
 
-    merged = merge_senate_actions([], [_senate_action("s", n, "2026-12-01") for n in ("9", "10")]
-                                  + [_senate_action("hr", "4", "2026-12-02")], {"2026-12-01", "2026-12-02"}, {})
-    assert [e["measure_label"] for e in merged] == ["H.R. 4", "S. 10", "S. 9"]
+    merged = merge_senate_actions(
+        [], [_senate_action("sres", "5", "2026-12-01", kind="agreed_to")]
+        + [_senate_action("s", n, "2026-12-01") for n in ("10", "9")]
+        + [_senate_action("hr", "4", "2026-12-01"), _senate_action("sres", "1", "2026-12-02", kind="agreed_to")],
+        {"2026-12-01", "2026-12-02"}, {})
+    assert [e["measure_label"] for e in merged] == ["S.Res. 1", "H.R. 4", "S. 9", "S. 10", "S.Res. 5"]
 
 
 def test_senate_passages_take_the_latest_passage_and_skip_concurrences():
