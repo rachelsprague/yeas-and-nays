@@ -31,6 +31,10 @@
                                   any corrections to its official record
     data/out/corrections.json     every correction seen to a vote's result, tally
                                   or positions, oldest first (yan.export.corrections)
+    data/out/senate_floor_actions.json  bills and resolutions the Senate passed, agreed
+                                  to or concurred in without a roll call (unanimous
+                                  consent or voice vote), from its daily floor log,
+                                  newest first; kept once logged (merge_senate_actions)
 
 Each file and field is described on the site's /data/ page, from
 site/_data/exports.yml; `make datatest` fails when a field here isn't listed
@@ -39,7 +43,8 @@ there, so add a line there for any new field.
 Output is a pure function of the warehouse and the corrections seen so far:
 keys are sorted, each list element sits on its own line, and nothing
 time-of-run is written except the date a new correction is first seen. A
-re-run with no new data produces no git diff.
+re-run with no new data produces no git diff. senate_floor_actions.json, like
+corrections.json, also keeps what earlier exports logged.
 
 A past Congress's votes never leave the site: if a vote from before the
 current Congress is in the existing votes.json but not the warehouse (its raw
@@ -61,6 +66,7 @@ from yan.config import CONGRESS, OUT_DIR, WAREHOUSE_PATH
 from yan.export import corrections as corrections_log
 from yan.export import summary_html
 from yan.export.bill_path import vote_path
+from yan.ingest.floor import SENATE_DAY_URL
 from yan.measures import bill_label
 
 log = logging.getLogger(__name__)
@@ -219,6 +225,15 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             where is_closed and congress >= {CONGRESS} and meeting_time_et is not null
             order by meeting_time_et, chamber, meeting_id
         """)
+        senate_actions = _rows(con, """
+            select action_id, congress, bill_type, bill_number, action_date, kind, method,
+                   action_text, title, source, congress_gov_url
+            from senate_floor_actions
+        """)
+        # Days the floor log on hand covers: a logged entry on one of them is replaced by
+        # what the log says now, so an entry the Senate has since corrected doesn't linger.
+        floor_log_days = {row["activity_date"].isoformat()
+                          for row in _rows(con, "select activity_date from senate_floor_log_days")}
         hearings = _rows(con, f"""
             select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
                    meeting_status, title, building, room, url
@@ -257,12 +272,24 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     changed += write_if_changed(out_dir / "members.json", dumps({"congress": CONGRESS, "members": members}))
     changed += write_if_changed(out_dir / "votes.json", dumps({"congress": CONGRESS, "votes": votes}))
 
+    latest_votes = {}
+    for vote in votes:  # newest first
+        if vote["bill_type"]:
+            latest_votes.setdefault((vote["congress"], vote["bill_type"], vote["bill_number"]), vote["vote_id"])
+    senate_log = merge_senate_actions(
+        load_senate_actions(out_dir / "senate_floor_actions.json"),
+        [a for a in senate_actions if a["source"] == "floor_log"], floor_log_days, latest_votes,
+    )
+    changed += write_if_changed(out_dir / "senate_floor_actions.json", dumps({"actions": senate_log}))
+    passages = senate_passages(senate_actions, senate_log)
+
     vote_dir = out_dir / "votes"
     docs = {}
     for vote in votes:
         bill = (vote["congress"], vote["bill_type"], vote["bill_number"])
         docs[vote["vote_id"]] = vote_document(vote, by_vote[vote["vote_id"]], members_by_id,
-                                              summaries.get(vote["vote_id"]), vote_path(vote, milestones.get(bill, {})))
+                                              summaries.get(vote["vote_id"]),
+                                              vote_path(vote, milestones.get(bill, {}), passages.get(bill)))
 
     # Compared with the files from the last export before they're overwritten.
     corrections = merge_corrections(corrections_log.load(out_dir / "corrections.json"),
@@ -425,6 +452,72 @@ def merge_corrections(logged: list[dict], found: list[dict]) -> list[dict]:
         return _compact(c["fields"]), _compact(c["positions"])
     latest = {c["vote_id"]: change(c) for c in logged}
     return logged + [c for c in found if latest.get(c["vote_id"]) != change(c)]
+
+
+def load_senate_actions(path: Path) -> list[dict]:
+    """The actions logged in the last export's senate_floor_actions.json, or none."""
+    return json.loads(path.read_text())["actions"] if path.exists() else []
+
+
+def senate_action_entry(action: dict, latest_votes: dict) -> dict:
+    """One senate_floor_actions mart row from the floor log, as logged."""
+    day = action["action_date"]
+    day = day if isinstance(day, dt.date) else dt.date.fromisoformat(day)
+    bill = (action["congress"], action["bill_type"], action["bill_number"])
+    return {
+        "action_id": action["action_id"],
+        "action_date": day.isoformat(),
+        "congress": action["congress"],
+        "bill_type": action["bill_type"],
+        "bill_number": action["bill_number"],
+        "measure_label": bill_label(action["bill_type"], action["bill_number"]),
+        "title": action["title"],
+        "kind": action["kind"],
+        "method": action["method"],
+        "action_text": action["action_text"],
+        "congress_gov_url": action["congress_gov_url"],
+        "floor_log_url": SENATE_DAY_URL.format(day=day),
+        "vote_id": latest_votes.get(bill),
+    }
+
+
+def merge_senate_actions(logged: list[dict], floor_log: list[dict], floor_log_days: set[str],
+                         latest_votes: dict) -> list[dict]:
+    """The running log of measures the Senate decided without a roll call, newest first.
+
+    senate.gov keeps its daily floor log for only a few weeks, and ingest only its last
+    few session days, so entries are kept once logged. A logged entry on a day the floor
+    log on hand covers (`floor_log_days`) is replaced by what that log says now; one on an
+    older day is kept as logged. Each entry's `vote_id` (the measure's latest roll call on
+    this site, from `latest_votes`, keyed by congress, bill type and number) is refreshed,
+    so a later roll call is linked."""
+    entries = {e["action_id"]: e for e in logged if e["action_date"] not in floor_log_days}
+    for action in floor_log:
+        entry = senate_action_entry(action, latest_votes)
+        entries[entry["action_id"]] = entry
+    for entry in entries.values():
+        entry["vote_id"] = latest_votes.get((entry["congress"], entry["bill_type"], entry["bill_number"]))
+
+    def order(e):
+        # Numbers in numeric order within a day: S. 9 before S. 10.
+        return (e["action_date"], e["bill_type"], int(e["bill_number"]) if e["bill_number"].isdigit() else 0)
+    return sorted(entries.values(), key=order, reverse=True)
+
+
+def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict]:
+    """How the Senate passed or agreed to each measure without a roll call, by (congress,
+    bill_type, bill_number): the latest such action's date and method, from the warehouse
+    (floor log and Congress.gov) and the running log. For the vote page's path."""
+    passages = {}
+    for a in [*actions, *logged]:
+        if a["kind"] not in ("passed", "agreed_to"):
+            continue
+        day = a["action_date"]
+        day = day.isoformat() if isinstance(day, dt.date) else day
+        bill = (a["congress"], a["bill_type"], a["bill_number"])
+        if bill not in passages or day > passages[bill]["date"]:
+            passages[bill] = {"date": day, "method": a["method"]}
+    return passages
 
 
 def _fetched_lists(con, table: str) -> dict[str, list[int]]:

@@ -227,3 +227,42 @@ def test_a_vote_with_no_date_is_placed_at_its_chambers_step_until_passed():
 
 def test_a_vote_after_the_measure_became_law_is_placed_at_no_step():
     assert current(vote_path(vote(date="2025-08-01"), HR1)) == []
+
+
+def methods(path):
+    return {s["key"]: s["method"] for s in path["steps"] if "method" in s}
+
+
+# H.R. 185 (119th): passed the House by roll call on Dec. 1, the Senate by unanimous consent on Dec. 2.
+HR185 = m(introduced="2025-01-03", passed_house="2026-12-01", passed_senate="2026-12-02")
+UC = {"date": "2026-12-02", "method": "unanimous_consent"}
+
+
+def test_senate_passage_without_a_roll_call_names_its_method():
+    path = vote_path(vote(date="2026-12-01"), HR185, UC)
+    assert methods(path) == {"passed_senate": "unanimous_consent"}
+    assert ("passed_senate", "Passed Senate", "done", "2026-12-02") in steps(path)
+
+
+def test_senate_passage_from_the_floor_log_dates_the_step_before_congress_gov_does():
+    path = vote_path(vote(date="2026-12-01"), m(introduced="2025-01-03", passed_house="2026-12-01"), UC)
+    assert ("passed_senate", "Passed Senate", "done", "2026-12-02") in steps(path)
+    assert methods(path) == {"passed_senate": "unanimous_consent"}
+
+
+def test_senate_passage_on_another_day_than_congress_gov_records_adds_no_method():
+    # Congress.gov's date stands; the method can't be tied to it.
+    path = vote_path(vote(date="2026-12-01"), HR185, {"date": "2026-11-20", "method": "voice_vote"})
+    assert methods(path) == {}
+    assert ("passed_senate", "Passed Senate", "done", "2026-12-02") in steps(path)
+
+
+def test_no_senate_passage_adds_no_method_key():
+    assert methods(vote_path(vote(date="2026-12-01"), HR185)) == {}
+
+
+def test_senate_passage_of_a_senate_bill_is_the_first_chamber_step():
+    path = vote_path(vote(bill_type="s", chamber="senate", date="2026-12-01", question="On Cloture"),
+                     m(introduced="2026-11-01"), {"date": "2026-12-02", "method": "voice_vote"})
+    assert methods(path) == {"passed_senate": "voice_vote"}
+    assert path["steps"][2]["key"] == "passed_senate"
