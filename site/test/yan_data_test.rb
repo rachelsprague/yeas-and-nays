@@ -1346,6 +1346,21 @@ class LayoutTest < Minitest::Test
     assert_equal [], shown.(votes.map { |v| v.except("bot_posts") })
   end
 
+  def test_board_breakdowns_narrow_only_the_senate_grid
+    now = Time.new(2026, 11, 13, 12, 0, 0, "-05:00")
+    words = { "yes" => "Yea", "no" => "Nay" }
+    by_party = [{ "party" => "D", "name" => "Democrat", "yes" => 30, "no" => 0, "present" => 0, "not_voting" => 0 }]
+    votes = %w[house senate].map do |c|
+      { "vote_id" => c, "chamber" => c, "roll_number" => 1, "vote_date" => "2026-11-13", "bot_posts" => true }
+    end
+    views = votes.to_h do |v|
+      [v["vote_id"], { "vote" => v, "words" => words, "by_party" => by_party, "party_grid" => Yan.party_grid(by_party, words) }]
+    end
+    widths = Yan.board_breakdowns(votes, views, now).to_h { |b| [b["screen"], b["party_grid"].first["width"]] }
+    assert_equal({ "house" => 25 * 12 - 2, "senate" => 14 * 12 - 2 }, widths)
+    assert_equal 25 * 12 - 2, views["senate"]["party_grid"].first["width"] # the vote page's own view is left as is
+  end
+
   # A session line names its day unless it's the build date's own.
   def test_today_session
     day = Date.new(2026, 11, 30)
@@ -1591,6 +1606,19 @@ class PartyGridTest < Minitest::Test
   def test_a_short_block_is_only_as_wide_as_its_squares
     g = Yan.party_grid([party("I", yes: 2)], WORDS).first
     assert_equal [22, 10], g.values_at("width", "height")
+  end
+
+  def test_rows_can_be_narrower
+    g = Yan.party_grid([party("R", yes: 15)], WORDS, 14).first
+    assert_equal({ "x" => 0, "y" => 12 }, g["runs"][0]["cells"][14]) # the 15th square starts row two
+    assert_equal [14 * 12 - 2, 2 * 12 - 2], g.values_at("width", "height")
+  end
+
+  def test_board_senate_grid_puts_one_row_blocks_after_the_others
+    by_party = [party("D", yes: 47), party("I", no: 2), party("R", yes: 1, no: 50)]
+    grid = Yan.board_senate_grid(by_party, WORDS)
+    assert_equal %w[D R I], grid.map { |g| g["party"] }
+    assert_equal [4 * 12 - 2] * 2, grid.first(2).map { |g| g["height"] } # 14 to a row
   end
 
   def test_parties_with_no_members_recorded_are_left_out

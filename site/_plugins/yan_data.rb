@@ -730,28 +730,33 @@ module Yan
     { "yes" => yes, "no" => no }
   end
 
-  GRID_COLS = 25 # squares per row, the same in both chambers so their sizes compare
+  GRID_COLS = 25 # squares per row on vote pages, the same in both chambers so their sizes compare
   GRID_PITCH = 12 # px from one square to the next: a 10px square and a 2px gap
+  # The status board's Senate screens: narrower rows, so the two largest parties'
+  # blocks sit side by side and the squares can be larger than the House's on a
+  # TV. 14 fits a party of up to 56 in four rows.
+  BOARD_SENATE_GRID_COLS = 14
 
   # One square per member, a block per party: Yea, then Nay, Present and Not
-  # voting, filled row by row. Each run of one position is a group the include
-  # draws with that position's mark; x and y are the square's top-left corner.
-  def self.party_grid(by_party, words)
+  # voting, filled row by row, cols squares to a row. Each run of one position is
+  # a group the include draws with that position's mark; x and y are the square's
+  # top-left corner.
+  def self.party_grid(by_party, words, cols = GRID_COLS)
     by_party.map do |p|
       i = 0
       runs = [["yea", words["yes"], p["yes"]], ["nay", words["no"], p["no"]],
               ["present", "Present", p["present"]], ["nv", "Not Voting", p["not_voting"]]].filter_map do |mark, label, n|
         next if n.zero?
         cells = Array.new(n) do
-          cell = { "x" => (i % GRID_COLS) * GRID_PITCH, "y" => (i / GRID_COLS) * GRID_PITCH }
+          cell = { "x" => (i % cols) * GRID_PITCH, "y" => (i / cols) * GRID_PITCH }
           i += 1
           cell
         end
         { "mark" => mark, "label" => label, "count" => n, "cells" => cells }
       end
-      rows = (i + GRID_COLS - 1) / GRID_COLS
+      rows = (i + cols - 1) / cols
       { "party" => p["party"], "name" => p["name"], "runs" => runs,
-        "width" => [i, GRID_COLS].min * GRID_PITCH - 2, "height" => rows * GRID_PITCH - 2 }
+        "width" => [i, cols].min * GRID_PITCH - 2, "height" => rows * GRID_PITCH - 2 }
     end.reject { |g| g["runs"].empty? }
   end
 
@@ -1066,8 +1071,21 @@ module Yan
         else "The #{name}'s #{Filters.ordinal(i + 1)} of #{count} votes on #{Filters.ap_date(v["vote_date"])} " \
              "that decide a measure, the kind posted on Bluesky, in the order taken."
         end
-      view.merge("screen" => newest ? chamber : "#{chamber}-#{v["roll_number"]}", "caption" => caption)
+      screen = view.merge("screen" => newest ? chamber : "#{chamber}-#{v["roll_number"]}", "caption" => caption)
+      if chamber == "senate" && view["by_party"]
+        screen["party_grid"] = board_senate_grid(view["by_party"], view["words"])
+      end
+      screen
     end
+  end
+
+  # The Senate's party grid for the status board: rows of BOARD_SENATE_GRID_COLS,
+  # with any party whose block fits on one row moved after the others (keeping
+  # their order), so it sits under the larger blocks instead of between them.
+  def self.board_senate_grid(by_party, words)
+    grid = party_grid(by_party, words, BOARD_SENATE_GRID_COLS)
+    one_row = ->(g) { g["height"] < GRID_PITCH }
+    grid.reject(&one_row) + grid.select(&one_row)
   end
 
   # "Updated 3:05 p.m. ET, Nov. 30, 2026": when the site was built (site.time, Eastern).

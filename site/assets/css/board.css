@@ -96,6 +96,20 @@ html { background: var(--surface); }
 .board-map .vmap svg { max-width: none; max-height: 52vh; }
 .board-map .vmap-key { font-size: 0.7em; }
 
+/* Nay stripes on the board are wider apart than on the site (the hatch sizes
+   in board/index.html), so they stay stripes on a TV after a live stream's
+   video compression instead of blurring into grey. The legend marks keep the
+   site's: wider stripes don't fit in them. In dark mode the stripes are
+   thinner, since light lines on a dark ground look heavier than they are. */
+.board .grid-chart pattern rect { width: 2.5px; }
+.board .vmap pattern .stripe { width: 3px; }
+.board .bar .hatch { background: repeating-linear-gradient(135deg, var(--ink) 0 3px, var(--surface) 3px 9px); }
+@media (prefers-color-scheme: dark) {
+  .board .grid-chart pattern rect { width: 2px; }
+  .board .vmap pattern .stripe { width: 2.4px; }
+  .board .bar .hatch { background: repeating-linear-gradient(135deg, var(--ink) 0 2.4px, var(--surface) 2.4px 9px); }
+}
+
 /* A bill's path under the map (bill_path.html, board=true): the vote page's
    row of steps (site.css), sized in em to grow with the board's type. The map
    gives up some height to make room. */
