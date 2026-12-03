@@ -20,6 +20,12 @@
   /* The frame around a picture of a screen (/keep-up/): dark in both themes,
      like a display's bezel. */
   --bezel: #1C1C1C;
+  /* Vote maps: a seat with no member or no vote recorded, and the outline of
+     the seat being hovered or tapped. --map-select is one mid purple in both
+     themes, so it stands out (3:1 or more) on every fill: light Aye, dark
+     Aye and the page itself. */
+  --no-record: #E6E3DC;
+  --map-select: #9B5FB0;
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -40,7 +46,7 @@
   :root {
     --surface: #161616;
     --surface-alt: #2A2A28;
-    --line: #3A3936;
+    --line: #4A4844;
     --ink: #EFECE3;
     --ink-soft: #C9C6BD;
     --ink-muted: #A8A59C;
@@ -51,6 +57,8 @@
     --kind-nomination: #BC8628;
     --kind-procedural: #C9628F;
     --bezel: #050505;
+    /* Lighter than --surface-alt, which is too close to the page to show. */
+    --no-record: #55534D;
     color-scheme: dark;
   }
 }
