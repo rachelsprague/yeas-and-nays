@@ -511,8 +511,9 @@ BILL_TYPE_ORDER = ("hr", "s", "hjres", "sjres", "hconres", "sconres", "hres", "s
 
 def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict]:
     """How the Senate passed or agreed to each measure without a roll call, by (congress,
-    bill_type, bill_number): the latest such action's date and method, from the warehouse
-    (floor log and Congress.gov) and the running log. For the vote page's path."""
+    bill_type, bill_number): the latest such action's date and method, and whether it was
+    without amendment, from the warehouse (floor log and Congress.gov) and the running log.
+    For the vote page's path."""
     passages = {}
     for a in [*actions, *logged]:
         if a["kind"] not in ("passed", "agreed_to"):
@@ -521,7 +522,8 @@ def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict
         day = day.isoformat() if isinstance(day, dt.date) else day
         bill = (a["congress"], a["bill_type"], a["bill_number"])
         if bill not in passages or day > passages[bill]["date"]:
-            passages[bill] = {"date": day, "method": a["method"]}
+            passages[bill] = {"date": day, "method": a["method"],
+                              "unamended": "without amendment" in (a.get("action_text") or "")}
     return passages
 
 

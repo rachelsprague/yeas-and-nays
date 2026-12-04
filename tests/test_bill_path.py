@@ -70,6 +70,28 @@ def test_differences_are_skipped_when_the_second_chamber_passed_the_same_text():
     assert dict((k, s) for k, _, s, _ in steps(path))["differences"] == "skipped"
 
 
+def test_differences_are_skipped_once_the_senate_passed_the_house_text_without_amendment():
+    # H.R. 185 (119th): passed the House by roll call, then the Senate without amendment by
+    # unanimous consent; not yet sent to the President.
+    hr185 = m(introduced="2025-01-03", passed_house="2026-12-01", passed_senate="2026-12-02")
+    statuses = lambda path: dict((k, s) for k, _, s, _ in steps(path))  # noqa: E731
+    # From Congress.gov's passage action.
+    path = vote_path(vote(date="2026-12-01"), {**hr185, **m(passed_unamended_senate="2026-12-02")})
+    assert statuses(path)["differences"] == "skipped"
+    assert statuses(path)["presented"] == "upcoming"
+    assert current(path) == ["passed_house"]
+    # From the Senate floor log, before Congress.gov records it.
+    unamended = {"date": "2026-12-02", "method": "unanimous_consent", "unamended": True}
+    assert statuses(vote_path(vote(date="2026-12-01"), hr185, unamended))["differences"] == "skipped"
+    # Amended by the Senate: the House still has to agree to its text.
+    amended = {**unamended, "unamended": False}
+    assert statuses(vote_path(vote(date="2026-12-01"), hr185, amended))["differences"] == "upcoming"
+    # A Senate bill: the House passing second isn't recorded as unamended, so nothing changes.
+    s_path = vote_path(vote(bill_type="s", chamber="senate", date="2026-11-01", question="On Passage of the Bill"),
+                       m(passed_senate="2026-11-01", passed_house="2026-12-01"), unamended)
+    assert statuses(s_path)["differences"] == "upcoming"
+
+
 def test_differences_in_progress_until_sent_to_the_president():
     path = vote_path(vote(chamber="senate", date="2026-10-01", question="On the Motion to Concur in the House Amendment"),
                      m(passed_house="2026-06-01", passed_senate="2026-07-01", differences=("2026-09-01", "2026-10-01")))

@@ -574,8 +574,9 @@ models:
     description: >
       One row per bill or resolution with a recorded vote per step it has reached on its
       path from introduction to law (introduced, committee report, passage or failure in
-      each chamber, resolving differences, presented to the President, veto, override,
-      became law), with the first and last date of that step. From the introduced date,
+      each chamber, the Senate passing a House measure without amendment, resolving
+      differences, presented to the President, veto, override, became law), with the
+      first and last date of that step. From the introduced date,
       Congress.gov actions recorded by the Library of Congress, and this site's roll calls.
     columns:
       - name: milestone_id
@@ -589,7 +590,7 @@ models:
           - accepted_values:
               arguments:
                 values: [introduced, committee, passed_house, failed_house, passed_senate,
-                         failed_senate, differences, differences_resolved, conference_report_house,
+                         passed_unamended_senate, failed_senate, differences, differences_resolved, conference_report_house,
                          conference_report_senate, presented, vetoed, pocket_vetoed,
                          override_passed_house, override_failed_house, override_passed_senate,
                          override_failed_senate, became_law]

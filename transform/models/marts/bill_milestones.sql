@@ -47,6 +47,16 @@ from_library_of_congress as (
     where source_system_code = '9'
 ),
 
+{#- The Senate passed a House bill or joint resolution as the House passed it, so there
+    are no differences to resolve ("Passed Senate without amendment by Unanimous Consent."). #}
+from_senate_unamended as (
+    select congress, bill_type, bill_number, action_date, 'passed_unamended_senate' as milestone
+    from actions
+    where source_system_code = '9' and action_code = '17000'
+        and bill_type in ('hr', 'hjres')
+        and action_text ilike '%Passed Senate without amendment%'
+),
+
 from_resolving_differences as (
     select congress, bill_type, bill_number, action_date, 'differences' as milestone
     from actions
@@ -109,6 +119,8 @@ introduced as (
 
 all_milestones as (
     select * from from_library_of_congress
+    union all by name
+    select * from from_senate_unamended
     union all by name
     select * from from_resolving_differences
     union all by name

@@ -415,7 +415,9 @@ def test_senate_passages_take_the_latest_passage_and_skip_concurrences():
         [_senate_action("hr", "1", "2026-03-01", method="voice_vote"),
          _senate_action("hr", "1", "2026-11-01", kind="concurred")],
         [{**_senate_action("hr", "1", "2026-06-01"), "action_date": "2026-06-01"}])
-    assert passages == {(119, "hr", "1"): {"date": "2026-06-01", "method": "unanimous_consent"}}
+    assert passages == {(119, "hr", "1"): {"date": "2026-06-01", "method": "unanimous_consent", "unamended": True}}
+    amended = {**_senate_action("hr", "2", "2026-06-01"), "action_text": "Passed Senate with an amendment by Voice Vote."}
+    assert senate_passages([amended], [])[(119, "hr", "2")]["unamended"] is False
 
 
 def test_run_writes_nothing_when_a_past_congress_vote_is_missing(tmp_path):
