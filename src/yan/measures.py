@@ -31,6 +31,31 @@ def parse_measure(measure_number: str | None) -> tuple[str, str] | None:
     return (bill_type, m.group(2)) if bill_type else None
 
 
+# "Senate amendment to ", "House amendment to the Senate amendment to ": what the
+# House floor schedule writes before the measure when an item is one chamber's
+# amendment to the other's bill.
+AMENDMENT_BETWEEN_HOUSES = re.compile(r"(?:(?:the\s+)?(?:Senate|House)\s+amendments?\s+to\s+(?:the\s+)?)+", re.I)
+
+
+def parse_amended_measure(measure_number: str | None) -> tuple[str, str] | None:
+    """("hr", "2347") for "Senate amendment to H.R. 2347", the bill an amendment
+    between the houses amends; None when the text isn't such an amendment."""
+    m = AMENDMENT_BETWEEN_HOUSES.match((measure_number or "").strip())
+    return parse_measure(measure_number.strip()[m.end():]) if m else None
+
+
+def amended_bill_label(measure_number: str | None, bill_type: str, bill_number: str) -> str | None:
+    """"Senate amendment to H.R. 1520" for "Senate Amendment to H.R.1520": the
+    listed amendment between the houses, with the bill in citation form; None when
+    the text isn't such an amendment."""
+    m = AMENDMENT_BETWEEN_HOUSES.match((measure_number or "").strip())
+    if not m:
+        return None
+    words = [w if w in ("Senate", "House") else w.lower() for w in m.group(0).title().split()]
+    prefix = " ".join(words)
+    return f"{prefix[0].upper()}{prefix[1:]} {bill_label(bill_type, bill_number)}"
+
+
 # Congress.gov bill type -> citation prefix.
 CITATION = {
     "hr": "H.R.", "s": "S.", "hres": "H.Res.", "sres": "S.Res.", "hjres": "H.J.Res.",

@@ -48,6 +48,9 @@ models:
       - name: title
         data_tests: [not_null]
       - name: bill_type
+        description: >
+          The bill or resolution's type. For an amendment between the houses ("Senate
+          amendment to H.R. 2347"), the type of the bill it amends.
         data_tests:
           - accepted_values:
               arguments:

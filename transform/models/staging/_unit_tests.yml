@@ -66,7 +66,10 @@ unit_tests:
               ('6', 'POSTPONED PROCEEDINGS - the Chair put the question on passage of the bill and by voice vote announced the ayes had prevailed.'),
               ('7', 'Motion to reconsider laid on the table Agreed to without objection.'),
               ('8', 'On agreeing to the Smith amendment Agreed to by voice vote.'),
-              ('9', null)
+              ('9', null),
+              ('10', 'On motion that the House agree to the Senate amendment Agreed to by voice vote.'),
+              ('11', 'On motion to concur in the Senate amendment Agreed to without objection.'),
+              ('12', 'On motion that the House agree to the Senate amendment Agreed to by the Yeas and Nays: 249 - 176 (Roll no. 332).')
           ) as t (action_id, action_text)
     expect:
       rows:
@@ -79,3 +82,6 @@ unit_tests:
         - {action_id: "7", question: null, outcome: null}
         - {action_id: "8", question: null, outcome: null}
         - {action_id: "9", question: null, outcome: null}
+        - {action_id: "10", question: On motion that the House agree to the Senate amendment, outcome: Agreed to by voice vote}
+        - {action_id: "11", question: On motion to concur in the Senate amendment, outcome: Agreed to without objection}
+        - {action_id: "12", question: null, outcome: null}
