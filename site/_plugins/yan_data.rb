@@ -1618,6 +1618,9 @@ module Yan
         v["congress_gov_text_url"] = Yan.text_url(v["congress_gov_url"])
         v["chamber_name"] = CHAMBER_NAMES[v["chamber"]]
         v["procedure"] = Yan.procedure(v, site.data["procedures"] || {})
+        # What /votes/ filters by (the groupings of the Activity charts).
+        v["kind"] = Yan.vote_kind(v.dig("procedure", "key"))
+        v["area_row"] = Yan.policy_row(v)
         doc = read.call("votes/#{v["vote_id"]}.json")
         as_of = Yan.members_as_of(doc, by_id)
         v["result_label"] = Yan.result_label(v, as_of)
@@ -1722,6 +1725,7 @@ module Yan
       zip_file = "/assets/maps/zip-#{meta["congress"]}.json"
       site.data["zip_lookup"] = zip_file if File.exist?(File.join(site.source, zip_file))
       site.data["votes"] = votes
+      site.data["vote_kinds"] = Yan::VOTE_KINDS.map { |k| k.slice("key", "label") }
       site.data["vote_volume"] = Yan.vote_volume(votes)
       site.data["policy_volume"] = Yan.policy_volume(votes)
       site.pages << ActivityVotesFile.new(site, Yan.activity_votes(votes))

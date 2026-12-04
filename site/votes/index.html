@@ -3,6 +3,15 @@ layout: default
 title: All votes
 nav: votes
 ---
+{%- comment -%}
+  Filter options come from the votes themselves: months (newest first, as the
+  list is) and policy areas as on the Activity chart. The list starts at its
+  newest 50 and "Show more" adds 50 (filters.js); without JS every row shows.
+{%- endcomment %}
+{%- assign dates = site.data.votes | map: "vote_date" -%}
+{%- capture month_keys %}{% for d in dates %}{{ d | slice: 0, 7 }},{% endfor %}{% endcapture -%}
+{%- assign months = month_keys | split: "," | uniq -%}
+{%- assign areas = site.data.votes | map: "area_row" | uniq | sort -%}
 <main id="main" class="wrap" data-filter-scope>
   <section class="vote-head">
     <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
@@ -17,35 +26,67 @@ nav: votes
     {%- endfor %}
   </section>
 
-  <section style="display: flex; flex-direction: column; gap: 16px" data-pagefind-ignore>
-    <div class="head-row" data-pinbar>
-      <div class="filters" style="flex: 1 1 420px; grid-template-columns: minmax(0, 1fr)">
-        <div class="q">
-          <label for="v-q" class="kicker">Filter by measure, title or question</label>
-          <input id="v-q" class="field" type="search" placeholder="e.g. H.R. 1013 or cloture" data-filter="text" autocomplete="off">
-        </div>
-      </div>
-      {%- comment -%} Two tab groups, spaced apart so they don't read as one. {%- endcomment %}
-      <div style="display: flex; flex-wrap: wrap; gap: 8px 40px">
-      <div class="tabs js-only" role="group" aria-label="Filter by chamber">
+  <section class="filters" aria-label="Filters" data-pinbar data-pagefind-ignore>
+    <div class="q">
+      <label for="v-q" class="kicker">Filter by measure, title or question</label>
+      <input id="v-q" class="field" type="search" placeholder="e.g. H.R. 1013 or cloture" data-filter="text" autocomplete="off">
+    </div>
+    <div class="js-only">
+      <span id="v-ch" class="kicker soft">Chamber</span>
+      <div class="tabs" role="group" aria-labelledby="v-ch">
         <button type="button" data-tab="chamber" data-value="all" aria-pressed="true">All</button>
         <button type="button" data-tab="chamber" data-value="house" aria-pressed="false">House</button>
         <button type="button" data-tab="chamber" data-value="senate" aria-pressed="false">Senate</button>
       </div>
-      <div class="tabs js-only" role="group" aria-label="Filter by votes against">
+    </div>
+    <div class="js-only">
+      <span id="v-ag" class="kicker soft">Votes against</span>
+      <div class="tabs" role="group" aria-labelledby="v-ag">
         <button type="button" data-tab="against" data-value="all" aria-pressed="true">Any tally</button>
         <button type="button" data-tab="against" data-value="none" aria-pressed="false">No votes against</button>
       </div>
-      </div>
     </div>
-    <p class="small muted nums" data-count data-noun="votes" aria-live="polite">{{ site.data.votes.size }} votes</p>
-    <ul class="ruled">
+    <div class="js-only">
+      <label for="v-month" class="kicker">Month</label>
+      <select id="v-month" class="field" name="month" data-filter="month">
+        <option value="">All</option>
+        {%- for m in months %}<option value="{{ m | escape }}">{{ m | append: "-01" | date: "%B %Y" }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="js-only">
+      <label for="v-kind" class="kicker">Kind of vote</label>
+      <select id="v-kind" class="field" name="kind" data-filter="kind">
+        <option value="">All</option>
+        {%- for k in site.data.vote_kinds %}<option value="{{ k.key | escape }}">{{ k.label | escape }}</option>{% endfor %}
+      </select>
+    </div>
+    <div class="js-only">
+      <label for="v-outcome" class="kicker">Result</label>
+      <select id="v-outcome" class="field" name="result" data-filter="outcome">
+        <option value="">All</option><option value="passed">Passed or agreed to</option><option value="failed">Failed or rejected</option>
+      </select>
+    </div>
+    <div class="js-only">
+      <label for="v-area" class="kicker">Policy area</label>
+      <select id="v-area" class="field" name="area" data-filter="area">
+        <option value="">All</option>
+        {%- for a in areas %}<option value="{{ a | escape }}">{{ a | escape }}</option>{% endfor %}
+      </select>
+    </div>
+  </section>
+
+  <section style="display: flex; flex-direction: column; gap: 16px" data-pagefind-ignore>
+    <p class="small muted js-only">Result covers votes that passed or failed. A vote with neither, such as the election of a Speaker, shows only under All.</p>
+    <p class="small muted nums" data-count data-count-matching data-noun="votes" aria-live="polite">{{ site.data.votes.size }} votes</p>
+    <ul class="ruled" id="vote-list" data-limit="50">
       {%- for v in site.data.votes %}
         {%- capture text %}{{ v.measure_label }} {{ v.measure_title }} {{ v.vote_title }} {{ v.question }} roll {{ v.roll_number }}{% endcapture -%}
-        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}"{% endcapture -%}
+        {%- if v.carried == true %}{% assign outcome = "passed" %}{% elsif v.carried == false %}{% assign outcome = "failed" %}{% else %}{% assign outcome = "" %}{% endif -%}
+        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}" data-month="{{ v.vote_date | slice: 0, 7 | escape }}" data-kind="{{ v.kind | escape }}" data-outcome="{{ outcome }}" data-area="{{ v.area_row | escape }}"{% endcapture -%}
         {%- include vote_item.html vote=v attrs=attrs %}
       {%- endfor %}
     </ul>
     <p class="empty" data-empty hidden>No votes match.</p>
+    <button type="button" class="button" style="align-self: flex-start" data-more="vote-list" hidden>Show 50 more</button>
   </section>
 </main>
