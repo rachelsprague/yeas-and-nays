@@ -5,14 +5,27 @@ nav: activity
 description: Roll call votes taken each week in the House and Senate, by kind of vote.
 ---
 {%- assign vol = site.data.vote_volume -%}
+{%- assign pv = site.data.policy_volume -%}
+{%- assign sa = site.data.senate_actions -%}
+{%- assign week = site.data.hearings.week -%}
+{%- assign closed = site.data.closed_meetings -%}
+{%- if vol or pv or sa.recent.size > 0 %}{% assign has_votes = true %}{% endif -%}
+{%- if week.size > 0 or closed.upcoming.size > 0 or closed.recent.size > 0 %}{% assign has_committees = true %}{% endif -%}
 <main id="main" class="wrap" data-activity>
   <section class="vote-head">
     <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
     <h1 class="vote-h">Floor activity</h1>
     <p class="soft">Roll call votes taken each week in the House and Senate, by kind of vote. Many recorded votes are not on whether to pass a measure but on how the chamber handles it: whether to take it up, end debate, change it or send it to a committee. <a href="/about/#procedural-votes">How votes work</a></p>
+    <div class="tabs act-tabs js-only" role="group" aria-label="Sections" data-pagefind-ignore>
+      {%- if vol %}<button type="button" data-panel-tab="overview" aria-controls="overview" aria-pressed="false">Overview</button>{% endif %}
+      {%- if has_votes %}<button type="button" data-panel-tab="votes" aria-controls="votes" aria-pressed="false">Votes</button>{% endif %}
+      {%- if has_committees %}<button type="button" data-panel-tab="committees" aria-controls="committees" aria-pressed="false">Committees</button>{% endif %}
+    </div>
   </section>
 
+  {%- comment -%} Panels, shown one at a time by tabs.js; without JS they all show in turn. {%- endcomment %}
   {%- if vol %}
+  <div id="overview" data-panel>
   <section class="section" aria-labelledby="totals-h">
     <h2 id="totals-h" class="section-h sm">So far this Congress</h2>
     <div class="scroll">
@@ -47,8 +60,11 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     <p class="small muted">{% if vol.chambers.size > 1 %}Both charts use the same scale. {% endif %}Weeks with no bar had no roll calls in that chamber, such as during a recess.</p>
     <p class="small soft" data-pagefind-ignore>This week&rsquo;s roll calls also appear on the <a class="link" href="/board/?screen=week">status board</a>, a large-type view for a wall display.</p>
   </section>
+  </div>
+  {%- endif %}
 
-  {%- assign pv = site.data.policy_volume %}
+  {%- if has_votes %}
+  <div id="votes" data-panel>
   {%- if pv %}
   <section class="section" aria-labelledby="area-h">
     <h2 id="area-h" class="section-h sm">By policy area</h2>
@@ -96,6 +112,7 @@ description: Roll call votes taken each week in the House and Senate, by kind of
   </section>
   {%- endif %}
 
+  {%- if vol %}
   <section class="section" aria-labelledby="kinds-h">
     <h2 id="kinds-h" class="section-h sm">Kinds of vote</h2>
     <p class="soft">Each roll call's kind comes from the question voted on, using the same definitions as its vote page.</p>
@@ -113,7 +130,6 @@ description: Roll call votes taken each week in the House and Senate, by kind of
   {%- endif %}
 
   {%- comment -%} The Senate's latest days of measures decided without a roll call, from Yan.senate_actions. {%- endcomment %}
-  {%- assign sa = site.data.senate_actions %}
   {%- if sa.recent.size > 0 %}
   <section class="section" id="senate-no-roll-call" aria-labelledby="sa-h">
     <h2 id="sa-h" class="section-h sm">Passed in the Senate without a roll call</h2>
@@ -127,9 +143,12 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     <p class="small soft"><a class="link" href="/votes/senate-no-roll-call/">All {{ sa.count }} since {{ sa.since | ap_date }}</a>, from the Senate's daily floor log.</p>
   </section>
   {%- endif %}
+  </div>
+  {%- endif %}
 
+  {%- if has_committees %}
+  <div id="committees" data-panel>
   {%- comment -%} Off the floor: this week's open committee hearings, by day, from Yan.hearings. {%- endcomment %}
-  {%- assign week = site.data.hearings.week %}
   {%- if week.size > 0 %}
   <section class="section" id="hearings" aria-labelledby="hearings-h">
     <h2 id="hearings-h" class="section-h sm">Committee hearings this week</h2>
@@ -149,7 +168,6 @@ description: Roll call votes taken each week in the House and Senate, by kind of
   {%- endif %}
 
   {%- comment -%} Off the floor: closed committee meetings, from Yan.closed_meetings. The home page and /board/ link here. {%- endcomment %}
-  {%- assign closed = site.data.closed_meetings %}
   {%- if closed.upcoming.size > 0 or closed.recent.size > 0 %}
   <section class="section" id="closed" aria-labelledby="closed-h">
     <h2 id="closed-h" class="section-h sm">Closed committee meetings</h2>
@@ -169,5 +187,8 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     <p class="small muted">From the Congress.gov API. The Senate records whether a meeting is closed. The House doesn't, so a House meeting is listed only when its official title says it's closed, and a closed House meeting whose title doesn't say so isn't listed. Times are Eastern.</p>
   </section>
   {%- endif %}
+  </div>
+  {%- endif %}
 </main>
 <script src="/assets/js/activity.js" defer></script>
+<script src="/assets/js/tabs.js" defer></script>

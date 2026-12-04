@@ -2573,6 +2573,16 @@ class VoteVolumeTest < Minitest::Test
     # No policy_area in this export yet, so no policy area section.
     refute_includes html, "By policy area"
   end
+
+  def test_activity_page_splits_into_tab_panels_without_an_empty_committees_tab
+    html = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])["/activity/index.html"]
+    assert_equal %w[overview votes], html.scan(/data-panel-tab="(\w+)"/).flatten
+    assert_match %r{<div id="overview" data-panel>\s*<section class="section" aria-labelledby="totals-h">}, html
+    # Kinds of vote moves to the Votes panel.
+    assert_match %r{<div id="votes" data-panel>\s*<section class="section" aria-labelledby="kinds-h">}, html
+    refute_includes html, 'id="committees"'
+    assert_includes html, '<script src="/assets/js/tabs.js" defer></script>'
+  end
 end
 
 class PolicyVolumeTest < Minitest::Test
@@ -3736,6 +3746,10 @@ class ClosedMeetingsTest < Minitest::Test
     refute_includes home, %(data-chamber="house")
     refute_includes home, " · </span>"
 
+    # Closed meetings alone, with no hearings, still give the page its Committees tab.
+    page = built.fetch("/activity/index.html")
+    assert_equal %w[overview votes committees], page.scan(/data-panel-tab="(\w+)"/).flatten
+    assert_match %r{<div id="committees" data-panel>\s*<section class="section" id="closed"}, page
     activity = built.fetch("/activity/index.html")[%r{<section class="section" id="closed".*?</section>}m]
     first = activity[%r{<li class="vote-item closed-item".*?</li>}m]
     assert_includes first, "Senate · Tuesday, Dec. 1, 2026, 9 a.m. ET</span>"
@@ -3842,6 +3856,10 @@ class HearingsTest < Minitest::Test
                        time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE],
                        hearings: [earlier, odd, senate])
 
+    # Hearings sit in the Committees panel, with a tab for it.
+    page = built.fetch("/activity/index.html")
+    assert_includes page, '<button type="button" data-panel-tab="committees" aria-controls="committees" aria-pressed="false">Committees</button>'
+    assert_match %r{<div id="committees" data-panel>\s*<section class="section" id="hearings"}, page
     activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
     assert_includes activity, "Tuesday, Dec. 1, 2026"
     assert_includes activity, "House · 10 a.m. ET"

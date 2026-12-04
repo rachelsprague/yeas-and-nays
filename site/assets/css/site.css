@@ -191,6 +191,11 @@ select.field { padding: 0 8px; }
 .has-js .js-only { display: flex; }
 /* After .js-only, which would otherwise show it on paper. */
 @media print { .has-js .share { display: none; } }
+/* Panels tabs.js hides (Activity) all print, without their tab row. */
+@media print {
+  [data-panel][hidden] { display: block; }
+  .has-js .act-tabs { display: none; }
+}
 
 .filters { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .filters .q { grid-column: 1 / -1; }
