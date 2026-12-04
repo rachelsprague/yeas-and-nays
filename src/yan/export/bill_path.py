@@ -53,9 +53,12 @@ def _date(value) -> str | None:
     return value.isoformat() if isinstance(value, dt.date) else str(value)
 
 
-def vote_path(vote: dict, milestones: dict[str, tuple]) -> dict | None:
+def vote_path(vote: dict, milestones: dict[str, tuple], senate_passage: dict | None = None) -> dict | None:
     """The path of the vote's measure, or None for a vote on no measure. `milestones` maps
-    each milestone the measure reached to its (first_date, last_date)."""
+    each milestone the measure reached to its (first_date, last_date). `senate_passage`
+    is the Senate's latest passage of it without a roll call ({"date", "method"}), if any:
+    its step gets the method ("unanimous_consent" or "voice_vote") when the dates agree,
+    and the date when Congress.gov hasn't recorded one yet."""
     bill_type = vote.get("bill_type")
     if not bill_type:
         return None
@@ -76,13 +79,20 @@ def vote_path(vote: dict, milestones: dict[str, tuple]) -> dict | None:
     for i, chamber in enumerate(chambers):
         name = CHAMBERS[chamber]
         failed = dated(f"failed_{chamber}") if f"passed_{chamber}" not in milestones else None
-        steps.append({
+        step = {
             "key": f"passed_{chamber}",
             "label": f"{not_passed} {name}" if failed else f"{passed} {name}",
             "date": failed or dated(f"passed_{chamber}"),
             "failed": bool(failed),
             "anchor": "first-chamber" if i == 0 else "second-chamber",
-        })
+        }
+        if chamber == "senate" and senate_passage and not failed:
+            passage_date = senate_passage["date"]
+            if step["date"] is None or _date(step["date"]) == passage_date:
+                step["date"] = step["date"] or dt.date.fromisoformat(passage_date)
+                # Only on this step, and only when known, so other vote files stay as they were.
+                step["method"] = senate_passage["method"]
+        steps.append(step)
     # The committee step is the first chamber's: a committee report or discharge after the
     # first chamber passed it (in the second chamber) doesn't date it.
     first_passed = dated(f"passed_{first}")

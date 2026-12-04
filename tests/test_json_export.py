@@ -167,6 +167,10 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    next_convene_time_et timestamp, next_convene_pro_forma boolean)""")
     con.execute("""create table house_floor_days (legislative_day date, convene_time_et timestamp,
                    adjourned boolean, next_convene_time_et timestamp)""")
+    con.execute("""create table senate_floor_actions (action_id varchar, bill_id varchar, congress integer,
+                   bill_type varchar, bill_number varchar, action_date date, kind varchar, method varchar,
+                   action_text varchar, title varchar, source varchar, congress_gov_url varchar)""")
+    con.execute("create table senate_floor_log_days (activity_date date)")
     con.execute("""create table member_bios as select 'A000001' as bioguide_id, 'CDIR-2026-02-20' as edition,
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
@@ -332,6 +336,86 @@ def test_run_writes_each_vote_with_its_measures_path(tmp_path):
     passed = next(s for s in path["steps"] if s["key"] == "passed_house")
     assert passed == {"key": "passed_house", "label": "Passed House", "date": "2025-01-03", "status": "done",
                       "anchor": "first-chamber", "current": True}
+
+
+def _senate_action(bill_type, bill_number, day, kind="passed", method="unanimous_consent", source="floor_log",
+                   title="A title"):
+    return {"action_id": f"119-{bill_type}-{bill_number}:{day}:{kind}", "congress": 119, "bill_type": bill_type,
+            "bill_number": bill_number, "action_date": dt.date.fromisoformat(day), "kind": kind,
+            "method": method, "action_text": "Passed Senate without amendment by Unanimous Consent.",
+            "title": title, "source": source,
+            "congress_gov_url": f"https://www.congress.gov/bill/119th-congress/x/{bill_number}"}
+
+
+def test_run_logs_senate_actions_without_a_roll_call_and_marks_the_vote_path(tmp_path):
+    import duckdb
+
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    for a in (_senate_action("hr", "1", "2025-01-06"), _senate_action("s", "9", "2025-01-06", method="voice_vote"),
+              # Congress.gov only: on the vote path, not in the log
+              _senate_action("hr", "1", "2025-01-02", kind="agreed_to", source="congress_gov")):
+        con.execute("insert into senate_floor_actions values (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                    [a["action_id"], "x", a["congress"], a["bill_type"], a["bill_number"], a["action_date"],
+                     a["kind"], a["method"], a["action_text"], a["title"], a["source"], a["congress_gov_url"]])
+    con.execute("insert into senate_floor_log_days values (date '2025-01-06')")
+    con.close()
+    out = tmp_path / "out"
+    out.mkdir()
+    # Logged by an earlier export, on a day the floor log on hand no longer covers: kept.
+    earlier = {**_senate_action("s", "5", "2024-12-20"), "action_date": "2024-12-20"}
+    (out / "senate_floor_actions.json").write_text(json.dumps({"actions": [earlier]}))
+    run(warehouse, out)
+
+    actions = json.loads((out / "senate_floor_actions.json").read_text())["actions"]
+    assert [a["action_id"] for a in actions] == [
+        "119-hr-1:2025-01-06:passed", "119-s-9:2025-01-06:passed", "119-s-5:2024-12-20:passed"]
+    assert actions[0] == {
+        "action_id": "119-hr-1:2025-01-06:passed", "action_date": "2025-01-06", "congress": 119,
+        "bill_type": "hr", "bill_number": "1", "measure_label": "H.R. 1", "title": "A title", "kind": "passed",
+        "method": "unanimous_consent", "action_text": "Passed Senate without amendment by Unanimous Consent.",
+        "congress_gov_url": "https://www.congress.gov/bill/119th-congress/x/1",
+        "floor_log_url": "https://www.senate.gov/legislative/LIS/floor_activity/01_06_2025_Senate_Floor.xml",
+        "vote_id": "h119-1-0001"}
+    assert actions[1]["vote_id"] is None
+    path = json.loads((out / "votes" / "h119-1-0001.json").read_text())["path"]
+    passed = next(s for s in path["steps"] if s["key"] == "passed_senate")
+    assert (passed["date"], passed["method"]) == ("2025-01-06", "unanimous_consent")
+
+
+def test_merge_senate_actions_replaces_logged_entries_on_days_the_floor_log_covers():
+    from yan.export.json_export import merge_senate_actions, senate_action_entry
+
+    logged = [senate_action_entry(_senate_action("s", "1", "2026-12-01"), {}),
+              senate_action_entry(_senate_action("s", "2", "2026-11-01"), {})]
+    # The Dec. 1 log no longer lists S. 1 (corrected): dropped. Nov. 1 is out of the window: kept.
+    merged = merge_senate_actions(logged, [_senate_action("s", "3", "2026-12-01")], {"2026-12-01"},
+                                  {(119, "s", "2"): "s119-2-0100"})
+    assert [(e["bill_number"], e["vote_id"]) for e in merged] == [("3", None), ("2", "s119-2-0100")]
+
+
+def test_merge_senate_actions_orders_newest_day_first_then_bills_before_resolutions():
+    from yan.export.json_export import merge_senate_actions
+
+    merged = merge_senate_actions(
+        [], [_senate_action("sres", "5", "2026-12-01", kind="agreed_to")]
+        + [_senate_action("s", n, "2026-12-01") for n in ("10", "9")]
+        + [_senate_action("hr", "4", "2026-12-01"), _senate_action("sres", "1", "2026-12-02", kind="agreed_to")],
+        {"2026-12-01", "2026-12-02"}, {})
+    assert [e["measure_label"] for e in merged] == ["S.Res. 1", "H.R. 4", "S. 9", "S. 10", "S.Res. 5"]
+
+
+def test_senate_passages_take_the_latest_passage_and_skip_concurrences():
+    from yan.export.json_export import senate_passages
+
+    passages = senate_passages(
+        [_senate_action("hr", "1", "2026-03-01", method="voice_vote"),
+         _senate_action("hr", "1", "2026-11-01", kind="concurred")],
+        [{**_senate_action("hr", "1", "2026-06-01"), "action_date": "2026-06-01"}])
+    assert passages == {(119, "hr", "1"): {"date": "2026-06-01", "method": "unanimous_consent"}}
 
 
 def test_run_writes_nothing_when_a_past_congress_vote_is_missing(tmp_path):

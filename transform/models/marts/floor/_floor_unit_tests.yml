@@ -262,3 +262,55 @@ unit_tests:
           - {legislative_day: null, adjourned: false, source_file: house_days/2026-11-18.xml}
     expect:
       rows: []
+
+  - name: senate_floor_actions_keep_measures_decided_without_a_roll_call
+    description: >
+      Bills and resolutions passed, agreed to, or concurred in by unanimous consent or voice
+      vote are kept; roll calls, procedural lines, amendments and nominations aren't. The
+      same action in the floor log and Congress.gov is kept once, from the floor log, and a
+      measure with a recorded vote takes Congress.gov's title.
+    model: senate_floor_actions
+    given:
+      - input: ref('stg_floor__senate_actions')
+        rows:
+          - {congress: 119, activity_date: 2026-12-02, status_order: 0, bill_type: hr, bill_number: "185", amends: null, document_title: A bill to advance responsible policies., status_text: Passed Senate without amendment by Unanimous Consent.}
+          - {congress: 119, activity_date: 2026-12-02, status_order: 0, bill_type: s, bill_number: "1433", amends: null, document_title: Straits, status_text: The committee substitute withdrawn by Unanimous Consent.}
+          - {congress: 119, activity_date: 2026-12-02, status_order: 1, bill_type: s, bill_number: "1433", amends: null, document_title: Straits, status_text: Measure laid before Senate by unanimous consent.}
+          - {congress: 119, activity_date: 2026-12-02, status_order: 2, bill_type: s, bill_number: "1433", amends: null, document_title: Straits, status_text: Passed Senate with an amendment by Unanimous Consent.}
+          - {congress: 119, activity_date: 2026-12-02, status_order: 0, bill_type: s, bill_number: "1552", amends: null, document_title: Donors, status_text: Passed Senate with an amendment by Voice Vote.}
+          - {congress: 119, activity_date: 2026-11-19, status_order: 0, bill_type: sres, bill_number: "900", amends: null, document_title: Week, status_text: "Submitted in the Senate, considered, and agreed to without amendment and with a preamble by Unanimous Consent."}
+          - {congress: 119, activity_date: 2026-11-19, status_order: 0, bill_type: sres, bill_number: "901", amends: null, document_title: Day, status_text: Resolution agreed to in Senate without amendment and with a preamble by Unanimous Consent.}
+          - {congress: 119, activity_date: 2026-11-19, status_order: 0, bill_type: s, bill_number: "50", amends: null, document_title: Concur, status_text: Senate concurred in the House amendment by Unanimous Consent.}
+          - {congress: 119, activity_date: 2026-11-19, status_order: 0, bill_type: sjres, bill_number: "3", amends: null, document_title: Joint, status_text: Joint resolution passed Senate without amendment by Voice Vote.}
+          - {congress: 119, activity_date: 2026-11-19, status_order: 0, bill_type: sconres, bill_number: "4", amends: null, document_title: Concurrent, status_text: Concurrent resolution agreed to in Senate without amendment by Unanimous Consent.}
+          # Not kept: a roll call, a discharge, an amendment, a nomination
+          - {congress: 119, activity_date: 2026-11-19, status_order: 0, bill_type: hr, bill_number: "7", amends: null, document_title: Roll, status_text: "Passed Senate with an amendment by Yea-Nay Vote. 60 - 38. Record Vote Number:"}
+          - {congress: 119, activity_date: 2026-11-19, status_order: 0, bill_type: s, bill_number: "8", amends: null, document_title: Discharge, status_text: Senate Committee on Finance discharged by Unanimous Consent.}
+          - {congress: 119, activity_date: 2026-12-02, status_order: 0, bill_type: null, bill_number: null, amends: S. 1433, document_title: Substitute, status_text: Amendment SA 7036 agreed to in Senate by Unanimous Consent.}
+          - {congress: 119, activity_date: 2026-11-10, status_order: 0, bill_type: null, bill_number: null, amends: null, document_title: Commander, status_text: Confirmed by the Senate by Voice Vote.}
+      - input: ref('stg_congress_gov__bill_actions')
+        rows:
+          # Same as the floor log's H.R. 185 line: kept once, from the floor log
+          - {congress: 119, bill_type: hr, bill_number: "185", action_date: 2026-12-02, action_code: "17000", source_system_code: "9", action_text: Passed Senate without amendment by Unanimous Consent.}
+          # Older than the floor log
+          - {congress: 119, bill_type: hr, bill_number: "20", action_date: 2026-03-04, action_code: "17000", source_system_code: "9", action_text: "Passed Senate without amendment by Voice Vote. (consideration: CR S1500)"}
+          # A concurrence, recorded by the Senate (source 0) under resolving differences
+          - {congress: 119, bill_type: hr, bill_number: "30", action_date: 2026-04-01, action_code: "S35000", source_system_code: "0", action_text: "Resolving differences -- Senate actions: Senate concurred in the House amendment to the Senate amendment by Unanimous Consent."}
+          # A roll call, and the Senate's own copy of a passage line: not kept
+          - {congress: 119, bill_type: hr, bill_number: "21", action_date: 2026-03-05, action_code: "17000", source_system_code: "9", action_text: "Passed Senate without amendment by Yea-Nay Vote. 90 - 8. Record Vote Number: 50."}
+          - {congress: 119, bill_type: hr, bill_number: "22", action_date: 2026-03-05, action_code: "S32350", source_system_code: "0", action_text: Passed Senate without amendment by Unanimous Consent.}
+      - input: ref('bills')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "185", title: Epstein Files Transparency Act II}
+    expect:
+      rows:
+        - {action_id: "119-hr-185:2026-12-02:passed", kind: passed, method: unanimous_consent, source: floor_log, title: Epstein Files Transparency Act II, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/185"}
+        - {action_id: "119-s-1433:2026-12-02:passed", kind: passed, method: unanimous_consent, source: floor_log, title: Straits, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/1433"}
+        - {action_id: "119-s-1552:2026-12-02:passed", kind: passed, method: voice_vote, source: floor_log, title: Donors, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/1552"}
+        - {action_id: "119-sres-900:2026-11-19:agreed_to", kind: agreed_to, method: unanimous_consent, source: floor_log, title: Week, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-resolution/900"}
+        - {action_id: "119-sres-901:2026-11-19:agreed_to", kind: agreed_to, method: unanimous_consent, source: floor_log, title: Day, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-resolution/901"}
+        - {action_id: "119-s-50:2026-11-19:concurred", kind: concurred, method: unanimous_consent, source: floor_log, title: Concur, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/50"}
+        - {action_id: "119-sjres-3:2026-11-19:passed", kind: passed, method: voice_vote, source: floor_log, title: Joint, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-joint-resolution/3"}
+        - {action_id: "119-sconres-4:2026-11-19:agreed_to", kind: agreed_to, method: unanimous_consent, source: floor_log, title: Concurrent, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-concurrent-resolution/4"}
+        - {action_id: "119-hr-30:2026-04-01:concurred", kind: concurred, method: unanimous_consent, source: congress_gov, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/30"}
+        - {action_id: "119-hr-20:2026-03-04:passed", kind: passed, method: voice_vote, source: congress_gov, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/20"}

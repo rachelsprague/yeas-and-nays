@@ -14,6 +14,17 @@ def state(house, senate):
     return {"house": {"last_vote_id": house}, "senate": {"last_vote_id": senate}}
 
 
+# One entry of senate_floor_actions.json, as export writes it.
+SENATE_ACTION = {
+    "action_id": "119-hr-185:2026-12-02:passed", "action_date": "2026-12-02", "congress": 119, "bill_type": "hr",
+    "bill_number": "185", "measure_label": "H.R. 185", "title": "A title", "kind": "passed",
+    "method": "unanimous_consent", "action_text": "Passed Senate without amendment by Unanimous Consent.",
+    "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/185",
+    "floor_log_url": "https://www.senate.gov/legislative/LIS/floor_activity/12_02_2026_Senate_Floor.xml",
+    "vote_id": "h119-2-0324",
+}
+
+
 @pytest.fixture
 def committed(tmp_path):
     path = tmp_path / "committed_state.json"
@@ -36,6 +47,7 @@ def artifact(tmp_path):
     (root / "bot").mkdir()
     for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings"):
         (root / "out" / f"{name}.json").write_text("{}")
+    (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
         (root / "out" / "votes" / f"{vote_id}.json").write_text("{}")
@@ -389,3 +401,35 @@ def test_main_exits_1_and_lists_problems(artifact, capsys, monkeypatch, committe
     assert cda.main(["check", str(artifact)]) == 0
     assert capsys.readouterr().out == "data artifact: OK\n"
     assert cda.main(["check"]) == 2
+
+
+def _write_senate_actions(artifact, doc):
+    (artifact / "out" / "senate_floor_actions.json").write_text(json.dumps(doc))
+
+
+def test_an_empty_senate_actions_log_passes(artifact, committed):
+    _write_senate_actions(artifact, {"actions": []})
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ({}, 'senate_floor_actions.json: must be {"actions": [...]}'),
+    ({"actions": {}}, 'senate_floor_actions.json: must be {"actions": [...]}'),
+    ({"actions": [{**SENATE_ACTION, "extra": 1}]}, "senate_floor_actions.json: entry 0: keys must be exactly"),
+    ({"actions": [{**SENATE_ACTION, "congress": "119"}]}, "entry 0: congress has the wrong type"),
+    ({"actions": [{**SENATE_ACTION, "congress": True}]}, "entry 0: congress has the wrong type"),
+    ({"actions": [{**SENATE_ACTION, "action_date": "2026-02-30"}]}, "entry 0: action_date isn't a date"),
+    ({"actions": [{**SENATE_ACTION, "method": "roll_call"}]}, "entry 0: method must be one of"),
+    ({"actions": [{**SENATE_ACTION, "kind": "confirmed"}]}, "entry 0: kind must be one of"),
+    ({"actions": [{**SENATE_ACTION, "vote_id": "x"}]}, "entry 0: vote_id isn't a vote ID"),
+])
+def test_a_malformed_senate_actions_log_fails(artifact, committed, doc, problem):
+    _write_senate_actions(artifact, doc)
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and problem in problems[0], problems
+
+
+def test_senate_actions_log_that_isnt_json_is_reported_once(artifact, committed):
+    (artifact / "out" / "senate_floor_actions.json").write_text("{")
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and "not valid JSON" in problems[0]

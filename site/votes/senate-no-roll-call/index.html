@@ -1,0 +1,39 @@
+---
+layout: default
+title: Passed in the Senate without a roll call
+nav: votes
+description: Bills and resolutions the Senate passed or agreed to by unanimous consent or voice vote, which record no individual votes, from the Senate's daily floor log.
+---
+{%- comment -%}
+  Every action in data/out/senate_floor_actions.json, by day, newest first
+  (Yan.senate_actions). Activity shows the latest few days and links here.
+{%- endcomment -%}
+{%- assign sa = site.data.senate_actions %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">Senate</span>
+    <h1 class="vote-h">Passed in the Senate without a roll call</h1>
+    <p class="soft intro">Bills and resolutions the Senate passed, agreed to or concurred in by <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a> or by <a class="link" href="/how/dictionary/#voice_vote">voice vote</a>. Under unanimous consent, the measure is agreed to because no senator objects; no vote is taken. In a voice vote, senators answer together and the presiding officer announces the result. Neither records how each senator voted, so these have no roll call and no vote page on this site.</p>
+    {%- if sa.since %}
+    <p class="small soft nums">{{ sa.count }} {% if sa.count == 1 %}measure{% else %}measures{% endif %} since {{ sa.since | ap_date }}.</p>
+    {%- endif %}
+  </section>
+
+  {%- if sa.days.size > 0 %}
+  {%- for d in sa.days %}
+  <section class="section" aria-labelledby="d-{{ d.date }}">
+    <h2 id="d-{{ d.date }}" class="section-h sm nums">{{ d.date | ap_date }}</h2>
+    <ul class="ruled">
+      {%- for a in d.actions %}{% include senate_action.html action=a %}{% endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+  {%- else %}
+  <p class="empty">None listed yet.</p>
+  {%- endif %}
+
+  <section class="section" aria-labelledby="source-h">
+    <h2 id="source-h" class="section-h sm">Source</h2>
+    <p class="small soft">From the Senate's daily floor activity log on senate.gov. Each action is quoted as the log records it and links to that day's log; each title links to the measure's page on Congress.gov. senate.gov keeps the log for only a few weeks; this site keeps each action once it's listed there, so this list starts when this site began keeping it{% if sa.since %}, with the actions of {{ sa.since | ap_date }}{% endif %}. Nominations confirmed and amendments agreed to without a roll call are not listed. A measure the Senate passed by roll call is on the <a class="link" href="/votes/">list of all votes</a>.</p>
+  </section>
+</main>

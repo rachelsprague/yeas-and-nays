@@ -23,11 +23,17 @@
           {%- else -%}{% if s.date %}{{ s.date | ap_date }}{% endif %}
           {%- endcase -%}
         </span>
+        {%- comment -%} The Senate passed it without a roll call (senate_floor_actions). {%- endcomment -%}
+        {%- if s.method == "unanimous_consent" %}
+        <span class="small soft">{% if include.board %}By unanimous consent{% else %}By <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a>, no roll call{% endif %}</span>
+        {%- elsif s.method == "voice_vote" %}
+        <span class="small soft">{% if include.board %}By voice vote{% else %}By <a class="link" href="/how/dictionary/#voice_vote">voice vote</a>, no roll call{% endif %}</span>
+        {%- endif %}
       </span>
     </li>
     {%- endfor %}
   </ol>
   {%- unless include.board %}
-  <p class="small soft">From Congress.gov's record of actions on {{ v.measure_label | escape }}, which can trail the floor by several days, and the recorded votes on this site. A step with no date was reached, but its date isn't recorded yet. <a class="link" href="/how/bills/">How a bill becomes law</a></p>
+  <p class="small soft">From Congress.gov's record of actions on {{ v.measure_label | escape }}, which can trail the floor by several days, the Senate's daily floor log, and the recorded votes on this site. A step with no date was reached, but its date isn't recorded yet. <a class="link" href="/how/bills/">How a bill becomes law</a></p>
   {%- endunless %}
 </{% if include.board %}div{% else %}section{% endif %}>

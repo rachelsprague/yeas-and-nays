@@ -1,0 +1,17 @@
+{%- comment -%}
+  One measure the Senate decided without a roll call, in a ruled list (Yan.senate_actions),
+  under its day's heading. include.action. The measure links to Congress.gov, the action
+  (as the floor log records it) to that day's floor log, and the measure's latest roll
+  call on this site, if any, to its vote page. The title is free text, so it's escaped.
+  board=true (the status board's Today screen): the measure, method and title only, no links.
+{%- endcomment -%}
+{%- assign a = include.action -%}
+<li class="senate-action">
+  <span class="kicker muted nums">{{ a.measure_label | escape }} · {{ a.method_label | escape }}</span>
+  {%- if include.board %}
+  <span class="t">{% if a.title %}{{ a.title | escape }}{% else %}{{ a.measure_label | escape }}{% endif %}</span>
+  {%- else %}
+  <span class="t"><a class="link" href="{{ a.congress_gov_url | escape }}">{% if a.title %}{{ a.title | escape }}{% else %}{{ a.measure_label | escape }}{% endif %}</a></span>
+  <span class="small soft"><a class="link" href="{{ a.floor_log_url | escape }}">{{ a.action_text | escape }}</a>{% if a.vote_url %} · <a class="link" href="{{ a.vote_url | escape }}">Latest roll call on {{ a.measure_label | escape }}</a>{% endif %}</span>
+  {%- endif %}
+</li>

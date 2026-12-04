@@ -16,6 +16,7 @@
 #   site.data["closed_meetings"]  data/out/closed_meetings.json: upcoming, recent and today's (Yan.closed_meetings)
 #   site.data["hearings"]  data/out/hearings.json: this week's, by day (Yan.hearings); each committee
 #                          page's are in its committee's "hearings"
+#   site.data["senate_actions"]  data/out/senate_floor_actions.json by day, with recent days (Yan.senate_actions)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
 # each session), /members/{bioguide_id}/ and /committees/{committee_id}/.
@@ -236,21 +237,25 @@ module Yan
   end
 
   # The board's first screen: each chamber on the build date (`now`, in ET).
-  # Its session line, the roll calls taken that day, and (House only) the
-  # schedule items the Clerk shows decided that day without a roll call; the
-  # Senate's are in no source yet. The heading names the date rather than
-  # saying "today": the site is rebuilt only when the data changes, so the
-  # page can still be up the next day. `live` is live_floor's result.
-  def self.board_today(items, votes, live, now)
+  # Its session line, the roll calls taken that day, and what it decided that
+  # day without a roll call: for the House, the schedule items the Clerk shows
+  # decided; for the Senate, the measures its floor log shows passed by
+  # unanimous consent or voice vote (`senate_days`, Yan.senate_actions' days).
+  # The heading names the date rather than saying "today": the site is rebuilt
+  # only when the data changes, so the page can still be up the next day.
+  # `live` is live_floor's result.
+  def self.board_today(items, votes, live, now, senate_days = [])
     day = now.to_date
     chambers = %w[house senate].map do |chamber|
       decided = items.select do |i|
         i["chamber"] == chamber && !i["vote_id"] && i["decided_label"] && i["decided_date"] == day.to_s
       end
+      # The Senate's measures passed without a roll call that day, from its floor log (Yan.senate_actions).
+      senate_actions = chamber == "senate" ? (senate_days.find { |d| d["date"] == day.to_s } || {})["actions"] : nil
       { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber],
         "session" => today_session(live.find { |l| l["chamber"] == chamber }, day),
         "roll_calls" => votes.count { |v| v["chamber"] == chamber && v["vote_date"] == day.to_s },
-        "decided" => decided }
+        "decided" => decided, "senate_actions" => senate_actions || [] }
     end
     { "date" => day.to_s, "label" => "#{Date::DAYNAMES[day.wday]}, #{Filters.ap_date(day)}", "chambers" => chambers }
   end
@@ -292,6 +297,31 @@ module Yan
       end
       out[chamber] = line
     end
+  end
+
+  SENATE_METHODS = { "unanimous_consent" => "Unanimous consent", "voice_vote" => "Voice vote" }.freeze
+  # Activity shows the actions of the latest few days in the log, not those since the build
+  # date: the site rebuilds only when data changes, so a date-relative list could go stale.
+  SENATE_ACTIONS_RECENT_DAYS = 3
+
+  # senate_floor_actions.json's actions (newest first), for /votes/senate-no-roll-call/ and
+  # Activity: grouped by day, each with its method's label and, when the measure has a roll
+  # call on this site, that vote's page. "recent" is the latest SENATE_ACTIONS_RECENT_DAYS
+  # days; "since", the earliest day logged.
+  def self.senate_actions(actions, votes_by_id)
+    lines = (actions || []).map do |a|
+      vote = votes_by_id[a["vote_id"]]
+      a.slice("action_date", "measure_label", "title", "kind", "method", "action_text", "congress_gov_url",
+              "floor_log_url").merge(
+        "method_label" => SENATE_METHODS.fetch(a["method"], a["method"]),
+        "vote_url" => vote && vote["url"]
+      )
+    end
+    days = lines.chunk_while { |a, b| a["action_date"] == b["action_date"] }.map do |day|
+      { "date" => day.first["action_date"], "actions" => day }
+    end
+    { "days" => days, "recent" => days.first(SENATE_ACTIONS_RECENT_DAYS), "count" => lines.size,
+      "since" => days.last && days.last["date"] }
   end
 
   CLOSED_DAYS_BACK = 7
@@ -1288,6 +1318,8 @@ module Yan
   # isn't an ISO date is left out rather than stopping the build.
   PATH_STATUSES = %w[done failed skipped in_progress upcoming].freeze
   PATH_ANCHORS = %w[introduced committee first-chamber second-chamber differences president override].freeze
+  # How the Senate passed it without a roll call, on that step only (senate_floor_actions).
+  PATH_METHODS = SENATE_METHODS.keys.freeze
 
   def self.bill_path_view(path)
     steps = path.is_a?(Hash) && path["steps"]
@@ -1298,7 +1330,8 @@ module Yan
 
       { "label" => s["label"], "status" => s["status"], "current" => s["current"] == true,
         "date" => (s["date"] if s["date"].is_a?(String) && s["date"].match?(/\A\d{4}-\d{2}-\d{2}\z/)),
-        "anchor" => (s["anchor"] if PATH_ANCHORS.include?(s["anchor"])) }
+        "anchor" => (s["anchor"] if PATH_ANCHORS.include?(s["anchor"])),
+        "method" => (s["method"] if PATH_METHODS.include?(s["method"])) }
     end
     view.empty? ? nil : view
   end
@@ -1625,6 +1658,9 @@ module Yan
       votes_by_id = votes.to_h { |v| [v["vote_id"], v] }
       # Absent until the pipeline first exports it.
       site.data["record_corrections"] = Yan.record_corrections((read_optional.call("corrections.json") || {})["corrections"], votes_by_id)
+      # Absent until the pipeline first exports it.
+      site.data["senate_actions"] = Yan.senate_actions((read_optional.call("senate_floor_actions.json") || {})["actions"],
+                                                       votes_by_id)
       chamber_months = Yan.chamber_months(votes)
 
       # Newest first already (votes.json order), so each member's list is too.
@@ -1703,7 +1739,8 @@ module Yan
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
       site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)
       site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views, site.time), "updated" => Yan.updated_label(site.time),
-                             "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time),
+                             "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time,
+                                                                       site.data["senate_actions"]["days"]),
                              "hearings" => Yan.board_hearings(site.data["hearings"]["week"]) }
     end
   end

@@ -8,6 +8,9 @@ nav: votes
     <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
     <h1 class="vote-h">All recorded votes</h1>
     <p class="soft">Every roll call in the House and Senate this Congress, newest first.</p>
+    {%- if site.data.senate_actions.count > 0 %}
+    <p class="small soft" data-pagefind-ignore>Many measures pass without a roll call. See <a class="link" href="/votes/senate-no-roll-call/">those passed in the Senate by unanimous consent or voice vote</a>.</p>
+    {%- endif %}
     {%- comment -%} A chamber with no roll call on the build date says since when (Yan.quiet_since). {%- endcomment %}
     {%- for chamber in site.data.quiet %}
     <p class="small soft nums" data-pagefind-ignore>{{ chamber[1] | escape }}</p>

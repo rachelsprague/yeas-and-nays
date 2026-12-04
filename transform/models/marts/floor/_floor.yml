@@ -77,6 +77,47 @@ models:
       - name: next_convene_pro_forma
         description: Whether the next convening is a pro forma session. Null when senate.gov leaves it blank.
 
+  - name: senate_floor_actions
+    description: >
+      One row per bill or resolution the Senate passed, agreed to, or concurred in without a
+      roll call (by unanimous consent or voice vote), from the Senate's daily floor activity
+      log and Congress.gov actions. Nominations and amendments are left out.
+    columns:
+      - name: action_id
+        description: bill_id, date and kind, e.g. "119-hr-185:2026-12-02:passed".
+        data_tests: [unique, not_null]
+      - name: action_date
+        data_tests: [not_null]
+      - name: kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [passed, agreed_to, concurred]
+      - name: method
+        description: How the Senate decided it; neither way records how each senator voted.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [unanimous_consent, voice_vote]
+      - name: action_text
+        description: The action as recorded, e.g. "Passed Senate without amendment by Unanimous Consent."
+        data_tests: [not_null]
+      - name: source
+        description: floor_log (senate.gov's daily floor activity) or congress_gov (Congress.gov actions).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [floor_log, congress_gov]
+
+  - name: senate_floor_log_days
+    description: Each day the Senate's floor activity log on hand covers, for export's running log.
+    columns:
+      - name: activity_date
+        data_tests: [unique, not_null]
+
   - name: house_floor_days
     description: >
       The House's latest legislative day from the Clerk's floor proceedings: when it convened

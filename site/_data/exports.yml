@@ -274,6 +274,10 @@ files:
       - name: "path.steps[].anchor"
         type: string
         about: The section of /how/bills/ that explains the step.
+      - name: "path.steps[].method"
+        type: string
+        optional: true
+        about: Only on the Senate passage step, when the Senate passed the measure without a roll call; unanimous_consent or voice_vote, as in senate_floor_actions.json.
       - name: corrections
         type: list
         optional: true
@@ -854,6 +858,54 @@ files:
       - name: "corrections[].positions.{bioguide_id}"
         type: list
         about: "[old, new], as recorded. Null for a member not on one of the two versions."
+
+  - path: senate_floor_actions.json
+    id: senate-floor-actions
+    title: Senate actions without a roll call
+    about: "Bills and resolutions the Senate passed, agreed to or concurred in without a roll call, by unanimous consent or by voice vote, newest first, from the Senate's daily floor activity log. Neither way records how each senator voted. Nominations and amendments aren't listed. senate.gov keeps the log for only a few weeks, so entries are kept here once seen; the list starts when this site began keeping it."
+    fields:
+      - name: actions
+        type: list
+        about: One entry per action, newest first.
+      - name: "actions[].action_id"
+        type: string
+        about: Congress, measure, date and kind, e.g. "119-hr-185:2026-12-02:passed".
+      - name: "actions[].action_date"
+        type: string
+        about: The day of the action, from the floor log's date.
+      - name: "actions[].congress"
+        type: integer
+        about: The Congress of the floor log.
+      - name: "actions[].bill_type"
+        type: string
+        about: Congress.gov's measure type, e.g. hr, s, sres.
+      - name: "actions[].bill_number"
+        type: string
+        about: The measure's number.
+      - name: "actions[].measure_label"
+        type: string
+        about: The measure's citation, e.g. "H.R. 185".
+      - name: "actions[].title"
+        type: string or null
+        about: Congress.gov's title for a measure with a roll call on this site; otherwise the title in the floor log.
+      - name: "actions[].kind"
+        type: string
+        about: passed (a bill or joint resolution), agreed_to (a resolution) or concurred (in the House's amendment).
+      - name: "actions[].method"
+        type: string
+        about: unanimous_consent (no senator objected) or voice_vote.
+      - name: "actions[].action_text"
+        type: string
+        about: The action as the floor log records it, e.g. "Passed Senate without amendment by Unanimous Consent."
+      - name: "actions[].congress_gov_url"
+        type: string
+        about: The measure's page on Congress.gov.
+      - name: "actions[].floor_log_url"
+        type: string
+        about: The day's floor activity log on senate.gov.
+      - name: "actions[].vote_id"
+        type: string or null
+        about: The latest roll call on the measure on this site, in either chamber; null if none.
 
   - path: meta.json
     id: meta
