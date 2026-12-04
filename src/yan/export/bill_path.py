@@ -79,9 +79,16 @@ def vote_path(vote: dict, milestones: dict[str, tuple], senate_passage: dict | N
     ]
     chambers = [first] if kind == "simple" else [first, second]
     # The Senate, as second chamber, passed the House's text without amendment: Congress.gov's
-    # passage action says so, or the floor log does before Congress.gov records it.
+    # passage action says so, or the floor log does before Congress.gov records it. Only its
+    # latest passage counts: one with an amendment after it leaves differences to resolve.
+    last_senate_passage = _date(dated("passed_senate", 1))
+
+    def latest(day):
+        return day is not None and (last_senate_passage is None or _date(day) >= last_senate_passage)
+
     unamended = second == "senate" and (
-        "passed_unamended_senate" in milestones or bool(senate_passage and senate_passage.get("unamended")))
+        latest(dated("passed_unamended_senate", 1))
+        or bool(senate_passage and senate_passage.get("unamended") and latest(senate_passage["date"])))
     for i, chamber in enumerate(chambers):
         name = CHAMBERS[chamber]
         failed = dated(f"failed_{chamber}") if f"passed_{chamber}" not in milestones else None

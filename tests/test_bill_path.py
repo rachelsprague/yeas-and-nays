@@ -86,6 +86,14 @@ def test_differences_are_skipped_once_the_senate_passed_the_house_text_without_a
     # Amended by the Senate: the House still has to agree to its text.
     amended = {**unamended, "unamended": False}
     assert statuses(vote_path(vote(date="2026-12-01"), hr185, amended))["differences"] == "upcoming"
+    # Passed again later with an amendment: the earlier unamended passage no longer counts.
+    repassed = {**hr185, **m(passed_senate=("2026-12-02", "2026-12-09"), passed_unamended_senate="2026-12-02")}
+    assert statuses(vote_path(vote(date="2026-12-01"), repassed))["differences"] == "upcoming"
+    assert statuses(vote_path(vote(date="2026-12-01"), {**hr185, **m(passed_senate=("2026-12-02", "2026-12-09"))},
+                              unamended))["differences"] == "upcoming"
+    # A step to resolve differences on record wins.
+    resolving = {**hr185, **m(passed_unamended_senate="2026-12-02", differences="2026-12-10")}
+    assert statuses(vote_path(vote(date="2026-12-01"), resolving))["differences"] == "in_progress"
     # A Senate bill: the House passing second isn't recorded as unamended, so nothing changes.
     s_path = vote_path(vote(bill_type="s", chamber="senate", date="2026-11-01", question="On Passage of the Bill"),
                        m(passed_senate="2026-11-01", passed_house="2026-12-01"), unamended)

@@ -523,7 +523,8 @@ def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict
         bill = (a["congress"], a["bill_type"], a["bill_number"])
         if bill not in passages or day > passages[bill]["date"]:
             passages[bill] = {"date": day, "method": a["method"],
-                              "unamended": "without amendment" in (a.get("action_text") or "")}
+                              # As bill_milestones reads Congress.gov's passage action.
+                              "unamended": "passed senate without amendment" in (a.get("action_text") or "").lower()}
     return passages
 
 
