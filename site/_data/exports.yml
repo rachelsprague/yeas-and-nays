@@ -95,6 +95,12 @@ files:
       - name: votes[].yeas_needed
         type: integer or null
         about: The fewest Yeas that carry the question under required_share, not counting a Vice President's tie-breaking vote. Null when it can't be worked out, or when it disagrees with the official result and no tie was broken.
+      - name: votes[].no_votes_against
+        type: boolean
+        # New field: optional until the first data run after it merges writes
+        # it into data/out/. Remove the flag then.
+        optional: true
+        about: True when at least one member voted Yea (Aye, Guilty) and none voted Nay (No, Not Guilty) on a question with a yes-or-no result, whether it carried or not. Present and Not Voting don't change it. False for quorum calls and Speaker elections.
       - name: votes[].tie_breaker_by
         type: string or null
         about: Senate only. Who broke a tie, as recorded ("Vice President of the United States"). Null when no tie was broken.

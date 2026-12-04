@@ -25,17 +25,24 @@ nav: votes
           <input id="v-q" class="field" type="search" placeholder="e.g. H.R. 1013 or cloture" data-filter="text" autocomplete="off">
         </div>
       </div>
+      {%- comment -%} Two tab groups, spaced apart so they don't read as one. {%- endcomment %}
+      <div style="display: flex; flex-wrap: wrap; gap: 8px 40px">
       <div class="tabs js-only" role="group" aria-label="Filter by chamber">
         <button type="button" data-tab="chamber" data-value="all" aria-pressed="true">All</button>
         <button type="button" data-tab="chamber" data-value="house" aria-pressed="false">House</button>
         <button type="button" data-tab="chamber" data-value="senate" aria-pressed="false">Senate</button>
+      </div>
+      <div class="tabs js-only" role="group" aria-label="Filter by votes against">
+        <button type="button" data-tab="against" data-value="all" aria-pressed="true">Any tally</button>
+        <button type="button" data-tab="against" data-value="none" aria-pressed="false">No votes against</button>
+      </div>
       </div>
     </div>
     <p class="small muted nums" data-count data-noun="votes" aria-live="polite">{{ site.data.votes.size }} votes</p>
     <ul class="ruled">
       {%- for v in site.data.votes %}
         {%- capture text %}{{ v.measure_label }} {{ v.measure_title }} {{ v.vote_title }} {{ v.question }} roll {{ v.roll_number }}{% endcapture -%}
-        {%- capture attrs %} data-text="{{ text | downcase | escape }}"{% endcapture -%}
+        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}"{% endcapture -%}
         {%- include vote_item.html vote=v attrs=attrs %}
       {%- endfor %}
     </ul>

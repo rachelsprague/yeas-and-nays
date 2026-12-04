@@ -2097,6 +2097,22 @@ class VotePageTest < Minitest::Test
     refute_includes three, "needed"
   end
 
+  # The flag comes from the votes model (no_votes_against); the vote page adds it to the
+  # result line and /votes/ marks each row for its "No votes against" tab.
+  def test_a_vote_with_no_votes_against_says_so_and_can_be_filtered
+    built = build_site([member("A000001", "AL", 1)],
+                       [[vote(1, "On Passage").merge("yea_count" => 1, "nay_count" => 0, "no_votes_against" => true),
+                         doc({ "A000001" => "Yea" }, { "yes" => 1 })],
+                        [vote(2, "On Passage").merge("yea_count" => 0, "nay_count" => 1, "no_votes_against" => false),
+                         doc({ "A000001" => "Nay" }, { "no" => 1 })]])
+    assert_match %r{<span class="kicker result">[^<]+ · No votes against</span>}, built.fetch("/votes/119/house/1/1/index.html")
+    refute_includes built.fetch("/votes/119/house/1/2/index.html"), "No votes against"
+    list = built.fetch("/votes/index.html")
+    assert_equal 1, list.scan('data-against="none"').size
+    assert_equal 1, list.scan('data-against="some"').size
+    assert_includes list, '<button type="button" data-tab="against" data-value="none" aria-pressed="false">No votes against</button>'
+  end
+
   def test_no_grids_for_a_speaker_election
     html = pages.fetch("/votes/119/house/1/2/index.html")
     refute_includes html, "grid-chart"

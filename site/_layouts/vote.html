@@ -22,7 +22,7 @@ layout: default
       {% include vote_kicker.html vote=v %}
       <h1 class="vote-h">{% include vote_title.html vote=v %}</h1>
       {%- if v.amendment_purpose and v.amendment_purpose != "No Statement of Purpose on File." %}<p class="soft">Amendment{% if v.amendment_number %} {{ v.amendment_number | escape }}{% endif %}{% if v.amendment_author %} ({{ v.amendment_author | escape }}){% endif %}: {{ v.amendment_purpose | escape }}</p>{% endif %}
-      <span class="kicker result">{{ v.result_label | escape }}</span>
+      <span class="kicker result">{{ v.result_label | escape }}{% if v.no_votes_against %} · No votes against{% endif %}</span>
       {%- if page.corrections.size > 0 %}
       <p class="small soft" data-pagefind-ignore><a class="link" href="#corrections">Corrected</a>: the official record of this vote changed after this site first published it.</p>
       {%- endif %}
