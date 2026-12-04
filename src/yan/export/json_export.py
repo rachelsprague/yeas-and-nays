@@ -67,7 +67,7 @@ from yan.export import corrections as corrections_log
 from yan.export import summary_html
 from yan.export.bill_path import vote_path
 from yan.ingest.floor import SENATE_DAY_URL
-from yan.measures import bill_label
+from yan.measures import amended_bill_label, bill_label
 
 log = logging.getLogger(__name__)
 
@@ -609,10 +609,15 @@ def floor_schedule_document(items: list[dict], senate_sessions: list[dict], hous
 
     The label is the citation form for bills and resolutions ("H.Res. 1650"), else
     the number as listed ("PN1272-3", "H. Res. ___"); amendments name what they amend
-    ("Amendment to H.R. 2347" when the amendment's own number is missing).
+    ("Amendment to H.R. 2347" when the amendment's own number is missing, "Senate
+    amendment to H.R. 2347" for one between the houses, which carries the bill's type).
     """
     for item in items:
-        label = bill_label(item["bill_type"], item["bill_number"]) if item["bill_type"] else item["measure_number"]
+        label = (
+            (amended_bill_label(item["measure_number"], item["bill_type"], item["bill_number"])
+             or bill_label(item["bill_type"], item["bill_number"]))
+            if item["bill_type"] else item["measure_number"]
+        )
         item["measure_label"] = f"{label or 'Amendment'} to {item['amends']}" if item["amends"] else label or None
     latest = senate_sessions[-1] if senate_sessions else {}
     # senate.gov flags a pro forma session on the session before it, so one

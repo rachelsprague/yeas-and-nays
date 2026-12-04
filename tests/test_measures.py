@@ -1,6 +1,6 @@
 import pytest
 
-from yan.measures import bill_label, parse_measure
+from yan.measures import bill_label, parse_amended_measure, parse_measure
 from yan.stage.run import with_bill
 
 
@@ -31,6 +31,29 @@ def test_stage_adds_bill_columns_and_keeps_the_recorded_measure():
         {"legis_num": "H RES 1655", "bill_type": "hres", "bill_number": "1655"},
         {"legis_num": "QUORUM", "bill_type": None, "bill_number": None},
     ]
+
+
+@pytest.mark.parametrize("listed, expected", [
+    ("Senate amendment to H.R. 2347", ("hr", "2347")),
+    ("Senate Amendment to H.R.1520", ("hr", "1520")),
+    ("Senate Amendments to H.R. 4", ("hr", "4")),
+    ("House amendment to S. 5", ("s", "5")),
+    ("House Amendment to the Senate Amendment to H.R. 1", ("hr", "1")),
+    ("Senate amendment to the House amendment to the Senate amendment to S.J.Res. 9", ("sjres", "9")),
+])
+def test_amendment_between_the_houses_gets_the_bill_it_amends(listed, expected):
+    assert parse_amended_measure(listed) == expected
+
+
+@pytest.mark.parametrize("listed", ["H.R. 2347", "S.Amdt. 6883", "Senate amendment to PN1129", "amendment", "", None])
+def test_anything_else_is_not_an_amended_measure(listed):
+    assert parse_amended_measure(listed) is None
+
+
+def test_only_floor_items_are_staged_with_the_bill_an_amendment_amends():
+    item = {"legis_num": "Senate amendment to H.R. 2347"}
+    assert with_bill([dict(item)], "legis_num") == [{**item, "bill_type": None, "bill_number": None}]
+    assert with_bill([dict(item)], "legis_num", amended=True) == [{**item, "bill_type": "hr", "bill_number": "2347"}]
 
 
 def test_bill_label_is_the_citation_form():

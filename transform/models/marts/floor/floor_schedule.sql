@@ -22,12 +22,19 @@
   decided_* is the House's decision on an item without a roll call (by voice
   vote or without objection), from the Clerk's floor proceedings: the first in
   the scheduled week on a question that decides the measure. Empty when there
-  is a roll call. A Senate amendment listed as such has no bill number to
-  match on, so it stays undecided rather than guessed at.
+  is a roll call.
+
+  An amendment between the houses ("Senate amendment to H.R. 2347") is listed
+  under the bill it amends, and matches only a vote or decision on such an
+  amendment (concurring in it, or agreeing to it), not the bill's own passage.
 -#}
 
 with house_items as (
-    select * from {{ ref('stg_floor__house_items') }}
+    select
+        *,
+        -- Staging gives such an item the bill it amends.
+        regexp_matches(measure_number, '^(the\s+)?(senate|house)\s+amendments?\s+to\s', 'i') as is_amendment
+    from {{ ref('stg_floor__house_items') }}
     -- Removal is checked on the recorded value: an unparseable remove date
     -- (null after try_cast) still means removed. A malformed week is dropped
     -- rather than shown undated, and an item ID with no letters or digits
@@ -52,16 +59,25 @@ house_decisions as (
         )
 ),
 
--- One per measure and scheduled week, so the join below can't repeat an item.
+-- A question on the other chamber's amendment: "On Motion to Concur in the Senate
+-- Amendment", "...Concur in Senate Adt to House Adt...", "On motion that the House
+-- agree to the Senate amendment".
+{%- set on_amendment -%}
+    'concur|amendment|\badt\b'
+{%- endset %}
+
+-- The first per measure, scheduled week and kind (on an amendment or not), so
+-- the join below can't repeat an item.
 house_unrecorded as (
     select
         congress, bill_type, bill_number, question, outcome,
+        regexp_matches(question, {{ on_amendment }}, 'i') as is_on_amendment,
         cast(action_time_et as date) as decided_date,
         cast(date_trunc('week', action_time_et) as date) as week_date
     from {{ ref('stg_floor__house_actions') }}
     where outcome is not null and action_time_et is not null and bill_type is not null
     qualify row_number() over (
-        partition by congress, bill_type, bill_number, date_trunc('week', action_time_et)
+        partition by congress, bill_type, bill_number, date_trunc('week', action_time_et), is_on_amendment
         order by action_time_et, action_id
     ) = 1
 ),
@@ -97,18 +113,21 @@ house as (
         and votes.bill_type = items.bill_type
         and votes.bill_number = items.bill_number
         and votes.vote_date between items.week_date and items.week_date + 6
+        and (not items.is_amendment or regexp_matches(votes.question, {{ on_amendment }}, 'i'))
     left join house_unrecorded as unrecorded
         on unrecorded.congress = items.congress
         and unrecorded.bill_type = items.bill_type
         and unrecorded.bill_number = items.bill_number
         and unrecorded.week_date = items.week_date
+        and (not items.is_amendment or unrecorded.is_on_amendment)
     -- One row per item ID, with its first deciding vote. Item IDs the source writes
     -- two ways ("4098.1", "4098-1") share one, and the first in raw order is kept;
     -- the same raw ID listed twice keeps the row listed first on the schedule.
+    -- A bill's item can match a decision of each kind; the first is kept.
     qualify row_number() over (
         partition by {{ house_item_id }}
         order by items.item_id, items.category_order, items.item_order, items.measure_number, items.title,
-            votes.vote_time_et, votes.vote_id
+            votes.vote_time_et, votes.vote_id, unrecorded.decided_date, unrecorded.is_on_amendment
     ) = 1
 ),
 

@@ -530,6 +530,9 @@ def test_floor_schedule_labels_items_and_takes_the_latest_next_convene():
         {"measure_number": "PN1272-3", "bill_type": None, "bill_number": None, "amends": None},
         {"measure_number": "S.Amdt. 6883", "bill_type": None, "bill_number": None, "amends": "H.R. 2347"},
         {"measure_number": "H. Res. ___", "bill_type": None, "bill_number": None, "amends": None},
+        {"measure_number": "Senate Amendment to H.R.1520", "bill_type": "hr", "bill_number": "1520", "amends": None},
+        {"measure_number": "House amendment to the Senate amendment to S. 5", "bill_type": "s", "bill_number": "5",
+         "amends": None},
     ]
     sessions = [
         {"next_convene_time_et": dt.datetime(2026, 11, 12, 12)},
@@ -538,6 +541,7 @@ def test_floor_schedule_labels_items_and_takes_the_latest_next_convene():
     doc = floor_schedule_document(items, sessions, [])
     assert [i["measure_label"] for i in doc["items"]] == [
         "H.Res. 1650", "PN1272-3", "S.Amdt. 6883 to H.R. 2347", "H. Res. ___",
+        "Senate amendment to H.R. 1520", "House amendment to the Senate amendment to S. 5",
     ]
     assert doc["senate_next_convene_et"] == dt.datetime(2026, 11, 16, 15)
     assert floor_schedule_document([], [], [])["senate_next_convene_et"] is None

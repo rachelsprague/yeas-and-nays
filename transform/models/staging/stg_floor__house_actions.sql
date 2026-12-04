@@ -3,7 +3,7 @@
 -- votes start "POSTPONED PROCEEDINGS", and don't match. Times are Eastern. try_
 -- functions: a malformed value becomes null instead of failing the build.
 {%- set decision -%}
-    '^(On (?:motion (?:to|that the House) suspend the rules and .+|passage.*|agreeing to the (?:resolution|conference report).*)) ((?:Agreed to|Passed|Failed) (?:by voice vote|without objection))\.?$'
+    '^(On (?:motion (?:to|that the House) (?:suspend the rules and .+|concur in .+|agree to the (?:Senate|House) amendments?.*)|passage.*|agreeing to the (?:resolution|conference report).*)) ((?:Agreed to|Passed|Failed) (?:by voice vote|without objection))\.?$'
 {%- endset %}
 
 select

@@ -6,7 +6,7 @@ import pyarrow as pa
 import pyarrow.parquet as pq
 
 from yan.config import RAW_DIR, STAGED_DIR
-from yan.measures import parse_measure
+from yan.measures import parse_amended_measure, parse_measure
 from yan.stage import committee_meetings, committees, congress_gov, directory, floor, house, legislators, senate
 
 log = logging.getLogger(__name__)
@@ -122,11 +122,16 @@ def write(name: str, rows: list[dict]) -> None:
     log.info("staged %s: %d rows", name, table.num_rows)
 
 
-def with_bill(votes: list[dict], measure_field: str) -> list[dict]:
+def with_bill(votes: list[dict], measure_field: str, amended: bool = False) -> list[dict]:
     """Add the Congress.gov bill type and number parsed from the recorded measure number
-    (null for nominations and other non-bill questions). The recorded value is kept too."""
+    (null for nominations and other non-bill questions). The recorded value is kept too.
+    With amended, "Senate amendment to H.R. 2347" gets H.R. 2347's: the House floor
+    schedule lists the amendments between the houses it will take up that way."""
     for vote in votes:
-        vote["bill_type"], vote["bill_number"] = parse_measure(vote[measure_field]) or (None, None)
+        bill = parse_measure(vote[measure_field])
+        if amended and not bill:
+            bill = parse_amended_measure(vote[measure_field])
+        vote["bill_type"], vote["bill_number"] = bill or (None, None)
     return votes
 
 
@@ -151,7 +156,7 @@ def run() -> None:
     write("cosponsored_lists", cosponsored_lists)
 
     house_floor, senate_floor, session_days, house_days, house_actions = floor.parse_dir(RAW_DIR / "floor")
-    write("house_floor_items", with_bill(house_floor, "legis_num"))
+    write("house_floor_items", with_bill(house_floor, "legis_num", amended=True))
     write("senate_floor_actions", with_bill(senate_floor, "docnum"))
     write("senate_session_days", session_days)
     write("house_floor_days", house_days)
