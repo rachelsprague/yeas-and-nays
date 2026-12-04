@@ -343,3 +343,64 @@ test("a select matches the whole value, unlike the search box", async () => {
   choose(window, position, "Yea");
   assert.deepEqual(visible(document), ["r1"]);
 });
+
+// /votes/: a limited list with a "Show more" button, a month select and a
+// count of the rows matching the filters.
+const VOTES = `
+<main data-filter-scope>
+  <select data-filter="month"><option value="">All</option><option value="2026-12">Dec</option></select>
+  <p data-count data-count-matching data-noun="votes">5 votes</p>
+  <ul id="list" data-limit="2">
+    <li data-row id="v1" data-month="2026-12"></li>
+    <li data-row id="v2" data-month="2026-12"></li>
+    <li data-row id="v3" data-month="2026-11"></li>
+    <li data-row id="v4" data-month="2026-12"></li>
+    <li data-row id="v5" data-month="2026-11"></li>
+  </ul>
+  <button type="button" data-more="list" hidden>Show 2 more</button>
+</main>`;
+
+test("a data-more button shows another page of rows each click, then hides", async () => {
+  const { document } = await load(VOTES);
+  const more = document.querySelector("[data-more]");
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
+  assert.equal(more.hidden, false);
+  assert.equal(more.textContent, "Show 2 more");
+
+  more.click();
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2", "v3", "v4"]);
+  assert.equal(more.textContent, "Show 1 more");
+
+  more.click();
+  assert.equal(shown(document, "#list [data-row]").length, 5);
+  assert.equal(more.hidden, true);
+});
+
+test("data-count-matching counts the rows matching the filters, not every row", async () => {
+  const window = await load(VOTES);
+  const { document } = window;
+  const count = document.querySelector("[data-count]");
+  assert.equal(count.textContent, "Showing 2 of 5 votes");
+
+  choose(window, document.querySelector("select"), "2026-12");
+  assert.equal(count.textContent, "Showing 2 of 3 votes");
+
+  document.querySelector("[data-more]").click();
+  assert.equal(count.textContent, "3 votes");
+});
+
+test("changing a filter starts a list over at its first page", async () => {
+  const window = await load(VOTES);
+  const { document } = window;
+  document.querySelector("[data-more]").click();
+  assert.equal(shown(document, "#list [data-row]").length, 4);
+
+  choose(window, document.querySelector("select"), "2026-12");
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
+  assert.equal(document.querySelector("[data-more]").hidden, false);
+});
+
+test("a data-more button naming no list stays hidden", async () => {
+  const { document } = await load(VOTES.replace('data-more="list"', 'data-more="gone"'));
+  assert.equal(document.querySelector("[data-more]").hidden, true);
+});
