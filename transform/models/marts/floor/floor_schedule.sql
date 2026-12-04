@@ -70,7 +70,7 @@ house_decisions as (
 -- the join below can't repeat an item.
 house_unrecorded as (
     select
-        congress, bill_type, bill_number, question, outcome,
+        congress, bill_type, bill_number, question, outcome, action_time_et, action_id,
         regexp_matches(question, {{ on_amendment }}, 'i') as is_on_amendment,
         cast(action_time_et as date) as decided_date,
         cast(date_trunc('week', action_time_et) as date) as week_date
@@ -127,7 +127,7 @@ house as (
     qualify row_number() over (
         partition by {{ house_item_id }}
         order by items.item_id, items.category_order, items.item_order, items.measure_number, items.title,
-            votes.vote_time_et, votes.vote_id, unrecorded.decided_date, unrecorded.is_on_amendment
+            votes.vote_time_et, votes.vote_id, unrecorded.action_time_et, unrecorded.action_id
     ) = 1
 ),
 
