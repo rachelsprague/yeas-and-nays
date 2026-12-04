@@ -79,10 +79,10 @@ h1, h2, h3, p, ul, ol { margin: 0; }
   text-decoration: none; border-bottom: 2px solid transparent;
 }
 .mainnav a[aria-current="page"] { border-bottom-color: var(--accent); }
-/* Six links on one row on most phones (375px and up); narrower screens wrap. */
-/* Phones: the seven links in two rows of four and three, so none is left
-   alone on a second line. */
-@media (max-width: 420px) { .mainnav { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; justify-items: start; gap: 0 12px; font-size: 13px; } }
+/* Up to 559px, where the seven links don't fit on one row: two rows of four
+   and three, so none is left alone on a second line. */
+@media (max-width: 559.98px) { .mainnav { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; justify-items: start; } }
+@media (max-width: 420px) { .mainnav { gap: 0 12px; font-size: 13px; } }
 /* Masthead search: its own full-width row on phones, beside the nav on desktop. */
 .sitesearch { display: flex; gap: 8px; flex: 1 1 100%; padding-bottom: 12px; }
 .sitesearch .field { height: 40px; font-size: 15px; min-width: 0; }
@@ -240,7 +240,7 @@ select.field { padding: 0 8px; }
 .findlinks { flex-wrap: wrap; }
 .findlinks .button { flex: 1 1 auto; }
 /* Home page: the status board callout, one line under the find row. */
-.boardrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 14px; margin: 0; padding-top: 10px; padding-bottom: 10px; text-align: center; }
+.boardrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 14px; padding-top: 10px; padding-bottom: 10px; text-align: center; }
 
 /* ---- Page frame -------------------------------------------------------- */
 

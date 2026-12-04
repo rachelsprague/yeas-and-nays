@@ -3583,6 +3583,7 @@ class CommitteesTest < Minitest::Test
     ["/committees/HSZZ/index.html", "/committees/index.html"].each do |path|
       assert_includes built.fetch(path), %(<span hidden data-pagefind-filter="Show:Committees"></span>), path
       refute_includes built.fetch(path), 'data-pagefind-weight="4"', path
+      assert_includes built.fetch(path), '<a href="/committees/" aria-current="page">Committees</a>', path
     end
   end
 
