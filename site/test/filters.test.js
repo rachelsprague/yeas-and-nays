@@ -404,3 +404,31 @@ test("a data-more button naming no list stays hidden", async () => {
   const { document } = await load(VOTES.replace('data-more="list"', 'data-more="gone"'));
   assert.equal(document.querySelector("[data-more]").hidden, true);
 });
+
+test("Show more moves focus to the first row it reveals, even when the button then hides", async () => {
+  const withLinks = VOTES.replace(/(<li data-row id="v\d"[^>]*>)<\/li>/g, '$1<a href="#">x</a></li>');
+  const { document } = await load(withLinks);
+  const more = document.querySelector("[data-more]");
+  more.click(); // v3 and v4 appear
+  assert.equal(document.activeElement.closest("li").id, "v3");
+  more.click(); // v5 appears and the button hides
+  assert.equal(more.hidden, true);
+  assert.equal(document.activeElement.closest("li").id, "v5");
+});
+
+test("a tab change starts a list over at its first page", async () => {
+  const tabbed = VOTES.replace("<ul", '<button type="button" data-tab="chamber" data-value="all" aria-pressed="true">All</button><ul');
+  const { document } = await load(tabbed);
+  document.querySelector("[data-more]").click();
+  assert.equal(shown(document, "#list [data-row]").length, 4);
+  document.querySelector('[data-tab="chamber"]').click();
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
+});
+
+test("when no row matches, the Show more button hides", async () => {
+  const window = await load(VOTES.replace('<option value="2026-12">Dec</option>', '<option value="2020-01">Jan</option>'));
+  const { document } = window;
+  choose(window, document.querySelector("select"), "2020-01");
+  assert.equal(shown(document, "#list [data-row]").length, 0);
+  assert.equal(document.querySelector("[data-more]").hidden, true);
+});

@@ -50,14 +50,14 @@ nav: votes
       <label for="v-month" class="kicker">Month</label>
       <select id="v-month" class="field" name="month" data-filter="month">
         <option value="">All</option>
-        {%- for m in months %}<option value="{{ m }}">{{ m | append: "-01" | date: "%B %Y" }}</option>{% endfor %}
+        {%- for m in months %}<option value="{{ m | escape }}">{{ m | append: "-01" | date: "%B %Y" }}</option>{% endfor %}
       </select>
     </div>
     <div class="js-only">
       <label for="v-kind" class="kicker">Kind of vote</label>
       <select id="v-kind" class="field" name="kind" data-filter="kind">
         <option value="">All</option>
-        {%- for k in site.data.vote_kinds %}<option value="{{ k.key }}">{{ k.label }}</option>{% endfor %}
+        {%- for k in site.data.vote_kinds %}<option value="{{ k.key | escape }}">{{ k.label | escape }}</option>{% endfor %}
       </select>
     </div>
     <div class="js-only">
@@ -76,16 +76,17 @@ nav: votes
   </section>
 
   <section style="display: flex; flex-direction: column; gap: 16px" data-pagefind-ignore>
+    <p class="small muted js-only">Result covers votes that passed or failed. A vote with neither, such as the election of a Speaker, shows only under All.</p>
     <p class="small muted nums" data-count data-count-matching data-noun="votes" aria-live="polite">{{ site.data.votes.size }} votes</p>
     <ul class="ruled" id="vote-list" data-limit="50">
       {%- for v in site.data.votes %}
         {%- capture text %}{{ v.measure_label }} {{ v.measure_title }} {{ v.vote_title }} {{ v.question }} roll {{ v.roll_number }}{% endcapture -%}
         {%- if v.carried == true %}{% assign outcome = "passed" %}{% elsif v.carried == false %}{% assign outcome = "failed" %}{% else %}{% assign outcome = "" %}{% endif -%}
-        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}" data-month="{{ v.vote_date | slice: 0, 7 }}" data-kind="{{ v.kind }}" data-outcome="{{ outcome }}" data-area="{{ v.area_row | escape }}"{% endcapture -%}
+        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}" data-month="{{ v.vote_date | slice: 0, 7 | escape }}" data-kind="{{ v.kind | escape }}" data-outcome="{{ outcome }}" data-area="{{ v.area_row | escape }}"{% endcapture -%}
         {%- include vote_item.html vote=v attrs=attrs %}
       {%- endfor %}
     </ul>
     <p class="empty" data-empty hidden>No votes match.</p>
-    <button type="button" class="button" data-more="vote-list" hidden>Show 50 more</button>
+    <button type="button" class="button" style="align-self: flex-start" data-more="vote-list" hidden>Show 50 more</button>
   </section>
 </main>
