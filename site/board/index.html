@@ -13,7 +13,8 @@ stylesheet: board.css
   below. board.js cycles them (?screen=<name> pins one) and re-reads this
   page every few minutes, swapping in new screens after the hourly rebuild.
   Without JS, every screen shows, one after another. No masthead or footer
-  (bare: true); out of the sitemap, the search index and search engines,
+  (bare: true): the site name links home and the address links /keep-up/,
+  which explains the board. Out of the sitemap, the search index and search engines,
   since every figure here is also on the home page.
 {%- endcomment -%}
 {%- assign meta = site.data.meta -%}
@@ -29,7 +30,7 @@ stylesheet: board.css
     <span class="kicker muted nums board-updated" data-board-updated>{{ site.data.board.updated | escape }}</span>
     <span class="kicker muted nums board-count" data-board-count aria-hidden="true"></span>
     <span class="board-dots" data-board-dots aria-hidden="true"></span>
-    <span class="kicker muted board-site">yeasandnaysdata.com</span>
+    <a class="kicker board-site" href="/keep-up/" aria-label="yeasandnaysdata.com: about this board">yeasandnaysdata.com</a>
   </header>
   <h1 class="visually-hidden">Status board</h1>
 
