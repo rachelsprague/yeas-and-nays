@@ -18,7 +18,9 @@ Each step's status is one of:
                  later step shows it was reached
     failed       the chamber voted it down (and hasn't passed it since), or the
                  override failed
-    skipped      not needed: both chambers passed the same text
+    skipped      not needed: both chambers passed the same text (sent to the President
+                 with no step to resolve differences, or the Senate, second, passed it
+                 without amendment)
     in_progress  differences being resolved, not yet agreed or sent to the President; or a
                  veto override passed in one chamber, with the other still to vote
     upcoming     not reached
@@ -56,9 +58,9 @@ def _date(value) -> str | None:
 def vote_path(vote: dict, milestones: dict[str, tuple], senate_passage: dict | None = None) -> dict | None:
     """The path of the vote's measure, or None for a vote on no measure. `milestones` maps
     each milestone the measure reached to its (first_date, last_date). `senate_passage`
-    is the Senate's latest passage of it without a roll call ({"date", "method"}), if any:
-    its step gets the method ("unanimous_consent" or "voice_vote") when the dates agree,
-    and the date when Congress.gov hasn't recorded one yet."""
+    is the Senate's latest passage of it without a roll call ({"date", "method",
+    "unamended"}), if any: its step gets the method ("unanimous_consent" or "voice_vote")
+    when the dates agree, and the date when Congress.gov hasn't recorded one yet."""
     bill_type = vote.get("bill_type")
     if not bill_type:
         return None
@@ -76,6 +78,17 @@ def vote_path(vote: dict, milestones: dict[str, tuple], senate_passage: dict | N
         {"key": "committee", "label": "Committee", "date": dated("committee"), "anchor": "committee"},
     ]
     chambers = [first] if kind == "simple" else [first, second]
+    # The Senate, as second chamber, passed the House's text without amendment: Congress.gov's
+    # passage action says so, or the floor log does before Congress.gov records it. Only its
+    # latest passage counts: one with an amendment after it leaves differences to resolve.
+    last_senate_passage = _date(dated("passed_senate", 1))
+
+    def latest(day):
+        return day is not None and (last_senate_passage is None or _date(day) >= last_senate_passage)
+
+    unamended = second == "senate" and (
+        latest(dated("passed_unamended_senate", 1))
+        or bool(senate_passage and senate_passage.get("unamended") and latest(senate_passage["date"])))
     for i, chamber in enumerate(chambers):
         name = CHAMBERS[chamber]
         failed = dated(f"failed_{chamber}") if f"passed_{chamber}" not in milestones else None
@@ -108,6 +121,7 @@ def vote_path(vote: dict, milestones: dict[str, tuple], senate_passage: dict | N
         agreed = min((a for a in agreed if a), default=None)
         steps.append({"key": "differences", "label": "Differences resolved",
                       "date": agreed or dated("differences", 1), "resolved": bool(agreed),
+                      "skipped": unamended and not agreed and "differences" not in milestones,
                       "anchor": "differences"})
         steps.append({"key": "presented", "label": "To President", "date": dated("presented"), "anchor": "president"})
         overrides = [m for m in milestones if m.startswith("override_")]
@@ -152,11 +166,14 @@ def _set_statuses(steps: list[dict]) -> None:
     for step in reversed(steps):
         key = step["key"]
         # Taken off every step first, so none reaches the exported JSON.
-        failed, in_progress, resolved = (step.pop(k, False) for k in ("failed", "in_progress", "resolved"))
+        failed, in_progress, resolved, skipped = (
+            step.pop(k, False) for k in ("failed", "in_progress", "resolved", "skipped"))
         if failed:
             status = "failed"
         elif in_progress:
             status = "in_progress"
+        elif skipped:
+            status = "skipped"
         elif key == "differences":
             presented = any(s["status"] in ("done", "failed") for s in steps[steps.index(step) + 1:])
             if resolved:
