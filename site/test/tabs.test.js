@@ -23,8 +23,8 @@ const PAGE = `
   <div id="committees" data-panel><section id="hearings"></section><section id="closed"></section></div>
 </main>`;
 
-function load(hash = "") {
-  const dom = new JSDOM(`<!doctype html><body>${PAGE}</body>`, {
+function load(hash = "", page = PAGE) {
+  const dom = new JSDOM(`<!doctype html><body>${page}</body>`, {
     url: "https://example.test/activity/" + hash,
     runScripts: "outside-only",
   });
@@ -99,4 +99,31 @@ test("a same-page link to a section opens its panel", () => {
   window.dispatchEvent(new window.HashChangeEvent("hashchange"));
   assert.deepEqual(shown(window), ["committees"]);
   assert.deepEqual(window.scrolled, ["hearings"]);
+});
+
+test("a malformed hash leaves the first panel open, without an error", () => {
+  const window = load("#%E0%A4%A");
+  assert.deepEqual(shown(window), ["overview"]);
+  window.history.replaceState(null, "", "#%E0");
+  window.dispatchEvent(new window.HashChangeEvent("hashchange"));
+  assert.deepEqual(shown(window), ["overview"]);
+});
+
+test("clicking the open tab again adds no history entry", () => {
+  const window = load();
+  const before = window.history.length;
+  window.document.querySelector('[data-panel-tab="overview"]').click();
+  assert.equal(window.history.length, before);
+  assert.equal(window.location.hash, "");
+  window.document.querySelector('[data-panel-tab="votes"]').click();
+  window.document.querySelector('[data-panel-tab="votes"]').click();
+  assert.equal(window.history.length, before + 1);
+});
+
+test("with no Overview panel (no vote volume yet), Votes opens first", () => {
+  const page = PAGE.replace(/<button[^>]*"overview"[^>]*>Overview<\/button>/, "")
+                   .replace(/<div id="overview".*?<\/div>/, "");
+  const window = load("", page);
+  assert.deepEqual(shown(window), ["votes"]);
+  assert.deepEqual(pressed(window), ["votes"]);
 });

@@ -3746,6 +3746,10 @@ class ClosedMeetingsTest < Minitest::Test
     refute_includes home, %(data-chamber="house")
     refute_includes home, " · </span>"
 
+    # Closed meetings alone, with no hearings, still give the page its Committees tab.
+    page = built.fetch("/activity/index.html")
+    assert_equal %w[overview votes committees], page.scan(/data-panel-tab="(\w+)"/).flatten
+    assert_match %r{<div id="committees" data-panel>\s*<section class="section" id="closed"}, page
     activity = built.fetch("/activity/index.html")[%r{<section class="section" id="closed".*?</section>}m]
     first = activity[%r{<li class="vote-item closed-item".*?</li>}m]
     assert_includes first, "Senate · Tuesday, Dec. 1, 2026, 9 a.m. ET</span>"
@@ -3854,7 +3858,7 @@ class HearingsTest < Minitest::Test
 
     # Hearings sit in the Committees panel, with a tab for it.
     page = built.fetch("/activity/index.html")
-    assert_includes page, '<button type="button" data-panel-tab="committees" aria-pressed="false">Committees</button>'
+    assert_includes page, '<button type="button" data-panel-tab="committees" aria-controls="committees" aria-pressed="false">Committees</button>'
     assert_match %r{<div id="committees" data-panel>\s*<section class="section" id="hearings"}, page
     activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
     assert_includes activity, "Tuesday, Dec. 1, 2026"

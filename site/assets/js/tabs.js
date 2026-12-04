@@ -26,7 +26,9 @@
 
   // The element the hash names, and the panel that holds it, or null.
   function fromHash() {
-    var id = decodeURIComponent(location.hash.slice(1));
+    var id = location.hash.slice(1);
+    // A malformed escape (#%E0) would throw; look it up as written instead.
+    try { id = decodeURIComponent(id); } catch (e) { /* keep id as is */ }
     var target = id && document.getElementById(id);
     var panel = target && target.closest("[data-panel][id]");
     return panel ? { target: target, panel: panel } : null;
@@ -44,6 +46,8 @@
     b.addEventListener("click", function () {
       var panel = document.getElementById(b.dataset.panelTab);
       if (!panel) return;
+      // The open tab again: no new history entry, or Back would seem stuck.
+      if (b.getAttribute("aria-pressed") === "true") return;
       show(panel);
       // pushState, not location.hash, so the page doesn't jump to the panel.
       history.pushState(null, "", "#" + panel.id);
