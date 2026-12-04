@@ -648,7 +648,8 @@ unit_tests:
 
   - name: votes_flag_no_votes_against
     description: >
-      A vote with Yeas and no Nays is flagged, Present votes or not; one with
+      A vote with Yeas and no Nays is flagged, Present votes or not, and
+      whether or not it carried (a 3/5 cloture vote short of 60); one with
       any Nay isn't, nor a quorum call (no Yeas or Nays) or a Speaker election
       (no yes-or-no result).
     model: votes
@@ -661,6 +662,7 @@ unit_tests:
           - {vote_id: h4, chamber: house, result: Smith, yea_count: 1, nay_count: 0}
           - {vote_id: h5, chamber: house, result: Agreed to, yea_count: null, nay_count: null}
           - {vote_id: s1, chamber: senate, majority_requirement: "1/2", result: Nomination Confirmed, yea_count: 97, nay_count: 0}
+          - {vote_id: s2, chamber: senate, majority_requirement: "3/5", result: Cloture Motion Rejected, yea_count: 58, nay_count: 0}
       - input: ref('bills')
         rows: []
       - input: ref('positions')
@@ -675,6 +677,7 @@ unit_tests:
         - {vote_id: h4, no_votes_against: false}
         - {vote_id: h5, no_votes_against: false}
         - {vote_id: s1, no_votes_against: true}
+        - {vote_id: s2, no_votes_against: true}
 
   - name: member_bios_match_by_name_and_seat
     description: >
