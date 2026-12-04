@@ -98,6 +98,13 @@ select
             then null
         else votes.share_yeas
     end as yeas_needed,
+    {#- At least one Yea and no Nays, on a question with a yes-or-no result
+        (not a quorum call or Speaker election). Members voting Present or
+        not voting don't change it. #}
+    coalesce(
+        votes.carried is not null and votes.yea_count > 0 and votes.nay_count = 0,
+        false
+    ) as no_votes_against,
     {{ congress_gov_url('votes.congress', 'votes.bill_type', 'votes.bill_number') }} as congress_gov_url,
     bills.sponsor_bioguide_id,
     bills.sponsor_party,

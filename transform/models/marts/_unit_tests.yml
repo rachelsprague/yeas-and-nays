@@ -646,6 +646,36 @@ unit_tests:
         - {vote_id: h2, carried: false, yeas_needed: 211}
         - {vote_id: h3, carried: null, yeas_needed: 1}
 
+  - name: votes_flag_no_votes_against
+    description: >
+      A vote with Yeas and no Nays is flagged, Present votes or not; one with
+      any Nay isn't, nor a quorum call (no Yeas or Nays) or a Speaker election
+      (no yes-or-no result).
+    model: votes
+    given:
+      - input: ref('int_votes_unioned')
+        rows:
+          - {vote_id: h1, chamber: house, result: Passed, yea_count: 427, nay_count: 0, present_count: 0}
+          - {vote_id: h2, chamber: house, result: Passed, yea_count: 410, nay_count: 0, present_count: 2}
+          - {vote_id: h3, chamber: house, result: Passed, yea_count: 426, nay_count: 1, present_count: 0}
+          - {vote_id: h4, chamber: house, result: Smith, yea_count: 1, nay_count: 0}
+          - {vote_id: h5, chamber: house, result: Agreed to, yea_count: null, nay_count: null}
+          - {vote_id: s1, chamber: senate, majority_requirement: "1/2", result: Nomination Confirmed, yea_count: 97, nay_count: 0}
+      - input: ref('bills')
+        rows: []
+      - input: ref('positions')
+        rows: []
+      - input: ref('int_positions_resolved')
+        rows: []
+    expect:
+      rows:
+        - {vote_id: h1, no_votes_against: true}
+        - {vote_id: h2, no_votes_against: true}
+        - {vote_id: h3, no_votes_against: false}
+        - {vote_id: h4, no_votes_against: false}
+        - {vote_id: h5, no_votes_against: false}
+        - {vote_id: s1, no_votes_against: true}
+
   - name: member_bios_match_by_name_and_seat
     description: >
       Biographies match by chamber, state and last name as whole words, accents and

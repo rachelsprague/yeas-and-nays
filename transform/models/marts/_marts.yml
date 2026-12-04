@@ -392,6 +392,12 @@ models:
               config:
                 where: required_share is not null
                 severity: warn
+      - name: no_votes_against
+        description: >
+          True when at least one member voted Yea (or Aye, or Guilty) and none voted Nay
+          (No, Not Guilty) on a question with a yes-or-no result. Present and not-voting
+          members don't change it. False for quorum calls and Speaker elections.
+        data_tests: [not_null]
       - name: tie_breaker_by
         description: Senate only. Set when the Vice President cast a tie-breaking vote.
       - name: source_url
