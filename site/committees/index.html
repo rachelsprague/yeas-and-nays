@@ -27,7 +27,15 @@ description: Every current House, Senate and joint committee of Congress, with i
     <ul class="committee-list">
       {%- for c in list %}
       {%- assign n = c.sides.majority.size | plus: c.sides.minority.size %}
-      <li><a class="link" href="{{ c.url }}">{{ c.name | escape }}</a> <span class="small muted nums">· {{ n }} member{% if n != 1 %}s{% endif %}{% if c.subcommittees.size > 0 %} · {{ c.subcommittees.size }} subcommittee{% if c.subcommittees.size != 1 %}s{% endif %}{% endif %}</span></li>
+      <li><a class="link" href="{{ c.url }}">{{ c.name | escape }}</a> <span class="small muted nums">· {{ n }} member{% if n != 1 %}s{% endif %}{% if c.subcommittees.size > 0 %} · {{ c.subcommittees.size }} subcommittee{% if c.subcommittees.size != 1 %}s{% endif %}{% endif %}</span>
+        {%- if c.subcommittees.size > 0 %}
+        <ul aria-label="Subcommittees of {{ c.name | escape }}">
+          {%- for s in c.subcommittees %}
+          <li><a class="link" href="{{ s.url }}">{{ s.name | escape }}</a></li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </li>
       {%- endfor %}
     </ul>
   </section>

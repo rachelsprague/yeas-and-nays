@@ -3584,6 +3584,9 @@ class CommitteesTest < Minitest::Test
     index = without_footer(built.fetch("/committees/index.html"))
     assert_includes index, %(<a class="link" href="/committees/HSZZ/">House Committee on &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co</a>)
     assert_includes index, "· 2 members · 1 subcommittee</span>"
+    # The subcommittee is listed under its committee, linking to its section.
+    assert_includes index, %(<a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee &quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co</a>)
+    refute_includes index, "<zz>"
     assert_includes index, %(<h2 id="joint-h" class="section-h">Joint committees</h2>)
     refute_includes index, %(id="senate-h")
     assert_includes built.fetch("/index.html")[%r{<footer.*</footer>}m], %(<a href="/committees/">Committees</a>)
