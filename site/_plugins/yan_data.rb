@@ -1551,7 +1551,7 @@ module Yan
       data["title"] = committee["name"]
       what = committee["subcommittees"].empty? ? "Members" : "Members and subcommittees"
       data["description"] = "#{what} of the #{committee["name"]}, as published by congress-legislators."
-      data["nav"] = "members"
+      data["nav"] = "committees"
       data["committee"] = committee
     end
   end

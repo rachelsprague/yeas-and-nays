@@ -21,6 +21,16 @@ nav: votes
   </div>
 </div>
 <div class="wrap" aria-hidden="true"><div class="rule-line"></div></div>
+{%- comment -%}
+  The status board, for a TV or second monitor. Called "status board", not
+  "live": it updates hourly, as /keep-up/ says. Outside the chamber tabs' scope.
+{%- endcomment %}
+<p class="wrap boardrow small">
+  <span class="kicker">Status board</span>
+  <span>Today's floor, the latest recorded votes and the schedule, full screen for a TV or second monitor. Updated every hour.</span>
+  <a class="link" href="/board/">Open the board</a>
+</p>
+<div class="wrap" aria-hidden="true"><div class="rule-line"></div></div>
 
 {%- comment -%}
   The chamber tabs filter every module: each row carries data-chamber, and a

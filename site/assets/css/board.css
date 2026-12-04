@@ -18,7 +18,11 @@ html { background: var(--surface); }
 .board-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 24px; padding-bottom: 12px; border-bottom: 1.5px solid var(--ink); }
 .board-top .kicker { font-size: clamp(12px, 0.85vw, 18px); }
 .board-name { font-family: var(--font-display); font-weight: 600; font-size: clamp(20px, 1.8vw, 40px); color: var(--ink); text-decoration: none; }
+/* Links to /keep-up/, which explains the board; reads as plain text on a
+   wall display, underlined on hover. */
 .board-site { margin-left: auto; }
+.board-site, .board-site:visited { color: var(--ink-muted); text-decoration: none; }
+.board-site:hover { text-decoration-line: underline; }
 
 .board-screens { flex: 1; display: flex; flex-direction: column; gap: 64px; }
 .board.is-cycling .board-screens { display: grid; gap: 0; }

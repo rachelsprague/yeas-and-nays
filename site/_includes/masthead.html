@@ -4,9 +4,11 @@
     <nav class="mainnav" aria-label="Main">
       <a href="/votes/"{% if page.nav == "votes" %} aria-current="page"{% endif %}>Votes</a>
       <a href="/members/"{% if page.nav == "members" %} aria-current="page"{% endif %}>Members</a>
+      <a href="/committees/"{% if page.nav == "committees" %} aria-current="page"{% endif %}>Committees</a>
       <a href="/schedule/"{% if page.nav == "schedule" %} aria-current="page"{% endif %}>Schedule</a>
       <a href="/activity/"{% if page.nav == "activity" %} aria-current="page"{% endif %}>Activity</a>
-      <a href="/keep-up/"{% if page.nav == "keep-up" %} aria-current="page"{% endif %}>Keep up</a>
+      {%- comment -%} /board/ is bare (no masthead), so Keep up, which explains it, marks Board as current. {%- endcomment %}
+      <a href="/board/"{% if page.nav == "keep-up" %} aria-current="page"{% endif %}>Board</a>
       <a href="/about/"{% if page.nav == "about" %} aria-current="page"{% endif %}>About</a>
     </nav>
     {%- comment -%} /search/ and the 404 page have their own search box. {%- endcomment %}

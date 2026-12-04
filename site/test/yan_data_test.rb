@@ -844,8 +844,8 @@ class LayoutTest < Minitest::Test
   CURRENT = {
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
-    "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
-    "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/keep-up/",
+    "/committees/index.html" => "/committees/", "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
+    "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/"
   }.freeze
 
@@ -855,7 +855,7 @@ class LayoutTest < Minitest::Test
     pages.except(*BARE).each do |path, html|
       nav = html[%r{<nav class="mainnav" aria-label="Main">(.*?)</nav>}m, 1]
       refute_nil nav, "#{path}: no main nav"
-      assert_equal %w[/votes/ /members/ /schedule/ /activity/ /keep-up/ /about/], nav.scan(/<a href="([^"]+)"/).flatten, path
+      assert_equal %w[/votes/ /members/ /committees/ /schedule/ /activity/ /board/ /about/], nav.scan(/<a href="([^"]+)"/).flatten, path
       assert_equal [CURRENT[path]].compact, nav.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/schedule/">Floor schedule</a>', path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/activity/">Floor activity</a>', path
@@ -885,9 +885,33 @@ class LayoutTest < Minitest::Test
     assert_includes html, "Pictures of each screen, taken #{Yan::Filters.ap_date(taken)}."
   end
 
-  # The home page's week module links /keep-up/.
-  def test_home_links_keep_up
-    assert_includes build.fetch("/index.html"), '<a class="more" href="/keep-up/">Keep up with votes →</a>'
+  # The home page's week module links /keep-up/, and a line under the find
+  # row links the board itself.
+  def test_home_links_keep_up_and_the_board
+    html = build.fetch("/index.html")
+    assert_includes html, '<a class="more" href="/keep-up/">Keep up with votes →</a>'
+    callout = html[%r{<p class="wrap boardrow small">.*?</p>}m]
+    refute_nil callout
+    assert_includes callout, '<a class="link" href="/board/">Open the board</a>'
+    refute_includes callout.downcase, "live"
+    # Ahead of <main>, so the chamber tabs never hide it.
+    assert_operator html.index(callout), :<, html.index('<main id="main"')
+  end
+
+  # The bare board has no masthead or footer: its name links home and its
+  # address links /keep-up/, which explains it.
+  def test_board_top_bar_links_home_and_keep_up
+    top = build.fetch("/board/index.html")[%r{<header class="board-top">.*?</header>}m]
+    assert_includes top, '<a class="board-name" href="/">'
+    assert_includes top, '<a class="kicker board-site" href="/keep-up/" aria-label="yeasandnaysdata.com: about this board">yeasandnaysdata.com</a>'
+  end
+
+  # The footer's groups, in the nav's order: Browse, Floor, Learn, About.
+  def test_footer_groups
+    footer = build.fetch("/index.html")[%r{<footer.*</footer>}m]
+    assert_equal %w[Browse Floor Learn About], footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
+    browse = footer[%r{<ul aria-labelledby="foot-browse">.*?</ul>}m]
+    assert_equal %w[/votes/ /members/ /find/ /committees/], browse.scan(/href="([^"]+)"/).flatten
   end
 
   # A new "How it works" page has to be added to the footer's list.
@@ -1440,7 +1464,8 @@ class LayoutTest < Minitest::Test
     assert_includes html, '<a href="/about/#bluesky">'
     floor = pages.fetch("/index.html")[%r{<ul aria-labelledby="foot-floor">.*?</ul>}m]
     assert_includes floor, '<a href="/keep-up/">Keep up with votes</a>'
-    about = without_footer(pages.fetch("/about/index.html"))
+    # About's own text links Keep up, not the board (the masthead's nav does).
+    about = pages.fetch("/about/index.html")[%r{<main.*</main>}m]
     assert_includes about, '<a href="/keep-up/">Keep up with votes</a>'
     refute_includes about, 'href="/board/'
   end
@@ -3558,6 +3583,7 @@ class CommitteesTest < Minitest::Test
     ["/committees/HSZZ/index.html", "/committees/index.html"].each do |path|
       assert_includes built.fetch(path), %(<span hidden data-pagefind-filter="Show:Committees"></span>), path
       refute_includes built.fetch(path), 'data-pagefind-weight="4"', path
+      assert_includes built.fetch(path), '<a href="/committees/" aria-current="page">Committees</a>', path
     end
   end
 
