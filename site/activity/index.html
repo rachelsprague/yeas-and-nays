@@ -16,7 +16,7 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
     <h1 class="vote-h">Floor activity</h1>
     <p class="soft">Roll call votes taken each week in the House and Senate, by kind of vote. Many recorded votes are not on whether to pass a measure but on how the chamber handles it: whether to take it up, end debate, change it or send it to a committee. <a href="/about/#procedural-votes">How votes work</a></p>
-    <div class="tabs act-tabs js-only" role="group" aria-label="Sections" data-pagefind-ignore>
+    <div class="tabs sheet act-tabs js-only" role="group" aria-label="Sections" data-pagefind-ignore>
       {%- if vol %}<button type="button" data-panel-tab="overview" aria-controls="overview" aria-pressed="false">Overview</button>{% endif %}
       {%- if has_votes %}<button type="button" data-panel-tab="votes" aria-controls="votes" aria-pressed="false">Votes</button>{% endif %}
       {%- if has_committees %}<button type="button" data-panel-tab="committees" aria-controls="committees" aria-pressed="false">Committees</button>{% endif %}

@@ -179,15 +179,34 @@ select.field { padding: 0 8px; }
 .totop[hidden] { display: none; }
 @media print { .totop { display: none; } }
 
-.tabs { display: flex; gap: 18px; }
+/* Filters (.tabs): a joined row of buttons, the selected one filled, so they
+   read as controls. */
+.tabs { display: flex; }
 .tabs button {
-  min-height: 44px; padding: 0 2px;
+  min-height: 40px; padding: 0 14px;
   font: inherit; font-size: 15px; font-weight: 600;
-  background: transparent; color: var(--ink-soft);
-  border: 0; border-bottom: 2px solid transparent; border-radius: 0;
-  cursor: pointer;
+  background: var(--surface); color: var(--ink-soft);
+  border: 1px solid var(--line); border-radius: 0;
+  cursor: pointer; flex: 0 1 auto; line-height: 18px;
 }
-.tabs button[aria-pressed="true"] { color: var(--ink); border-bottom-color: var(--accent); }
+/* In a filter column, the group fills it; a long label wraps inside its button. */
+.filters .tabs button, .pinbar-more .tabs button { flex: 1 1 auto; padding: 0 10px; }
+.tabs button + button { margin-left: -1px; }
+.tabs button:first-child { border-radius: var(--radius-sm) 0 0 var(--radius-sm); }
+.tabs button:last-child { border-radius: 0 var(--radius-sm) var(--radius-sm) 0; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-pressed="true"] { position: relative; background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+/* Sections of one page (.tabs.sheet): folder tabs on a shared rule, the open
+   one tinted and joined to the page below. */
+.tabs.sheet { gap: 6px; border-bottom: 1px solid var(--line); }
+.tabs.sheet button {
+  flex: 1 1 0; min-height: 44px; margin: 0 0 -1px;
+  border-color: var(--line); border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+}
+.tabs.sheet button[aria-pressed="true"] {
+  background: color-mix(in srgb, var(--accent) 16%, var(--surface)); color: var(--accent);
+  border-color: var(--accent); border-bottom-color: transparent;
+}
 /* Tabs only work with JS; filters.js reveals them. */
 .js-only { display: none; }
 .has-js .js-only { display: flex; }
@@ -800,7 +819,6 @@ table.roll { border-collapse: collapse; width: 100%; }
 /* Phones: days stack, each with its Senate and House cells. Wider screens:
    a grid with a column per day and a row per chamber (see Desktop). */
 
-.tabs.wraps { flex-wrap: wrap; column-gap: 18px; row-gap: 0; }
 .cal-wrap, .cal-week { display: flex; flex-direction: column; gap: 12px; }
 .cal-week { margin-top: 12px; }
 .cal { border-top: 1.5px solid var(--ink); }
