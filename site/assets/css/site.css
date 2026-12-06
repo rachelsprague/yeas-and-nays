@@ -359,6 +359,16 @@ main.home { gap: 20px; padding-top: 20px; }
 .vote-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 .vote-head { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
 .vote-head .back { margin-bottom: -8px; }
+/* Below the top: "On this page", then the map and the labeled parts (the
+   measure, how members voted), each part's sections under its label. */
+.vote-body, .vote-parts, .vote-part { display: flex; flex-direction: column; gap: 36px; }
+.part-h {
+  margin: 0; padding-top: 10px; border-top: 4px solid var(--ink);
+  font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
+}
+.vote-part > .part-h { margin-bottom: -16px; }
+.vote-toc .toc-part { color: var(--ink-soft); }
+.vote-toc .toc-part ul { display: inline-flex; margin-left: 6px; }
 .question { font-size: 16px; line-height: 22px; color: var(--ink-soft); }
 .vote-h, .lead-h {
   font-family: var(--font-display); font-weight: 600;
@@ -934,6 +944,19 @@ footer.wrap { padding-bottom: 76px; }
   .vote-top { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: 36px 0; }
   .vote-top > :not(.by-party) { grid-column: 1; align-self: start; padding-right: 36px; }
   .vote-top > .by-party { grid-column: 2; grid-row: 1 / span 2; padding-left: 28px; border-left: 1px solid var(--ink); }
+}
+
+/* Vote page: "On this page" as a sticky column on the right, as on text pages. */
+@media (min-width: 1024px) {
+  .vote-body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 48px; align-items: start; }
+  .vote-parts { grid-column: 1; grid-row: 1; }
+  .vote-toc {
+    grid-column: 2; grid-row: 1; position: sticky; top: 16px;
+    max-height: calc(100vh - 32px); overflow-y: auto;
+    border-top: 1.5px solid var(--ink); padding-top: 12px;
+  }
+  .vote-toc a:focus-visible { outline-offset: -2px; }
+  .vote-toc .toc-part ul { display: flex; margin: 8px 0 0 12px; }
 }
 
 /* Pinned filter bar: every control in one row. From 960px, since /members/

@@ -1981,6 +1981,40 @@ class VotePageTest < Minitest::Test
     refute_includes built.fetch("/votes/119/house/1/2/index.html"), 'id="path-h"'
   end
 
+  # Below the tally: the measure's part, then how members voted, then sources,
+  # each linked from "On this page"; a vote on no measure has no measure part.
+  def test_a_vote_page_groups_its_sections_and_lists_them
+    v = vote(1, "On Passage").merge("bill_type" => "hr", "measure_number" => "H R 1", "measure_label" => "H.R. 1",
+                                    "source_url" => "https://clerk.house.gov/evs/2025/roll001.xml")
+    built = build_site([member("A000001", "AL", 1)],
+                       [[v, path_doc], [vote(2, "On Passage"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
+    html = built.fetch("/votes/119/house/1/1/index.html")
+    order = ['id="part-measure-h"', 'id="path-h"', 'id="summary-h"', 'id="part-members-h"', 'id="roll-h"', 'id="sources-h"']
+    positions = order.map { |s| html.index(s) }
+    refute_includes positions, nil
+    assert_equal positions.sort, positions
+    toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
+    %w[#path-h #summary-h #roll-h #sources-h].each { |a| assert_includes toc, %(href="#{a}") }
+    refute_includes toc, "#measure-votes-h"
+    assert_includes toc, %(<li class="toc-part">H.R. 1)
+
+    other = built.fetch("/votes/119/house/1/2/index.html")
+    refute_includes other, "part-measure-h"
+    assert_includes other, 'id="part-members-h"'
+  end
+
+  # A House vote on a renamed bill shows the floor schedule's name under the heading.
+  def test_a_vote_page_shows_the_floor_schedule_name
+    listed = { "measure" => "Senate amendment to H.R. 1", "title" => "New Name Act", "week_date" => "2025-01-03" }
+    built = build_site([member("A000001", "AL", 1)],
+                       [[vote(1, "On Motion to Concur in the Senate Amendment"),
+                         doc({ "A000001" => "Yea" }, { "yes" => 1 }).merge("floor_schedule_name" => listed)],
+                        [vote(2, "On Passage"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
+    assert_includes built.fetch("/votes/119/house/1/1/index.html"),
+                    '<p class="soft">Listed on the House floor schedule as Senate amendment to H.R. 1: New Name Act.</p>'
+    refute_includes built.fetch("/votes/119/house/1/2/index.html"), "Listed on the House floor schedule"
+  end
+
   def measure_vote(id, chamber, date, roll, extra = {})
     { "vote_id" => id, "congress" => 119, "chamber" => chamber, "session" => 1, "roll_number" => roll,
       "vote_date" => date, "question" => "Q#{roll}", "result" => "Passed", "url" => "/#{id}/" }.merge(extra)
@@ -3487,7 +3521,7 @@ class CorrectionsTest < Minitest::Test
     assert_includes page, %(<span class="small soft nums">Aye → <strong>No</strong></span>)
     assert_includes page, %(<li><span class="what">Z000009</span><span class="small soft nums">Not listed → <strong>No</strong></span></li>)
     # The corrections section comes before the official sources it points readers to.
-    assert_operator page.index('id="corrections"'), :<, page.index("Official sources")
+    assert_operator page.index('id="corrections"'), :<, page.index('id="sources-h"')
     plain_page = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes plain_page, 'id="corrections"'
     refute_includes plain_page, 'href="#corrections"'
