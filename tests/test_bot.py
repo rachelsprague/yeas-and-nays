@@ -515,7 +515,7 @@ def out_dir(tmp_path):
 
 def test_init_marks_latest_vote_per_chamber_and_nothing_is_pending(out_dir, tmp_path):
     state_path = tmp_path / "state.json"
-    assert bot.init(state_path, out_dir) == {"house": "h119-2-0317", "senate": "s119-2-0257"}
+    assert bot.init(state_path, out_dir) == {"house": "h119-2-0317", "senate": "s119-2-0257", "laws": None}
     assert bot.pending(bot_state.load(state_path), out_dir) == []
 
 
@@ -541,13 +541,17 @@ def test_dry_run_does_not_advance_state(out_dir, tmp_path, capsys):
 # --- publishing (fake publisher; nothing leaves the test) ----------------
 
 class FakePublisher:
-    def __init__(self, already=()):
+    def __init__(self, already=(), headlines=()):
         self.posts = []
         self.cards = []
         self.already = set(already)
+        self.headlines = set(headlines)
 
     def recent_links(self):
         return self.already
+
+    def recent_headlines(self):
+        return self.headlines
 
     def post(self, text, url, card=None):
         self.posts.append((text, url))
@@ -574,7 +578,7 @@ def test_publish_posts_in_order_and_advances_state(out_dir, tmp_path):
         "https://yeasandnaysdata.com/votes/119/house/2/317/",
     ]
     assert sleeps == [bot.POST_INTERVAL_SECONDS] * 2  # between posts, not before the first
-    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257"}
+    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257", "laws": None}
 
     # A second run has nothing left to post.
     again = FakePublisher()
@@ -631,7 +635,7 @@ def test_publish_does_not_repost_when_state_was_lost_after_posting(out_dir, tmp_
     publish_run(out_dir, state_path, BlueskyPublisher(client=account))
 
     assert len(account.texts) == 3
-    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257"}
+    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257", "laws": None}
 
 
 def test_publish_recognizes_earlier_posts_that_linked_the_official_record(out_dir, tmp_path):
@@ -661,7 +665,7 @@ def test_publish_waits_for_a_vote_page_that_is_not_live_and_keeps_order(out_dir,
         "https://yeasandnaysdata.com/votes/119/house/2/316/",
         "https://yeasandnaysdata.com/votes/119/house/2/317/",
     ]
-    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257"}
+    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257", "laws": None}
     assert "page not live yet" in capsys.readouterr().out
 
     # Once the page is live, the next run picks up where this one stopped.
@@ -700,7 +704,7 @@ def test_a_house_page_not_live_holds_back_a_later_senate_vote_not_yet_deployed(o
         "https://yeasandnaysdata.com/votes/119/house/2/317/",
         "https://yeasandnaysdata.com/votes/119/senate/2/258/",
     ]
-    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257"}
+    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257", "laws": None}
 
 
 def test_a_page_missing_after_a_later_vote_deployed_is_skipped(out_dir, tmp_path, capsys):
@@ -720,7 +724,7 @@ def test_a_page_missing_after_a_later_vote_deployed_is_skipped(out_dir, tmp_path
 
     assert [url for _, url in publisher.posts] == ["https://yeasandnaysdata.com/votes/119/senate/2/258/"]
     assert checked == ["https://yeasandnaysdata.com/votes/119/house/2/317/"]
-    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0258"}
+    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0258", "laws": None}
     out = capsys.readouterr().out
     assert "h119-2-0317  page missing" in out
     assert "::warning::Bot skipped h119-2-0317" in out
@@ -739,7 +743,7 @@ def test_a_page_check_that_fails_without_a_404_is_held_not_skipped(out_dir, tmp_
                 page_missing=lambda url: False)
 
     assert publisher.posts == []
-    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257"}
+    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257", "laws": None}
 
 
 def test_the_newest_vote_page_never_going_live_stalls_the_bot_until_the_backlog_is_too_old(out_dir, tmp_path):
@@ -827,7 +831,7 @@ def test_publish_stops_at_post_limit_and_leaves_rest_for_next_run(out_dir, tmp_p
     publisher = FakePublisher()
     publish_run(out_dir, state_path, publisher)
     assert len(publisher.posts) == 1
-    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257"}
+    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257", "laws": None}
 
 
 def test_publish_skips_a_vote_too_long_to_post_and_keeps_going(out_dir, tmp_path, capsys):
@@ -1103,3 +1107,202 @@ def test_publisher_sends_no_embed_without_a_card(monkeypatch):
     url = "https://yeasandnaysdata.com/votes/119/house/2/317/"
     card_publisher(monkeypatch, client).post("House passes H.R. 1\n" + url[8:], url)
     assert client.kwargs == {}
+
+
+# --- laws and vetoes -------------------------------------------------------
+
+def outcome(outcome_id="119-hres-1655:became_law", **overrides):
+    entry = {
+        "outcome_id": outcome_id, "outcome": "became_law", "outcome_date": "2026-11-10", "congress": 119,
+        "bill_type": "hr", "bill_number": "185", "measure_label": "H.R. 185",
+        "title": "Epstein Files Transparency Act II", "law_type": "public", "law_number": "119-45",
+        "over_veto": False, "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/185",
+        "vote_id": "h119-2-0317",
+    }
+    return {**entry, **overrides}
+
+
+LAW_URL = "https://yeasandnaysdata.com/votes/119/house/2/317/"
+
+
+@pytest.mark.parametrize("overrides, first_line", [
+    ({}, 'H.R. 185, "Epstein Files Transparency Act II" became Public Law 119-45 on Nov. 10, 2026'),
+    ({"law_type": "private", "law_number": "119-1"},
+     'H.R. 185, "Epstein Files Transparency Act II" became Private Law 119-1 on Nov. 10, 2026'),
+    ({"law_type": None, "law_number": None},
+     'H.R. 185, "Epstein Files Transparency Act II" became law on Nov. 10, 2026'),
+    ({"over_veto": True},
+     "H.R. 185, \"Epstein Files Transparency Act II\" became Public Law 119-45 over the President's veto "
+     "on Nov. 10, 2026"),
+    ({"outcome": "vetoed", "law_type": None, "law_number": None, "outcome_date": "2026-09-05"},
+     'The President vetoed H.R. 185, "Epstein Files Transparency Act II" on Sept. 5, 2026'),
+    ({"outcome": "pocket_vetoed", "law_type": None, "law_number": None},
+     'H.R. 185, "Epstein Files Transparency Act II" was pocket vetoed on Nov. 10, 2026'),
+    # No title: the measure is cited alone; a padded one is trimmed.
+    ({"title": None}, "H.R. 185 became Public Law 119-45 on Nov. 10, 2026"),
+    ({"title": "  An Act  "}, 'H.R. 185, "An Act" became Public Law 119-45 on Nov. 10, 2026'),
+])
+def test_law_post_follows_the_template(overrides, first_line):
+    from yan.bot.laws import format_outcome_post
+
+    assert format_outcome_post(outcome(**overrides), LAW_URL) == first_line + "\nyeasandnaysdata.com/votes/119/house/2/317/"
+
+
+def test_long_law_post_cuts_only_the_title():
+    from yan.bot.laws import format_outcome_post
+
+    text = format_outcome_post(outcome(title="To amend title 10, United States Code, " * 12), LAW_URL)
+    first, link = text.split("\n")
+    assert len(text) <= 300
+    assert first.endswith('…" became Public Law 119-45 on Nov. 10, 2026')
+    assert link == "yeasandnaysdata.com/votes/119/house/2/317/"
+
+
+def test_law_skips_with_no_vote_page_or_when_first_seen_late():
+    import datetime as dt
+
+    from yan.bot.laws import skip_reason
+
+    today = dt.date(2026, 11, 11)
+    assert skip_reason(outcome(), LAW_URL, today) is None
+    assert skip_reason(outcome(), None, today) == "no roll call on the site to link"
+    assert skip_reason(outcome(outcome_date="2026-10-12"), LAW_URL, today) is None  # 30 days
+    assert skip_reason(outcome(outcome_date="2026-10-11"), LAW_URL, today) == "more than 30 days old when first seen"
+
+
+def write_outcomes(out_dir, outcomes):
+    """laws_and_vetoes.json as export writes it, newest first."""
+    ordered = sorted(outcomes, key=lambda o: o["outcome_date"], reverse=True)
+    (out_dir / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": ordered}))
+
+
+VOTED = {"house": "h119-2-0317", "senate": "s119-2-0257"}
+
+
+def test_state_keeps_the_laws_handled_and_reads_a_file_without_them(tmp_path):
+    path = tmp_path / "state.json"
+    path.write_text(json.dumps({"house": {"last_vote_id": "h119-2-0317"}, "senate": {"last_vote_id": None}}))
+    assert bot_state.load(path) == {"house": "h119-2-0317", "senate": None, "laws": None}
+    bot_state.save({**VOTED, "laws": ["b", "a", "a"]}, path)
+    assert json.loads(path.read_text())["laws"] == {"handled": ["a", "b"]}
+    assert bot_state.load(path)["laws"] == ["a", "b"]
+
+
+def test_init_marks_the_laws_on_file_handled_or_leaves_them_unset_without_a_file(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    assert bot.init(state_path, out_dir)["laws"] is None
+    write_outcomes(out_dir, [outcome()])
+    assert bot.init(state_path, out_dir)["laws"] == ["119-hres-1655:became_law"]
+
+
+def test_first_run_with_laws_marks_those_on_file_handled_without_posting(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save(VOTED, state_path)
+    write_outcomes(out_dir, [outcome()])
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher)
+    assert publisher.posts == []
+    assert bot_state.load(state_path)["laws"] == ["119-hres-1655:became_law"]
+
+
+def test_dry_run_with_no_law_state_posts_nothing_and_saves_nothing(out_dir, tmp_path, capsys):
+    state_path = tmp_path / "state.json"
+    bot_state.save(VOTED, state_path)
+    write_outcomes(out_dir, [outcome()])
+    before = state_path.read_text()
+    bot.run(state_path, out_dir)
+    assert "marking the 1 laws and vetoes on file as handled" in capsys.readouterr().out
+    assert state_path.read_text() == before
+
+
+def test_a_new_law_posts_after_the_votes_and_is_handled(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save({"house": "h119-2-0316", "senate": "s119-2-0257", "laws": []}, state_path)
+    write_outcomes(out_dir, [outcome(), outcome("119-hr-9:vetoed", outcome="vetoed", law_number=None,
+                                                 law_type=None, outcome_date="2026-11-09",
+                                                 vote_id="h119-2-0316")])
+    publisher, sleeps = FakePublisher(), []
+    publish_run(out_dir, state_path, publisher, sleeps=sleeps)
+
+    assert [text.split("\n")[0] for text, _ in publisher.posts] == [
+        "House agrees to motion to refer H.Res. 1655, \"Impeaching Peter Brian Hegseth, Secretary of Defense, "
+        "for high crimes and misdemeanors\"",
+        'The President vetoed H.R. 185, "Epstein Files Transparency Act II" on Nov. 9, 2026',
+        'H.R. 185, "Epstein Files Transparency Act II" became Public Law 119-45 on Nov. 10, 2026',
+    ]
+    assert [url for _, url in publisher.posts][1:] == ["https://yeasandnaysdata.com/votes/119/house/2/316/", LAW_URL]
+    assert sleeps == [bot.POST_INTERVAL_SECONDS] * 2
+    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257",
+                                          "laws": ["119-hr-9:vetoed", "119-hres-1655:became_law"]}
+    again = FakePublisher()
+    publish_run(out_dir, state_path, again)
+    assert again.posts == []
+
+
+def test_a_law_already_on_bluesky_or_with_no_vote_page_is_handled_without_posting(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "laws": []}, state_path)
+    write_outcomes(out_dir, [outcome(), outcome("119-s-5:became_law", measure_label="S. 5", vote_id=None)])
+    headline = 'H.R. 185, "Epstein Files Transparency Act II" became Public Law 119-45 on Nov. 10, 2026'
+    # The vote's own post links the same page: that alone doesn't count as posted.
+    publisher = FakePublisher(already={"yeasandnaysdata.com/votes/119/house/2/317/"}, headlines={headline})
+    publish_run(out_dir, state_path, publisher)
+    assert publisher.posts == []
+    assert bot_state.load(state_path)["laws"] == ["119-hres-1655:became_law", "119-s-5:became_law"]
+
+
+def test_a_law_whose_page_is_not_live_waits_and_later_ones_still_post(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "laws": []}, state_path)
+    write_outcomes(out_dir, [outcome(vote_id="h119-2-0316", outcome_date="2026-11-09"),
+                             outcome("119-hr-9:became_law", measure_label="H.R. 9")])
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher, page_live=lambda url: not url.endswith("/316/"))
+    assert [url for _, url in publisher.posts] == [LAW_URL]
+    assert bot_state.load(state_path)["laws"] == ["119-hr-9:became_law"]
+
+
+def test_law_posts_share_the_runs_post_limit(out_dir, tmp_path, monkeypatch):
+    monkeypatch.setattr(bot, "MAX_POSTS_PER_RUN", 1)
+    state_path = tmp_path / "state.json"
+    bot_state.save({"house": "h119-2-0316", "senate": "s119-2-0257", "laws": []}, state_path)
+    write_outcomes(out_dir, [outcome()])
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher)
+    assert [url for _, url in publisher.posts] == [LAW_URL]  # the vote's post
+    assert bot_state.load(state_path)["laws"] == []
+
+
+def test_dry_run_prints_new_law_posts_without_saving(out_dir, tmp_path, capsys):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "laws": []}, state_path)
+    write_outcomes(out_dir, [outcome()])
+    before = state_path.read_text()
+    bot.run(state_path, out_dir, today=__import__("datetime").date(2026, 11, 11))
+    assert "became Public Law 119-45 on Nov. 10, 2026\nyeasandnaysdata.com/votes/119/house/2/317/" in (
+        capsys.readouterr().out)
+    assert state_path.read_text() == before
+
+
+def test_publisher_reads_the_feed_once_for_links_and_headlines(monkeypatch):
+    from types import SimpleNamespace
+
+    from yan.bot.publish import BlueskyPublisher
+
+    class FeedClient:
+        reads = 0
+
+        def login(self, handle, password):
+            pass
+
+        def get_author_feed(self, actor, limit):
+            FeedClient.reads += 1
+            post = SimpleNamespace(record=SimpleNamespace(text="H.R. 1 became law on Nov. 1, 2026\nexample.test/x"))
+            return SimpleNamespace(feed=[SimpleNamespace(post=post)])
+
+    monkeypatch.setenv("BLUESKY_HANDLE", "example.test")
+    monkeypatch.setenv("BLUESKY_APP_PASSWORD", "x")
+    publisher = BlueskyPublisher(client=FeedClient())
+    assert publisher.recent_links() == {"example.test/x"}
+    assert publisher.recent_headlines() == {"H.R. 1 became law on Nov. 1, 2026"}
+    assert FeedClient.reads == 1

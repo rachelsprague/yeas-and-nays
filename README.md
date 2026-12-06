@@ -88,6 +88,8 @@ uv run yan bot init                         # start from the latest vote
 
 State (`data/bot/state.json`, committed) records the last vote handled per chamber, posted or skipped, so a vote is never posted twice. A dry run never advances it. When publishing, the bot posts in order, one post every 10 minutes and at most 5 per run; skips anything its recent Bluesky posts already cover; and refuses to post a backlog older than 3 days (run `yan bot init` first).
 
+After the votes, the bot posts each new entry in `laws_and_vetoes.json` (a measure with a recorded vote that became law or was vetoed), linked to the measure's latest roll call, within the same post limit (`src/yan/bot/laws.py`). State lists the outcome IDs handled (`laws.handled`); the first run that finds the file marks everything already in it handled, so nothing is backfilled. An outcome first seen more than 30 days after its date, or with no vote page to link, is marked handled without a post. The artifact check lets the list only grow, and only by outcomes in the file.
+
 Each post ends with a link to the vote's page on the site and carries a link card for that page. The bot builds the card from the page's Open Graph title, description and image, as the Bluesky app does when you paste a URL (`src/yan/bot/card.py`). If the card or its image can't be read, the post goes out without one and the run logs a warning.
 
 ## Site

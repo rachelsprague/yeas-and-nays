@@ -219,6 +219,51 @@ def test_state_must_move_to_an_exported_vote(artifact, committed):
     ]
 
 
+def with_laws(doc, handled):
+    return {**doc, "laws": {"handled": handled}}
+
+
+def test_laws_handled_may_start_with_the_outcomes_on_file_and_then_grow(artifact, committed):
+    path = artifact / "bot" / "state.json"
+    # The first run with laws: committed state has none yet.
+    path.write_text(json.dumps(with_laws(state("h119-2-0324", "s119-2-0262"), ["119-hr-185:became_law"])))
+    assert cda.check(artifact, committed) == []
+    # Later: a committed one no longer on file stays handled; a new one on file is added.
+    committed.write_text(json.dumps(with_laws(state("h119-2-0323", "s119-2-0262"), ["119-s-1:vetoed"])))
+    path.write_text(json.dumps(with_laws(state("h119-2-0324", "s119-2-0262"),
+                                         ["119-hr-185:became_law", "119-s-1:vetoed"])))
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("committed_laws, new_laws, expected", [
+    # Dropping one would post it again.
+    (["119-hr-185:became_law", "119-s-1:vetoed"], ["119-hr-185:became_law"],
+     "state.json: laws drops 1 handled (e.g. 119-s-1:vetoed)"),
+    (["119-s-1:vetoed"], None, "state.json: laws dropped"),
+    # Marking one handled before it's on file would keep it from being posted.
+    ([], ["119-hr-185:became_law", "119-hr-9:became_law"],
+     "state.json: laws adds 1 not in out/laws_and_vetoes.json (e.g. 119-hr-9:became_law)"),
+])
+def test_laws_handled_that_drop_or_jump_ahead_fail(artifact, committed, committed_laws, new_laws, expected):
+    votes = state("h119-2-0323", "s119-2-0262")
+    committed.write_text(json.dumps(with_laws(votes, committed_laws)))
+    (artifact / "bot" / "state.json").write_text(json.dumps(with_laws(votes, new_laws) if new_laws is not None
+                                                            else votes))
+    assert cda.check(artifact, committed) == [expected]
+
+
+@pytest.mark.parametrize("laws", [
+    [], {"handled": "119-hr-185:became_law"}, {"handled": ["119-hr-185:passed_house"]},
+    {"handled": ["119-s-1:vetoed", "119-hr-185:became_law"]},  # not sorted
+    {"handled": ["119-hr-185:became_law", "119-hr-185:became_law"]},
+    {"handled": [], "extra": 1},
+])
+def test_malformed_laws_state_fails(artifact, committed, laws):
+    (artifact / "bot" / "state.json").write_text(json.dumps({**state("h119-2-0324", "s119-2-0262"), "laws": laws}))
+    [problem] = cda.check(artifact, committed)
+    assert 'laws must be {"handled": [...]}, sorted outcome IDs' in problem
+
+
 def correction(vote_id="s119-1-0201", seen_on="2026-11-28", **changes):
     """An entry shaped like yan.export.corrections writes."""
     return {"vote_id": vote_id, "seen_on": seen_on,
