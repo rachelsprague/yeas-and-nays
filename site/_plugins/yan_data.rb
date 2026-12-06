@@ -1540,6 +1540,7 @@ module Yan
       "against" => against, "share" => SHARE_WORDS[vote["required_share"]],
       "summary" => summary_view(doc["summary"]),
       "bill_path" => bill_path_view(doc["path"]),
+      "schedule_name" => doc["floor_schedule_name"],
       "corrections" => corrections_view(doc, members_by_id, words)
     }
   end

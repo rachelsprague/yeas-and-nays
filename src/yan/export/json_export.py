@@ -27,8 +27,10 @@
                                   caucus and seat then held by members whose latest
                                   differ, the CRS
                                   summary of the measure, when there is one, the
-                                  measure's path from introduction to law, and
-                                  any corrections to its official record
+                                  measure's path from introduction to law,
+                                  any corrections to its official record, and
+                                  the House floor schedule's name for the measure
+                                  when it differs (kept once found)
     data/out/corrections.json     every correction seen to a vote's result, tally
                                   or positions, oldest first (yan.export.corrections)
     data/out/senate_floor_actions.json  bills and resolutions the Senate passed, agreed
@@ -58,6 +60,7 @@ and the vote's page stays up.
 import datetime as dt
 import json
 import logging
+import re
 from collections import defaultdict
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -309,6 +312,9 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         corrections_by[c["vote_id"]].append({k: v for k, v in c.items() if k != "vote_id"})
     changed += write_if_changed(out_dir / "corrections.json", dumps({"corrections": corrections}))
 
+    # The House keeps only this week's and next week's floor schedules on hand, so a name
+    # found once is kept from the vote's last export after its week drops off.
+    names = schedule_names(floor_items, {v["vote_id"]: v for v in votes})
     expected = set()
     for vote_id, doc in docs.items():
         name = f"{vote_id}.json"
@@ -316,7 +322,12 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         # Only on a corrected vote, so the rest of the files stay as they were.
         if vote_id in corrections_by:
             doc["corrections"] = corrections_by[vote_id]
-        changed += write_if_changed(vote_dir / name, dumps(doc))
+        # Likewise only on a vote the schedule names differently.
+        path = vote_dir / name
+        listed = names.get(vote_id) or (path.exists() and json.loads(path.read_text()).get("floor_schedule_name"))
+        if listed:
+            doc["floor_schedule_name"] = listed
+        changed += write_if_changed(path, dumps(doc))
 
     # Remove files for votes no longer in the warehouse.
     for path in vote_dir.glob("*.json"):
@@ -638,6 +649,34 @@ def vote_document(vote: dict, positions: list[dict], members: dict[str, dict], s
         "summary": summary_document(summary),
         "path": path,
     }
+
+
+def _title_key(title: str | None) -> str:
+    """A title for comparing two listings of one measure: case, spacing, curly quotes,
+    ", as amended" and a trailing year ("CHILD Act of 2026") set aside."""
+    key = " ".join((title or "").replace("’", "'").lower().split())
+    key = re.sub(r",?\s+as amended$", "", key)
+    return re.sub(r"\s+of \d{4}$", "", key)
+
+
+def schedule_names(items: list[dict], votes: dict[str, dict]) -> dict[str, dict]:
+    """The House floor schedule's name for a measure, by vote ID, on a roll call on the
+    other chamber's amendment ("Senate amendment to H.R. 2347") whose title the schedule
+    gives differently from the Clerk's vote record. An amendment can replace a bill's
+    text and rename it; the Clerk keeps the bill's own name.
+
+    Other items are left out: their titles differ only in form (a year, "as amended",
+    a rule's wording)."""
+    names = {}
+    for item in items:  # earliest week first
+        vote = votes.get(item["vote_id"]) if item["chamber"] == "house" else None
+        if not vote or not item["bill_type"]:
+            continue
+        label = amended_bill_label(item["measure_number"], item["bill_type"], item["bill_number"])
+        title = " ".join((item["title"] or "").split())
+        if label and title and _title_key(title) != _title_key(vote["measure_title"]):
+            names.setdefault(item["vote_id"], {"measure": label, "title": title, "week_date": item["week_date"]})
+    return names
 
 
 def floor_schedule_document(items: list[dict], senate_sessions: list[dict], house_days: list[dict]) -> dict:
