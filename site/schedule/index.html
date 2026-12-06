@@ -26,7 +26,7 @@ nav: schedule
   <section aria-labelledby="cal-h" class="cal-wrap" data-pagefind-ignore>
     <div class="head-row">
       <h2 id="cal-h" class="kicker">Week by week</h2>
-      <div class="tabs wraps js-only" role="group" aria-label="Week">
+      <div class="tabs js-only" role="group" aria-label="Week">
         {%- for w in cal.weeks %}
         <button type="button" data-tab="week" data-value="{{ w.week_date }}" aria-pressed="{% if w.week_date == cal.default_week %}true{% else %}false{% endif %}">{{ w.tab }}</button>
         {%- endfor %}

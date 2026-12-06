@@ -285,6 +285,19 @@ files:
         type: list
         optional: true
         about: Only on a vote whose official record has changed since this site first exported it. Each change, oldest first, as in corrections.json.
+      - name: floor_schedule_name
+        type: object
+        optional: true
+        about: "Only on a House vote on an amendment between the houses (such as a Senate amendment to a House bill) whose title on the House floor schedule differs from the Clerk's, as when the amendment renamed the bill. Kept after the schedule's week has passed."
+      - name: floor_schedule_name.measure
+        type: string
+        about: The measure as the schedule lists it, e.g. "Senate amendment to H.R. 2347".
+      - name: floor_schedule_name.title
+        type: string
+        about: The title the schedule gives it.
+      - name: floor_schedule_name.week_date
+        type: string
+        about: The Monday of the schedule's week (YYYY-MM-DD).
       - name: "corrections[].seen_on"
         type: string
         about: The date this site first saw the change.

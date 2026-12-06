@@ -21,6 +21,8 @@ layout: default
       <span hidden data-pagefind-meta="title[data-title]" data-title="{{ search_title | strip | escape }}"></span>
       {% include vote_kicker.html vote=v %}
       <h1 class="vote-h">{% include vote_title.html vote=v %}</h1>
+      {%- comment -%} An amendment between the houses can rename a bill; the Clerk keeps its own name. {%- endcomment %}
+      {%- if page.schedule_name %}<p class="soft">Listed on the House floor schedule as {{ page.schedule_name.measure | escape }}: {{ page.schedule_name.title | escape }}.</p>{% endif %}
       {%- if v.amendment_purpose and v.amendment_purpose != "No Statement of Purpose on File." %}<p class="soft">Amendment{% if v.amendment_number %} {{ v.amendment_number | escape }}{% endif %}{% if v.amendment_author %} ({{ v.amendment_author | escape }}){% endif %}: {{ v.amendment_purpose | escape }}</p>{% endif %}
       <span class="kicker result">{{ v.result_label | escape }}{% if v.no_votes_against %} · No votes against{% endif %}</span>
       {%- if page.corrections.size > 0 %}
@@ -68,167 +70,214 @@ layout: default
     </section>
   </div>
 
-  {%- assign smap = page.state_map -%}
-  {%- if smap %}
-  <section class="section" aria-labelledby="state-h" data-pagefind-ignore>
-    <h2 id="state-h" class="section-h sm">{% if smap.src and smap.chamber == "house" %}By district{% else %}By state{% endif %}</h2>
-    {%- if smap.src %}
-    {%- include vote_map.html map=smap %}
-    {%- endif %}
-    <details>
-      <summary class="small">Show the table by state</summary>
-      <div class="scroll">
-        <table class="roll nums">
-          <thead><tr>
-            <th scope="col">State</th>
-            <th scope="col" class="r">{{ page.words.yes | escape }}</th>
-            <th scope="col" class="r">{{ page.words.no | escape }}</th>
-            <th scope="col" class="r">Present</th>
-            <th scope="col" class="r">Not Voting</th>
-          </tr></thead>
-          <tbody>
-            {%- for s in smap.table %}
-            <tr><th scope="row">{{ s.name | escape }}</th><td class="r">{{ s.yes }}</td><td class="r">{{ s.no }}</td><td class="r">{{ s.present }}</td><td class="r">{{ s.not_voting }}</td></tr>
-            {%- endfor %}
-          </tbody>
-        </table>
-      </div>
-    </details>
-    {%- if smap.src %}
-    <p class="small muted js-only">{% if smap.chamber == "house" %}Each district shows its representative's vote.{% else %}Each state is split in two, one side per senator, in alphabetical order from left to right.{% endif %} Hover over or tap a {% if smap.chamber == "house" %}district{% else %}state{% endif %} for names.{% if smap.unmapped > 0 and smap.chamber != "house" %} Not on the map: {{ smap.unmapped }} senator{% if smap.unmapped != 1 %}s{% endif %} with no state on record.{% elsif smap.unmapped > 0 %} Not on the map: {{ smap.unmapped }} member{% if smap.unmapped != 1 %}s{% endif %} with no seat drawn on it, such as a delegate from the District of Columbia or a territory. See the table by state.{% endif %} District and state lines from the U.S. Census Bureau.</p>
-    {%- endif %}
-  </section>
-  {%- endif %}
-
-  {%- if page.bill_path and v.measure_label %}
-  {% include bill_path.html vote=v steps=page.bill_path %}
-  {%- endif %}
-
-  {%- if page.measure_votes and v.measure_label %}
-  {% include measure_votes.html vote=v group=page.measure_votes %}
-  {%- endif %}
-
-  {%- comment -%} On a bill, whether or not its Congress.gov link passed the http(s) check. {%- endcomment %}
-  {%- if v.bill_type %}
-  <section class="section" aria-labelledby="summary-h">
-    <h2 id="summary-h" class="section-h sm">Summary of {{ v.measure_label | escape }}</h2>
-    {%- if page.sponsor %}
-    <p class="nums" style="font-size: 15px; line-height: 22px">Introduced by <a class="link" href="{{ page.sponsor.url | escape }}">{{ page.sponsor.name | escape }}</a> ({{ page.sponsor.code | escape }}){% if v.introduced_date %} on {{ v.introduced_date | ap_date }}{% endif %}{% if v.cosponsor_count %} · {{ v.cosponsor_count }} cosponsor{% if v.cosponsor_count != 1 %}s{% endif %}{% endif %}</p>
-    {%- endif %}
-    {%- if page.summary %}
-    <p class="small soft">By the Congressional Research Service, Library of Congress, as published.{% if page.summary.version %} Version: {{ page.summary.version | escape }}{% if page.summary.version_date %}, {{ page.summary.version_date | ap_date }}{% endif %}.{% elsif page.summary.version_date %} Version dated {{ page.summary.version_date | ap_date }}.{% endif %}{% if v.amendment_number or v.amendment_purpose %} It describes the measure, not the amendment voted on.{% endif %}</p>
-    {%- assign long = page.summary.html.size | at_least: 0 -%}
-    {%- if long > 1600 %}
-    <details class="crs">
-      <summary class="small">Show the full summary</summary>
-      <div class="crs-text">{{ page.summary.html }}</div>
-    </details>
-    {%- else %}
-    <div class="crs-text">{{ page.summary.html }}</div>
-    {%- endif %}
-    {%- else %}
-    <p class="small soft">No Congressional Research Service summary of {{ v.measure_label | escape }} is available.</p>
-    {%- endif %}
-    {%- if v.congress_gov_text_url %}
-    <a class="more" href="{{ v.congress_gov_text_url | escape }}">Full text on Congress.gov →</a>
-    {%- endif %}
-  </section>
-  {%- endif %}
-
-  {%- if page.against.size > 0 %}
-  <section class="section against" aria-labelledby="against-h" data-pagefind-ignore>
-    <h2 id="against-h" class="section-h sm">Voted against party majority</h2>
-    <p class="small soft">Members whose {{ page.words.yes | escape }} or {{ page.words.no | escape }} differed from most of their party. <a class="link" href="/about/#party-majority">How this is counted</a></p>
-    <ul class="ruled thin">
-      {%- for a in page.against %}
-      <li>
-        <a href="{{ a.url | escape }}">{{ a.name | escape }} <span>{{ a.code | escape }}</span></a>
-        <span class="small soft nums">Voted <strong>{{ a.position | escape }}</strong> · {{ a.caucus | escape }} majority voted {{ a.majority | escape }}</span>
-      </li>
-      {%- endfor %}
-    </ul>
-  </section>
-  {%- endif %}
-
-  <section class="section" aria-labelledby="roll-h" data-filter-scope data-pagefind-ignore>
-    <div>
-      <h2 id="roll-h" class="section-h">Full roll call</h2>
-      <p class="small muted nums" data-count data-noun="members" aria-live="polite">{{ page.rows.size }} members</p>
-    </div>
-    <div class="filters" data-pinbar>
-      <div class="q">
-        <label for="rc-q" class="kicker">Member name</label>
-        <input id="rc-q" class="field" type="search" placeholder="Search by name" data-filter="name" autocomplete="off">
-      </div>
-      <div>
-        <label for="rc-party" class="kicker">Party</label>
-        <select id="rc-party" class="field" data-filter="party">
-          <option value="">All</option><option>D</option><option>I</option><option>R</option>
-        </select>
-      </div>
-      <div>
-        <label for="rc-state" class="kicker">State</label>
-        <select id="rc-state" class="field" data-filter="state">
-          <option value="">All</option>
-          {%- for s in page.states %}<option>{{ s | escape }}</option>{% endfor %}
-        </select>
-      </div>
-      <div>
-        <label for="rc-pos" class="kicker">Vote</label>
-        <select id="rc-pos" class="field" data-filter="position">
-          <option value="">All</option>
-          {%- for p in page.position_options %}<option>{{ p | escape }}</option>{% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="scroll">
-      <table class="roll">
-        <thead><tr><th scope="col">Member</th><th scope="col">Party</th><th scope="col">{% if v.chamber == "house" %}District{% else %}State{% endif %}</th><th scope="col">Vote</th></tr></thead>
-        <tbody>
-          {%- for r in page.rows %}
-          <tr data-row data-name="{{ r.name | downcase | escape }}" data-party="{{ r.party | escape }}" data-state="{{ r.state | escape }}" data-position="{{ r.position | escape }}"><td><a class="headline-link" href="/members/{{ r.id | escape }}/">{{ r.name | escape }}</a></td><td class="party">{{ r.party | escape }}</td><td class="nums">{{ r.seat | escape }}</td><td><span class="pos">{% if r.mark %}<span class="mark {{ r.mark }}" aria-hidden="true"></span>{% endif %}{{ r.position | escape }}</span></td></tr>
-          {%- endfor %}
-        </tbody>
-      </table>
-    </div>
-    <p class="empty" data-empty hidden>No members match these filters.</p>
-  </section>
-
-  {%- if page.corrections.size > 0 %}
-  <section class="section corrections" id="corrections" aria-labelledby="corrections-h" data-pagefind-ignore>
-    <h2 id="corrections-h" class="section-h sm">Corrections</h2>
-    <p class="small soft">The official record of this vote changed after this site first published it. This page shows the record as it stands now. Each change is dated the day this site first saw it: the official files don't say when they were revised.</p>
-    {%- for c in page.corrections %}
-    <div>
-      <h3 class="kicker soft">Seen {{ c.seen_on | ap_date }}</h3>
-      <ul class="ruled thin">
-        {%- for f in c.fields %}
-        <li><span class="what">{{ f.label | escape }}</span><span class="small soft nums">{{ f.old | escape }} → <strong>{{ f.new | escape }}</strong></span></li>
-        {%- endfor %}
-        {%- for m in c.members %}
-        <li>{% if m.url %}<a href="{{ m.url | escape }}">{{ m.name | escape }} <span>{{ m.code | escape }}</span></a>{% else %}<span class="what">{{ m.name | escape }}</span>{% endif %}<span class="small soft nums">{{ m.old | escape }} → <strong>{{ m.new | escape }}</strong></span></li>
-        {%- endfor %}
+  {%- comment -%}
+    Below the heading and tally: the map, then the measure (its path, its roll calls
+    and its summary), then how each member voted, then corrections and sources.
+    "On this page" links each section shown, by the same conditions; from 1024px it's
+    a sticky column on the right (site.css, "Vote page").
+  {%- endcomment -%}
+  {%- assign has_path = false -%}{%- if page.bill_path and v.measure_label %}{% assign has_path = true %}{% endif -%}
+  {%- assign has_mvotes = false -%}{%- if page.measure_votes and v.measure_label %}{% assign has_mvotes = true %}{% endif -%}
+  {%- assign has_measure = false -%}{%- if has_path or has_mvotes or v.bill_type %}{% assign has_measure = true %}{% endif %}
+  <div class="vote-body">
+    <nav class="toc small vote-toc" aria-label="On this page" data-pagefind-ignore>
+      <span class="kicker soft">On this page</span>
+      <ul>
+        {%- if page.state_map %}<li><a href="#state-h">{% if page.state_map.src and page.state_map.chamber == "house" %}By district{% else %}By state{% endif %}</a></li>{% endif %}
+        {%- if has_measure %}
+        <li class="toc-part">{{ v.measure_label | default: "The measure" | escape }}
+          <ul>
+            {%- if has_path %}<li><a href="#path-h">Path</a></li>{% endif %}
+            {%- if has_mvotes %}<li><a href="#measure-votes-h">Roll calls on it</a></li>{% endif %}
+            {%- if v.bill_type %}<li><a href="#summary-h">Summary</a></li>{% endif %}
+          </ul>
+        </li>
+        {%- endif %}
+        <li class="toc-part">How members voted
+          <ul>
+            {%- if page.against.size > 0 %}<li><a href="#against-h">Against party majority</a></li>{% endif %}
+            <li><a href="#roll-h">Full roll call</a></li>
+          </ul>
+        </li>
+        {%- if page.corrections.size > 0 %}<li><a href="#corrections">Corrections</a></li>{% endif %}
+        {%- if v.source_url or v.congress_gov_url %}<li><a href="#sources-h">Official sources</a></li>{% endif %}
       </ul>
-    </div>
-    {%- endfor %}
-  </section>
-  {%- endif %}
+    </nav>
+    <div class="vote-parts">
+      {%- assign smap = page.state_map -%}
+      {%- if smap %}
+      <section class="section" aria-labelledby="state-h" data-pagefind-ignore>
+        <h2 id="state-h" class="section-h sm">{% if smap.src and smap.chamber == "house" %}By district{% else %}By state{% endif %}</h2>
+        {%- if smap.src %}
+        {%- include vote_map.html map=smap %}
+        {%- endif %}
+        <details>
+          <summary class="small">Show the table by state</summary>
+          <div class="scroll">
+            <table class="roll nums">
+              <thead><tr>
+                <th scope="col">State</th>
+                <th scope="col" class="r">{{ page.words.yes | escape }}</th>
+                <th scope="col" class="r">{{ page.words.no | escape }}</th>
+                <th scope="col" class="r">Present</th>
+                <th scope="col" class="r">Not Voting</th>
+              </tr></thead>
+              <tbody>
+                {%- for s in smap.table %}
+                <tr><th scope="row">{{ s.name | escape }}</th><td class="r">{{ s.yes }}</td><td class="r">{{ s.no }}</td><td class="r">{{ s.present }}</td><td class="r">{{ s.not_voting }}</td></tr>
+                {%- endfor %}
+              </tbody>
+            </table>
+          </div>
+        </details>
+        {%- if smap.src %}
+        <p class="small muted js-only">{% if smap.chamber == "house" %}Each district shows its representative's vote.{% else %}Each state is split in two, one side per senator, in alphabetical order from left to right.{% endif %} Hover over or tap a {% if smap.chamber == "house" %}district{% else %}state{% endif %} for names.{% if smap.unmapped > 0 and smap.chamber != "house" %} Not on the map: {{ smap.unmapped }} senator{% if smap.unmapped != 1 %}s{% endif %} with no state on record.{% elsif smap.unmapped > 0 %} Not on the map: {{ smap.unmapped }} member{% if smap.unmapped != 1 %}s{% endif %} with no seat drawn on it, such as a delegate from the District of Columbia or a territory. See the table by state.{% endif %} District and state lines from the U.S. Census Bureau.</p>
+        {%- endif %}
+      </section>
+      {%- endif %}
 
-  {%- if v.source_url or v.congress_gov_url %}
-  <section class="section" style="gap: 6px" data-pagefind-ignore>
-    <h2 class="kicker soft">Official sources</h2>
-    {%- if v.source_url %}
-    <p style="font-size: 15px; line-height: 22px">
-      {% if v.chamber == "house" %}Office of the Clerk, U.S. House of Representatives{% else %}U.S. Senate{% endif %}:
-      <a class="link" href="{{ v.source_url | escape }}" style="overflow-wrap: anywhere">{{ v.source_url | remove_first: "https://" | remove_first: "www." | escape }}</a>
-    </p>
-    {%- endif %}
-    {%- if v.congress_gov_url %}
-    <p style="font-size: 15px; line-height: 22px">
-      {{ v.measure_label | escape }} on Congress.gov:
-      <a class="link" href="{{ v.congress_gov_url | escape }}" style="overflow-wrap: anywhere">{{ v.congress_gov_url | remove_first: "https://" | remove_first: "www." | escape }}</a>
-    </p>
-    {%- endif %}
-  </section>
-  {%- endif %}
+
+      {%- if has_measure %}
+      <div class="vote-part" role="group" aria-labelledby="part-measure-h">
+        <p id="part-measure-h" class="part-h">The measure{% if v.measure_label %}: {{ v.measure_label | escape }}{% endif %}</p>
+      {%- if page.bill_path and v.measure_label %}
+      {% include bill_path.html vote=v steps=page.bill_path %}
+      {%- endif %}
+
+      {%- if page.measure_votes and v.measure_label %}
+      {% include measure_votes.html vote=v group=page.measure_votes %}
+      {%- endif %}
+
+      {%- comment -%} On a bill, whether or not its Congress.gov link passed the http(s) check. {%- endcomment %}
+      {%- if v.bill_type %}
+      <section class="section" aria-labelledby="summary-h">
+        <h2 id="summary-h" class="section-h sm">Summary of {{ v.measure_label | escape }}</h2>
+        {%- if page.sponsor %}
+        <p class="nums" style="font-size: 15px; line-height: 22px">Introduced by <a class="link" href="{{ page.sponsor.url | escape }}">{{ page.sponsor.name | escape }}</a> ({{ page.sponsor.code | escape }}){% if v.introduced_date %} on {{ v.introduced_date | ap_date }}{% endif %}{% if v.cosponsor_count %} · {{ v.cosponsor_count }} cosponsor{% if v.cosponsor_count != 1 %}s{% endif %}{% endif %}</p>
+        {%- endif %}
+        {%- if page.summary %}
+        <p class="small soft">By the Congressional Research Service, Library of Congress, as published.{% if page.summary.version %} Version: {{ page.summary.version | escape }}{% if page.summary.version_date %}, {{ page.summary.version_date | ap_date }}{% endif %}.{% elsif page.summary.version_date %} Version dated {{ page.summary.version_date | ap_date }}.{% endif %}{% if v.amendment_number or v.amendment_purpose %} It describes the measure, not the amendment voted on.{% endif %}</p>
+        {%- assign long = page.summary.html.size | at_least: 0 -%}
+        {%- if long > 1600 %}
+        <details class="crs">
+          <summary class="small">Show the full summary</summary>
+          <div class="crs-text">{{ page.summary.html }}</div>
+        </details>
+        {%- else %}
+        <div class="crs-text">{{ page.summary.html }}</div>
+        {%- endif %}
+        {%- else %}
+        <p class="small soft">No Congressional Research Service summary of {{ v.measure_label | escape }} is available.</p>
+        {%- endif %}
+        {%- if v.congress_gov_text_url %}
+        <a class="more" href="{{ v.congress_gov_text_url | escape }}">Full text on Congress.gov →</a>
+        {%- endif %}
+      </section>
+      {%- endif %}
+
+      </div>
+      {%- endif %}
+
+      <div class="vote-part" role="group" aria-labelledby="part-members-h">
+        <p id="part-members-h" class="part-h">How members voted</p>
+      {%- if page.against.size > 0 %}
+      <section class="section against" aria-labelledby="against-h" data-pagefind-ignore>
+        <h2 id="against-h" class="section-h sm">Voted against party majority</h2>
+        <p class="small soft">Members whose {{ page.words.yes | escape }} or {{ page.words.no | escape }} differed from most of their party. <a class="link" href="/about/#party-majority">How this is counted</a></p>
+        <ul class="ruled thin">
+          {%- for a in page.against %}
+          <li>
+            <a href="{{ a.url | escape }}">{{ a.name | escape }} <span>{{ a.code | escape }}</span></a>
+            <span class="small soft nums">Voted <strong>{{ a.position | escape }}</strong> · {{ a.caucus | escape }} majority voted {{ a.majority | escape }}</span>
+          </li>
+          {%- endfor %}
+        </ul>
+      </section>
+      {%- endif %}
+
+      <section class="section" aria-labelledby="roll-h" data-filter-scope data-pagefind-ignore>
+        <div>
+          <h2 id="roll-h" class="section-h">Full roll call</h2>
+          <p class="small muted nums" data-count data-noun="members" aria-live="polite">{{ page.rows.size }} members</p>
+        </div>
+        <div class="filters" data-pinbar>
+          <div class="q">
+            <label for="rc-q" class="kicker">Member name</label>
+            <input id="rc-q" class="field" type="search" placeholder="Search by name" data-filter="name" autocomplete="off">
+          </div>
+          <div>
+            <label for="rc-party" class="kicker">Party</label>
+            <select id="rc-party" class="field" data-filter="party">
+              <option value="">All</option><option>D</option><option>I</option><option>R</option>
+            </select>
+          </div>
+          <div>
+            <label for="rc-state" class="kicker">State</label>
+            <select id="rc-state" class="field" data-filter="state">
+              <option value="">All</option>
+              {%- for s in page.states %}<option>{{ s | escape }}</option>{% endfor %}
+            </select>
+          </div>
+          <div>
+            <label for="rc-pos" class="kicker">Vote</label>
+            <select id="rc-pos" class="field" data-filter="position">
+              <option value="">All</option>
+              {%- for p in page.position_options %}<option>{{ p | escape }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <div class="scroll">
+          <table class="roll">
+            <thead><tr><th scope="col">Member</th><th scope="col">Party</th><th scope="col">{% if v.chamber == "house" %}District{% else %}State{% endif %}</th><th scope="col">Vote</th></tr></thead>
+            <tbody>
+              {%- for r in page.rows %}
+              <tr data-row data-name="{{ r.name | downcase | escape }}" data-party="{{ r.party | escape }}" data-state="{{ r.state | escape }}" data-position="{{ r.position | escape }}"><td><a class="headline-link" href="/members/{{ r.id | escape }}/">{{ r.name | escape }}</a></td><td class="party">{{ r.party | escape }}</td><td class="nums">{{ r.seat | escape }}</td><td><span class="pos">{% if r.mark %}<span class="mark {{ r.mark }}" aria-hidden="true"></span>{% endif %}{{ r.position | escape }}</span></td></tr>
+              {%- endfor %}
+            </tbody>
+          </table>
+        </div>
+        <p class="empty" data-empty hidden>No members match these filters.</p>
+      </section>
+
+      </div>
+
+      {%- if page.corrections.size > 0 %}
+      <section class="section corrections" id="corrections" aria-labelledby="corrections-h" data-pagefind-ignore>
+        <h2 id="corrections-h" class="section-h sm">Corrections</h2>
+        <p class="small soft">The official record of this vote changed after this site first published it. This page shows the record as it stands now. Each change is dated the day this site first saw it: the official files don't say when they were revised.</p>
+        {%- for c in page.corrections %}
+        <div>
+          <h3 class="kicker soft">Seen {{ c.seen_on | ap_date }}</h3>
+          <ul class="ruled thin">
+            {%- for f in c.fields %}
+            <li><span class="what">{{ f.label | escape }}</span><span class="small soft nums">{{ f.old | escape }} → <strong>{{ f.new | escape }}</strong></span></li>
+            {%- endfor %}
+            {%- for m in c.members %}
+            <li>{% if m.url %}<a href="{{ m.url | escape }}">{{ m.name | escape }} <span>{{ m.code | escape }}</span></a>{% else %}<span class="what">{{ m.name | escape }}</span>{% endif %}<span class="small soft nums">{{ m.old | escape }} → <strong>{{ m.new | escape }}</strong></span></li>
+            {%- endfor %}
+          </ul>
+        </div>
+        {%- endfor %}
+      </section>
+      {%- endif %}
+
+      {%- if v.source_url or v.congress_gov_url %}
+      <section class="section" style="gap: 6px" data-pagefind-ignore>
+        <h2 id="sources-h" class="kicker soft">Official sources</h2>
+        {%- if v.source_url %}
+        <p style="font-size: 15px; line-height: 22px">
+          {% if v.chamber == "house" %}Office of the Clerk, U.S. House of Representatives{% else %}U.S. Senate{% endif %}:
+          <a class="link" href="{{ v.source_url | escape }}" style="overflow-wrap: anywhere">{{ v.source_url | remove_first: "https://" | remove_first: "www." | escape }}</a>
+        </p>
+        {%- endif %}
+        {%- if v.congress_gov_url %}
+        <p style="font-size: 15px; line-height: 22px">
+          {{ v.measure_label | escape }} on Congress.gov:
+          <a class="link" href="{{ v.congress_gov_url | escape }}" style="overflow-wrap: anywhere">{{ v.congress_gov_url | remove_first: "https://" | remove_first: "www." | escape }}</a>
+        </p>
+        {%- endif %}
+      </section>
+      {%- endif %}
+    </div>
+  </div>
 </main>

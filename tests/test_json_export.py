@@ -343,6 +343,58 @@ def test_run_writes_each_vote_with_its_measures_path(tmp_path):
                       "anchor": "first-chamber", "current": True}
 
 
+def test_run_keeps_the_floor_schedule_name_after_its_week_drops_off(tmp_path):
+    import duckdb
+
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    con.execute("""insert into floor_schedule (chamber, item_id, week_date, measure_number, bill_type, bill_number,
+                   title, vote_id)
+                   values ('house', 'h-1', date '2025-01-03', 'Senate Amendment to H.R. 1', 'hr', '1',
+                           'Renamed  Act of 2025', 'h119-1-0001')""")
+    con.close()
+    out = tmp_path / "out"
+    vote_file = out / "votes" / "h119-1-0001.json"
+
+    run(warehouse, out)
+    listed = {"measure": "Senate amendment to H.R. 1", "title": "Renamed Act of 2025", "week_date": "2025-01-03"}
+    assert json.loads(vote_file.read_text())["floor_schedule_name"] == listed
+
+    con = duckdb.connect(str(warehouse))
+    con.execute("delete from floor_schedule")
+    con.close()
+    run(warehouse, out)
+    assert json.loads(vote_file.read_text())["floor_schedule_name"] == listed
+
+
+def _schedule_item(measure_number, title, vote_id="v1", chamber="house", week="2026-11-30"):
+    return {"chamber": chamber, "measure_number": measure_number, "bill_type": "hr", "bill_number": "2347",
+            "title": title, "vote_id": vote_id, "week_date": week}
+
+
+def test_schedule_names_only_an_amendment_between_the_houses_renamed():
+    from yan.export.json_export import schedule_names
+
+    votes = {"v1": {"measure_title": "Survivor Justice Tax Prevention Act"}}
+    renamed = _schedule_item("Senate amendment to H.R. 2347", "Bipartisan American Affordability and Jobs Act of 2026")
+    assert schedule_names([renamed, {**renamed, "title": "Later", "week_date": "2026-12-07"}], votes) == {
+        "v1": {"measure": "Senate amendment to H.R. 2347",
+               "title": "Bipartisan American Affordability and Jobs Act of 2026", "week_date": "2026-11-30"}}
+    # Not an amendment between the houses, the same name in another form, no vote, or the Senate.
+    for item in (
+        _schedule_item("H.R. 2347", "Bipartisan American Affordability and Jobs Act of 2026"),
+        _schedule_item("Senate amendment to H.R. 2347", "Survivor Justice Tax Prevention Act of 2026, as amended"),
+        _schedule_item("Senate amendment to H.R. 2347", "survivor  justice tax prevention act"),
+        _schedule_item("Senate amendment to H.R. 2347", "Other", vote_id=None),
+        _schedule_item("Senate amendment to H.R. 2347", "Other", chamber="senate"),
+        _schedule_item("Senate amendment to H.R. 2347", None),
+    ):
+        assert schedule_names([item], votes) == {}, item
+
+
 def _senate_action(bill_type, bill_number, day, kind="passed", method="unanimous_consent", source="floor_log",
                    title="A title"):
     return {"action_id": f"119-{bill_type}-{bill_number}:{day}:{kind}", "congress": 119, "bill_type": bill_type,
