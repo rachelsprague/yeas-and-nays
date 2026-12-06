@@ -25,6 +25,15 @@ SENATE_ACTION = {
 }
 
 
+# One entry of laws_and_vetoes.json, as export writes it.
+OUTCOME = {
+    "outcome_id": "119-hr-185:became_law", "outcome": "became_law", "outcome_date": "2026-12-05", "congress": 119,
+    "bill_type": "hr", "bill_number": "185", "measure_label": "H.R. 185", "title": "A title", "law_type": "public",
+    "law_number": "119-45", "over_veto": False,
+    "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/185", "vote_id": "h119-2-0324",
+}
+
+
 @pytest.fixture
 def committed(tmp_path):
     path = tmp_path / "committed_state.json"
@@ -48,6 +57,7 @@ def artifact(tmp_path):
     for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings"):
         (root / "out" / f"{name}.json").write_text("{}")
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
+    (root / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [OUTCOME]}))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
         (root / "out" / "votes" / f"{vote_id}.json").write_text("{}")
@@ -427,6 +437,29 @@ def test_a_malformed_senate_actions_log_fails(artifact, committed, doc, problem)
     _write_senate_actions(artifact, doc)
     problems = cda.check(artifact, committed)
     assert len(problems) == 1 and problem in problems[0], problems
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ({}, 'laws_and_vetoes.json: must be {"outcomes": [...]}'),
+    ({"outcomes": [{**OUTCOME, "extra": 1}]}, "laws_and_vetoes.json: entry 0: keys must be exactly"),
+    ({"outcomes": [{**OUTCOME, "congress": True}]}, "entry 0: congress has the wrong type"),
+    ({"outcomes": [{**OUTCOME, "over_veto": 0}]}, "entry 0: over_veto has the wrong type"),
+    ({"outcomes": [{**OUTCOME, "outcome": "signed"}]}, "entry 0: outcome must be one of"),
+    ({"outcomes": [{**OUTCOME, "outcome_date": "2026-02-30"}]}, "entry 0: outcome_date isn't a date"),
+    ({"outcomes": [{**OUTCOME, "law_type": "state"}]}, "entry 0: law_type must be one of"),
+    ({"outcomes": [{**OUTCOME, "law_number": "45"}]}, "entry 0: law_number isn't a number like 119-45"),
+    ({"outcomes": [{**OUTCOME, "vote_id": "x"}]}, "entry 0: vote_id isn't a vote ID"),
+])
+def test_malformed_laws_and_vetoes_fail(artifact, committed, doc, problem):
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(doc))
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and problem in problems[0], problems
+
+
+def test_laws_and_vetoes_with_no_law_number_yet_pass(artifact, committed):
+    entry = {**OUTCOME, "law_type": None, "law_number": None, "title": None, "vote_id": None}
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [entry]}))
+    assert cda.check(artifact, committed) == []
 
 
 def test_senate_actions_log_that_isnt_json_is_reported_once(artifact, committed):

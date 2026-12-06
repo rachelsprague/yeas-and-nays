@@ -171,6 +171,11 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    bill_type varchar, bill_number varchar, action_date date, kind varchar, method varchar,
                    action_text varchar, title varchar, source varchar, congress_gov_url varchar)""")
     con.execute("create table senate_floor_log_days (activity_date date)")
+    con.execute("""create table laws_and_vetoes as select * from (values
+                   ('119-hr-1:became_law', 'became_law', date '2025-02-01', 119, 'hr', '1', 'An Act',
+                    'public', '119-3', false, 'https://www.congress.gov/bill/119th-congress/house-bill/1'))
+                   t(outcome_id, outcome, outcome_date, congress, bill_type, bill_number, title,
+                     law_type, law_number, over_veto, congress_gov_url)""")
     con.execute("""create table member_bios as select 'A000001' as bioguide_id, 'CDIR-2026-02-20' as edition,
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
@@ -384,6 +389,44 @@ def test_run_logs_senate_actions_without_a_roll_call_and_marks_the_vote_path(tmp
     path = json.loads((out / "votes" / "h119-1-0001.json").read_text())["path"]
     passed = next(s for s in path["steps"] if s["key"] == "passed_senate")
     assert (passed["date"], passed["method"]) == ("2025-01-06", "unanimous_consent")
+
+
+def test_run_writes_laws_and_vetoes_with_the_measures_latest_vote(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    assert json.loads((out / "laws_and_vetoes.json").read_text())["outcomes"] == [{
+        "outcome_id": "119-hr-1:became_law", "outcome": "became_law", "outcome_date": "2025-02-01",
+        "congress": 119, "bill_type": "hr", "bill_number": "1", "measure_label": "H.R. 1", "title": "An Act",
+        "law_type": "public", "law_number": "119-3", "over_veto": False,
+        "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/1", "vote_id": "h119-1-0001",
+    }]
+
+
+def _outcome(bill_type, bill_number, day, outcome="became_law"):
+    return {"outcome_id": f"119-{bill_type}-{bill_number}:{outcome}", "outcome": outcome,
+            "outcome_date": dt.date.fromisoformat(day), "congress": 119, "bill_type": bill_type,
+            "bill_number": bill_number, "title": None, "law_type": None, "law_number": None, "over_veto": False,
+            "congress_gov_url": None}
+
+
+def test_laws_document_orders_newest_first_then_laws_before_vetoes_then_by_measure():
+    from yan.export.json_export import laws_document
+
+    docs = laws_document([
+        _outcome("hjres", "2", "2026-12-01", "vetoed"), _outcome("s", "10", "2026-12-01"),
+        _outcome("hr", "9", "2026-11-01", "pocket_vetoed"), _outcome("s", "9", "2026-12-01"),
+        _outcome("hr", "20", "2026-12-01"), _outcome("hr", "9", "2026-12-02"),
+    ], {(119, "hr", "20"): "h119-2-0300"})
+    assert [(d["measure_label"], d["outcome"], d["outcome_date"]) for d in docs] == [
+        ("H.R. 9", "became_law", "2026-12-02"), ("H.R. 20", "became_law", "2026-12-01"),
+        ("S. 9", "became_law", "2026-12-01"), ("S. 10", "became_law", "2026-12-01"),
+        ("H.J.Res. 2", "vetoed", "2026-12-01"), ("H.R. 9", "pocket_vetoed", "2026-11-01")]
+    assert [d["vote_id"] for d in docs] == [None, "h119-2-0300", None, None, None, None]
 
 
 def test_merge_senate_actions_replaces_logged_entries_on_days_the_floor_log_covers():

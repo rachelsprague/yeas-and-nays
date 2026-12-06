@@ -143,6 +143,18 @@ description: Roll call votes taken each week in the House and Senate, by kind of
     <p class="small soft"><a class="link" href="/votes/senate-no-roll-call/">All {{ sa.count }} since {{ sa.since | ap_date }}</a>, from the Senate's daily floor log.</p>
   </section>
   {%- endif %}
+
+  {%- comment -%} The latest measures with a roll call here that became law or were vetoed (Yan.laws_and_vetoes). {%- endcomment %}
+  {%- assign lv = site.data.laws %}
+  {%- if lv.count > 0 %}
+  <section class="section" id="laws" aria-labelledby="laws-h">
+    <h2 id="laws-h" class="section-h sm">Laws and vetoes</h2>
+    <ul class="ruled">
+      {%- for o in lv.recent %}{% include law_outcome.html outcome=o dated=true %}{% endfor %}
+    </ul>
+    <p class="small soft"><a class="link" href="/votes/laws/">All {{ lv.laws }} {% if lv.laws == 1 %}law{% else %}laws{% endif %} and {{ lv.vetoes }} {% if lv.vetoes == 1 %}veto{% else %}vetoes{% endif %}</a> of measures with a recorded vote on this site.</p>
+  </section>
+  {%- endif %}
   </div>
   {%- endif %}
 

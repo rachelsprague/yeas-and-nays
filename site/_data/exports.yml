@@ -913,6 +913,55 @@ files:
         type: string or null
         about: The latest roll call on the measure on this site, in either chamber; null if none.
 
+  - path: laws_and_vetoes.json
+    id: laws-and-vetoes
+    title: Laws and vetoes
+    pending: true
+    about: "Bills and joint resolutions with a recorded vote on this site that became law, were vetoed or were pocket vetoed, newest first, from the actions Congress.gov lists for each. A measure vetoed and then passed over the veto has an entry for each."
+    fields:
+      - name: outcomes
+        type: list
+        about: One entry per outcome, newest first.
+      - name: "outcomes[].outcome_id"
+        type: string
+        about: Congress, measure and outcome, e.g. "119-hr-185:became_law".
+      - name: "outcomes[].outcome"
+        type: string
+        about: became_law, vetoed or pocket_vetoed.
+      - name: "outcomes[].outcome_date"
+        type: string
+        about: The date of the action on Congress.gov.
+      - name: "outcomes[].congress"
+        type: integer
+        about: The measure's Congress.
+      - name: "outcomes[].bill_type"
+        type: string
+        about: Congress.gov's measure type, e.g. hr, s, hjres.
+      - name: "outcomes[].bill_number"
+        type: string
+        about: The measure's number.
+      - name: "outcomes[].measure_label"
+        type: string
+        about: The measure's citation, e.g. "H.R. 185".
+      - name: "outcomes[].title"
+        type: string or null
+        about: Congress.gov's title for the measure.
+      - name: "outcomes[].law_type"
+        type: string or null
+        about: public or private, once Congress.gov lists the law number; null otherwise and on vetoes.
+      - name: "outcomes[].law_number"
+        type: string or null
+        about: The law's number, e.g. "119-45" for Public Law 119-45; null until Congress.gov lists it, and on vetoes.
+      - name: "outcomes[].over_veto"
+        type: boolean
+        about: True when the measure became law after a veto, by override votes in both chambers.
+      - name: "outcomes[].congress_gov_url"
+        type: string
+        about: The measure's page on Congress.gov.
+      - name: "outcomes[].vote_id"
+        type: string or null
+        about: The latest roll call on the measure on this site, in either chamber; null if none.
+
   - path: meta.json
     id: meta
     title: Summary

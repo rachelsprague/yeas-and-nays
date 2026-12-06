@@ -44,8 +44,8 @@ ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
 # empty the site, or drop the history of corrections (out/corrections.json) or
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).
 REQUIRED = ["out/closed_meetings.json", "out/committees.json", "out/corrections.json", "out/floor_schedule.json",
-            "out/hearings.json", "out/members.json", "out/meta.json", "out/senate_floor_actions.json",
-            "out/votes.json", "bot/state.json"]
+            "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
+            "out/senate_floor_actions.json", "out/votes.json", "bot/state.json"]
 
 # Today: largest file about 2 MB, about 120 MB and 2,200 files in all. The caps
 # leave room for growth and stay under GitHub's 50 MB per-file warning.
@@ -294,6 +294,54 @@ def check_senate_actions(path: Path) -> list[str]:
             for i, entry in enumerate(doc["actions"]) for p in senate_action_problems(entry)]
 
 
+# An outcome's keys and their types (yan.export.json_export.laws_document).
+OUTCOME_FIELDS = {
+    "outcome_id": str, "outcome": str, "outcome_date": str, "congress": int, "bill_type": str,
+    "bill_number": str, "measure_label": str, "title": (str, type(None)), "law_type": (str, type(None)),
+    "law_number": (str, type(None)), "over_veto": bool, "congress_gov_url": (str, type(None)),
+    "vote_id": (str, type(None)),
+}
+OUTCOMES = {"became_law", "vetoed", "pocket_vetoed"}
+LAW_TYPES = {"public", "private"}
+LAW_NUMBER = re.compile(r"\d+-\d+", re.ASCII)
+
+
+def outcome_problems(entry) -> list[str]:
+    """What's wrong with one entry, against the shape export writes (the site lists it and
+    the bot posts from it)."""
+    if not isinstance(entry, dict) or set(entry) != set(OUTCOME_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(OUTCOME_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in OUTCOME_FIELDS.items()
+                if not isinstance(entry[k], kind) or (isinstance(entry[k], bool) and kind is not bool)]
+    if problems:
+        return problems
+    if entry["outcome"] not in OUTCOMES:
+        problems.append(f"outcome must be one of {', '.join(sorted(OUTCOMES))}")
+    if not _is_date(entry["outcome_date"]):
+        problems.append("outcome_date isn't a date")
+    if entry["law_type"] is not None and entry["law_type"] not in LAW_TYPES:
+        problems.append(f"law_type must be one of {', '.join(sorted(LAW_TYPES))} or null")
+    if entry["law_number"] is not None and not LAW_NUMBER.fullmatch(entry["law_number"]):
+        problems.append("law_number isn't a number like 119-45")
+    if entry["vote_id"] is not None and not VOTE_ID.fullmatch(entry["vote_id"]):
+        problems.append("vote_id isn't a vote ID")
+    return problems
+
+
+def read_outcomes(path: Path) -> tuple[list | None, list[str]]:
+    """laws_and_vetoes.json's outcomes, or None and the problems if the file or any entry
+    isn't the shape export writes."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return None, []  # check_json reports it
+    if not isinstance(doc, dict) or set(doc) != {"outcomes"} or not isinstance(doc["outcomes"], list):
+        return None, [f'{path.name}: must be {{"outcomes": [...]}}']
+    problems = [f"{path.name}: entry {i}: {p}"
+                for i, entry in enumerate(doc["outcomes"]) for p in outcome_problems(entry)]
+    return (doc["outcomes"] if not problems else None), problems
+
+
 def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
     """Each vote file's own corrections, which its page shows, are exactly its
     entries in the log (without vote_id), as export writes them; so they have the
@@ -334,6 +382,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     senate_actions = root / "out" / "senate_floor_actions.json"
     if senate_actions in files:
         problems += check_senate_actions(senate_actions)
+    outcomes = root / "out" / "laws_and_vetoes.json"
+    if outcomes in files:
+        problems += read_outcomes(outcomes)[1]
     return problems
 
 
