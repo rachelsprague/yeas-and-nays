@@ -143,6 +143,69 @@ def test_missing_actions_files_are_backfilled_a_few_per_run(monkeypatch, tmp_pat
     assert congress_gov.ACTIONS_URL.format(congress=119, bill_type="hr", bill_number="1", offset=0) not in client.urls
 
 
+def _action(date, code=None, text="", source="9"):
+    return {"actionDate": date, "actionCode": code, "text": text, "sourceSystem": {"code": source}}
+
+
+PRESENTED = _action("2026-11-10", "28000", "Presented to President.")
+
+
+def _actions_file(tmp_path, *actions):
+    path = tmp_path / "hr185.json"
+    path.write_text(json.dumps({"actions": list(actions)}))
+    return path
+
+
+def test_a_bill_presented_to_the_president_awaits_a_decision(tmp_path):
+    from yan.ingest.congress_gov import awaiting_president
+
+    assert awaiting_president(_actions_file(tmp_path, PRESENTED), TODAY)
+    assert not awaiting_president(tmp_path / "missing.json", TODAY)
+    assert not awaiting_president(_actions_file(tmp_path, _action("2026-11-04", "17000", "Passed Senate.")), TODAY)
+    # A presented code recorded by the House or Senate rather than the Library of Congress.
+    assert not awaiting_president(_actions_file(tmp_path, {**PRESENTED, "sourceSystem": {"code": 2}}), TODAY)
+
+
+@pytest.mark.parametrize("outcome", [
+    _action("2026-11-11", "36000", "Became Public Law No: 119-45."),
+    _action("2026-11-11", None, "Became Private Law No: 119-2."),
+    _action("2026-11-11", "31000", "Vetoed by President."),
+    _action("2026-11-11", None, "Pocket vetoed by President."),
+])
+def test_a_signing_or_veto_ends_the_wait(tmp_path, outcome):
+    from yan.ingest.congress_gov import awaiting_president
+
+    assert not awaiting_president(_actions_file(tmp_path, outcome, PRESENTED), TODAY)
+
+
+def test_the_wait_ends_after_the_watch_days(tmp_path):
+    from yan.ingest.congress_gov import PRESIDENT_WATCH_DAYS, awaiting_president
+
+    path = _actions_file(tmp_path, PRESENTED)
+    assert awaiting_president(path, dt.date(2026, 11, 10) + dt.timedelta(days=PRESIDENT_WATCH_DAYS))
+    assert not awaiting_president(path, dt.date(2026, 11, 10) + dt.timedelta(days=PRESIDENT_WATCH_DAYS + 1))
+
+
+def test_actions_of_a_bill_awaiting_the_president_are_refetched_every_run(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setenv("CONGRESS_API_KEY", "k")
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
+    # Voted on long ago, so only the President's pending decision makes H.R. 1 stale.
+    old = dt.date(2025, 3, 1)
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(119, "hr", "1"): old, (119, "hr", "2"): old})
+    for number, actions in (("1", [PRESENTED]), ("2", [PRESENTED, _action("2026-11-11", "36000", "Became Public Law")])):
+        for kind in ("bills", "summaries", "actions"):
+            path = congress_gov.raw_path(119, "hr", number, kind)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps({"actions": actions}) if kind == "actions" else "{}")
+
+    client = _ActionsClient()
+    congress_gov.ingest(client, TODAY)
+    assert client.urls == [congress_gov.ACTIONS_URL.format(congress=119, bill_type="hr", bill_number="1", offset=0)]
+
+
 def test_parse_bill_takes_the_sponsor_and_counts():
     from pathlib import Path
 
