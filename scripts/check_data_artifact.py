@@ -44,8 +44,8 @@ ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
 # empty the site, or drop the history of corrections (out/corrections.json) or
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).
 REQUIRED = ["out/closed_meetings.json", "out/committees.json", "out/corrections.json", "out/floor_schedule.json",
-            "out/hearings.json", "out/members.json", "out/meta.json", "out/senate_floor_actions.json",
-            "out/votes.json", "bot/state.json"]
+            "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
+            "out/senate_floor_actions.json", "out/votes.json", "bot/state.json"]
 
 # Today: largest file about 2 MB, about 120 MB and 2,200 files in all. The caps
 # leave room for growth and stay under GitHub's 50 MB per-file warning.
@@ -54,7 +54,10 @@ MAX_TOTAL_BYTES = 500 * 1024 * 1024
 MAX_FILES = 50_000
 
 CHAMBERS = ("house", "senate")
+LAWS = "laws"
 VOTE_ID = re.compile(r"([hs])(\d+)-(\d+)-(\d+)", re.ASCII)
+# A laws_and_vetoes.json outcome ID, e.g. 119-hr-185:became_law (bill_milestones' milestone_id).
+OUTCOME_ID = re.compile(r"\d+-[a-z]+-\d+:(became_law|vetoed|pocket_vetoed)", re.ASCII)
 MEMBER_ID = re.compile(r"[A-Z]\d{6}", re.ASCII)
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 # A correction's keys, and the vote fields it can change with their types (yan.export.corrections).
@@ -126,16 +129,24 @@ def check_json(root: Path, files: list[Path]) -> list[str]:
     return problems
 
 
-def read_state(path: Path) -> tuple[dict[str, str | None] | None, list[str]]:
-    """The last vote ID per chamber, or None and the problems if the file isn't
-    exactly the shape yan.bot.state.save writes."""
+def read_state(path: Path) -> tuple[dict | None, list[str]]:
+    """The last vote ID per chamber and the laws and vetoes handled (None when the file
+    has no "laws" key), or None and the problems if the file isn't exactly the shape
+    yan.bot.state.save writes."""
     try:
         doc = load_json(path)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:
         return None, [f"{path.name}: can't be read ({type(e).__name__})"]
-    if not isinstance(doc, dict) or set(doc) != set(CHAMBERS):
-        return None, [f"{path.name}: keys must be exactly {', '.join(CHAMBERS)}"]
-    state, problems = {}, []
+    if not isinstance(doc, dict) or set(doc) - {LAWS} != set(CHAMBERS):
+        return None, [f"{path.name}: keys must be exactly {', '.join(CHAMBERS)}, and optionally {LAWS}"]
+    state, problems = {LAWS: None}, []
+    if LAWS in doc:
+        handled = doc[LAWS].get("handled") if isinstance(doc[LAWS], dict) and set(doc[LAWS]) == {"handled"} else None
+        if not (isinstance(handled, list) and all(isinstance(i, str) and OUTCOME_ID.fullmatch(i) for i in handled)
+                and handled == sorted(set(handled))):
+            problems.append(f'{path.name}: {LAWS} must be {{"handled": [...]}}, sorted outcome IDs')
+        else:
+            state[LAWS] = handled
     for chamber in CHAMBERS:
         entry = doc[chamber]
         if not isinstance(entry, dict) or set(entry) != {"last_vote_id"}:
@@ -151,14 +162,17 @@ def read_state(path: Path) -> tuple[dict[str, str | None] | None, list[str]]:
     return (state if not problems else None), problems
 
 
-def check_state(new_path: Path, committed_path: Path, vote_ids: set[str]) -> list[str]:
+def check_state(new_path: Path, committed_path: Path, vote_ids: set[str], outcome_ids: set[str] | None = None) -> list[str]:
     """The new state is well formed, no chamber's last vote moves backwards, and
     a last vote that moved is one of the exported votes (`vote_ids`), so it
-    can't jump past every vote still to come."""
+    can't jump past every vote still to come. Likewise the laws and vetoes handled
+    keep every committed one (dropping one would post it again), and each one added is
+    in laws_and_vetoes.json (`outcome_ids`), so none can be marked handled before it
+    happens."""
     new, problems = read_state(new_path)
     if new is None:
         return problems
-    old = {chamber: None for chamber in CHAMBERS}
+    old = {**{chamber: None for chamber in CHAMBERS}, LAWS: None}
     if committed_path.exists():
         old, old_problems = read_state(committed_path)
         if old is None:
@@ -169,6 +183,20 @@ def check_state(new_path: Path, committed_path: Path, vote_ids: set[str]) -> lis
             problems.append(f"state.json: {chamber} last_vote_id goes back from {before} to {after}")
         elif after is not None and after != before and after not in vote_ids:
             problems.append(f"state.json: {chamber} last_vote_id {after} has no out/votes/{after}.json")
+    before, after = set(old[LAWS] or []), new[LAWS]
+    if old[LAWS] is not None and after is None:
+        problems.append(f"state.json: {LAWS} dropped")
+    elif old[LAWS] is None and after is not None:
+        # The bot's first run with laws marks exactly those on file handled; any other list
+        # would post (or silence) outcomes already on file.
+        if set(after) != (outcome_ids or set()):
+            problems.append(f"state.json: {LAWS} first set must be every outcome in out/laws_and_vetoes.json")
+    elif after is not None:
+        if dropped := sorted(before - set(after)):
+            problems.append(f"state.json: {LAWS} drops {len(dropped)} handled (e.g. {dropped[0]})")
+        if unknown := sorted(set(after) - before - (outcome_ids or set())):
+            problems.append(f"state.json: {LAWS} adds {len(unknown)} not in out/laws_and_vetoes.json "
+                            f"(e.g. {unknown[0]})")
     return problems
 
 
@@ -294,6 +322,71 @@ def check_senate_actions(path: Path) -> list[str]:
             for i, entry in enumerate(doc["actions"]) for p in senate_action_problems(entry)]
 
 
+# An outcome's keys and their types (yan.export.json_export.laws_document).
+OUTCOME_FIELDS = {
+    "outcome_id": str, "outcome": str, "outcome_date": str, "congress": int, "bill_type": str,
+    "bill_number": str, "measure_label": str, "title": (str, type(None)), "law_type": (str, type(None)),
+    "law_number": (str, type(None)), "over_veto": bool, "congress_gov_url": (str, type(None)),
+    "vote_id": (str, type(None)),
+}
+OUTCOMES = {"became_law", "vetoed", "pocket_vetoed"}
+LAW_TYPES = {"public", "private"}
+LAW_NUMBER = re.compile(r"\d+-\d+", re.ASCII)
+MAX_TITLE = 2000
+CONGRESS_GOV = "https://www.congress.gov/"
+# Line breaks, other control characters and bidirectional overrides; a no-break space is fine.
+NOT_ONE_LINE = re.compile("[\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]")
+
+
+def one_line(text: str) -> bool:
+    """Text the bot can post as part of one line, as it appears (yan.bot.laws.one_line)."""
+    return not NOT_ONE_LINE.search(text)
+
+
+def outcome_problems(entry) -> list[str]:
+    """What's wrong with one entry, against the shape export writes (the site lists it and
+    the bot posts from it)."""
+    if not isinstance(entry, dict) or set(entry) != set(OUTCOME_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(OUTCOME_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in OUTCOME_FIELDS.items()
+                if not isinstance(entry[k], kind) or (isinstance(entry[k], bool) and kind is not bool)]
+    if problems:
+        return problems
+    if entry["outcome"] not in OUTCOMES:
+        problems.append(f"outcome must be one of {', '.join(sorted(OUTCOMES))}")
+    if not _is_date(entry["outcome_date"]):
+        problems.append("outcome_date isn't a date")
+    if entry["law_type"] is not None and entry["law_type"] not in LAW_TYPES:
+        problems.append(f"law_type must be one of {', '.join(sorted(LAW_TYPES))} or null")
+    if entry["law_number"] is not None and not LAW_NUMBER.fullmatch(entry["law_number"]):
+        problems.append("law_number isn't a number like 119-45")
+    if entry["vote_id"] is not None and not VOTE_ID.fullmatch(entry["vote_id"]):
+        problems.append("vote_id isn't a vote ID")
+    # The bot posts these, so an entry must be what its measure says it is, in one line.
+    if not problems and entry["outcome_id"] != f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}:{entry['outcome']}":
+        problems.append("outcome_id doesn't match its congress, bill_type, bill_number and outcome")
+    for field in ("title", "measure_label"):
+        if entry[field] is not None and (not one_line(entry[field]) or len(entry[field]) > MAX_TITLE):
+            problems.append(f"{field} must be one line of printable text, at most {MAX_TITLE} characters")
+    if entry["congress_gov_url"] is not None and not entry["congress_gov_url"].startswith(CONGRESS_GOV):
+        problems.append(f"congress_gov_url must start with {CONGRESS_GOV}")
+    return problems
+
+
+def read_outcomes(path: Path) -> tuple[list | None, list[str]]:
+    """laws_and_vetoes.json's outcomes, or None and the problems if the file or any entry
+    isn't the shape export writes."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return None, []  # check_json reports it
+    if not isinstance(doc, dict) or set(doc) != {"outcomes"} or not isinstance(doc["outcomes"], list):
+        return None, [f'{path.name}: must be {{"outcomes": [...]}}']
+    problems = [f"{path.name}: entry {i}: {p}"
+                for i, entry in enumerate(doc["outcomes"]) for p in outcome_problems(entry)]
+    return (doc["outcomes"] if not problems else None), problems
+
+
 def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
     """Each vote file's own corrections, which its page shows, are exactly its
     entries in the log (without vote_id), as export writes them; so they have the
@@ -329,8 +422,13 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     if corrections in files:
         problems += check_corrections(corrections, committed_corrections, vote_ids)
         problems += check_vote_corrections(corrections, vote_files)
+    outcomes_path = root / "out" / "laws_and_vetoes.json"
+    outcomes = None
+    if outcomes_path in files:
+        outcomes, outcome_problems_found = read_outcomes(outcomes_path)
+        problems += outcome_problems_found
     if state in files:
-        problems += check_state(state, committed_state, vote_ids)
+        problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []})
     senate_actions = root / "out" / "senate_floor_actions.json"
     if senate_actions in files:
         problems += check_senate_actions(senate_actions)

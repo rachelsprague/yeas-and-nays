@@ -138,7 +138,7 @@ module SiteBuild
   # `closed_meetings` closed_meetings.json's and `hearings` hearings.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
-                 senate_actions: nil)
+                 senate_actions: nil, laws: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -163,6 +163,7 @@ module SiteBuild
       write.call("closed_meetings.json", { "meetings" => closed_meetings }) if closed_meetings
       write.call("hearings.json", { "hearings" => hearings }) if hearings
       write.call("senate_floor_actions.json", { "actions" => senate_actions }) if senate_actions
+      write.call("laws_and_vetoes.json", { "outcomes" => laws }) if laws
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -846,7 +847,7 @@ class LayoutTest < Minitest::Test
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
     "/committees/index.html" => "/committees/", "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
     "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/board/",
-    "/votes/senate-no-roll-call/index.html" => "/votes/"
+    "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/"
   }.freeze
 
   def test_masthead_and_footer_link_to_the_schedule_and_activity_and_mark_the_current_page
@@ -4106,5 +4107,73 @@ class SenateActionsTest < Minitest::Test
     refute_includes built.fetch("/activity/index.html"), 'id="senate-no-roll-call"'
     refute_includes built.fetch("/votes/index.html"), 'href="/votes/senate-no-roll-call/"'
     assert_includes built.fetch("/votes/senate-no-roll-call/index.html"), "None listed yet."
+  end
+end
+
+# /votes/laws/ and Activity's latest laws and vetoes (Yan.laws_and_vetoes).
+class LawsAndVetoesTest < Minitest::Test
+  include SiteBuild
+
+  def outcome(label, date, outcome: "became_law", law_number: nil, law_type: nil, over_veto: false,
+              vote_id: nil, title: "A title")
+    { "outcome_id" => "#{label}:#{outcome}", "outcome" => outcome, "outcome_date" => date,
+      "congress" => 119, "bill_type" => "hr", "bill_number" => label[/\d+/], "measure_label" => label,
+      "title" => title, "law_type" => law_type, "law_number" => law_number, "over_veto" => over_veto,
+      "congress_gov_url" => "https://www.congress.gov/bill/119th-congress/house-bill/#{label[/\d+/]}",
+      "vote_id" => vote_id }
+  end
+
+  def test_labels_each_outcome_in_congress_gov_terms
+    labels = [
+      outcome("H.R. 1", "2026-12-05", law_number: "119-45", law_type: "public"),
+      outcome("H.R. 2", "2026-12-05", law_number: "119-1", law_type: "private"),
+      outcome("H.R. 3", "2026-12-04"),
+      outcome("H.R. 4", "2026-12-04", law_number: "119-30", law_type: "public", over_veto: true),
+      outcome("H.R. 4", "2026-11-04", outcome: "vetoed"),
+      outcome("H.R. 5", "2026-11-01", outcome: "pocket_vetoed")
+    ].map { |o| Yan.outcome_label(o) }
+    assert_equal ["Became Public Law 119-45", "Became Private Law 119-1", "Became law",
+                  "Became Public Law 119-30 over the President's veto", "Vetoed by the President", "Pocket vetoed"],
+                 labels
+  end
+
+  def test_groups_by_day_counts_each_kind_and_links_vote_pages
+    votes = { "h119-1-0001" => { "url" => "/votes/119/house/1/1/" } }
+    view = Yan.laws_and_vetoes([outcome("H.R. 1", "2026-12-05", vote_id: "h119-1-0001"),
+                                outcome("H.R. 2", "2026-12-05", vote_id: "h119-1-0099"),
+                                outcome("H.R. 3", "2026-11-04", outcome: "vetoed")], votes)
+    assert_equal [["2026-12-05", ["H.R. 1", "H.R. 2"]], ["2026-11-04", ["H.R. 3"]]],
+                 view["days"].map { |d| [d["date"], d["outcomes"].map { |o| o["measure_label"] }] }
+    assert_equal ["/votes/119/house/1/1/", nil], view["days"].first["outcomes"].map { |o| o["vote_url"] }
+    assert_equal [3, 2, 1], [view["count"], view["laws"], view["vetoes"]]
+    # Before the pipeline first exports the file.
+    assert_equal({ "days" => [], "recent" => [], "count" => 0, "laws" => 0, "vetoes" => 0 },
+                 Yan.laws_and_vetoes(nil, {}))
+  end
+
+  def test_page_activity_and_votes_list_link_them_and_escape_titles
+    laws = [outcome("H.R. 7", "2026-12-05", law_number: "119-45", law_type: "public", vote_id: "h119-1-0001",
+                    title: SenateActionsTest::ODD),
+            outcome("H.R. 8", "2026-12-01", outcome: "vetoed")]
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], laws: laws)
+    page = without_footer(built.fetch("/votes/laws/index.html"))
+    assert_includes page, "1 law · 1 veto"
+    assert_includes page, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co"
+    refute_includes page, "<ss>"
+    assert_includes page, %(Became Public Law 119-45 · <a class="link" href="/votes/119/house/1/1/">Latest roll call on H.R. 7</a>)
+    assert_includes page, "Vetoed by the President"
+    assert_includes page, %(<h2 id="d-2026-12-01" class="section-h sm nums">Dec. 1, 2026</h2>)
+    activity = built.fetch("/activity/index.html")
+    assert_includes activity, 'id="laws"'
+    assert_includes activity, "H.R. 7 · Dec. 5, 2026"
+    assert_includes activity, %(<a class="link" href="/votes/laws/">All 1 law and 1 veto</a>)
+    assert_includes built.fetch("/votes/index.html"), 'href="/votes/laws/"'
+  end
+
+  def test_no_file_yet_leaves_the_links_out
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    refute_includes built.fetch("/activity/index.html"), 'id="laws"'
+    refute_includes built.fetch("/votes/index.html"), 'href="/votes/laws/"'
+    assert_includes built.fetch("/votes/laws/index.html"), "None listed yet."
   end
 end

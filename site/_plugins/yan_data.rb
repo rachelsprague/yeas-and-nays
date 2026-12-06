@@ -17,6 +17,7 @@
 #   site.data["hearings"]  data/out/hearings.json: this week's, by day (Yan.hearings); each committee
 #                          page's are in its committee's "hearings"
 #   site.data["senate_actions"]  data/out/senate_floor_actions.json by day, with recent days (Yan.senate_actions)
+#   site.data["laws"]      data/out/laws_and_vetoes.json by day, with the latest few (Yan.laws_and_vetoes)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
 # each session), /members/{bioguide_id}/ and /committees/{committee_id}/.
@@ -322,6 +323,41 @@ module Yan
     end
     { "days" => days, "recent" => days.first(SENATE_ACTIONS_RECENT_DAYS), "count" => lines.size,
       "since" => days.last && days.last["date"] }
+  end
+
+  # Activity lists this many of the latest laws and vetoes; /votes/laws/ lists them all.
+  LAWS_RECENT = 5
+
+  # laws_and_vetoes.json's outcomes (newest first), for /votes/laws/ and Activity: grouped
+  # by day, each with what happened in Congress.gov's terms ("Became Public Law 119-45",
+  # "Vetoed by the President") and, when the measure has a roll call on this site, that
+  # vote's page. "recent" is the latest LAWS_RECENT; "laws" and "vetoes" count each kind.
+  def self.laws_and_vetoes(outcomes, votes_by_id)
+    lines = (outcomes || []).map do |o|
+      vote = votes_by_id[o["vote_id"]]
+      o.slice("outcome", "outcome_date", "measure_label", "title", "law_number", "over_veto").merge(
+        "label" => outcome_label(o),
+        "congress_gov_url" => web_url(o["congress_gov_url"]),
+        "vote_url" => vote && vote["url"]
+      )
+    end
+    days = lines.chunk_while { |a, b| a["outcome_date"] == b["outcome_date"] }.map do |day|
+      { "date" => day.first["outcome_date"], "outcomes" => day }
+    end
+    { "days" => days, "recent" => lines.first(LAWS_RECENT), "count" => lines.size,
+      "laws" => lines.count { |l| l["outcome"] == "became_law" },
+      "vetoes" => lines.count { |l| l["outcome"] != "became_law" } }
+  end
+
+  def self.outcome_label(outcome)
+    case outcome["outcome"]
+    when "became_law"
+      law = outcome["law_number"] ? "Became #{outcome["law_type"] == "private" ? "Private" : "Public"} Law #{outcome["law_number"]}" : "Became law"
+      outcome["over_veto"] ? "#{law} over the President's veto" : law
+    when "vetoed" then "Vetoed by the President"
+    when "pocket_vetoed" then "Pocket vetoed"
+    else outcome["outcome"].to_s
+    end
   end
 
   CLOSED_DAYS_BACK = 7
@@ -1664,6 +1700,9 @@ module Yan
       # Absent until the pipeline first exports it.
       site.data["senate_actions"] = Yan.senate_actions((read_optional.call("senate_floor_actions.json") || {})["actions"],
                                                        votes_by_id)
+      # Absent until the pipeline first exports it.
+      site.data["laws"] = Yan.laws_and_vetoes((read_optional.call("laws_and_vetoes.json") || {})["outcomes"],
+                                              votes_by_id)
       chamber_months = Yan.chamber_months(votes)
 
       # Newest first already (votes.json order), so each member's list is too.

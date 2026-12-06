@@ -1,0 +1,39 @@
+---
+layout: default
+title: Laws and vetoes
+nav: votes
+description: Bills and joint resolutions with a recorded vote on this site that became law, were vetoed or were pocket vetoed, newest first, from Congress.gov.
+---
+{%- comment -%}
+  Every outcome in data/out/laws_and_vetoes.json, by day, newest first
+  (Yan.laws_and_vetoes). Activity shows the latest few and links here.
+{%- endcomment -%}
+{%- assign lv = site.data.laws %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
+    <h1 class="vote-h">Laws and vetoes</h1>
+    <p class="soft intro">Bills and joint resolutions with a recorded vote on this site that became law or that the President vetoed. A measure Congress sends to the President becomes law when signed, or when not returned within ten days (Sundays excepted); one not returned because Congress's adjournment prevents it does not (a pocket veto). A vetoed measure becomes law if two-thirds of each chamber vote to override the veto. See <a class="link" href="/how/bills/#president">How a bill becomes law</a>.</p>
+    {%- if lv.count > 0 %}
+    <p class="small soft nums">{{ lv.laws }} {% if lv.laws == 1 %}law{% else %}laws{% endif %} · {{ lv.vetoes }} {% if lv.vetoes == 1 %}veto{% else %}vetoes{% endif %}</p>
+    {%- endif %}
+  </section>
+
+  {%- if lv.days.size > 0 %}
+  {%- for d in lv.days %}
+  <section class="section" aria-labelledby="d-{{ d.date | escape }}">
+    <h2 id="d-{{ d.date | escape }}" class="section-h sm nums">{{ d.date | ap_date }}</h2>
+    <ul class="ruled">
+      {%- for o in d.outcomes %}{% include law_outcome.html outcome=o %}{% endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+  {%- else %}
+  <p class="empty">None listed yet.</p>
+  {%- endif %}
+
+  <section class="section" aria-labelledby="source-h">
+    <h2 id="source-h" class="section-h sm">Source</h2>
+    <p class="small soft">From the actions Congress.gov lists for each measure, as recorded by the Library of Congress. Each date is that of the action; the law number is as Congress.gov lists it, and appears once it does. Congress.gov can take several days to record an action. Only measures with at least one recorded vote on this site are listed: a measure that passed both chambers by <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a> or <a class="link" href="/how/dictionary/#voice_vote">voice vote</a> can become law without appearing here.</p>
+  </section>
+</main>

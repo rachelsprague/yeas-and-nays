@@ -35,6 +35,9 @@
                                   to or concurred in without a roll call (unanimous
                                   consent or voice vote), from its daily floor log,
                                   newest first; kept once logged (merge_senate_actions)
+    data/out/laws_and_vetoes.json measures with a roll call on the site that became law,
+                                  were vetoed or were pocket vetoed, newest first, each
+                                  with its law number and its latest roll call here
 
 Each file and field is described on the site's /data/ page, from
 site/_data/exports.yml; `make datatest` fails when a field here isn't listed
@@ -246,6 +249,11 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from committee_meeting_committees
             order by meeting_id, name, committee_id
         """)
+        outcomes = _rows(con, """
+            select outcome_id, outcome, outcome_date, congress, bill_type, bill_number, title,
+                   law_type, law_number, over_veto, congress_gov_url
+            from laws_and_vetoes
+        """)
         meeting_witnesses = _rows(con, """
             select meeting_id, name, organization, position
             from committee_meeting_witnesses
@@ -281,6 +289,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         [a for a in senate_actions if a["source"] == "floor_log"], floor_log_days, latest_votes,
     )
     changed += write_if_changed(out_dir / "senate_floor_actions.json", dumps({"actions": senate_log}))
+    changed += write_if_changed(out_dir / "laws_and_vetoes.json",
+                                dumps({"outcomes": laws_document(outcomes, latest_votes)}))
     passages = senate_passages(senate_actions, senate_log)
 
     vote_dir = out_dir / "votes"
@@ -507,6 +517,30 @@ def merge_senate_actions(logged: list[dict], floor_log: list[dict], floor_log_da
 
 
 BILL_TYPE_ORDER = ("hr", "s", "hjres", "sjres", "hconres", "sconres", "hres", "sres")
+# On one day: laws, then vetoes (a veto and its override never share a day).
+OUTCOME_ORDER = ("became_law", "vetoed", "pocket_vetoed")
+
+
+def laws_document(outcomes: list[dict], latest_votes: dict) -> list[dict]:
+    """Laws, vetoes and pocket vetoes (laws_and_vetoes mart), newest first; on one day by
+    outcome, then bills before joint resolutions, numbers in numeric order. Each carries the
+    measure's citation and its latest roll call on this site (`latest_votes`, as for
+    merge_senate_actions), which the site and the bot link to."""
+    docs = []
+    for o in outcomes:
+        day = o["outcome_date"]
+        docs.append({
+            **o,
+            "outcome_date": day.isoformat() if isinstance(day, dt.date) else day,
+            "measure_label": bill_label(o["bill_type"], o["bill_number"]),
+            "vote_id": latest_votes.get((o["congress"], o["bill_type"], o["bill_number"])),
+        })
+
+    def within_day(d):
+        rank = BILL_TYPE_ORDER.index(d["bill_type"]) if d["bill_type"] in BILL_TYPE_ORDER else len(BILL_TYPE_ORDER)
+        return (OUTCOME_ORDER.index(d["outcome"]), rank,
+                int(d["bill_number"]) if d["bill_number"].isdigit() else 0, d["outcome_id"])
+    return sorted(sorted(docs, key=within_day), key=lambda d: d["outcome_date"], reverse=True)
 
 
 def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict]:

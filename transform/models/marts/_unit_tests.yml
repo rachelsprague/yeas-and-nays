@@ -394,6 +394,40 @@ unit_tests:
         - {milestone_id: "119-hr-7:passed_senate"}
         - {milestone_id: "119-s-9:passed_senate"}
 
+  - name: laws_and_vetoes_list_each_outcome_with_its_law_number
+    model: laws_and_vetoes
+    given:
+      - input: ref('bill_milestones')
+        rows:
+          - {bill_id: 119-hr-185, congress: 119, bill_type: hr, bill_number: "185", milestone: presented, first_date: 2026-12-03}
+          - {bill_id: 119-hr-185, congress: 119, bill_type: hr, bill_number: "185", milestone: became_law, first_date: 2026-12-05}
+          - {bill_id: 119-hjres-12, congress: 119, bill_type: hjres, bill_number: "12", milestone: vetoed, first_date: 2026-06-01}
+          - {bill_id: 119-hr-9, congress: 119, bill_type: hr, bill_number: "9", milestone: vetoed, first_date: 2026-05-01}
+          - {bill_id: 119-hr-9, congress: 119, bill_type: hr, bill_number: "9", milestone: became_law, first_date: 2026-05-20}
+          - {bill_id: 119-s-7, congress: 119, bill_type: s, bill_number: "7", milestone: pocket_vetoed, first_date: 2026-12-28}
+          # Signed, but Congress.gov hasn't listed the law number yet.
+          - {bill_id: 119-s-8, congress: 119, bill_type: s, bill_number: "8", milestone: became_law, first_date: 2026-12-04}
+          - {bill_id: 119-hr-3, congress: 119, bill_type: hr, bill_number: "3", milestone: became_law, first_date: 2026-04-01}
+      - input: ref('stg_congress_gov__bill_actions')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "185", action_date: 2026-12-05, action_text: "Became Public Law No: 119-45."}
+          - {congress: 119, bill_type: hr, bill_number: "185", action_date: 2026-12-05, action_text: "Signed by President."}
+          - {congress: 119, bill_type: hr, bill_number: "9", action_date: 2026-05-20, action_text: "Became Public Law No: 119-30."}
+          - {congress: 119, bill_type: hr, bill_number: "3", action_date: 2026-04-01, action_text: "Became Private Law No: 119-1."}
+          - {congress: 119, bill_type: s, bill_number: "8", action_date: 2026-12-04, action_text: "Signed by President."}
+      - input: ref('bills')
+        rows:
+          - {bill_id: 119-hr-185, title: Epstein Files Transparency Act II, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/185"}
+    expect:
+      rows:
+        - {outcome_id: "119-hr-185:became_law", outcome: became_law, outcome_date: 2026-12-05, law_type: public, law_number: "119-45", over_veto: false, title: Epstein Files Transparency Act II, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/185"}
+        - {outcome_id: "119-hjres-12:vetoed", outcome: vetoed, outcome_date: 2026-06-01, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-joint-resolution/12"}
+        - {outcome_id: "119-hr-9:vetoed", outcome: vetoed, outcome_date: 2026-05-01, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/9"}
+        - {outcome_id: "119-hr-9:became_law", outcome: became_law, outcome_date: 2026-05-20, law_type: public, law_number: "119-30", over_veto: true, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/9"}
+        - {outcome_id: "119-s-7:pocket_vetoed", outcome: pocket_vetoed, outcome_date: 2026-12-28, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/7"}
+        - {outcome_id: "119-s-8:became_law", outcome: became_law, outcome_date: 2026-12-04, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/8"}
+        - {outcome_id: "119-hr-3:became_law", outcome: became_law, outcome_date: 2026-04-01, law_type: private, law_number: "119-1", over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/3"}
+
   - name: cloture_events_parse_the_senate_status_lines
     model: int_senate_cloture_events
     given:

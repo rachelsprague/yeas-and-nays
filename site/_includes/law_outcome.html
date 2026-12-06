@@ -1,0 +1,12 @@
+{%- comment -%}
+  One measure that became law or was vetoed, in a ruled list (Yan.laws_and_vetoes).
+  include.outcome. The measure links to Congress.gov, and its latest roll call on this
+  site, if any, to its vote page. The title is free text, so it's escaped. dated=true
+  adds the date to the kicker, for a list not grouped under day headings.
+{%- endcomment -%}
+{%- assign o = include.outcome -%}
+<li class="law-outcome">
+  <span class="kicker muted nums">{{ o.measure_label | escape }}{% if include.dated %} · {{ o.outcome_date | ap_date }}{% endif %}</span>
+  <span class="t">{% if o.congress_gov_url %}<a class="link" href="{{ o.congress_gov_url | escape }}">{% endif %}{% if o.title %}{{ o.title | escape }}{% else %}{{ o.measure_label | escape }}{% endif %}{% if o.congress_gov_url %}</a>{% endif %}</span>
+  <span class="small soft">{{ o.label | escape }}{% if o.vote_url %} · <a class="link" href="{{ o.vote_url | escape }}">Latest roll call on {{ o.measure_label | escape }}</a>{% endif %}</span>
+</li>

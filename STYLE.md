@@ -70,8 +70,24 @@ Voted against party majority: {Name (R-ME)}, {Name (R-AK)}, {Name (R-KY)}
 yeasandnaysdata.com/votes/119/senate/{session}/{roll}/
 ```
 
+### Laws and vetoes
+
+When a measure with a recorded vote on the site becomes law or is vetoed, the bot posts that too, dated, since Congress.gov records the action days after it happens:
+
+```
+{Measure}, "{official title}" became Public Law {number} on {date}
+{Measure}, "{official title}" became Public Law {number} over the President's veto on {date}
+The President vetoed {Measure}, "{official title}" on {date}
+{Measure}, "{official title}" was pocket vetoed on {date}
+{link to the measure's latest roll call on the site}
+```
+
+- "became law" stands in for "became Public Law {number}" until Congress.gov lists the number; a private law reads "Private Law."
+- No tally or party lines: the vote posts carry those. The title is shortened the same way when the post runs long.
+- An action first seen more than 30 days after its date isn't posted.
+
 ### Pacing
 
-- Post each vote once. Track the last posted vote ID per chamber so nothing double-posts.
+- Post each vote once. Track the last posted vote ID per chamber, and each law or veto posted, so nothing double-posts.
 - During high-volume days (e.g., vote-a-ramas), post at most one vote every ~10 minutes, in order.
 - If source data is later corrected, update the site; do not delete or repost on Bluesky unless the original post was factually wrong.

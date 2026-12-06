@@ -599,6 +599,44 @@ models:
       - name: last_date
         data_tests: [not_null]
 
+  - name: laws_and_vetoes
+    description: >
+      One row per bill or joint resolution with a recorded vote per outcome at the President's
+      desk: became law, vetoed, or pocket vetoed (bill_milestones). A bill passed over a veto
+      has a row for each. The law number is read from Congress.gov's "Became Public Law No:"
+      action. For the site's list of laws and vetoes and the bot's posts about them.
+    columns:
+      - name: outcome_id
+        description: bill_id and outcome, e.g. "119-hr-185:became_law"; the bot's key for what it has posted.
+        data_tests: [unique, not_null]
+      - name: bill_id
+        data_tests: [not_null]
+      - name: congress
+        data_tests: [not_null]
+      - name: bill_type
+        data_tests: [not_null]
+      - name: bill_number
+        data_tests: [not_null]
+      - name: outcome
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [became_law, vetoed, pocket_vetoed]
+      - name: outcome_date
+        data_tests: [not_null]
+      - name: law_type
+        description: public or private, for a measure that became law once Congress.gov lists its number; else null.
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [public, private]
+      - name: law_number
+        description: Congress and law number, e.g. "119-45"; null until Congress.gov lists it, and on vetoes.
+      - name: over_veto
+        description: True when the measure became law after a veto (both chambers voted to override).
+        data_tests: [not_null]
+
   - name: positions
     description: One row per member per vote.
     columns:

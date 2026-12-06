@@ -14,6 +14,7 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from yan.bot import laws
 from yan.bot import state as bot_state
 from yan.bot.card import fetch_card
 from yan.bot.format import MAX_GRAPHEMES, PostTooLong, display_url, format_post, grapheme_length, vote_page_url
@@ -127,18 +128,32 @@ def run(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR, publis
         publisher=None, sleep=time.sleep, today: dt.date | None = None, page_live=None,
         page_missing=None, link_card=None) -> None:
     state = bot_state.load(state_path)
-    missing = [c for c, last in state.items() if last is None]
+    missing = [c for c in bot_state.CHAMBERS if state[c] is None]
     if missing:
         raise SystemExit(
             f"No bot state for {', '.join(missing)} in {state_path}. Run `yan bot init` to start "
             "from the latest vote; otherwise every vote in the Congress would be queued."
         )
+    outcomes = laws.load_outcomes(out_dir)
+    if state[bot_state.LAWS] is None and outcomes is not None:
+        # First run with laws and vetoes: everything already on file is old news. Not before
+        # the file exists, or an empty list would leave every outcome in it to post later.
+        state[bot_state.LAWS] = [o["outcome_id"] for o in outcomes]
+        if publish:
+            print(f"No law state yet: marking the {len(outcomes)} laws and vetoes on file as handled.\n")
+            bot_state.save(state, state_path)
+        else:
+            print(f"No law state yet: publishing would mark the {len(outcomes)} laws and vetoes on file "
+                  "as handled.\n")
     queue = pending(state, out_dir)
+    handled = set(state[bot_state.LAWS] or [])
+    law_queue = [o for o in outcomes or [] if o["outcome_id"] not in handled]
+    today = today or dt.date.today()
     if not publish:
         _dry_run(queue, out_dir)
+        _dry_run_laws(law_queue, out_dir, today)
         return
 
-    today = today or dt.date.today()
     oldest = min((dt.date.fromisoformat(v["vote_date"]) for v in queue), default=today)
     if today - oldest > MAX_BACKLOG_AGE:
         raise SystemExit(
@@ -196,7 +211,81 @@ def run(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR, publis
         # never causes a repost.
         state[vote["chamber"]] = vote["vote_id"]
         bot_state.save(state, state_path)
+    posts = _publish_laws(law_queue, state, state_path, out_dir, publisher, posts, today, sleep, page_live,
+                          link_card)
     print(f"Published {posts} posts.")
+
+
+def _votes_by_id(out_dir: Path) -> dict[str, dict]:
+    return {v["vote_id"]: v for v in load_votes(out_dir)}
+
+
+def render_outcome(outcome: dict, votes_by_id: dict, today: dt.date) -> tuple[str, str | None, str | None]:
+    """(why, text, url): the post and the page it links, or text None with why it's skipped."""
+    url = laws.page_url(outcome, votes_by_id)
+    reason = laws.skip_reason(outcome, url, today)
+    if reason:
+        return reason, None, url
+    try:
+        return outcome["outcome"], laws.format_outcome_post(outcome, url), url
+    except PostTooLong:
+        return f"too long to post in {MAX_GRAPHEMES} characters", None, url
+
+
+def print_outcome(outcome: dict, why: str, text: str | None) -> None:
+    print(f"--- {outcome['outcome_id']}  {outcome['outcome_date']}  [{why}]")
+    print("(skipped)" if text is None else f"{text}\n({grapheme_length(text)}/300)")
+    print()
+
+
+def _publish_laws(queue: list[dict], state: dict, state_path: Path, out_dir: Path, publisher, posts: int,
+                  today: dt.date, sleep, page_live, link_card) -> int:
+    """Post each new law or veto, oldest first, after the run's vote posts and within the
+    same post limit and pacing. Returns the run's post count so far."""
+    if not queue:
+        return posts
+    print(f"{len(queue)} new laws and vetoes.\n")
+    votes_by_id = _votes_by_id(out_dir)
+    # Law posts link a vote page that vote posts link too, so they're told apart by headline.
+    already_posted = publisher.recent_headlines()
+    handled = set(state[bot_state.LAWS])
+    # Votes this run left for the next one. A law post links its vote's page, and a vote whose
+    # page is already in a recent post is skipped, so the law waits for its vote to go first.
+    votes_waiting = {v["vote_id"] for v in pending(state, out_dir)}
+    for outcome in queue:
+        why, text, url = render_outcome(outcome, votes_by_id, today)
+        if text is not None:
+            if posts == MAX_POSTS_PER_RUN:
+                print("Post limit reached; remaining laws and vetoes wait for the next run.")
+                break
+            if outcome["vote_id"] in votes_waiting:
+                print(f"--- {outcome['outcome_id']}  its vote {outcome['vote_id']} isn't posted yet; it waits\n")
+                continue
+            if text.split("\n", 1)[0] in already_posted:
+                print(f"--- {outcome['outcome_id']}  already on Bluesky; not posting again\n")
+            elif not page_live(url):
+                print(f"--- {outcome['outcome_id']}  page not live ({url}); it waits for the next run\n")
+                continue
+            else:
+                if posts:
+                    sleep(POST_INTERVAL_SECONDS)
+                publisher.post(text, url, link_card(url))
+                posts += 1
+        print_outcome(outcome, why, text)
+        handled.add(outcome["outcome_id"])
+        state[bot_state.LAWS] = sorted(handled)
+        bot_state.save(state, state_path)
+    return posts
+
+
+def _dry_run_laws(queue: list[dict], out_dir: Path, today: dt.date) -> None:
+    if not queue:
+        return
+    print(f"DRY RUN: {len(queue)} new laws and vetoes. Nothing is published; state is not advanced.\n")
+    votes_by_id = _votes_by_id(out_dir)
+    for outcome in queue:
+        why, text, _ = render_outcome(outcome, votes_by_id, today)
+        print_outcome(outcome, why, text)
 
 
 def _dry_run(queue: list[dict], out_dir: Path) -> None:
@@ -212,10 +301,14 @@ def _dry_run(queue: list[dict], out_dir: Path) -> None:
 
 
 def init(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR) -> dict:
+    """Mark every vote and every law and veto on file as handled."""
     state = {chamber: None for chamber in bot_state.CHAMBERS}
     for vote in load_votes(out_dir):
         chamber = vote["chamber"]
         if bot_state.is_new(vote["vote_id"], state[chamber]):
             state[chamber] = vote["vote_id"]
+    outcomes = laws.load_outcomes(out_dir)
+    # Left unset with no file yet: the first run that has one marks its outcomes handled.
+    state[bot_state.LAWS] = [o["outcome_id"] for o in outcomes] if outcomes is not None else None
     bot_state.save(state, state_path)
     return state

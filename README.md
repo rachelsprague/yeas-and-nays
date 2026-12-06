@@ -44,6 +44,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `cosponsored_lists` | one row per member per Congress whose cosponsored list has been fetched (lists fill in over several runs) | `bioguide_id` + `congress` |
 | `vote_summaries` | one row per vote on a bill with a CRS summary: the summary of the version in effect on the vote date | `vote_id` |
 | `bill_milestones` | one row per bill or resolution with a recorded vote per step it has reached toward law (introduced, committee, passed or failed in each chamber, differences, President, veto, override, law), with its dates, from Congress.gov actions and this site's roll calls | `milestone_id`, e.g. `119-hr-1:passed_house` |
+| `laws_and_vetoes` | one row per bill or joint resolution with a recorded vote per outcome at the President's desk (became law, vetoed, pocket vetoed), with its date and the law number from Congress.gov's actions | `outcome_id`, e.g. `119-hr-185:became_law` |
 | `member_stats` | one row per member per Congress with a recorded position: roll calls, votes cast, missed votes %, voted with party majority % | `bioguide_id` + `congress` |
 | `member_congresses` | one row per member per Congress on the site they served in or voted in: dates of service and `member_stats` | `bioguide_id` + `congress` |
 | `floor_schedule` | one row per item that may come up for a vote: House weekly schedule items (removed items dropped) and Senate cloture motions filed but not yet voted on, each with the roll call that followed, or the House's decision without one, if any | `item_id`, e.g. `h-2026-11-16-409831`, `s-pn1272-3`, `s-h-r-2347-measure` |
@@ -67,6 +68,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `closed_meetings.json` | Committee meetings closed to the public, this Congress and later, earliest first, each with its committees and its Congress.gov link |
 | `hearings.json` | Committee hearings open to the public (House hearings and Senate open hearings), this Congress and later, earliest first, each with its committees, its witnesses as listed (House only; the API lists no Senate witnesses) and its Congress.gov link |
 | `senate_floor_actions.json` | Bills and resolutions the Senate passed, agreed to or concurred in by unanimous consent or voice vote (no roll call), from its daily floor log, newest first; kept once logged, as senate.gov keeps the log only a few weeks |
+| `laws_and_vetoes.json` | Bills and joint resolutions with a recorded vote that became law, were vetoed or were pocket vetoed, newest first, each with its law number (once Congress.gov lists it) and its latest roll call on the site, for `/votes/laws/` and the bot |
 | `floor_schedule.json` | `floor_schedule` items with display labels, when the Senate next convenes, and each chamber's floor status (when it convened if it hadn't adjourned, else when it next convenes), for the home page's floor band |
 | `votes.json` | All votes: metadata, official tallies, source links, newest first |
 | `votes/{vote_id}.json` | One vote: metadata, totals by party, caucus majority positions, members who voted against their party majority, every member's position as recorded, the party, caucus and seat held on the vote's date by members whose latest differ, and the CRS summary of the measure (HTML reduced to formatting tags), or null |
@@ -85,6 +87,8 @@ uv run yan bot init                         # start from the latest vote
 ```
 
 State (`data/bot/state.json`, committed) records the last vote handled per chamber, posted or skipped, so a vote is never posted twice. A dry run never advances it. When publishing, the bot posts in order, one post every 10 minutes and at most 5 per run; skips anything its recent Bluesky posts already cover; and refuses to post a backlog older than 3 days (run `yan bot init` first).
+
+After the votes, the bot posts each new entry in `laws_and_vetoes.json` (a measure with a recorded vote that became law or was vetoed), linked to the measure's latest roll call, within the same post limit (`src/yan/bot/laws.py`). State lists the outcome IDs handled (`laws.handled`); the first run that finds the file marks everything already in it handled, so nothing is backfilled. An outcome first seen more than 30 days after its date, or with no vote page to link, is marked handled without a post. The artifact check lets the list only grow, and only by outcomes in the file.
 
 Each post ends with a link to the vote's page on the site and carries a link card for that page. The bot builds the card from the page's Open Graph title, description and image, as the Bluesky app does when you paste a URL (`src/yan/bot/card.py`). If the card or its image can't be read, the post goes out without one and the run logs a warning.
 

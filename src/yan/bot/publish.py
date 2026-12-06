@@ -36,19 +36,32 @@ class BlueskyPublisher:
             client = Client()
         self._client = client
         self._handle = handle
+        self._texts = None
         try:
             self._client.login(handle, password)
         except Exception as exc:
             raise _failed("login", exc) from None
 
+    def _recent_texts(self) -> list[str]:
+        """The text of the account's recent posts, read once per run."""
+        if self._texts is None:
+            try:
+                feed = self._client.get_author_feed(actor=self._handle, limit=POSTED_FEED_LIMIT)
+            except Exception as exc:
+                raise _failed("feed read", exc) from None
+            self._texts = [item.post.record.text for item in feed.feed]
+        return self._texts
+
     def recent_links(self) -> set[str]:
         """Link lines (the last line) of the account's recent posts, so a vote
         already posted isn't posted again even if state wasn't saved."""
-        try:
-            feed = self._client.get_author_feed(actor=self._handle, limit=POSTED_FEED_LIMIT)
-        except Exception as exc:
-            raise _failed("feed read", exc) from None
-        return {item.post.record.text.rsplit("\n", 1)[-1] for item in feed.feed}
+        return {text.rsplit("\n", 1)[-1] for text in self._recent_texts()}
+
+    def recent_headlines(self) -> set[str]:
+        """First lines of the account's recent posts, so a law or veto already posted
+        isn't posted again even if state wasn't saved. (Its link line is a vote page's,
+        which that vote's own post may share.)"""
+        return {text.split("\n", 1)[0] for text in self._recent_texts()}
 
     def post(self, text: str, url: str, card: LinkCard | None = None) -> None:
         """Post text whose last line is the display form of url, linked to url,

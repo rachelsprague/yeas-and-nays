@@ -25,6 +25,15 @@ SENATE_ACTION = {
 }
 
 
+# One entry of laws_and_vetoes.json, as export writes it.
+OUTCOME = {
+    "outcome_id": "119-hr-185:became_law", "outcome": "became_law", "outcome_date": "2026-12-05", "congress": 119,
+    "bill_type": "hr", "bill_number": "185", "measure_label": "H.R. 185", "title": "A title", "law_type": "public",
+    "law_number": "119-45", "over_veto": False,
+    "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/185", "vote_id": "h119-2-0324",
+}
+
+
 @pytest.fixture
 def committed(tmp_path):
     path = tmp_path / "committed_state.json"
@@ -48,6 +57,7 @@ def artifact(tmp_path):
     for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings"):
         (root / "out" / f"{name}.json").write_text("{}")
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
+    (root / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [OUTCOME]}))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
         (root / "out" / "votes" / f"{vote_id}.json").write_text("{}")
@@ -207,6 +217,61 @@ def test_state_must_move_to_an_exported_vote(artifact, committed):
     assert cda.check(artifact, committed) == [
         "state.json: senate last_vote_id s119-2-0262 has no out/votes/s119-2-0262.json"
     ]
+
+
+def with_laws(doc, handled):
+    return {**doc, "laws": {"handled": handled}}
+
+
+def test_laws_handled_may_start_with_the_outcomes_on_file_and_then_grow(artifact, committed):
+    path = artifact / "bot" / "state.json"
+    # The first run with laws: committed state has none yet.
+    path.write_text(json.dumps(with_laws(state("h119-2-0324", "s119-2-0262"), ["119-hr-185:became_law"])))
+    assert cda.check(artifact, committed) == []
+    # Later: a committed one no longer on file stays handled; a new one on file is added.
+    committed.write_text(json.dumps(with_laws(state("h119-2-0323", "s119-2-0262"), ["119-s-1:vetoed"])))
+    path.write_text(json.dumps(with_laws(state("h119-2-0324", "s119-2-0262"),
+                                         ["119-hr-185:became_law", "119-s-1:vetoed"])))
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("committed_laws, new_laws, expected", [
+    # Dropping one would post it again.
+    (["119-hr-185:became_law", "119-s-1:vetoed"], ["119-hr-185:became_law"],
+     "state.json: laws drops 1 handled (e.g. 119-s-1:vetoed)"),
+    (["119-s-1:vetoed"], None, "state.json: laws dropped"),
+    # Marking one handled before it's on file would keep it from being posted.
+    ([], ["119-hr-185:became_law", "119-hr-9:became_law"],
+     "state.json: laws adds 1 not in out/laws_and_vetoes.json (e.g. 119-hr-9:became_law)"),
+])
+def test_laws_handled_that_drop_or_jump_ahead_fail(artifact, committed, committed_laws, new_laws, expected):
+    votes = state("h119-2-0323", "s119-2-0262")
+    committed.write_text(json.dumps(with_laws(votes, committed_laws)))
+    (artifact / "bot" / "state.json").write_text(json.dumps(with_laws(votes, new_laws) if new_laws is not None
+                                                            else votes))
+    assert cda.check(artifact, committed) == [expected]
+
+
+@pytest.mark.parametrize("handled", [
+    [],  # would post every outcome on file from the last 30 days
+    ["119-hr-185:became_law", "119-hr-9:became_law"],
+])
+def test_laws_first_set_must_be_exactly_the_outcomes_on_file(artifact, committed, handled):
+    (artifact / "bot" / "state.json").write_text(json.dumps(with_laws(state("h119-2-0324", "s119-2-0262"), handled)))
+    assert cda.check(artifact, committed) == [
+        "state.json: laws first set must be every outcome in out/laws_and_vetoes.json"]
+
+
+@pytest.mark.parametrize("laws", [
+    [], {"handled": "119-hr-185:became_law"}, {"handled": ["119-hr-185:passed_house"]},
+    {"handled": ["119-s-1:vetoed", "119-hr-185:became_law"]},  # not sorted
+    {"handled": ["119-hr-185:became_law", "119-hr-185:became_law"]},
+    {"handled": [], "extra": 1},
+])
+def test_malformed_laws_state_fails(artifact, committed, laws):
+    (artifact / "bot" / "state.json").write_text(json.dumps({**state("h119-2-0324", "s119-2-0262"), "laws": laws}))
+    [problem] = cda.check(artifact, committed)
+    assert 'laws must be {"handled": [...]}, sorted outcome IDs' in problem
 
 
 def correction(vote_id="s119-1-0201", seen_on="2026-11-28", **changes):
@@ -427,6 +492,39 @@ def test_a_malformed_senate_actions_log_fails(artifact, committed, doc, problem)
     _write_senate_actions(artifact, doc)
     problems = cda.check(artifact, committed)
     assert len(problems) == 1 and problem in problems[0], problems
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ({}, 'laws_and_vetoes.json: must be {"outcomes": [...]}'),
+    ({"outcomes": [{**OUTCOME, "extra": 1}]}, "laws_and_vetoes.json: entry 0: keys must be exactly"),
+    ({"outcomes": [{**OUTCOME, "congress": True}]}, "entry 0: congress has the wrong type"),
+    ({"outcomes": [{**OUTCOME, "over_veto": 0}]}, "entry 0: over_veto has the wrong type"),
+    ({"outcomes": [{**OUTCOME, "outcome": "signed"}]}, "entry 0: outcome must be one of"),
+    ({"outcomes": [{**OUTCOME, "outcome_date": "2026-02-30"}]}, "entry 0: outcome_date isn't a date"),
+    ({"outcomes": [{**OUTCOME, "law_type": "state"}]}, "entry 0: law_type must be one of"),
+    ({"outcomes": [{**OUTCOME, "law_number": "45"}]}, "entry 0: law_number isn't a number like 119-45"),
+    ({"outcomes": [{**OUTCOME, "vote_id": "x"}]}, "entry 0: vote_id isn't a vote ID"),
+    ({"outcomes": [{**OUTCOME, "bill_number": "9"}]}, "entry 0: outcome_id doesn't match its congress"),
+    ({"outcomes": [{**OUTCOME, "title": "An Act\nPosted text"}]}, "entry 0: title must be one line"),
+    ({"outcomes": [{**OUTCOME, "measure_label": "H.R. 185" + chr(0x202e)}]}, "entry 0: measure_label must be one line"),
+    ({"outcomes": [{**OUTCOME, "title": "x" * 2001}]}, "entry 0: title must be one line"),
+    ({"outcomes": [{**OUTCOME, "congress_gov_url": "https://example.test/"}]},
+     "entry 0: congress_gov_url must start with https://www.congress.gov/"),
+])
+def test_malformed_laws_and_vetoes_fail(artifact, committed, doc, problem):
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(doc))
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and problem in problems[0], problems
+
+
+def test_laws_and_vetoes_with_no_law_number_yet_pass(artifact, committed):
+    entry = {**OUTCOME, "law_type": None, "law_number": None, "title": None, "vote_id": None}
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [entry]}))
+    assert cda.check(artifact, committed) == []
+    # A no-break space or a curly quote is part of a title, not a break in it.
+    entry = {**OUTCOME, "title": "The " + chr(0xa0) + chr(0x201c) + "Act" + chr(0x201d)}
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [entry]}))
+    assert cda.check(artifact, committed) == []
 
 
 def test_senate_actions_log_that_isnt_json_is_reported_once(artifact, committed):
