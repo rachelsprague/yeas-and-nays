@@ -11,8 +11,11 @@ ingesters), fetches:
 All change over time (cosponsors are added; CRS writes summaries days to
 weeks after each version of a bill; actions are added as a bill moves), so
 each file is re-fetched once it's a week old, and for any bill voted on in the
-last week. Bill files of a Congress that ended more than REFRESH_AFTER_END ago
-are fetched only when missing. Missing actions files of bills not voted on in
+last week. A bill's actions are also re-fetched every run while they show it
+presented to the President (within PRESIDENT_WATCH_DAYS) with no signing, veto
+or pocket veto yet, so the outcome shows the run after Congress.gov records
+it. Bill files of a Congress that ended more than REFRESH_AFTER_END ago are
+fetched only when missing. Missing actions files of bills not voted on in
 the last week are fetched at most ACTIONS_BACKFILL_PER_RUN per run. A bill the
 API doesn't have yet (HTTP 404; a measure can get a floor vote the day it's
 filed, before Congress.gov lists it) is logged and skipped, and tried again next
@@ -48,6 +51,7 @@ import datetime as dt
 import json
 import logging
 import os
+import re
 import time
 
 import httpx
@@ -74,6 +78,11 @@ MEMBER_LIST_URL = API + "/member/{bioguide_id}/{endpoint}?format=json&limit={lim
 PAGE_SIZE = 250  # the API maximum
 REFETCH_AFTER = dt.timedelta(days=7)
 RECENT_VOTE_DAYS = 7
+# A bill presented to the President has its actions refetched every run until they show it
+# became law or was vetoed, so the outcome shows within a run of Congress.gov recording it,
+# not up to a week later. The President has 10 days (Sundays excepted) and Congress.gov
+# records the outcome days after it; past this many days the bill goes back to weekly.
+PRESIDENT_WATCH_DAYS = 30
 # Per run, cosponsored lists stop starting once either budget is used. Member-list requests
 # take about 2.5-4.6 s each in Actions, so the time budget usually binds first. The first
 # fill takes a day or two of hourly runs; then lists refresh weekly.
@@ -299,6 +308,30 @@ def needs_fetch(path, last_vote: dt.date, today: dt.date) -> bool:
     return age >= REFETCH_AFTER
 
 
+def awaiting_president(path, today: dt.date) -> bool:
+    """Whether a saved actions file shows the bill presented to the President within the last
+    PRESIDENT_WATCH_DAYS, with no action yet saying it became law, was vetoed or was pocket
+    vetoed. Reads the Library of Congress's milestone actions as bill_milestones.sql does."""
+    if not path.exists():
+        return False
+    presented, decided = [], False
+    for a in json.loads(path.read_bytes()).get("actions") or []:
+        if str((a.get("sourceSystem") or {}).get("code", "")) != "9":
+            continue
+        code, text = a.get("actionCode"), a.get("text") or ""
+        if code == "28000" and a.get("actionDate"):
+            try:
+                presented.append(dt.date.fromisoformat(a["actionDate"]))
+            except (TypeError, ValueError):
+                # Skipped rather than raised, so the file is still refetched on schedule.
+                log.warning("congress.gov: %s has a malformed presented date %r; skipping it",
+                            path.name, a["actionDate"])
+        if (code in ("31000", "36000") or text.lower().startswith("pocket vetoed")
+                or re.match(r"Became (Public|Private) Law", text, re.IGNORECASE)):
+            decided = True
+    return bool(presented) and not decided and (today - max(presented)).days <= PRESIDENT_WATCH_DAYS
+
+
 def ingest(client: Client, today: dt.date | None = None) -> None:
     key = os.environ.get("CONGRESS_API_KEY")
     if not key:
@@ -342,6 +375,8 @@ def _fetch_bill(client: Client, key: str, congress: int, bill_type: str, bill_nu
         # A Congress not listed (a stray raw file) is treated as long past.
         current = congress == CONGRESS or (congress in CONGRESSES and recently_ended(CONGRESSES[congress], today))
         stale = needs_fetch(path, last_vote, today) if current else not path.exists()
+        if kind == "actions" and current and not stale:
+            stale = awaiting_president(path, today)
         if not stale:
             continue
         if kind == "actions" and not path.exists() and (today - last_vote).days > RECENT_VOTE_DAYS:
