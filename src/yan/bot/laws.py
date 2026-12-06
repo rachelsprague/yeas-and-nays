@@ -14,6 +14,7 @@ the action days after it happens.
 
 import datetime as dt
 import json
+import re
 from pathlib import Path
 
 from yan.bot.format import (ELLIPSIS, MAX_GRAPHEMES, MIN_TITLE, PostTooLong, closing_marks, cut_title,
@@ -25,6 +26,7 @@ from yan.config import OUT_DIR
 # action days after it happens, not weeks, so a late one is old news (or a backfill, as
 # when the export lists a measure again after a lapse) and is marked handled instead.
 MAX_OUTCOME_AGE = dt.timedelta(days=30)
+NOT_ONE_LINE = re.compile("[\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]")
 
 
 def load_outcomes(out_dir: Path = OUT_DIR) -> list[dict] | None:
@@ -74,10 +76,18 @@ def format_outcome_post(outcome: dict, url: str, max_length: int = MAX_GRAPHEMES
     raise PostTooLong(f"{outcome['outcome_id']}: cannot fit post in {max_length} characters")
 
 
+def one_line(text: str) -> bool:
+    """No line breaks, other control characters or bidirectional overrides (as the
+    artifact check requires), so a title can't add lines or reorder the post."""
+    return not NOT_ONE_LINE.search(text)
+
+
 def skip_reason(outcome: dict, url: str | None, today: dt.date) -> str | None:
     """Why the outcome is marked handled without a post, or None to post it."""
     if url is None:
         return "no roll call on the site to link"
+    if not one_line(outcome["title"] or "") or not one_line(outcome["measure_label"]):
+        return "title or measure isn't one line of text"
     if today - dt.date.fromisoformat(outcome["outcome_date"]) > MAX_OUTCOME_AGE:
         return f"more than {MAX_OUTCOME_AGE.days} days old when first seen"
     return None

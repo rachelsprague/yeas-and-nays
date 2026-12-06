@@ -21,8 +21,8 @@ description: Bills and joint resolutions with a recorded vote on this site that 
 
   {%- if lv.days.size > 0 %}
   {%- for d in lv.days %}
-  <section class="section" aria-labelledby="d-{{ d.date }}">
-    <h2 id="d-{{ d.date }}" class="section-h sm nums">{{ d.date | ap_date }}</h2>
+  <section class="section" aria-labelledby="d-{{ d.date | escape }}">
+    <h2 id="d-{{ d.date | escape }}" class="section-h sm nums">{{ d.date | ap_date }}</h2>
     <ul class="ruled">
       {%- for o in d.outcomes %}{% include law_outcome.html outcome=o %}{% endfor %}
     </ul>

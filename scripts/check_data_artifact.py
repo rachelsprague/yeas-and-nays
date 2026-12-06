@@ -186,6 +186,11 @@ def check_state(new_path: Path, committed_path: Path, vote_ids: set[str], outcom
     before, after = set(old[LAWS] or []), new[LAWS]
     if old[LAWS] is not None and after is None:
         problems.append(f"state.json: {LAWS} dropped")
+    elif old[LAWS] is None and after is not None:
+        # The bot's first run with laws marks exactly those on file handled; any other list
+        # would post (or silence) outcomes already on file.
+        if set(after) != (outcome_ids or set()):
+            problems.append(f"state.json: {LAWS} first set must be every outcome in out/laws_and_vetoes.json")
     elif after is not None:
         if dropped := sorted(before - set(after)):
             problems.append(f"state.json: {LAWS} drops {len(dropped)} handled (e.g. {dropped[0]})")
@@ -327,6 +332,15 @@ OUTCOME_FIELDS = {
 OUTCOMES = {"became_law", "vetoed", "pocket_vetoed"}
 LAW_TYPES = {"public", "private"}
 LAW_NUMBER = re.compile(r"\d+-\d+", re.ASCII)
+MAX_TITLE = 2000
+CONGRESS_GOV = "https://www.congress.gov/"
+# Line breaks, other control characters and bidirectional overrides; a no-break space is fine.
+NOT_ONE_LINE = re.compile("[\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]")
+
+
+def one_line(text: str) -> bool:
+    """Text the bot can post as part of one line, as it appears (yan.bot.laws.one_line)."""
+    return not NOT_ONE_LINE.search(text)
 
 
 def outcome_problems(entry) -> list[str]:
@@ -348,6 +362,14 @@ def outcome_problems(entry) -> list[str]:
         problems.append("law_number isn't a number like 119-45")
     if entry["vote_id"] is not None and not VOTE_ID.fullmatch(entry["vote_id"]):
         problems.append("vote_id isn't a vote ID")
+    # The bot posts these, so an entry must be what its measure says it is, in one line.
+    if not problems and entry["outcome_id"] != f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}:{entry['outcome']}":
+        problems.append("outcome_id doesn't match its congress, bill_type, bill_number and outcome")
+    for field in ("title", "measure_label"):
+        if entry[field] is not None and (not one_line(entry[field]) or len(entry[field]) > MAX_TITLE):
+            problems.append(f"{field} must be one line of printable text, at most {MAX_TITLE} characters")
+    if entry["congress_gov_url"] is not None and not entry["congress_gov_url"].startswith(CONGRESS_GOV):
+        problems.append(f"congress_gov_url must start with {CONGRESS_GOV}")
     return problems
 
 

@@ -1168,6 +1168,9 @@ def test_law_skips_with_no_vote_page_or_when_first_seen_late():
     assert skip_reason(outcome(), None, today) == "no roll call on the site to link"
     assert skip_reason(outcome(outcome_date="2026-10-12"), LAW_URL, today) is None  # 30 days
     assert skip_reason(outcome(outcome_date="2026-10-11"), LAW_URL, today) == "more than 30 days old when first seen"
+    for title in ("An Act\nA second line", "An Act" + chr(0x2028), "An Act" + chr(0x202e)):
+        assert skip_reason(outcome(title=title), LAW_URL, today) == "title or measure isn't one line of text"
+    assert skip_reason(outcome(title="The" + chr(0xa0) + "Act"), LAW_URL, today) is None
 
 
 def write_outcomes(out_dir, outcomes):
@@ -1211,7 +1214,7 @@ def test_dry_run_with_no_law_state_posts_nothing_and_saves_nothing(out_dir, tmp_
     write_outcomes(out_dir, [outcome()])
     before = state_path.read_text()
     bot.run(state_path, out_dir)
-    assert "marking the 1 laws and vetoes on file as handled" in capsys.readouterr().out
+    assert "publishing would mark the 1 laws and vetoes on file as handled" in capsys.readouterr().out
     assert state_path.read_text() == before
 
 
@@ -1260,6 +1263,25 @@ def test_a_law_whose_page_is_not_live_waits_and_later_ones_still_post(out_dir, t
     publish_run(out_dir, state_path, publisher, page_live=lambda url: not url.endswith("/316/"))
     assert [url for _, url in publisher.posts] == [LAW_URL]
     assert bot_state.load(state_path)["laws"] == ["119-hr-9:became_law"]
+
+
+def test_a_law_waits_while_its_vote_is_not_posted_yet(out_dir, tmp_path):
+    # H.R. 316's page isn't live, so it and the later vote 317 wait; a law linking 317's page
+    # would make the next run take 317 as already posted.
+    state_path = tmp_path / "state.json"
+    bot_state.save({"house": "h119-2-0300", "senate": "s119-2-0257", "laws": []}, state_path)
+    write_outcomes(out_dir, [outcome()])
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher, page_live=lambda url: not url.endswith("/316/"))
+    assert publisher.posts == []
+    assert bot_state.load(state_path)["laws"] == []
+
+    # Once the votes are posted, the law follows.
+    later = FakePublisher()
+    publish_run(out_dir, state_path, later)
+    assert [url for _, url in later.posts] == [
+        "https://yeasandnaysdata.com/votes/119/house/2/316/", LAW_URL, LAW_URL]
+    assert later.posts[2][0].startswith('H.R. 185, "Epstein Files')
 
 
 def test_law_posts_share_the_runs_post_limit(out_dir, tmp_path, monkeypatch):

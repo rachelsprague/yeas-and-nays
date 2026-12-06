@@ -609,6 +609,14 @@ models:
       - name: outcome_id
         description: bill_id and outcome, e.g. "119-hr-185:became_law"; the bot's key for what it has posted.
         data_tests: [unique, not_null]
+      - name: bill_id
+        data_tests: [not_null]
+      - name: congress
+        data_tests: [not_null]
+      - name: bill_type
+        data_tests: [not_null]
+      - name: bill_number
+        data_tests: [not_null]
       - name: outcome
         data_tests:
           - not_null

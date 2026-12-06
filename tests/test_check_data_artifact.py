@@ -252,6 +252,16 @@ def test_laws_handled_that_drop_or_jump_ahead_fail(artifact, committed, committe
     assert cda.check(artifact, committed) == [expected]
 
 
+@pytest.mark.parametrize("handled", [
+    [],  # would post every outcome on file from the last 30 days
+    ["119-hr-185:became_law", "119-hr-9:became_law"],
+])
+def test_laws_first_set_must_be_exactly_the_outcomes_on_file(artifact, committed, handled):
+    (artifact / "bot" / "state.json").write_text(json.dumps(with_laws(state("h119-2-0324", "s119-2-0262"), handled)))
+    assert cda.check(artifact, committed) == [
+        "state.json: laws first set must be every outcome in out/laws_and_vetoes.json"]
+
+
 @pytest.mark.parametrize("laws", [
     [], {"handled": "119-hr-185:became_law"}, {"handled": ["119-hr-185:passed_house"]},
     {"handled": ["119-s-1:vetoed", "119-hr-185:became_law"]},  # not sorted
@@ -494,6 +504,12 @@ def test_a_malformed_senate_actions_log_fails(artifact, committed, doc, problem)
     ({"outcomes": [{**OUTCOME, "law_type": "state"}]}, "entry 0: law_type must be one of"),
     ({"outcomes": [{**OUTCOME, "law_number": "45"}]}, "entry 0: law_number isn't a number like 119-45"),
     ({"outcomes": [{**OUTCOME, "vote_id": "x"}]}, "entry 0: vote_id isn't a vote ID"),
+    ({"outcomes": [{**OUTCOME, "bill_number": "9"}]}, "entry 0: outcome_id doesn't match its congress"),
+    ({"outcomes": [{**OUTCOME, "title": "An Act\nPosted text"}]}, "entry 0: title must be one line"),
+    ({"outcomes": [{**OUTCOME, "measure_label": "H.R. 185" + chr(0x202e)}]}, "entry 0: measure_label must be one line"),
+    ({"outcomes": [{**OUTCOME, "title": "x" * 2001}]}, "entry 0: title must be one line"),
+    ({"outcomes": [{**OUTCOME, "congress_gov_url": "https://example.test/"}]},
+     "entry 0: congress_gov_url must start with https://www.congress.gov/"),
 ])
 def test_malformed_laws_and_vetoes_fail(artifact, committed, doc, problem):
     (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(doc))
@@ -503,6 +519,10 @@ def test_malformed_laws_and_vetoes_fail(artifact, committed, doc, problem):
 
 def test_laws_and_vetoes_with_no_law_number_yet_pass(artifact, committed):
     entry = {**OUTCOME, "law_type": None, "law_number": None, "title": None, "vote_id": None}
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [entry]}))
+    assert cda.check(artifact, committed) == []
+    # A no-break space or a curly quote is part of a title, not a break in it.
+    entry = {**OUTCOME, "title": "The " + chr(0xa0) + chr(0x201c) + "Act" + chr(0x201d)}
     (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [entry]}))
     assert cda.check(artifact, committed) == []
 

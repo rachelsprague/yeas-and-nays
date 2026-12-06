@@ -139,9 +139,12 @@ def run(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR, publis
         # First run with laws and vetoes: everything already on file is old news. Not before
         # the file exists, or an empty list would leave every outcome in it to post later.
         state[bot_state.LAWS] = [o["outcome_id"] for o in outcomes]
-        print(f"No law state yet: marking the {len(outcomes)} laws and vetoes on file as handled.\n")
         if publish:
+            print(f"No law state yet: marking the {len(outcomes)} laws and vetoes on file as handled.\n")
             bot_state.save(state, state_path)
+        else:
+            print(f"No law state yet: publishing would mark the {len(outcomes)} laws and vetoes on file "
+                  "as handled.\n")
     queue = pending(state, out_dir)
     handled = set(state[bot_state.LAWS] or [])
     law_queue = [o for o in outcomes or [] if o["outcome_id"] not in handled]
@@ -246,12 +249,18 @@ def _publish_laws(queue: list[dict], state: dict, state_path: Path, out_dir: Pat
     # Law posts link a vote page that vote posts link too, so they're told apart by headline.
     already_posted = publisher.recent_headlines()
     handled = set(state[bot_state.LAWS])
+    # Votes this run left for the next one. A law post links its vote's page, and a vote whose
+    # page is already in a recent post is skipped, so the law waits for its vote to go first.
+    votes_waiting = {v["vote_id"] for v in pending(state, out_dir)}
     for outcome in queue:
         why, text, url = render_outcome(outcome, votes_by_id, today)
         if text is not None:
             if posts == MAX_POSTS_PER_RUN:
                 print("Post limit reached; remaining laws and vetoes wait for the next run.")
                 break
+            if outcome["vote_id"] in votes_waiting:
+                print(f"--- {outcome['outcome_id']}  its vote {outcome['vote_id']} isn't posted yet; it waits\n")
+                continue
             if text.split("\n", 1)[0] in already_posted:
                 print(f"--- {outcome['outcome_id']}  already on Bluesky; not posting again\n")
             elif not page_live(url):

@@ -19,7 +19,7 @@ law_numbers as (
         lower(regexp_extract(action_text, '^Became (Public|Private) Law No:? *(\d+-\d+)', 1)) as law_type,
         regexp_extract(action_text, '^Became (Public|Private) Law No:? *(\d+-\d+)', 2) as law_number
     from {{ ref('stg_congress_gov__bill_actions') }}
-    where regexp_matches(action_text, '^Became (Public|Private) Law No:? *\d+-\d+', 'i')
+    where regexp_matches(action_text, '^Became (Public|Private) Law No:? *\d+-\d+')
     -- One number per bill; a later listing of the same law (another source system) agrees.
     qualify row_number() over (partition by congress, bill_type, bill_number order by action_date, law_number) = 1
 ),
