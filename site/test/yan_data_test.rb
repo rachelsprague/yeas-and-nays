@@ -134,6 +134,16 @@ end
 module SiteBuild
   SOURCE = File.expand_path("..", __dir__)
 
+  # Every link in a vote page's "On this page" goes to an id on that page; returns
+  # the linked ids, so a test can check which sections are listed.
+  def assert_vote_toc_resolves(html)
+    toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
+    refute_nil toc
+    links = toc.scan(/href="#([^"]+)"/).flatten
+    links.each { |id| assert_includes html, %(id="#{id}"), "On this page links ##{id}, not on the page" }
+    links
+  end
+
   # A page without its footer, which links every "How it works" page.
   def without_footer(html)
     html.sub(%r{<footer.*</footer>}m, "")
@@ -243,6 +253,7 @@ class EscapingTest < Minitest::Test
     assert_includes pages["/index.html"], 'id="close-h"'
     assert_includes pages["/index.html"], 'id="against-h"'
     assert_includes pages["/votes/119/house/1/1/index.html"], '<g class="dot nay" fill="url(#hatch-R)">'
+    assert_includes assert_vote_toc_resolves(pages["/votes/119/house/1/1/index.html"]), "against-h"
     # The vote page's map keeps the default pattern ids, its zoom and its scripts.
     assert_includes pages["/votes/119/house/1/1/index.html"], '<pattern id="vmap-nay"'
     assert_includes pages["/votes/119/house/1/1/index.html"], 'data-zoom="in"'
@@ -1853,6 +1864,7 @@ class VotePageTest < Minitest::Test
     # vote-map.js calls the zoom map-zoom.js defines, so it has to load second.
     assert_operator html.index("/assets/js/map-zoom.js"), :<, html.index("/assets/js/vote-map.js")
     assert_includes html, '<h2 id="state-h" class="section-h sm">By district</h2>'
+    assert_includes assert_vote_toc_resolves(html), "state-h"
     seats = JSON.parse(html[%r{<script type="application/json" data-seats>(.*?)</script>}m, 1])
     assert_equal({ "AL-1" => ["yea"], "AL-2" => ["present"], "AL-3" => ["nv"], "AL-4" => ["nay"] },
                  seats.transform_values { |s| s["marks"] })
@@ -1993,13 +2005,14 @@ class VotePageTest < Minitest::Test
     positions = order.map { |s| html.index(s) }
     refute_includes positions, nil
     assert_equal positions.sort, positions
+    assert_equal %w[state-h path-h summary-h roll-h sources-h], assert_vote_toc_resolves(html)
     toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
-    %w[#path-h #summary-h #roll-h #sources-h].each { |a| assert_includes toc, %(href="#{a}") }
     refute_includes toc, "#measure-votes-h"
     assert_includes toc, %(<li class="toc-part">H.R. 1)
 
     other = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes other, "part-measure-h"
+    assert_equal %w[state-h roll-h], assert_vote_toc_resolves(other)
     assert_includes other, 'id="part-members-h"'
   end
 
@@ -2074,6 +2087,7 @@ class VotePageTest < Minitest::Test
                        [[on_hr[1], yea], [on_hr[2, { "amendment_number" => "7" }.merge(tied)], yea], [vote(3, "On Passage"), yea]])
     html = built.fetch("/votes/119/house/1/1/index.html")
     assert_includes html, '<h2 id="measure-votes-h" class="section-h sm">Roll calls on H.R. 1</h2>'
+    assert_includes assert_vote_toc_resolves(html), "measure-votes-h"
     assert_includes html, "2 roll calls, procedural votes included: 2 in the House."
     assert_match %r{<tr class="current" aria-current="page">\s*<td class="nums date">Jan\. 3, 2025 <span class="small soft">House</span></td>\s*<td class="question"><span class="kicker">This vote</span> On Question 1</td>}, html
     assert_includes html, '<a class="headline-link" href="/votes/119/house/1/2/">On Question 2</a> <span class="soft">(Amendment 7)</span>'
@@ -3522,6 +3536,7 @@ class CorrectionsTest < Minitest::Test
     assert_includes page, %(<li><span class="what">Z000009</span><span class="small soft nums">Not listed → <strong>No</strong></span></li>)
     # The corrections section comes before the official sources it points readers to.
     assert_operator page.index('id="corrections"'), :<, page.index('id="sources-h"')
+    assert_includes assert_vote_toc_resolves(page), "corrections"
     plain_page = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes plain_page, 'id="corrections"'
     refute_includes plain_page, 'href="#corrections"'

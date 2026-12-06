@@ -165,15 +165,17 @@ test("stays while its panel is open, though nothing in it has focus", async () =
   assert.equal(b.hidden, true);
 });
 
-test("scroll padding matches the bar while shown, so focus doesn't land under it", async () => {
+test("scroll padding and --pinbar-h match the bar while shown, so focus and sticky columns don't land under it", async () => {
   const window = await load(ROLL);
   const b = bar(window.document);
   const html = window.document.documentElement;
   Object.defineProperty(b, "offsetHeight", { get: () => (b.hidden ? 0 : 60) });
   await at(window, -1, 2000);
   assert.equal(html.style.scrollPaddingTop, "60px");
+  assert.equal(html.style.getPropertyValue("--pinbar-h"), "60px");
   await at(window, 200, 2000);
   assert.equal(html.style.scrollPaddingTop, "");
+  assert.equal(html.style.getPropertyValue("--pinbar-h"), "0px");
 });
 
 test("typing in the bar's search filters rows and fills the original box", async () => {

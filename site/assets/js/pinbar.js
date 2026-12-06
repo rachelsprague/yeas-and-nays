@@ -183,6 +183,8 @@
       var h = bar.offsetHeight;
       bar.style.transform = show && !kept && end < h ? "translateY(" + (end - h) + "px)" : "";
       document.documentElement.style.scrollPaddingTop = show ? h + "px" : "";
+      // Sticky columns below it (the vote page's "On this page") move down by as much.
+      document.documentElement.style.setProperty("--pinbar-h", show ? h + "px" : "0px");
     }
     function queue() {
       if (!queued) { queued = true; window.requestAnimationFrame(place); }
