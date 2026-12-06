@@ -178,6 +178,20 @@ def test_a_signing_or_veto_ends_the_wait(tmp_path, outcome):
     assert not awaiting_president(_actions_file(tmp_path, outcome, PRESENTED), TODAY)
 
 
+@pytest.mark.parametrize("doc", [
+    {"actions": [{**PRESENTED, "actionDate": "11/10/2026"}]},
+    {"actions": [{**PRESENTED, "actionDate": None}]},
+    {"actions": None},
+    {},
+])
+def test_a_presented_action_without_a_usable_date_isnt_awaiting(tmp_path, doc):
+    from yan.ingest.congress_gov import awaiting_president
+
+    path = tmp_path / "hr185.json"
+    path.write_text(json.dumps(doc))
+    assert not awaiting_president(path, TODAY)
+
+
 def test_the_wait_ends_after_the_watch_days(tmp_path):
     from yan.ingest.congress_gov import PRESIDENT_WATCH_DAYS, awaiting_president
 
@@ -192,12 +206,18 @@ def test_actions_of_a_bill_awaiting_the_president_are_refetched_every_run(monkey
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
     monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
-    # Voted on long ago, so only the President's pending decision makes H.R. 1 stale.
+    # Voted on long ago, so only the President's pending decision makes H.R. 1 stale. H.R. 2
+    # became law; H.R. 3 is of a Congress long past, whose files are fetched only when missing.
     old = dt.date(2025, 3, 1)
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(119, "hr", "1"): old, (119, "hr", "2"): old})
-    for number, actions in (("1", [PRESENTED]), ("2", [PRESENTED, _action("2026-11-11", "36000", "Became Public Law")])):
+    bills = {
+        (119, "1"): [PRESENTED],
+        (119, "2"): [PRESENTED, _action("2026-11-11", "36000", "Became Public Law")],
+        (117, "3"): [PRESENTED],
+    }
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(c, "hr", n): old for c, n in bills})
+    for (congress, number), actions in bills.items():
         for kind in ("bills", "summaries", "actions"):
-            path = congress_gov.raw_path(119, "hr", number, kind)
+            path = congress_gov.raw_path(congress, "hr", number, kind)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"actions": actions}) if kind == "actions" else "{}")
 

@@ -320,7 +320,12 @@ def awaiting_president(path, today: dt.date) -> bool:
             continue
         code, text = a.get("actionCode"), a.get("text") or ""
         if code == "28000" and a.get("actionDate"):
-            presented.append(dt.date.fromisoformat(a["actionDate"]))
+            try:
+                presented.append(dt.date.fromisoformat(a["actionDate"]))
+            except (TypeError, ValueError):
+                # Skipped rather than raised, so the file is still refetched on schedule.
+                log.warning("congress.gov: %s has a malformed presented date %r; skipping it",
+                            path.name, a["actionDate"])
         if (code in ("31000", "36000") or text.lower().startswith("pocket vetoed")
                 or re.match(r"Became (Public|Private) Law", text, re.IGNORECASE)):
             decided = True
