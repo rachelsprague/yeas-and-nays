@@ -111,6 +111,9 @@ questions:
       further amendment to them. The measure then goes back to the other
       chamber, which must agree to the new amendment before the measure has
       passed Congress.
+    more:
+      url: /how/amendments-between-chambers/
+      label: Amendments between the House and Senate
 
   - key: concur
     term: Motion to concur
@@ -118,6 +121,9 @@ questions:
     definition: >-
       A vote to accept the other chamber's changes to the measure. Once both
       chambers have agreed to identical text, the measure has passed Congress.
+    more:
+      url: /how/amendments-between-chambers/
+      label: Amendments between the House and Senate
 
   - key: veto_override
     term: Veto override

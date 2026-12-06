@@ -35,6 +35,16 @@ class ProcedureTest < Minitest::Test
     assert_nil Yan.procedure({ "question" => "On Passage" }, PROCEDURES)["more"]
   end
 
+  # Concur votes, in either chamber's wording, link the amendments explainer.
+  def test_concur_votes_link_the_amendments_explainer
+    link = { "url" => "/how/amendments-between-chambers/", "label" => "Amendments between the House and Senate" }
+    ["On Motion to Concur in the Senate Amendment",
+     "On the Motion (Motion to Concur in the House Amendment to S. 1)",
+     "On Motion to Concur in the Senate Amendment with an Amendment"].each do |q|
+      assert_equal link, Yan.procedure({ "question" => q }, PROCEDURES)["more"], q
+    end
+  end
+
   def test_specific_patterns_win_over_general_ones
     assert_equal "concur_amendment", key("On Motion to Concur in the Senate Amendment with an Amendment")
     assert_equal "concur", key("On Motion to Concur in the Senate Amendment")
@@ -3005,7 +3015,7 @@ class HouseAdTest < Minitest::Test
   EXPLAINERS = ["/how/bills/index.html", "/how/dictionary/index.html", "/how/expulsion/index.html",
                 "/how/house-and-senate/index.html", "/how/missed-votes/index.html",
                 "/how/opening-prayers/index.html", "/how/voting/index.html",
-                "/how/when-congress-meets/index.html"].freeze
+                "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html"].freeze
 
   def pages
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
@@ -3404,6 +3414,36 @@ class WhenCongressMeetsPageTest < Minitest::Test
     anchors = pages.fetch("/how/when-congress-meets/index.html").scan(%r{href="/how/dictionary/#([^"]*)"}).flatten
     refute_empty anchors
     anchors.each { |id| assert_includes ids, id }
+  end
+end
+
+# Amendments between the House and Senate: linked from the footer, and its
+# dictionary and section links resolve.
+class AmendmentsBetweenChambersPageTest < Minitest::Test
+  include SiteBuild
+
+  PATH = "/how/amendments-between-chambers/index.html"
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_footer_links_it
+    assert_includes pages.fetch(PATH), %(<h1 class="vote-h">Amendments between the House and Senate</h1>)
+    assert_includes pages.fetch("/about/index.html"),
+                    %(<a href="/how/amendments-between-chambers/">Amendments between the House and Senate</a>)
+  end
+
+  def test_dictionary_links_name_existing_entries
+    ids = pages.fetch("/how/dictionary/index.html").scan(/<dt id="([^"]*)">/).flatten
+    anchors = pages.fetch(PATH).scan(%r{href="/how/dictionary/#([^"]*)"}).flatten
+    refute_empty anchors
+    anchors.each { |id| assert_includes ids, id }
+  end
+
+  def test_bills_page_link_names_an_existing_step
+    assert_includes pages.fetch(PATH), 'href="/how/bills/#differences"'
+    assert_includes pages.fetch("/how/bills/index.html"), 'id="differences"'
   end
 end
 
