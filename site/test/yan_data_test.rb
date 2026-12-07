@@ -481,6 +481,7 @@ class EscapingTest < Minitest::Test
     assert_includes html, "Official links"
     assert_includes html, '<a class="link" href="tel:+12022250000">202-225-0000</a>'
     assert_includes html, "1 Example House Office Building"
+    assert_includes html, '<a class="link" href="https://bioguide.congress.gov/search/bio/Z000001">Bioguide entry</a>'
     icons = html[%r{<ul class="account-icons">.*?</ul>}m]
     assert_equal 3, icons.scan(%r{<li><a href="[^"]*" title="[^"]*"><svg viewBox="0 0 24 24"[^>]*><(path|g) }).size
     assert_equal ['https://example.house.gov/?n=&quot;jj&quot;', "https://x.com/&quot;jj&quot;", "https://example.social/@ex"],
@@ -498,10 +499,12 @@ class EscapingTest < Minitest::Test
     refute_includes html, "account-icons"
   end
 
-  def test_member_without_links_has_no_section_and_phone_without_tel_is_text
+  def test_member_without_other_links_shows_only_bioguide_and_phone_without_tel_is_text
     links = %w[website_url phone phone_tel office x_url mastodon_url]
     html = build(MEMBER.reject { |k, _| links.include?(k) }).fetch("/members/Z000001/index.html")
-    refute_includes html, "Official links"
+    assert_includes html, "Bioguide entry"
+    refute_includes html, "account-icons"
+    refute_includes html, "Washington office"
 
     html = build(MEMBER.merge("phone" => "202-225-0000 ext. 5", "phone_tel" => nil)).fetch("/members/Z000001/index.html")
     assert_includes html, '<dd class="nums">202-225-0000 ext. 5</dd>'
