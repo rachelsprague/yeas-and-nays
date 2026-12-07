@@ -35,6 +35,30 @@ unit_tests:
         - {meeting_id: h-9, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/9"}
         - {meeting_id: h-10, is_closed: false, closed_basis: null, meeting_status: scheduled, url: "https://www.congress.gov/event/119th-congress/house-event/10"}
 
+  - name: committee_meetings_url_uses_the_congress_ordinal
+    model: committee_meetings
+    given:
+      - input: ref('stg_congress_gov__committee_meetings')
+        rows:
+          - {meeting_id: s-111, congress: 111, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+          - {meeting_id: s-112, congress: 112, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+          - {meeting_id: s-113, congress: 113, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+          - {meeting_id: s-120, congress: 120, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+          - {meeting_id: s-121, congress: 121, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+          - {meeting_id: s-122, congress: 122, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+          - {meeting_id: s-123, congress: 123, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+          - {meeting_id: s-124, congress: 124, chamber: senate, event_id: "1", meeting_time_et: "2026-12-01 15:00:00", meeting_type: Open Hearing, meeting_status: Scheduled, title: Hearing.}
+    expect:
+      rows:
+        - {meeting_id: s-111, url: "https://www.congress.gov/event/111th-congress/senate-event/1"}
+        - {meeting_id: s-112, url: "https://www.congress.gov/event/112th-congress/senate-event/1"}
+        - {meeting_id: s-113, url: "https://www.congress.gov/event/113th-congress/senate-event/1"}
+        - {meeting_id: s-120, url: "https://www.congress.gov/event/120th-congress/senate-event/1"}
+        - {meeting_id: s-121, url: "https://www.congress.gov/event/121st-congress/senate-event/1"}
+        - {meeting_id: s-122, url: "https://www.congress.gov/event/122nd-congress/senate-event/1"}
+        - {meeting_id: s-123, url: "https://www.congress.gov/event/123rd-congress/senate-event/1"}
+        - {meeting_id: s-124, url: "https://www.congress.gov/event/124th-congress/senate-event/1"}
+
   - name: committee_meetings_hearings_are_open_house_hearings_and_senate_open_hearings
     description: >
       A hearing is a House meeting of type Hearing or a Senate Open Hearing that isn't

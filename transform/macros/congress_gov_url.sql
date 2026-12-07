@@ -5,7 +5,7 @@
 -#}
 {% macro congress_gov_url(congress, bill_type, bill_number) -%}
     case when {{ bill_type }} is not null then
-        'https://www.congress.gov/bill/' || {{ congress }} || 'th-congress/'
+        'https://www.congress.gov/bill/' || {{ ordinal(congress) }} || '-congress/'
         || case {{ bill_type }}
             when 'hr' then 'house-bill'
             when 's' then 'senate-bill'

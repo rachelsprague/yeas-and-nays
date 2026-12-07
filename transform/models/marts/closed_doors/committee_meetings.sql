@@ -56,7 +56,8 @@ select
         or (chamber = 'senate' and regexp_full_match(trim(meeting_type), 'open\s+hearing', 'i')),
         false
     ) as is_hearing,
-    'https://www.congress.gov/event/' || congress || 'th-congress/' || chamber || '-event/' || event_id as url,
+    'https://www.congress.gov/event/' || {{ ordinal('congress') }} || '-congress/'
+        || chamber || '-event/' || event_id as url,
     updated_at
 from (
     select
