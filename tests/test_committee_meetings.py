@@ -322,3 +322,9 @@ def test_hearings_document_nests_committees_and_witnesses_in_order():
                        {"name": "Mr. B", "organization": None, "position": "Chair"}]},
         {"meeting_id": "s-2", "title": "B", "committees": [], "witnesses": []},
     ]
+
+
+def test_the_missing_list_message_uses_the_right_ordinal(caplog):
+    with caplog.at_level("INFO"):
+        cm.changed_meetings(FakeClient({}), "k", 121, NOW)
+    assert "no list for the 121st Congress yet" in caplog.text

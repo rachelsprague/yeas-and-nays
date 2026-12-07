@@ -18,6 +18,7 @@ import re
 
 from yan.config import CONGRESS, CONGRESSES, RAW_DIR, REFRESH_RECENT, recently_ended
 from yan.http import Client, write_atomic
+from yan.ingest.floor import ordinal
 
 log = logging.getLogger(__name__)
 
@@ -65,7 +66,7 @@ def ingest_year(client: Client, congress: int, year: int, refresh: int) -> None:
         resp = client.get(URL.format(year=year, roll=roll))
         if resp.status_code == 200 and is_vote(resp.content):
             if f"<congress>{congress}</congress>".encode() not in resp.content:
-                raise ValueError(f"House {year} roll {roll} is not from the {congress}th Congress")
+                raise ValueError(f"House {year} roll {roll} is not from the {ordinal(congress)} Congress")
             write_atomic(raw_path(year, roll), resp.content)
             saved += 1
             misses = 0

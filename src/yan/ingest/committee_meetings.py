@@ -46,6 +46,7 @@ import httpx
 
 from yan.config import CONGRESS, RAW_DIR
 from yan.http import Client, write_atomic
+from yan.ingest.floor import ordinal
 
 log = logging.getLogger(__name__)
 
@@ -145,7 +146,7 @@ def changed_meetings(client: Client, key: str, congress: int, since: dt.datetime
         url = LIST_URL.format(congress=congress, limit=PAGE_SIZE, offset=page * PAGE_SIZE)
         resp = client.get(url, headers={"X-Api-Key": key})
         if resp.status_code == 404 and page == 0:
-            log.info("committee meetings: no list for the %dth Congress yet", congress)
+            log.info("committee meetings: no list for the %s Congress yet", ordinal(congress))
             return [], True
         resp.raise_for_status()
         doc = resp.json()
