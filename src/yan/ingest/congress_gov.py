@@ -23,7 +23,9 @@ run. So is a bill whose request still times out or loses its connection after
 the client's retries (a slow or unreachable API shouldn't hold back the vote
 posts); MAX_FAILURES_IN_A_ROW of those in a row, or MAX_UNREACHABLE_BILLS in
 all, stop the run's bill fetches and skip its member lists. Any other error
-fails the run.
+fails the run. Since a skipped bill doesn't fail the run, each run then lists
+the voted bills whose details or summaries file is over OVERDUE_DAYS past due (never saved,
+or not refreshed on schedule) in one warning on the Actions run page.
 
 For every member who served in a Congress on the site, also fetches
 /member/{bioguide_id}/sponsored-legislation (every bill and resolution they
@@ -102,6 +104,11 @@ MAX_FAILURES_IN_A_ROW = 3
 # Each voted bill that times out can take minutes (retries included), so after this many
 # in a run, in a row or not, the rest of the bills wait for the next run.
 MAX_UNREACHABLE_BILLS = 6
+# A bill details file this many days past due (see overdue_bills) means its fetches have
+# been failing for days: an outage, or a measure Congress.gov never lists (a bad parse?).
+OVERDUE_DAYS = 3
+# Overdue bills named in the run page's warning; the log names them all.
+OVERDUE_NAMED = 10
 
 
 def raw_path(congress: int, bill_type: str, bill_number: str, kind: str = "summaries"):
@@ -377,6 +384,7 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
                         congress, bill_type, bill_number)
     log.info("congress.gov: %d bills with votes, %d files fetched, %d not on Congress.gov yet, "
              "%d timed out or unreachable", len(bills), counts["fetched"], not_yet, unreachable)
+    report_overdue(overdue_bills(bills, today))
     if stopped:
         return  # the API looks unreachable; the member lists would only time out too
 
@@ -386,6 +394,59 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
              if any(list_needs_fetch(sponsored_path(m, c), c, today) for c in served[m])]
     ingest_sponsored(client, key, members, stale, served)
     ingest_cosponsored(client, key, members, today, yan.STARTED, served)
+
+
+def overdue_bills(bills: dict[tuple[int, str, str], dt.date], today: dt.date) -> list[str]:
+    """Voted bills whose details or summaries file is over OVERDUE_DAYS past due, as "119/hr1 (why)".
+
+    Missing: the bill's latest vote is over OVERDUE_DAYS old and its file was never saved;
+    every run since that vote tried it (a long 404, or an outage). Late, in a Congress still
+    refreshed: a bill voted on in the last RECENT_VOTE_DAYS is due every run, so its file is
+    late when both it and the vote are over OVERDUE_DAYS old; any other bill is due weekly,
+    so its file is late past REFETCH_AFTER plus OVERDUE_DAYS. The summaries file is checked
+    the same way (the older of the two counts), since its request can fail after the
+    details are saved. Actions files aren't: missing ones of older bills are backfilled
+    only ACTIONS_BACKFILL_PER_RUN per run. Most recently voted bills come first, so a new
+    failure isn't hidden behind bills that have been missing for months."""
+    found = []
+    grace = dt.timedelta(days=OVERDUE_DAYS)
+    for (congress, bill_type, bill_number), last_vote in sorted(
+            bills.items(), key=lambda item: (-item[1].toordinal(), item[0])):
+        paths = {kind: raw_path(congress, bill_type, bill_number, kind) for kind in ("bills", "summaries")}
+        since_vote = today - last_vote
+        name = f"{congress}/{bill_type}{bill_number}"
+        missing = [kind for kind, path in paths.items() if not path.exists()]
+        if missing:
+            if since_vote > grace:
+                what = "summaries missing" if missing == ["summaries"] else "missing"
+                found.append(f"{name} ({what}; last voted on {last_vote:%Y-%m-%d})")
+            continue
+        current = congress == CONGRESS or (congress in CONGRESSES and recently_ended(CONGRESSES[congress], today))
+        if not current:
+            continue
+        oldest = min(path.stat().st_mtime for path in paths.values())
+        age = dt.timedelta(seconds=time.time() - oldest)
+        late = (min(age, since_vote) > grace if since_vote.days <= RECENT_VOTE_DAYS
+                else age > REFETCH_AFTER + grace)
+        if late:
+            found.append(f"{name} (last fetched {age.days} days ago)")
+    return found
+
+
+def report_overdue(overdue: list[str]) -> None:
+    """Log every overdue bill and put one warning on the Actions run page, without failing
+    the run (a failed run would hold back the site's deploy too)."""
+    if not overdue:
+        return
+    for bill in overdue:
+        log.warning("congress.gov: %s is over %d days overdue", bill, OVERDUE_DAYS)
+    named = "; ".join(overdue[:OVERDUE_NAMED])
+    more = f"; and {len(overdue) - OVERDUE_NAMED} more" if len(overdue) > OVERDUE_NAMED else ""
+    # A workflow command, so the run page shows it (as report_dbt_warnings does).
+    count = "1 voted bill's Congress.gov files are" if len(overdue) == 1 else \
+        f"{len(overdue)} voted bills' Congress.gov files are"
+    print(f"::warning title=Congress.gov files overdue::{count} over {OVERDUE_DAYS} days overdue "
+          f"(an outage, or a bill Congress.gov doesn't list): {named}{more}".replace("%", "%25"))
 
 
 def _fetch_bill(client: Client, key: str, congress: int, bill_type: str, bill_number: str,
