@@ -213,12 +213,13 @@ def test_a_bill_that_answers_resets_the_timeouts_in_a_row(monkeypatch, tmp_path,
     assert congress_gov.raw_path(119, "hres", "3", "bills").exists()
 
 
-def _bill_file(congress_gov, number, days_old, congress=119):
-    path = congress_gov.raw_path(congress, "hr", number, "bills")
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("{}")
-    then = time.time() - days_old * 24 * 3600
-    os.utime(path, (then, then))
+def _bill_file(congress_gov, number, days_old, congress=119, kinds=("bills", "summaries")):
+    for kind in kinds:
+        path = congress_gov.raw_path(congress, "hr", number, kind)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text("{}")
+        then = time.time() - days_old * 24 * 3600
+        os.utime(path, (then, then))
 
 
 def test_a_bill_missing_for_days_after_its_vote_is_overdue(monkeypatch, tmp_path):
@@ -255,6 +256,53 @@ def test_a_weekly_file_is_late_past_a_week_and_the_grace_days(monkeypatch, tmp_p
     old = dt.date(2025, 3, 1)
     bills = {(119, "hr", "1"): old, (119, "hr", "2"): old, (118, "hr", "3"): dt.date(2024, 3, 1)}
     assert congress_gov.overdue_bills(bills, TODAY) == ["119/hr1 (last fetched 11 days ago)"]
+
+
+def test_a_past_congress_bill_is_overdue_only_when_missing(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    bills = {(118, "hr", "1"): dt.date(2024, 3, 1), (118, "hr", "2"): dt.date(2024, 3, 1)}
+    _bill_file(congress_gov, "2", 400, congress=118)
+    assert congress_gov.overdue_bills(bills, TODAY) == ["118/hr1 (missing; last voted on 2024-03-01)"]
+
+
+def test_summaries_failing_after_fresh_details_are_overdue(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    recent = TODAY - dt.timedelta(days=5)
+    _bill_file(congress_gov, "1", 0, kinds=("bills",))  # details saved this run; summaries never
+    _bill_file(congress_gov, "2", 0, kinds=("bills",))
+    _bill_file(congress_gov, "2", 5, kinds=("summaries",))  # summaries not refreshed since the vote
+    bills = {(119, "hr", "1"): recent, (119, "hr", "2"): recent}
+    assert congress_gov.overdue_bills(bills, TODAY) == [
+        "119/hr1 (summaries missing; last voted on 2026-11-07)", "119/hr2 (last fetched 5 days ago)"]
+
+
+def test_most_recently_voted_overdue_bills_come_first(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    bills = {(119, "hr", "1"): dt.date(2025, 3, 1), (119, "hr", "9"): TODAY - dt.timedelta(days=4)}
+    assert [b.split()[0] for b in congress_gov.overdue_bills(bills, TODAY)] == ["119/hr9", "119/hr1"]
+
+
+@pytest.mark.parametrize("count, expected", [
+    (1, "::warning title=Congress.gov files overdue::1 voted bill's Congress.gov files are over 3 days "
+        "overdue (an outage, or a bill Congress.gov doesn't list): 119/hr0 (x)\n"),
+    (10, None),
+])
+def test_the_warning_names_up_to_the_cap_with_no_more_at_it(capsys, count, expected):
+    from yan.ingest import congress_gov
+
+    congress_gov.report_overdue([f"119/hr{n} (x)" for n in range(count)])
+    out = capsys.readouterr().out
+    if expected:
+        assert out == expected
+    else:
+        assert out.startswith("::warning title=Congress.gov files overdue::10 voted bills'")
+        assert "119/hr9 (x)" in out and "more" not in out
 
 
 def test_overdue_bills_are_logged_and_warned_on_the_run_page(monkeypatch, tmp_path, caplog, capsys):
