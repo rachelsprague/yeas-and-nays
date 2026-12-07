@@ -73,13 +73,14 @@ def test_house_current_or_just_ended_congress_refreshes_its_recent_votes(monkeyp
     assert fetched[0] == house.URL.format(year=2025, roll=30 - house.REFRESH_RECENT + 1)
 
 
-def test_house_file_from_the_wrong_congress_is_not_saved(monkeypatch, tmp_path):
+@pytest.mark.parametrize("congress, name", [(120, "120th"), (121, "121st")])
+def test_house_file_from_the_wrong_congress_is_not_saved(monkeypatch, tmp_path, congress, name):
     from yan.ingest import house
 
     monkeypatch.setattr(house, "RAW_DIR", tmp_path)
     client = _client(lambda request: httpx.Response(200, content=HOUSE_VOTE), [])
-    with pytest.raises(ValueError, match="not from the 120th Congress"):
-        house.ingest(client, {120: {1: 2027}})
+    with pytest.raises(ValueError, match=f"not from the {name} Congress"):
+        house.ingest(client, {congress: {1: 2027}})
     assert not (tmp_path / "house" / "2027").exists()
 
 
