@@ -408,6 +408,8 @@ unit_tests:
           # Signed, but Congress.gov hasn't listed the law number yet.
           - {bill_id: 119-s-8, congress: 119, bill_type: s, bill_number: "8", milestone: became_law, first_date: 2026-12-04}
           - {bill_id: 119-hr-3, congress: 119, bill_type: hr, bill_number: "3", milestone: became_law, first_date: 2026-04-01}
+          # A later Congress, for the ordinal in the page address.
+          - {bill_id: 121-s-1, congress: 121, bill_type: s, bill_number: "1", milestone: vetoed, first_date: 2029-03-01}
       - input: ref('stg_congress_gov__bill_actions')
         rows:
           - {congress: 119, bill_type: hr, bill_number: "185", action_date: 2026-12-05, action_text: "Became Public Law No: 119-45."}
@@ -427,6 +429,7 @@ unit_tests:
         - {outcome_id: "119-s-7:pocket_vetoed", outcome: pocket_vetoed, outcome_date: 2026-12-28, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/7"}
         - {outcome_id: "119-s-8:became_law", outcome: became_law, outcome_date: 2026-12-04, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/8"}
         - {outcome_id: "119-hr-3:became_law", outcome: became_law, outcome_date: 2026-04-01, law_type: private, law_number: "119-1", over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/3"}
+        - {outcome_id: "121-s-1:vetoed", outcome: vetoed, outcome_date: 2029-03-01, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/121st-congress/senate-bill/1"}
 
   - name: cloture_events_parse_the_senate_status_lines
     model: int_senate_cloture_events
