@@ -25,7 +25,7 @@ layout: default
     </div>
   </section>
 
-  {%- if m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 %}
+  {%- if m.bioguide_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 %}
   <section aria-labelledby="links-h" class="facts" data-pagefind-ignore>
     <h2 id="links-h" class="kicker soft">Official links</h2>
     {%- if m.website_url or m.accounts.size > 0 %}
@@ -38,7 +38,7 @@ layout: default
       {%- endfor %}
     </ul>
     {%- endif %}
-    {%- if m.contact_form_url or m.phone or m.office %}
+    {%- if m.bioguide_id or m.contact_form_url or m.phone or m.office %}
     <dl>
       {%- if m.contact_form_url %}
       <div><dt>Contact form</dt><dd><a class="link" href="{{ m.contact_form_url | escape }}">Online form</a></dd></div>
@@ -48,6 +48,9 @@ layout: default
       {%- endif %}
       {%- if m.office %}
       <div><dt>Washington office</dt><dd>{{ m.office | escape }}</dd></div>
+      {%- endif %}
+      {%- if m.bioguide_id %}
+      <div><dt>Biographical directory</dt><dd><a class="link" href="https://bioguide.congress.gov/search/bio/{{ m.bioguide_id | uri_escape }}">Bioguide entry</a></dd></div>
       {%- endif %}
     </dl>
     {%- endif %}
