@@ -35,6 +35,39 @@ def test_unkeyed_request_follows_redirect():
     assert "x-api-key" not in seen[1].headers
 
 
+def flaky_transport(failures, error=httpx.ReadTimeout):
+    """Raises `error` for the first `failures` requests, then answers 200."""
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        if len(seen) <= failures:
+            raise error("timed out", request=request)
+        return httpx.Response(200, text="ok")
+
+    return httpx.MockTransport(handler), seen
+
+
+@pytest.mark.parametrize("error", [httpx.ReadTimeout, httpx.ConnectError])
+def test_a_timeout_or_network_error_is_retried_with_backoff(monkeypatch, error):
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
+    transport, seen = flaky_transport(http.TRANSIENT_RETRIES, error)
+    with Client(delay=0, transport=transport) as client:
+        assert client.get("https://api.congress.gov/v3/bill").text == "ok"
+    assert len(seen) == http.TRANSIENT_RETRIES + 1
+    assert sleeps == http.RETRY_BACKOFF_SECONDS[:http.TRANSIENT_RETRIES]
+
+
+def test_a_timeout_that_outlasts_its_retries_raises(monkeypatch):
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
+    transport, seen = flaky_transport(http.TRANSIENT_RETRIES + 1)
+    with Client(delay=0, transport=transport) as client:
+        with pytest.raises(httpx.ReadTimeout):
+            client.get("https://api.congress.gov/v3/bill")
+    assert len(seen) == http.TRANSIENT_RETRIES + 1
+
+
 def fake_hops(monkeypatch, locations):
     """httpx.get answers a redirect to locations[url] when it has one, else 200.
     Returns the URLs requested."""

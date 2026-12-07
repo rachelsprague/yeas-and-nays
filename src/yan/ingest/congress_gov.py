@@ -19,7 +19,10 @@ fetched only when missing. Missing actions files of bills not voted on in
 the last week are fetched at most ACTIONS_BACKFILL_PER_RUN per run. A bill the
 API doesn't have yet (HTTP 404; a measure can get a floor vote the day it's
 filed, before Congress.gov lists it) is logged and skipped, and tried again next
-run. Any other error fails the run.
+run. So is a bill whose request still times out or loses its connection after
+the client's retries (a slow or unreachable API shouldn't hold back the vote
+posts); MAX_FAILURES_IN_A_ROW of those in a row stop the run's bill fetches.
+Any other error fails the run.
 
 For every member who served in a Congress on the site, also fetches
 /member/{bioguide_id}/sponsored-legislation (every bill and resolution they
@@ -40,7 +43,8 @@ SKIP_COSPONSORED_AFTER (the weekly sponsored refresh). A list that fails is
 logged and skipped, and retried next run. A rate limit (HTTP 429) or
 MAX_FAILURES_IN_A_ROW failures in a row stop the run's cosponsored lists early.
 If the lists stop after MAX_FAILURES_IN_A_ROW failures with none fetched (not
-on a rate limit), the run fails, so a change in the API can't go unnoticed.
+on a rate limit or a timeout or network error), the run fails, so a change in
+the API can't go unnoticed.
 Sponsored lists follow the same skip, stop and fail rules, with no budget.
 
 The API key is read from CONGRESS_API_KEY and sent only in the X-Api-Key
@@ -58,7 +62,7 @@ import httpx
 
 import yan
 from yan.config import CONGRESS, CONGRESSES, RAW_DIR, recently_ended
-from yan.http import Client, write_atomic
+from yan.http import TRANSIENT_ERRORS, Client, write_atomic
 from yan.measures import parse_measure
 from yan.stage import house, legislators, senate
 
@@ -341,10 +345,20 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
     today = today or dt.date.today()
     bills = voted_bills()
     counts = {"fetched": 0, "backfilled": 0}
-    not_yet = 0
+    not_yet = unreachable = in_a_row = 0
     for (congress, bill_type, bill_number), last_vote in sorted(bills.items()):
         try:
             _fetch_bill(client, key, congress, bill_type, bill_number, last_vote, today, counts)
+            in_a_row = 0
+        except TRANSIENT_ERRORS as e:
+            unreachable += 1
+            in_a_row += 1
+            log.warning("congress.gov: %d/%s%s failed (%s); trying again next run",
+                        congress, bill_type, bill_number, type(e).__name__)
+            if in_a_row >= MAX_FAILURES_IN_A_ROW:
+                log.warning("congress.gov: %d bills failed in a row; stopping bill fetches for this run",
+                            in_a_row)
+                break
         except httpx.HTTPStatusError as e:
             # A measure voted on the day it's filed (a rule, say) can reach the floor
             # before Congress.gov lists it. Skip it; with no file saved, the next run
@@ -352,10 +366,11 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
             if e.response.status_code != 404:
                 raise
             not_yet += 1
+            in_a_row = 0
             log.warning("congress.gov: %d/%s%s not found (HTTP 404); trying again next run",
                         congress, bill_type, bill_number)
-    log.info("congress.gov: %d bills with votes, %d files fetched, %d not on Congress.gov yet",
-             len(bills), counts["fetched"], not_yet)
+    log.info("congress.gov: %d bills with votes, %d files fetched, %d not on Congress.gov yet, "
+             "%d timed out or unreachable", len(bills), counts["fetched"], not_yet, unreachable)
 
     served = members_by_congress()
     members = sorted(served)
@@ -434,9 +449,9 @@ def _fetch_lists(client: Client, key: str, kind: str, stale: list[str], fetch, p
     `served` (default: the one in session). `within_budget(requests used so far)`
     is checked before each list starts. A list that fails is logged and skipped (its old
     file kept, retried next run); a rate limit (HTTP 429) or MAX_FAILURES_IN_A_ROW failures
-    in a row stop the rest, and stopping that way with none fetched (not on a rate limit)
-    raises RuntimeError."""
-    used = fetched = failed = in_a_row = 0
+    in a row stop the rest, and stopping that way with none fetched raises RuntimeError,
+    unless it was a rate limit or every failure was a timeout or network error."""
+    used = fetched = failed = in_a_row = answered = 0
     rate_limited = False
     for bioguide_id in stale:
         if not within_budget(used):
@@ -450,6 +465,7 @@ def _fetch_lists(client: Client, key: str, kind: str, stale: list[str], fetch, p
                         kind, bioguide_id, type(e).__name__, status)
             used += getattr(e, "requests", 1)
             failed += 1
+            answered += not isinstance(e, TRANSIENT_ERRORS)
             in_a_row += 1
             rate_limited = status == 429
             if rate_limited or in_a_row >= MAX_FAILURES_IN_A_ROW:
@@ -466,9 +482,10 @@ def _fetch_lists(client: Client, key: str, kind: str, stale: list[str], fetch, p
         in_a_row = 0
     log.info("congress.gov: %d of %d stale %s-legislation lists fetched, %d failed (%d requests)",
              fetched, len(stale), kind, failed, used)
-    # A failure or two, or a rate limit, can be a passing outage, and failing the run would
-    # hold back the vote posts too; MAX_FAILURES_IN_A_ROW with nothing fetched looks like
-    # the API changed.
-    if failed >= MAX_FAILURES_IN_A_ROW and not fetched and not rate_limited:
+    # A failure or two, a rate limit, or an API that times out or can't be reached can be a
+    # passing outage, and failing the run would hold back the vote posts too;
+    # MAX_FAILURES_IN_A_ROW with nothing fetched, where the API answered with errors, looks
+    # like the API changed.
+    if failed >= MAX_FAILURES_IN_A_ROW and not fetched and not rate_limited and answered:
         raise RuntimeError(f"congress.gov: {failed} {kind}-legislation lists failed and none "
                            "were fetched")

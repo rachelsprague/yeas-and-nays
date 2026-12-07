@@ -112,6 +112,49 @@ def test_other_bill_fetch_errors_still_fail_the_run(monkeypatch, tmp_path, caplo
         congress_gov.ingest(_NotYetClient(broken=["1"], other=status), TODAY)
 
 
+class _TimingOutClient(_NotYetClient):
+    """Like _NotYetClient, but requests for bills in `slow` raise httpx.ReadTimeout."""
+
+    def __init__(self, slow=(), **kwargs):
+        super().__init__(**kwargs)
+        self.slow = slow
+
+    def get(self, url, headers=None):
+        import httpx
+
+        if any(f"/{number}?" in url or f"/{number}/" in url for number in self.slow):
+            self.urls.append(url)
+            raise httpx.ReadTimeout("The read operation timed out")
+        return super().get(url, headers)
+
+
+def test_a_bill_that_times_out_is_skipped_and_tried_next_run(monkeypatch, tmp_path, caplog):
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1", "2"])
+
+    congress_gov.ingest(_TimingOutClient(slow=["1"]), TODAY)
+    assert "119/hres1 failed (ReadTimeout); trying again next run" in caplog.text
+    assert "3 files fetched, 0 not on Congress.gov yet, 1 timed out or unreachable" in caplog.text
+    assert not congress_gov.raw_path(119, "hres", "1", "bills").exists()
+    assert congress_gov.raw_path(119, "hres", "2", "bills").exists()
+
+
+def test_bills_timing_out_in_a_row_stop_the_bill_fetches_without_failing_the_run(monkeypatch, tmp_path, caplog):
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1", "2", "3", "4"])
+    client = _TimingOutClient(slow=["1", "2", "3", "4"])
+
+    congress_gov.ingest(client, TODAY)
+    assert "3 bills failed in a row; stopping bill fetches for this run" in caplog.text
+    assert not any("/hres/4" in url for url in client.urls)
+
+
+def test_a_bill_that_answers_resets_the_timeouts_in_a_row(monkeypatch, tmp_path, caplog):
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1", "2", "3", "4", "5"])
+
+    congress_gov.ingest(_TimingOutClient(slow=["1", "2", "4", "5"]), TODAY)
+    assert "stopping bill fetches" not in caplog.text
+    assert congress_gov.raw_path(119, "hres", "3", "bills").exists()
+
+
 def test_missing_actions_files_are_backfilled_a_few_per_run(monkeypatch, tmp_path):
     from yan.ingest import congress_gov
 
@@ -572,6 +615,26 @@ def test_a_rate_limit_after_two_failures_doesnt_fail_the_run(monkeypatch, tmp_pa
     congress_gov, clock = _cosponsored_setup(monkeypatch, tmp_path, _failing_fetch(errors, fetched))
     congress_gov.ingest_cosponsored(None, "k", ["A1", "B2", "C3", "D4"], TODAY, started=clock["now"])
     assert fetched == ["A1", "B2", "C3"]
+
+
+def test_lists_that_all_time_out_stop_without_failing_the_run(monkeypatch, tmp_path):
+    # A slow or unreachable API is an outage, not a changed API: the vote posts still go out.
+    import httpx
+
+    fetched = []
+    errors = {m: httpx.ReadTimeout("timed out") for m in ["A1", "B2", "C3"]}
+    congress_gov, clock = _cosponsored_setup(monkeypatch, tmp_path, _failing_fetch(errors, fetched))
+    congress_gov.ingest_cosponsored(None, "k", ["A1", "B2", "C3", "D4"], TODAY, started=clock["now"])
+    assert fetched == ["A1", "B2", "C3"]
+
+
+def test_timeouts_mixed_with_error_responses_still_fail_the_run(monkeypatch, tmp_path):
+    import httpx
+
+    errors = {"A1": httpx.ReadTimeout("timed out"), "B2": ValueError("renamed key"), "C3": ValueError("renamed key")}
+    congress_gov, clock = _cosponsored_setup(monkeypatch, tmp_path, _failing_fetch(errors, []))
+    with pytest.raises(RuntimeError, match="3 cosponsored-legislation lists failed"):
+        congress_gov.ingest_cosponsored(None, "k", ["A1", "B2", "C3"], TODAY, started=clock["now"])
 
 
 def test_a_rate_limited_page_from_the_api_stops_the_lists(monkeypatch, tmp_path):
