@@ -41,6 +41,20 @@ nav: votes
 {%- endcomment %}
 <main id="main" class="wrap home" data-filter-scope>
   {%- comment -%}
+    The chamber tabs sit above every module, in a bar of their own, so they
+    read as filtering the whole page rather than one list (labeled "Chamber"
+    as on /votes/). Inside <main>, the filter scope.
+  {%- endcomment %}
+  <div class="page-filter js-only">
+    <span id="home-ch" class="kicker soft">Chamber</span>
+    <div class="tabs" role="group" aria-labelledby="home-ch">
+      <button type="button" data-tab="chamber" data-value="all" aria-pressed="true">All</button>
+      <button type="button" data-tab="chamber" data-value="house" aria-pressed="false">House</button>
+      <button type="button" data-tab="chamber" data-value="senate" aria-pressed="false">Senate</button>
+    </div>
+    <span class="small soft">Filters every section on this page</span>
+  </div>
+  {%- comment -%}
     One line per chamber, each shown by live-floor.js only from its convening
     time on (and filtered by the chamber tabs); nothing without JS.
   {%- endcomment %}
@@ -90,14 +104,7 @@ nav: votes
     {%- endfor %}
   </section>
   {%- endif %}
-  <div class="head-row">
-    <h1 class="module-h">Latest recorded votes</h1>
-    <div class="tabs js-only" role="group" aria-label="Filter by chamber">
-      <button type="button" data-tab="chamber" data-value="all" aria-pressed="true">All</button>
-      <button type="button" data-tab="chamber" data-value="house" aria-pressed="false">House</button>
-      <button type="button" data-tab="chamber" data-value="senate" aria-pressed="false">Senate</button>
-    </div>
-  </div>
+  <h1 class="module-h">Latest recorded votes</h1>
 
   <div class="front{% if home.week %} has-side{% endif %}">
     <article class="lead">
