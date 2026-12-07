@@ -48,7 +48,7 @@ def flaky_transport(failures, error=httpx.ReadTimeout):
     return httpx.MockTransport(handler), seen
 
 
-@pytest.mark.parametrize("error", [httpx.ReadTimeout, httpx.ConnectError])
+@pytest.mark.parametrize("error", [httpx.ReadTimeout, httpx.ConnectError, httpx.RemoteProtocolError])
 def test_a_timeout_or_network_error_is_retried_with_backoff(monkeypatch, error):
     sleeps = []
     monkeypatch.setattr(http.time, "sleep", sleeps.append)

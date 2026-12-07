@@ -142,9 +142,66 @@ def test_bills_timing_out_in_a_row_stop_the_bill_fetches_without_failing_the_run
     congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1", "2", "3", "4"])
     client = _TimingOutClient(slow=["1", "2", "3", "4"])
 
+    lists = []
+    monkeypatch.setattr(congress_gov, "ingest_sponsored", lambda *a, **k: lists.append("sponsored"))
+    monkeypatch.setattr(congress_gov, "ingest_cosponsored", lambda *a, **k: lists.append("cosponsored"))
+
     congress_gov.ingest(client, TODAY)
-    assert "3 bills failed in a row; stopping bill fetches for this run" in caplog.text
+    assert "3 bills failed (3 in a row); stopping bill fetches and skipping member lists" in caplog.text
     assert not any("/hres/4" in url for url in client.urls)
+    assert lists == []  # the member lists would only time out too
+
+
+def test_bills_timing_out_between_answers_stop_after_a_total_per_run(monkeypatch, tmp_path, caplog):
+    numbers = [f"{n:02d}" for n in range(1, 15)]
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, numbers)
+    client = _TimingOutClient(slow=numbers[::2])  # every other bill times out
+
+    congress_gov.ingest(client, TODAY)
+    limit = congress_gov.MAX_UNREACHABLE_BILLS
+    assert f"{limit} bills failed (1 in a row); stopping bill fetches" in caplog.text
+    last_tried = numbers[2 * (limit - 1)]
+    assert not any(f"/hres/{n}" in url for n in numbers if n > last_tried for url in client.urls)
+
+
+def test_a_bill_whose_connection_drops_is_skipped(monkeypatch, tmp_path, caplog):
+    import httpx
+
+    class Disconnecting(_NotYetClient):
+        def get(self, url, headers=None):
+            if "/hres/1?" in url:
+                raise httpx.RemoteProtocolError("Server disconnected without sending a response.")
+            return super().get(url, headers)
+
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1", "2"])
+    congress_gov.ingest(Disconnecting(), TODAY)
+    assert "119/hres1 failed (RemoteProtocolError)" in caplog.text
+    assert congress_gov.raw_path(119, "hres", "2", "bills").exists()
+
+
+def test_an_error_response_after_timeouts_still_fails_the_run(monkeypatch, tmp_path, caplog):
+    import httpx
+
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1", "2"])
+    with pytest.raises(httpx.HTTPStatusError):
+        congress_gov.ingest(_TimingOutClient(slow=["1"], broken=["2"], other=401), TODAY)
+
+
+def test_actions_that_time_out_keep_the_bills_other_files(monkeypatch, tmp_path, caplog):
+    import httpx
+
+    class ActionsTimeOut(_NotYetClient):
+        def get(self, url, headers=None):
+            if "/hres/1/actions" in url:
+                raise httpx.ReadTimeout("The read operation timed out")
+            return super().get(url, headers)
+
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1"])
+    congress_gov.ingest(ActionsTimeOut(), TODAY)
+    assert congress_gov.raw_path(119, "hres", "1", "bills").exists()
+    assert congress_gov.raw_path(119, "hres", "1", "summaries").exists()
+    assert not congress_gov.raw_path(119, "hres", "1", "actions").exists()  # tried again next run
+    assert "2 files fetched, 0 not on Congress.gov yet, 1 timed out or unreachable" in caplog.text
 
 
 def test_a_bill_that_answers_resets_the_timeouts_in_a_row(monkeypatch, tmp_path, caplog):

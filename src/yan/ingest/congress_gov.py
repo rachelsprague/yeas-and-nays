@@ -21,8 +21,9 @@ API doesn't have yet (HTTP 404; a measure can get a floor vote the day it's
 filed, before Congress.gov lists it) is logged and skipped, and tried again next
 run. So is a bill whose request still times out or loses its connection after
 the client's retries (a slow or unreachable API shouldn't hold back the vote
-posts); MAX_FAILURES_IN_A_ROW of those in a row stop the run's bill fetches.
-Any other error fails the run.
+posts); MAX_FAILURES_IN_A_ROW of those in a row, or MAX_UNREACHABLE_BILLS in
+all, stop the run's bill fetches and skip its member lists. Any other error
+fails the run.
 
 For every member who served in a Congress on the site, also fetches
 /member/{bioguide_id}/sponsored-legislation (every bill and resolution they
@@ -98,6 +99,9 @@ SKIP_COSPONSORED_AFTER = dt.timedelta(minutes=30)
 # This many member lists failing one after another means the API is down or has
 # changed; the rest wait for the next run.
 MAX_FAILURES_IN_A_ROW = 3
+# Each voted bill that times out can take minutes (retries included), so after this many
+# in a run, in a row or not, the rest of the bills wait for the next run.
+MAX_UNREACHABLE_BILLS = 6
 
 
 def raw_path(congress: int, bill_type: str, bill_number: str, kind: str = "summaries"):
@@ -346,6 +350,7 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
     bills = voted_bills()
     counts = {"fetched": 0, "backfilled": 0}
     not_yet = unreachable = in_a_row = 0
+    stopped = False
     for (congress, bill_type, bill_number), last_vote in sorted(bills.items()):
         try:
             _fetch_bill(client, key, congress, bill_type, bill_number, last_vote, today, counts)
@@ -355,9 +360,10 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
             in_a_row += 1
             log.warning("congress.gov: %d/%s%s failed (%s); trying again next run",
                         congress, bill_type, bill_number, type(e).__name__)
-            if in_a_row >= MAX_FAILURES_IN_A_ROW:
-                log.warning("congress.gov: %d bills failed in a row; stopping bill fetches for this run",
-                            in_a_row)
+            stopped = in_a_row >= MAX_FAILURES_IN_A_ROW or unreachable >= MAX_UNREACHABLE_BILLS
+            if stopped:
+                log.warning("congress.gov: %d bills failed (%d in a row); stopping bill fetches and "
+                            "skipping member lists for this run", unreachable, in_a_row)
                 break
         except httpx.HTTPStatusError as e:
             # A measure voted on the day it's filed (a rule, say) can reach the floor
@@ -371,6 +377,8 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
                         congress, bill_type, bill_number)
     log.info("congress.gov: %d bills with votes, %d files fetched, %d not on Congress.gov yet, "
              "%d timed out or unreachable", len(bills), counts["fetched"], not_yet, unreachable)
+    if stopped:
+        return  # the API looks unreachable; the member lists would only time out too
 
     served = members_by_congress()
     members = sorted(served)

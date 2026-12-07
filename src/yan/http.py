@@ -14,10 +14,11 @@ REQUEST_DELAY_SECONDS = 0.25
 # with the usual rate-limit and server errors, backing off each time.
 RETRY_STATUSES = {403, 429, 500, 502, 503, 504}
 RETRY_BACKOFF_SECONDS = [5, 15, 45, 120]
-# A request that times out or loses its connection is retried too, but fewer times:
-# each attempt can take the full timeout, so these back off only the first
-# TRANSIENT_RETRIES steps of the schedule.
-TRANSIENT_ERRORS = (httpx.TimeoutException, httpx.NetworkError)
+# A request that times out or loses its connection is retried too, but at most
+# TRANSIENT_RETRIES times, since each attempt can take the full timeout. Both
+# kinds of retry take the next step of the one backoff schedule, so a request
+# gets at most len(RETRY_BACKOFF_SECONDS) retries in all.
+TRANSIENT_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
 TRANSIENT_RETRIES = 2
 
 
