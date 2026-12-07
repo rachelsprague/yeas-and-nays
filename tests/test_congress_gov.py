@@ -1,6 +1,7 @@
 import datetime as dt
 import json
 import os
+import time
 
 import pytest
 
@@ -210,6 +211,81 @@ def test_a_bill_that_answers_resets_the_timeouts_in_a_row(monkeypatch, tmp_path,
     congress_gov.ingest(_TimingOutClient(slow=["1", "2", "4", "5"]), TODAY)
     assert "stopping bill fetches" not in caplog.text
     assert congress_gov.raw_path(119, "hres", "3", "bills").exists()
+
+
+def _bill_file(congress_gov, number, days_old, congress=119):
+    path = congress_gov.raw_path(congress, "hr", number, "bills")
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{}")
+    then = time.time() - days_old * 24 * 3600
+    os.utime(path, (then, then))
+
+
+def test_a_bill_missing_for_days_after_its_vote_is_overdue(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    bills = {(119, "hr", "1"): TODAY - dt.timedelta(days=4), (119, "hr", "2"): TODAY - dt.timedelta(days=3)}
+    # H.R. 2 was voted on 3 days ago: Congress.gov can take a day or two to list a new bill.
+    assert congress_gov.overdue_bills(bills, TODAY) == ["119/hr1 (missing; last voted on 2026-11-08)"]
+
+
+def test_a_file_recently_voted_bills_dont_refresh_is_late_after_the_grace_days(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    for number, days_old in [("1", 5), ("2", 5), ("3", 2)]:
+        _bill_file(congress_gov, number, days_old)
+    bills = {
+        (119, "hr", "1"): TODAY - dt.timedelta(days=5),  # due every run since; 5 days without one
+        (119, "hr", "2"): TODAY - dt.timedelta(days=2),  # due only since the vote, 2 days ago
+        (119, "hr", "3"): TODAY - dt.timedelta(days=6),  # refreshed 2 days ago
+    }
+    assert congress_gov.overdue_bills(bills, TODAY) == ["119/hr1 (last fetched 5 days ago)"]
+
+
+def test_a_weekly_file_is_late_past_a_week_and_the_grace_days(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    monkeypatch.setattr(congress_gov, "CONGRESSES", {118: {1: 2023, 2: 2024}, 119: {1: 2025, 2: 2026}})
+    _bill_file(congress_gov, "1", 11)
+    _bill_file(congress_gov, "2", 9)
+    _bill_file(congress_gov, "3", 400, congress=118)  # a past Congress: fetched only when missing
+    old = dt.date(2025, 3, 1)
+    bills = {(119, "hr", "1"): old, (119, "hr", "2"): old, (118, "hr", "3"): dt.date(2024, 3, 1)}
+    assert congress_gov.overdue_bills(bills, TODAY) == ["119/hr1 (last fetched 11 days ago)"]
+
+
+def test_overdue_bills_are_logged_and_warned_on_the_run_page(monkeypatch, tmp_path, caplog, capsys):
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, [])
+    monkeypatch.setattr(congress_gov, "OVERDUE_NAMED", 2)
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {
+        (119, "hres", n): TODAY - dt.timedelta(days=5) for n in ["1", "2", "3"]})
+
+    congress_gov.ingest(_NotYetClient(missing=["1", "2", "3"]), TODAY)
+    assert "119/hres3 (missing; last voted on 2026-11-07) is over 3 days overdue" in caplog.text
+    out = capsys.readouterr().out
+    assert out.startswith("::warning title=Congress.gov files overdue::3 voted bills' Congress.gov files")
+    assert "119/hres1 (missing; last voted on 2026-11-07); 119/hres2 (missing; last voted on 2026-11-07); " \
+           "and 1 more" in out
+    assert out.count("::warning") == 1
+
+
+def test_overdue_bills_are_reported_when_timeouts_stop_the_run(monkeypatch, tmp_path, caplog, capsys):
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, [])
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {
+        (119, "hres", n): TODAY - dt.timedelta(days=5) for n in ["1", "2", "3"]})
+
+    congress_gov.ingest(_TimingOutClient(slow=["1", "2", "3"]), TODAY)
+    assert "stopping bill fetches" in caplog.text
+    assert "::warning title=Congress.gov files overdue::3 voted bills'" in capsys.readouterr().out
+
+
+def test_no_warning_when_nothing_is_overdue(monkeypatch, tmp_path, caplog, capsys):
+    congress_gov = _voted(monkeypatch, tmp_path, caplog, ["1"])
+    congress_gov.ingest(_NotYetClient(), TODAY)
+    assert "::warning" not in capsys.readouterr().out
 
 
 def test_missing_actions_files_are_backfilled_a_few_per_run(monkeypatch, tmp_path):
