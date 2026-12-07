@@ -14,6 +14,12 @@ REQUEST_DELAY_SECONDS = 0.25
 # with the usual rate-limit and server errors, backing off each time.
 RETRY_STATUSES = {403, 429, 500, 502, 503, 504}
 RETRY_BACKOFF_SECONDS = [5, 15, 45, 120]
+# A request that times out or loses its connection is retried too, but at most
+# TRANSIENT_RETRIES times, since each attempt can take the full timeout. Both
+# kinds of retry take the next step of the one backoff schedule, so a request
+# gets at most len(RETRY_BACKOFF_SECONDS) retries in all.
+TRANSIENT_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
+TRANSIENT_RETRIES = 2
 
 
 class Client:
@@ -32,10 +38,20 @@ class Client:
 
         Requests with extra headers (an API key) never follow redirects: httpx
         forwards custom headers to the redirect target, even on another host.
-        A redirect on such a request raises instead.
+        A redirect on such a request raises instead. A timeout or network error
+        that outlasts its retries raises (one of TRANSIENT_ERRORS).
         """
+        transient = 0
         for backoff in [*RETRY_BACKOFF_SECONDS, None]:
-            resp = self._get_once(url, headers)
+            try:
+                resp = self._get_once(url, headers)
+            except TRANSIENT_ERRORS as e:
+                if backoff is None or transient >= TRANSIENT_RETRIES:
+                    raise
+                transient += 1
+                log.warning("%s for %s; retrying in %ds", type(e).__name__, url, backoff)
+                time.sleep(backoff)
+                continue
             if headers and resp.is_redirect:
                 raise httpx.HTTPStatusError(
                     f"HTTP {resp.status_code} redirect for {url}; not following a request with credentials",
