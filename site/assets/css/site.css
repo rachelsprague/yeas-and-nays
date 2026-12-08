@@ -563,8 +563,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 
 /* A committee hearing (_includes/hearing.html): title, committees, room, witnesses.
    A Senate action without a roll call (_includes/senate_action.html) is laid out the same. */
-:is(.hearing-item, .senate-action, .law-outcome) { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; }
-:is(.hearing-item, .senate-action, .law-outcome) .t { font-family: var(--font-display); font-size: 19px; line-height: 25px; font-weight: 600; }
+:is(.hearing-item, .senate-action, .law-outcome, .court-case) { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; }
+:is(.hearing-item, .senate-action, .law-outcome, .court-case) .t { font-family: var(--font-display); font-size: 19px; line-height: 25px; font-weight: 600; }
 .hearing-item .witnesses summary { cursor: pointer; color: var(--ink-soft); }
 .hearing-item .witnesses ul { list-style: none; padding: 6px 0 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 

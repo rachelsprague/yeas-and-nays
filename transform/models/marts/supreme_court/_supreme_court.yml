@@ -1,0 +1,73 @@
+version: 2
+
+# Tests here warn instead of failing the build (see dbt_project.yml): the Court's
+# arguments are a secondary source, and a quirk in them must not stop the hourly run
+# before votes are exported and posted.
+
+models:
+  - name: supreme_court_arguments
+    description: >
+      One row per Supreme Court case on a saved argument calendar or a term's list of
+      argument transcripts or audio, with its argument date and links to the Court's
+      docket, question presented, transcript and audio (see the model).
+    columns:
+      - name: docket
+        description: The Court's docket number, e.g. 25-840.
+        data_tests: [unique, not_null]
+      - name: case_name
+        description: >
+          The Court's short name from its transcript or audio list once argued; before
+          then, the parties as titled on the docket.
+        data_tests: [not_null]
+      - name: case_name_source
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["argument_list", "docket"]
+      - name: argument_date
+        description: The date argued, or for a case not yet argued, the date set for argument.
+        data_tests: [not_null]
+      - name: is_argued
+        data_tests: [not_null]
+      - name: term
+        description: The October Term of the argument date (OT2026 runs October 2026 to September 2027).
+      - name: docket_url
+        data_tests: [not_null]
+
+unit_tests:
+  - name: supreme_court_arguments_names_and_dates
+    description: >
+      An argued case takes the list's name, date and links; one not yet argued takes the
+      docket's parties (without "Petitioners"/"Respondents") and the date set. A case set
+      for reargument takes the new date and drops the earlier argument's links. A docket
+      no longer on a calendar or list is left out. A case heard with another takes the
+      other's transcript and audio for the same date only (not an earlier argument's).
+    model: supreme_court_arguments
+    given:
+      - input: ref('stg_supreme_court__calendar_cases')
+        rows:
+          - {docket: 25-1, calendar_month: 2026-12-01}
+          - {docket: 25-2, calendar_month: 2026-12-01}
+          - {docket: 25-3, calendar_month: 2027-01-01}
+          - {docket: 25-5, calendar_month: 2026-12-01}
+          - {docket: 25-6, calendar_month: 2027-01-01}
+      - input: ref('stg_supreme_court__argument_lists')
+        rows:
+          - {list: transcript, docket: 25-1, case_name: Smith v. Jones, argued_date: 2026-12-01, url: "https://www.supremecourt.gov/t/25-1.pdf"}
+          - {list: audio, docket: 25-1, case_name: Smith v. Jones, argued_date: 2026-12-01, url: "https://www.supremecourt.gov/a/25-1"}
+          - {list: transcript, docket: 25-3, case_name: Doe v. Roe, argued_date: 2026-11-02, url: "https://www.supremecourt.gov/t/25-3.pdf"}
+      - input: ref('stg_supreme_court__dockets')
+        rows:
+          - {docket: 25-1, petitioner_title: "John Smith, Petitioner", respondent_title: Ann Jones, scheduled_date: 2026-12-01, argued_date: 2026-12-01}
+          - {docket: 25-2, petitioner_title: "Acme, Inc., et al., Petitioners", respondent_title: "Bob Ray, Governor of Ohio, et al., Respondents", scheduled_date: 2026-12-09, argued_date: null}
+          - {docket: 25-3, petitioner_title: "Jane Doe, Petitioner", respondent_title: Rex Roe, scheduled_date: 2027-01-12, argued_date: 2026-11-02}
+          - {docket: 25-4, petitioner_title: "Off Calendar, Petitioner", respondent_title: Someone, scheduled_date: 2026-12-02, argued_date: null}
+          - {docket: 25-5, petitioner_title: "Sam Smith, Petitioner", respondent_title: Ann Jones, scheduled_date: 2026-12-01, argued_date: 2026-12-01, argued_with: "[25-1]"}
+          - {docket: 25-6, petitioner_title: "Pat Doe, Petitioner", respondent_title: Rex Roe, scheduled_date: 2027-01-12, argued_date: null, argued_with: "[25-3]"}
+    expect:
+      rows:
+        - {docket: 25-1, case_name: Smith v. Jones, case_name_source: argument_list, argument_date: 2026-12-01, is_argued: true, term: 2026, transcript_url: "https://www.supremecourt.gov/t/25-1.pdf", audio_url: "https://www.supremecourt.gov/a/25-1"}
+        - {docket: 25-2, case_name: "Acme, Inc., et al. v. Bob Ray, Governor of Ohio, et al.", case_name_source: docket, argument_date: 2026-12-09, is_argued: false, term: 2026, transcript_url: null, audio_url: null}
+        - {docket: 25-3, case_name: Doe v. Roe, case_name_source: argument_list, argument_date: 2027-01-12, is_argued: false, term: 2026, transcript_url: null, audio_url: null}
+        - {docket: 25-5, case_name: Sam Smith v. Ann Jones, case_name_source: docket, argument_date: 2026-12-01, is_argued: true, term: 2026, transcript_url: "https://www.supremecourt.gov/t/25-1.pdf", audio_url: "https://www.supremecourt.gov/a/25-1"}
+        - {docket: 25-6, case_name: Pat Doe v. Rex Roe, case_name_source: docket, argument_date: 2027-01-12, is_argued: false, term: 2026, transcript_url: null, audio_url: null}

@@ -155,10 +155,11 @@ module SiteBuild
   # `pages` adds pages the source doesn't have, as [[dir, name]] pairs; `cards`
   # is the link card folder, relative to the source (none by default);
   # `corrections` is corrections.json's list, `committees` committees.json's and
-  # `closed_meetings` closed_meetings.json's and `hearings` hearings.json's (no file by default).
+  # `closed_meetings` closed_meetings.json's, `hearings` hearings.json's and `court`
+  # supreme_court_arguments.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
-                 senate_actions: nil, laws: nil)
+                 senate_actions: nil, laws: nil, court: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -184,6 +185,7 @@ module SiteBuild
       write.call("hearings.json", { "hearings" => hearings }) if hearings
       write.call("senate_floor_actions.json", { "actions" => senate_actions }) if senate_actions
       write.call("laws_and_vetoes.json", { "outcomes" => laws }) if laws
+      write.call("supreme_court_arguments.json", { "arguments" => court }) if court
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -936,7 +938,7 @@ class LayoutTest < Minitest::Test
     footer = build.fetch("/index.html")[%r{<footer.*</footer>}m]
     assert_equal %w[Browse Floor Learn About], footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
     browse = footer[%r{<ul aria-labelledby="foot-browse">.*?</ul>}m]
-    assert_equal %w[/votes/ /members/ /find/ /committees/], browse.scan(/href="([^"]+)"/).flatten
+    assert_equal %w[/votes/ /members/ /find/ /committees/ /supreme-court/], browse.scan(/href="([^"]+)"/).flatten
   end
 
   # A new "How it works" page has to be added to the footer's list.
@@ -4267,5 +4269,81 @@ class LawsAndVetoesTest < Minitest::Test
     refute_includes built.fetch("/activity/index.html"), 'id="laws"'
     refute_includes built.fetch("/votes/index.html"), 'href="/votes/laws/"'
     assert_includes built.fetch("/votes/laws/index.html"), "None listed yet."
+  end
+end
+
+# /supreme-court/ (Yan.court_arguments).
+class CourtArgumentsTest < Minitest::Test
+  include SiteBuild
+
+  NOW = Time.new(2026, 12, 7, 12, 0, 0, "-05:00")
+
+  def argument(docket, date, name: "A v. B", argued: false, **links)
+    { "docket" => docket, "case_name" => name, "case_name_source" => argued ? "argument_list" : "docket",
+      "argument_date" => date, "is_argued" => argued, "term" => 2026, "lower_court" => "Court X",
+      "docket_url" => "https://www.supremecourt.gov/docket/docketfiles/html/public/#{docket}.html",
+      "question_presented_url" => nil, "transcript_url" => nil, "audio_url" => nil, "argued_with" => [] }
+      .merge(links.transform_keys(&:to_s))
+  end
+
+  def test_splits_upcoming_from_this_terms_argued_by_day
+    view = Yan.court_arguments([
+      argument("24-9", "2026-04-20", argued: true), # last term
+      argument("25-1", "2026-11-30", argued: true), argument("25-2", "2026-11-30", argued: true),
+      argument("25-3", "2026-12-02"), # past, not yet recorded as argued
+      argument("25-4", "2026-12-07", argued: true), argument("25-8", "2026-12-07"),
+      argument("25-5", "2026-12-09"),
+      argument("25-6", "2027-01-11", name: " "), argument("25-7", "soon")
+    ], NOW)
+    assert_equal 2026, view["term"]
+    assert_equal [["Monday, Dec. 7, 2026", %w[25-8]], ["Wednesday, Dec. 9, 2026", %w[25-5]]],
+                 view["upcoming"].map { |d| [d["day"], d["cases"].map { |c| c["docket"] }] }
+    # 25-3 is in neither list: nothing records that it was argued.
+    assert_equal [["2026-12-07", %w[25-4]], ["2026-11-30", %w[25-1 25-2]]],
+                 view["argued"].map { |d| [d["date"], d["cases"].map { |c| c["docket"] }] }
+    assert_equal 3, view["argued_count"]
+    # Before the pipeline first exports the file.
+    assert_equal({ "term" => 2026, "upcoming" => [], "argued" => [], "argued_count" => 0 },
+                 Yan.court_arguments(nil, NOW))
+  end
+
+  def test_keeps_only_web_links
+    line = Yan.court_arguments([argument("25-1", "2026-12-08", transcript_url: "javascript:alert(1)",
+                                         audio_url: "https://www.supremecourt.gov/oral_arguments/audio/2026/25-1")],
+                               NOW)["upcoming"].first["cases"].first
+    assert_nil line["transcript_url"]
+    assert_equal "https://www.supremecourt.gov/oral_arguments/audio/2026/25-1", line["audio_url"]
+  end
+
+  def test_page_lists_cases_with_their_links_and_escapes_names
+    court = [
+      argument("25-238", "2026-12-02", name: "Viramontes v. Cook County", argued: true, argued_with: ["25-566"],
+               question_presented_url: "https://www.supremecourt.gov/qp/25-00238qp.pdf",
+               transcript_url: "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-238_jiek.pdf",
+               audio_url: "https://www.supremecourt.gov/oral_arguments/audio/2026/25-238"),
+      argument("25-1017", "2026-12-08", name: SenateActionsTest::ODD, argued_with: ["25-1018"])
+    ]
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], court: court, time: NOW)
+    page = without_footer(built.fetch("/supreme-court/index.html"))
+    assert_includes page, "October Term 2026"
+    assert_includes page, %(<h3 class="small soft">Tuesday, Dec. 8, 2026</h3>)
+    assert_includes page, "No. 25-238 · Argued with No. 25-566"
+    assert_includes page, "No. 25-1017 · To be heard with No. 25-1018"
+    assert_includes page, %(<a class="link" href="https://www.supremecourt.gov/docket/docketfiles/html/public/25-238.html">Viramontes v. Cook County</a>)
+    assert_includes page, %(<a class="link" href="https://www.supremecourt.gov/qp/25-00238qp.pdf">Question presented</a>)
+    assert_includes page, ">Transcript</a>"
+    assert_includes page, ">Audio</a>"
+    assert_includes page, "From the Court X"
+    assert_includes page, "1 case, latest first."
+    assert_includes page, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co"
+    refute_includes page, "<ss>"
+    assert_includes built.fetch("/index.html")[%r{<footer.*</footer>}m], '<a href="/supreme-court/">Supreme Court arguments</a>'
+  end
+
+  def test_no_file_yet_says_none_scheduled
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], time: NOW)
+    page = built.fetch("/supreme-court/index.html")
+    assert_includes page, "No arguments scheduled yet."
+    refute_includes page, "Argued this term"
   end
 end

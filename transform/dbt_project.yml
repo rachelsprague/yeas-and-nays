@@ -33,3 +33,6 @@ data_tests:
       # Likewise committee meetings (closed committee sessions).
       closed_doors:
         +severity: warn
+      # And the Supreme Court's oral arguments.
+      supreme_court:
+        +severity: warn

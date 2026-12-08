@@ -7,7 +7,9 @@ import pyarrow.parquet as pq
 
 from yan.config import RAW_DIR, STAGED_DIR
 from yan.measures import parse_amended_measure, parse_measure
-from yan.stage import committee_meetings, committees, congress_gov, directory, floor, house, legislators, senate
+from yan.stage import (
+    committee_meetings, committees, congress_gov, directory, floor, house, legislators, senate, supreme_court,
+)
 
 log = logging.getLogger(__name__)
 
@@ -98,6 +100,12 @@ STRING_COLUMNS = {
     ],
     "committee_meeting_committees": ["chamber", "event_id", "system_code", "name"],
     "committee_meeting_witnesses": ["chamber", "event_id", "name", "organization", "position"],
+    "supreme_court_calendar_cases": ["source_file", "calendar", "docket"],
+    "supreme_court_dockets": [
+        "source_file", "docket", "petitioner_title", "respondent_title", "lower_court", "question_presented_url",
+        "set_for_argument", "argued", "argued_with",
+    ],
+    "supreme_court_argument_lists": ["source_file", "list", "term", "docket", "case_name", "date_argued", "url"],
     "directory_bios": [
         "source_file", "edition", "date_issued", "state", "chamber", "printed_name", "opening",
         "education", "professional_history", "military_service", "election_history",
@@ -174,5 +182,10 @@ def run() -> None:
     write("committee_meetings", meetings)
     write("committee_meeting_committees", meeting_committees)
     write("committee_meeting_witnesses", witnesses)
+
+    calendar_cases, dockets, argument_lists = supreme_court.parse_dir(RAW_DIR / "supreme_court")
+    write("supreme_court_calendar_cases", calendar_cases)
+    write("supreme_court_dockets", dockets)
+    write("supreme_court_argument_lists", argument_lists)
 
     write("directory_bios", directory.parse_dir(RAW_DIR / "directory"))

@@ -176,6 +176,16 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                     'public', '119-3', false, 'https://www.congress.gov/bill/119th-congress/house-bill/1'))
                    t(outcome_id, outcome, outcome_date, congress, bill_type, bill_number, title,
                      law_type, law_number, over_veto, congress_gov_url)""")
+    con.execute("""create table supreme_court_arguments as select * from (values
+                   ('25-2', 'B v. C', 'docket', date '2026-12-09', false, 2026, 'Court X',
+                    'https://www.supremecourt.gov/d/25-2', null, null, null, ['25-1']),
+                   ('25-1', 'A v. B', 'argument_list', date '2026-12-01', true, 2026, null,
+                    'https://www.supremecourt.gov/d/25-1', 'https://www.supremecourt.gov/qp/25-00001qp.pdf',
+                    'https://www.supremecourt.gov/t/25-1.pdf', null, []::varchar[]),
+                   ('25-3', null, null, date '2026-12-09', false, 2026, null,
+                    'https://www.supremecourt.gov/d/25-3', null, null, null, []::varchar[]))
+                   t(docket, case_name, case_name_source, argument_date, is_argued, term, lower_court,
+                     docket_url, question_presented_url, transcript_url, audio_url, argued_with)""")
     con.execute("""create table member_bios as select 'A000001' as bioguide_id, 'CDIR-2026-02-20' as edition,
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
@@ -457,6 +467,25 @@ def test_run_writes_laws_and_vetoes_with_the_measures_latest_vote(tmp_path):
         "law_type": "public", "law_number": "119-3", "over_veto": False,
         "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/1", "vote_id": "h119-1-0001",
     }]
+
+
+def test_run_writes_supreme_court_arguments_earliest_first_without_unnamed_cases(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    arguments = json.loads((out / "supreme_court_arguments.json").read_text())["arguments"]
+    assert [a["docket"] for a in arguments] == ["25-1", "25-2"]
+    assert arguments[0] == {
+        "docket": "25-1", "case_name": "A v. B", "case_name_source": "argument_list", "argument_date": "2026-12-01",
+        "is_argued": True, "term": 2026, "lower_court": None, "docket_url": "https://www.supremecourt.gov/d/25-1",
+        "question_presented_url": "https://www.supremecourt.gov/qp/25-00001qp.pdf",
+        "transcript_url": "https://www.supremecourt.gov/t/25-1.pdf", "audio_url": None, "argued_with": [],
+    }
+    assert arguments[1]["argued_with"] == ["25-1"]
 
 
 def _outcome(bill_type, bill_number, day, outcome="became_law"):
