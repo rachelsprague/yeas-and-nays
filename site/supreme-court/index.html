@@ -25,7 +25,7 @@ description: Cases the Supreme Court is scheduled to hear or has heard this term
       {%- for c in d.cases %}{% include court_argument.html case=c %}{% endfor %}
     </ul>
     {%- endfor %}
-    <p class="small muted">The Court's <a class="link" href="https://www.supremecourt.gov/oral_arguments/calendarsandlists.aspx">argument calendars</a> list 10 a.m. Eastern as the time it convenes. A calendar can be revised before its sitting.</p>
+    <p class="small muted">The Court's <a class="link" href="https://www.supremecourt.gov/oral_arguments/calendarsandlists.aspx">argument calendars</a> list 10 a.m. Eastern as the time it convenes. A calendar can be revised before its sitting.{% if site.data.board.court %} This week's cases also appear on the <a class="link" href="/board/?screen=court">status board</a>, a large-type view for a wall display.{% endif %}</p>
     {%- else %}
     <p class="empty">No arguments scheduled yet. The Court posts each sitting's calendar on supremecourt.gov a few weeks ahead.</p>
     {%- endif %}

@@ -926,7 +926,6 @@ files:
   - path: supreme_court_arguments.json
     id: supreme-court-arguments
     title: Supreme Court oral arguments
-    pending: true
     about: "Cases on the Supreme Court's monthly argument calendars, and on its lists of argument transcripts and audio, earliest first, from supremecourt.gov. A case argued is named as on the Court's transcript list; one not yet argued, by its parties as titled on its docket. Arguments only: the Court's decisions aren't included."
     fields:
       - name: arguments
