@@ -244,6 +244,45 @@ def test_a_calendar_without_cases_or_a_wrong_docket_isnt_saved_and_warns(raw, ca
     assert "docket 25-21 isn't that case's docket" in out
 
 
+def test_a_case_argued_before_and_on_a_later_calendar_is_fetched_again(raw):
+    # 25-10 was argued in November; the January calendar lists it again (reargument).
+    january = "oral_arguments/argument_calendars/MonthlyArgumentCalJanuary2027.pdf"
+    ingest.ingest(court(**{january: pdf("25-30", "25-10")}), today=TODAY)
+    client = court(**{january: pdf("25-30", "25-10")})
+    ingest.ingest(client, today=TODAY)
+    assert "RSS/Cases/JSON/25-10.json" in client.paths
+    # Argued in its own calendar's month, or days before it (December's sitting can begin
+    # Nov. 30): not fetched again.
+    assert "RSS/Cases/JSON/25-20.json" not in client.paths
+    (raw / "dockets" / "25-20.json").write_text(json.dumps(docket("25-20", ("Nov 30 2026", "Argued."))))
+    client = court(**{january: pdf("25-30", "25-10")})
+    ingest.ingest(client, today=TODAY)
+    assert "RSS/Cases/JSON/25-20.json" not in client.paths
+
+
+def test_last_argued_reads_the_latest_argument(tmp_path):
+    path = tmp_path / "25-1.json"
+    assert ingest.last_argued(path) is None
+    path.write_text(json.dumps(docket("25-1", ("Oct 06 2026", "Argued. For petitioner: ..."),
+                                      ("Jan 12 2027", "Argued. For petitioner: ..."))))
+    assert ingest.last_argued(path) == dt.date(2027, 1, 12)
+    path.write_text(json.dumps(docket("25-1", ("Sep 04 2026", "SET FOR ARGUMENT on Monday, December 7, 2026."))))
+    assert ingest.last_argued(path) is None
+
+
+def test_an_oversized_calendar_isnt_saved_and_warns(monkeypatch, raw, capsys):
+    monkeypatch.setattr(ingest, "MAX_CALENDAR_BYTES", 100)
+    ingest.ingest(court(), today=TODAY)
+    assert not (raw / "calendars").exists()
+    assert "calendar December2026 is" in capsys.readouterr().out
+
+
+def test_a_list_page_without_its_header_isnt_saved_and_warns(raw, capsys):
+    ingest.ingest(court(**{"oral_arguments/argument_audio/2026": "<html>Page not found</html>"}), today=TODAY)
+    assert "audio/2026.html" not in saved(raw)
+    assert "the 2026 audio list has no Date Argued column" in capsys.readouterr().out
+
+
 def test_a_capital_cases_docket_is_saved(raw):
     ingest.ingest(court(**{"RSS/Cases/JSON/25-30.json": docket("25-30", case_number="25-30 *** CAPITAL CASE ***")}),
                   today=TODAY)

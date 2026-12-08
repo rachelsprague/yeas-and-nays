@@ -4298,9 +4298,10 @@ class CourtArgumentsTest < Minitest::Test
     assert_equal 2026, view["term"]
     assert_equal [["Monday, Dec. 7, 2026", %w[25-8]], ["Wednesday, Dec. 9, 2026", %w[25-5]]],
                  view["upcoming"].map { |d| [d["day"], d["cases"].map { |c| c["docket"] }] }
-    assert_equal [["2026-12-07", %w[25-4]], ["2026-12-02", %w[25-3]], ["2026-11-30", %w[25-1 25-2]]],
+    # 25-3 is in neither list: nothing records that it was argued.
+    assert_equal [["2026-12-07", %w[25-4]], ["2026-11-30", %w[25-1 25-2]]],
                  view["argued"].map { |d| [d["date"], d["cases"].map { |c| c["docket"] }] }
-    assert_equal 4, view["argued_count"]
+    assert_equal 3, view["argued_count"]
     # Before the pipeline first exports the file.
     assert_equal({ "term" => 2026, "upcoming" => [], "argued" => [], "argued_count" => 0 },
                  Yan.court_arguments(nil, NOW))
@@ -4320,13 +4321,14 @@ class CourtArgumentsTest < Minitest::Test
                question_presented_url: "https://www.supremecourt.gov/qp/25-00238qp.pdf",
                transcript_url: "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-238_jiek.pdf",
                audio_url: "https://www.supremecourt.gov/oral_arguments/audio/2026/25-238"),
-      argument("25-1017", "2026-12-08", name: SenateActionsTest::ODD)
+      argument("25-1017", "2026-12-08", name: SenateActionsTest::ODD, argued_with: ["25-1018"])
     ]
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], court: court, time: NOW)
     page = without_footer(built.fetch("/supreme-court/index.html"))
     assert_includes page, "October Term 2026"
     assert_includes page, %(<h3 class="small soft">Tuesday, Dec. 8, 2026</h3>)
     assert_includes page, "No. 25-238 · Argued with No. 25-566"
+    assert_includes page, "No. 25-1017 · To be heard with No. 25-1018"
     assert_includes page, %(<a class="link" href="https://www.supremecourt.gov/docket/docketfiles/html/public/25-238.html">Viramontes v. Cook County</a>)
     assert_includes page, %(<a class="link" href="https://www.supremecourt.gov/qp/25-00238qp.pdf">Question presented</a>)
     assert_includes page, ">Transcript</a>"

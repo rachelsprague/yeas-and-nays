@@ -456,9 +456,11 @@ module Yan
 
   # supreme_court_arguments.json's cases (earliest first), for /supreme-court/.
   # "upcoming": those not yet argued, dated today (the build date, `now`, in ET)
-  # or later, by day, earliest first. "argued": the rest of this October Term's
-  # (the build date's term, October to September), so a case argued this
-  # morning moves there once the Court records it, by day, latest day first.
+  # or later, by day, earliest first. "argued": this October Term's (the build
+  # date's term, October to September) that the Court records as argued, so a
+  # case argued this morning moves there once it does, by day, latest day first.
+  # A past date with no argument recorded (data not caught up, or postponed) is
+  # in neither list.
   # Each line keeps the
   # Court's links (web URLs only) and "argued_with", the docket numbers of the
   # cases heard with it. A case with no name or date is left out.
@@ -486,8 +488,8 @@ module Yan
       ls.chunk_while { |x, y| x["date"] == y["date"] }
         .map { |d| { "date" => d.first["date"], "day" => d.first["day"], "cases" => d } }
     end
-    upcoming, earlier = lines.partition { |l| l["date"] >= today.to_s && !l["argued"] }
-    argued = earlier.select { |l| l["term"] == term }
+    upcoming = lines.select { |l| l["date"] >= today.to_s && !l["argued"] }
+    argued = lines.select { |l| l["argued"] && l["term"] == term }
     { "term" => term, "upcoming" => by_day.call(upcoming), "argued" => by_day.call(argued).reverse,
       "argued_count" => argued.size }
   end

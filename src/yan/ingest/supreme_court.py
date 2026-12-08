@@ -16,14 +16,17 @@ Each run reads the calendars page and fetches the calendars of this term
 (October through the next September) and later: one not yet saved, and
 again each run from last month's on, since the Court revises them. A docket
 on a saved calendar of those terms is fetched when it isn't saved, and again
-each run until it records the argument. This term's transcript and audio
+each run until it records the argument, or, for a case argued before and
+listed on a later month's calendar (set for reargument), until it records
+that one too. This term's transcript and audio
 lists are fetched each run, last term's only when not saved. That is about
 15 requests an hour during a sitting.
 
 The arguments are secondary to votes, so nothing here fails the run: a
 request that fails is logged and the run goes on. A file that comes back but
 isn't what it should be (a calendars page with no calendars, a calendar with
-no cases, a docket for another case) isn't saved, and also puts a warning on
+no cases or over MAX_CALENDAR_BYTES, a docket for another case, a list
+without its header) isn't saved, and also puts a warning on
 the Actions run page, since it means the Court's site has changed and the
 page would otherwise go stale unnoticed.
 """
@@ -53,6 +56,9 @@ MONTHS = {name: i for i, name in enumerate(
      "November", "December"], start=1)}
 # A sitting has at most about a dozen cases; this caps a run's docket requests.
 MAX_DOCKETS = 40
+# Calendars are about 75 KB: a file far past that isn't one, and isn't read.
+MAX_CALENDAR_BYTES = 5 * 1024 * 1024
+SITTING_LEAD = dt.timedelta(days=14)
 EASTERN = ZoneInfo("America/New_York")
 
 
@@ -74,15 +80,30 @@ def calendar_links(page: str) -> list[tuple[str, dt.date]]:
     return found
 
 
-def argued(path) -> bool:
-    """Whether a saved docket records its argument ("Argued." in its proceedings)."""
+def last_argued(path) -> dt.date | None:
+    """The date of a saved docket's latest "Argued." entry ("Dec 07 2026"), or None when
+    there's no saved docket or it records no argument."""
     try:
         doc = json.loads(path.read_text())
     except (FileNotFoundError, UnicodeDecodeError, ValueError):
-        return False
+        return None
     proceedings = doc.get("ProceedingsandOrder") if isinstance(doc, dict) else None
-    return any(isinstance(p, dict) and isinstance(p.get("Text"), str) and p["Text"].lstrip().startswith("Argued.")
-               for p in (proceedings if isinstance(proceedings, list) else []))
+    dates = []
+    for p in proceedings if isinstance(proceedings, list) else []:
+        if isinstance(p, dict) and isinstance(p.get("Text"), str) and p["Text"].lstrip().startswith("Argued."):
+            try:
+                dates.append(dt.datetime.strptime(str(p.get("Date")), "%b %d %Y").date())
+            except ValueError:
+                # Argued, on a date we can't read: taken as the latest, so the docket isn't
+                # fetched every run (a reargument then goes unseen until it's read).
+                dates.append(dt.date.max)
+    return max(dates, default=None)
+
+
+def calendar_month(name: str) -> dt.date | None:
+    """The month of a saved calendar's name (December2026), or None."""
+    month = MONTHS.get(name[:-4])
+    return dt.date(int(name[-4:]), month, 1) if month and name[-4:].isdigit() else None
 
 
 class Run:
@@ -127,22 +148,32 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
                 continue
             if (pdf := run.get(CALENDAR_URL.format(name=name))) is None:
                 continue
+            if len(pdf.content) > MAX_CALENDAR_BYTES:
+                run.changed.append(f"calendar {name} is {len(pdf.content)} bytes")
+                continue
             if not pdf.content.startswith(b"%PDF") or not calendar_dockets(pdf.content):
                 run.changed.append(f"calendar {name} isn't a PDF linking to cases")
                 continue
             run.save(path, pdf.content)
 
-    dockets = []
+    # Each case on a saved calendar of this term or later, with the latest such calendar's month.
+    dockets: dict[str, dt.date] = {}
     for path in sorted((raw / "calendars").glob("*.pdf")):
-        name = path.stem
-        month = MONTHS.get(name[:-4])
-        if month is None or not name[-4:].isdigit() or term_of(dt.date(int(name[-4:]), month, 1)) < term:
+        month = calendar_month(path.stem)
+        if month is None or term_of(month) < term:
             continue
-        dockets += [d for d in calendar_dockets(path.read_bytes()) if d not in dockets]
+        for d in calendar_dockets(path.read_bytes()):
+            dockets[d] = max(dockets.get(d, month), month)
 
-    # Dockets not yet saved, or not yet argued.
-    to_fetch = [d for d in dockets
-                if DOCKET.fullmatch(d) and not argued(raw / "dockets" / f"{d}.json")]
+    # Dockets not yet saved or not yet argued, or argued before the month of a calendar
+    # that lists them again (set for reargument).
+    to_fetch = []
+    for d, month in sorted(dockets.items()):
+        argued_on = last_argued(raw / "dockets" / f"{d}.json")
+        # A sitting can start days before its calendar's month (December2026 is the
+        # sitting beginning Nov. 30), so an argument within SITTING_LEAD of it is that one.
+        if DOCKET.fullmatch(d) and (argued_on is None or argued_on < month - SITTING_LEAD):
+            to_fetch.append(d)
     if len(to_fetch) > MAX_DOCKETS:
         log.warning("supreme court: %d dockets to fetch; %d this run", len(to_fetch), MAX_DOCKETS)
     for docket in to_fetch[:MAX_DOCKETS]:
@@ -164,6 +195,11 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
             if list_term < term and path.exists():
                 continue
             if resp := run.get(url.format(term=list_term)):
+                # The list's header: a page without it isn't the list (it can have no rows
+                # yet, early in a term).
+                if "Date Argued" not in resp.text:
+                    run.changed.append(f"the {list_term} {folder} list has no Date Argued column")
+                    continue
                 run.save(path, resp.content)
 
     log.info("supreme court: %d files fetched, %d requests failed, %d dockets on this term's calendars",
