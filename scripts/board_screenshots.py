@@ -77,6 +77,12 @@ def main() -> int:
             page = browser.new_page(viewport=VIEWPORT, color_scheme="light", reduced_motion="reduce")
             for name in SCREENS:
                 page.goto(f"{base}/board/?screen={name}", wait_until="networkidle")
+                # Some screens show only when there's something for them (hearings,
+                # Supreme Court arguments, the day's vote breakdowns): keep the
+                # picture already on file rather than wait for one that isn't there.
+                if not page.locator(f'[data-screen="{name}"]').count():
+                    print(f"{name}: not on the board today; picture left as it was")
+                    continue
                 page.wait_for_selector(f'[data-screen="{name}"].is-current')
                 # A breakdown screen's map is drawn once its shapes load (vote-map.js).
                 if page.locator(f'[data-screen="{name}"] [data-vmap]').count():

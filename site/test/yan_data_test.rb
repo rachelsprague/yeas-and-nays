@@ -4357,14 +4357,18 @@ class CourtArgumentsTest < Minitest::Test
       argument("25-1", "2026-12-04", argued: true), # last week
       argument("25-2", "2026-12-07"), argument("25-3", "2026-12-07", argued: true),
       argument("25-4", "2026-12-08"), argument("25-5", "2026-12-09"), argument("25-6", "2026-12-10"),
-      argument("25-7", "2026-12-11"),
-      argument("25-8", "2026-12-14") # past the six days ahead
+      argument("25-7", "2026-12-13"), # the last of the six days ahead
+      argument("25-8", "2026-12-14") # past them
     ], NOW)
     board = Yan.board_court(court, NOW)
     assert_equal [["Monday, Dec. 7, 2026", %w[25-3 25-2]], ["Tuesday, Dec. 8, 2026", %w[25-4]],
                   ["Wednesday, Dec. 9, 2026", %w[25-5]], ["Thursday, Dec. 10, 2026", %w[25-6]]],
                  board["days"].map { |d| [d["day"], d["cases"].map { |c| c["docket"] }] }
     assert_equal 1, board["more"]
+    # The window's last day (six days ahead) is in; the day after isn't.
+    edge = Yan.court_arguments([argument("25-7", "2026-12-13"), argument("25-8", "2026-12-14")], NOW)
+    assert_equal [["2026-12-13", %w[25-7]]],
+                 Yan.board_court(edge, NOW)["days"].map { |d| [d["date"], d["cases"].map { |c| c["docket"] }] }
     assert_equal 0, Yan.board_court(Yan.court_arguments([argument("25-4", "2026-12-08")], NOW), NOW)["more"]
     # Between sittings: the next argument is weeks off, so no screen.
     assert_nil Yan.board_court(Yan.court_arguments([argument("25-1", "2026-12-04", argued: true),
@@ -4399,6 +4403,12 @@ class CourtArgumentsTest < Minitest::Test
     refute_includes screen, "Court X"
     refute_includes screen, "Transcript"
     refute_includes screen, "more day"
+    # A fifth day of arguments in the window: four shown, one counted.
+    more = court + [argument("25-9", "2026-12-10"), argument("25-10", "2026-12-11")]
+    fifth = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], court: more, time: NOW)
+              .fetch("/board/index.html")[%r{<section class="board-screen" data-screen="court".*?</section>}m]
+    assert_equal 4, fifth.scan('<h3 class="board-sub">').size
+    assert_includes fifth, "And 1 more day of arguments."
     # /keep-up/ shows the screen's card after the hearings screen's, with its picture.
     keep = built.fetch("/keep-up/index.html")
     assert_equal %w[today votes floor hearings court], keep.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten.first(5)
