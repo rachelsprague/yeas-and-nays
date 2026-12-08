@@ -1,0 +1,21 @@
+{%- comment -%}
+  One Supreme Court case in a ruled list (Yan.court_arguments). include.case.
+  The case name links to its docket on supremecourt.gov; the question presented,
+  transcript and audio link to the Court's files once posted. Names and the
+  lower court are free text from the Court's files, so they're escaped.
+{%- endcomment -%}
+{%- assign c = include.case -%}
+<li class="court-case">
+  <span class="kicker muted nums">No. {{ c.docket | escape }}{% if c.argued_with.size > 0 %} · Argued with No. {{ c.argued_with | join: ", No. " | escape }}{% endif %}</span>
+  <span class="t">{% if c.docket_url %}<a class="link" href="{{ c.docket_url | escape }}">{{ c.name | escape }}</a>{% else %}{{ c.name | escape }}{% endif %}</span>
+  {%- if c.lower_court %}
+  <span class="small soft">From the {{ c.lower_court | escape }}</span>
+  {%- endif %}
+  {%- if c.question_url or c.transcript_url or c.audio_url %}
+  <span class="small">
+    {%- if c.question_url %}<a class="link" href="{{ c.question_url | escape }}">Question presented</a> <span class="muted">(PDF)</span>{% endif %}
+    {%- if c.transcript_url %}{% if c.question_url %} · {% endif %}<a class="link" href="{{ c.transcript_url | escape }}">Transcript</a> <span class="muted">(PDF)</span>{% endif %}
+    {%- if c.audio_url %}{% if c.question_url or c.transcript_url %} · {% endif %}<a class="link" href="{{ c.audio_url | escape }}">Audio</a>{% endif %}
+  </span>
+  {%- endif %}
+</li>

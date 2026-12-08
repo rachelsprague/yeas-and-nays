@@ -12,7 +12,7 @@ make all      # ingest -> stage -> model -> export
 
 | Step | Command | What it does |
 | --- | --- | --- |
-| Ingest | `make ingest` | Downloads House Clerk roll call XML, Senate roll call XML, [congress-legislators](https://github.com/unitedstates/congress-legislators) member data, and, from the [Congress.gov API](https://api.congress.gov/), bill details (sponsor, cosponsors), Congressional Research Service summaries, each bill's actions (for its path from introduction to law), and the bills each member introduced, plus the House and Senate floor schedules, into `data/raw/` (gitignored). Incremental: re-fetches only the most recent votes to pick up corrections, and summaries for recently voted bills or once a week. The Congress.gov step needs `CONGRESS_API_KEY`; without it that step is skipped. |
+| Ingest | `make ingest` | Downloads House Clerk roll call XML, Senate roll call XML, [congress-legislators](https://github.com/unitedstates/congress-legislators) member data, and, from the [Congress.gov API](https://api.congress.gov/), bill details (sponsor, cosponsors), Congressional Research Service summaries, each bill's actions (for its path from introduction to law), and the bills each member introduced, plus the House and Senate floor schedules and the Supreme Court's argument calendars, into `data/raw/` (gitignored). Incremental: re-fetches only the most recent votes to pick up corrections, and summaries for recently voted bills or once a week. The Congress.gov step needs `CONGRESS_API_KEY`; without it that step is skipped. |
 | Stage | `make stage` | Parses raw files into flat Parquet under `data/staged/` (gitignored). Values kept as recorded. |
 | Model | `make model` | `dbt build` in `transform/`: builds DuckDB models and runs unit and data tests. |
 | Export | `make export` | Writes JSON from the marts into `data/out/` (committed). Before overwriting a vote's file, compares it with the new one: a changed result, count or member position is logged as a correction in `data/out/corrections.json` and on the vote's page. |
@@ -29,6 +29,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 - **ZIP code search:** Census Bureau ZIP Code Tabulation Area to block relationship file (`tab20_zcta520_tabblock20_natl`) and block equivalency files for each Congress's districts (`NationalCD119`, `NationalCD120`), checked against the 119th ZCTA-to-district relationship file (`tab20_cd11920_zcta520_natl`); see `scripts/build_zip_lookup.py`
 - **Bills:** Congress.gov API, `/bill/{congress}/{type}/{number}`, `.../summaries`, `/member/{bioguide_id}/sponsored-legislation`, and `/member/{bioguide_id}/cosponsored-legislation` (key sent as the `X-Api-Key` header)
 - **Committee meetings:** Congress.gov API, `/committee-meeting/{congress}` and `/committee-meeting/{congress}/{chamber}/{event_id}`, this Congress and the next, fetched when new or updated
+- **Supreme Court oral arguments:** `supremecourt.gov`: the monthly argument calendars (PDF, read for the docket numbers they link to; this term's and later, refetched from last month's on), each case's docket (`/RSS/Cases/JSON/{docket}.json`, refetched until argued), and the term's lists of argument transcripts and audio
 
 ## Models
 
@@ -52,6 +53,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `house_floor_days` | the House's latest legislative day: when it convened, whether it has adjourned, and when it next convenes | `legislative_day` |
 | `committee_meetings` | one row per House and Senate committee meeting, with whether it's closed to the public (Senate: the meeting type; House: the official title says so) | `meeting_id`, e.g. `s-338910` |
 | `committee_meeting_committees` | one row per committee per meeting | `meeting_id` + `system_code` |
+| `supreme_court_arguments` | one row per Supreme Court case on a saved argument calendar or transcript or audio list, with its argument date (argued, or set for argument) and links to the Court's docket, question presented, transcript and audio | `docket`, e.g. `25-840` |
 
 **Joining members across chambers.** House records carry the Bioguide ID. Senate records carry an LIS member ID, which is mapped to the Bioguide ID through congress-legislators. Party and caucus are taken from the term (or, for a mid-term party change, the affiliation period) in effect on the vote date.
 
@@ -69,6 +71,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `hearings.json` | Committee hearings open to the public (House hearings and Senate open hearings), this Congress and later, earliest first, each with its committees, its witnesses as listed (House only; the API lists no Senate witnesses) and its Congress.gov link |
 | `senate_floor_actions.json` | Bills and resolutions the Senate passed, agreed to or concurred in by unanimous consent or voice vote (no roll call), from its daily floor log, newest first; kept once logged, as senate.gov keeps the log only a few weeks |
 | `laws_and_vetoes.json` | Bills and joint resolutions with a recorded vote that became law, were vetoed or were pocket vetoed, newest first, each with its law number (once Congress.gov lists it) and its latest roll call on the site, for `/votes/laws/` and the bot |
+| `supreme_court_arguments.json` | Supreme Court cases on its argument calendars and transcript and audio lists, earliest first, with links to the Court's documents, for `/supreme-court/` |
 | `floor_schedule.json` | `floor_schedule` items with display labels, when the Senate next convenes, and each chamber's floor status (when it convened if it hadn't adjourned, else when it next convenes), for the home page's floor band |
 | `votes.json` | All votes: metadata, official tallies, source links, newest first |
 | `votes/{vote_id}.json` | One vote: metadata, totals by party, caucus majority positions, members who voted against their party majority, every member's position as recorded, the party, caucus and seat held on the vote's date by members whose latest differ, and the CRS summary of the measure (HTML reduced to formatting tags), or null |

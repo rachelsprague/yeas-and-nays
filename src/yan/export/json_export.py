@@ -40,6 +40,10 @@
     data/out/laws_and_vetoes.json measures with a roll call on the site that became law,
                                   were vetoed or were pocket vetoed, newest first, each
                                   with its law number and its latest roll call here
+    data/out/supreme_court_arguments.json  Supreme Court cases on its argument
+                                  calendars, earliest first: argument date and links
+                                  to the docket, question presented, transcript and
+                                  audio (supremecourt.gov)
 
 Each file and field is described on the site's /data/ page, from
 site/_data/exports.yml; `make datatest` fails when a field here isn't listed
@@ -262,6 +266,13 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from committee_meeting_witnesses
             order by meeting_id, ordinal
         """)
+        court_arguments = _rows(con, """
+            select docket, case_name, case_name_source, argument_date, is_argued, term, lower_court,
+                   docket_url, question_presented_url, transcript_url, audio_url, argued_with
+            from supreme_court_arguments
+            where argument_date is not null and case_name is not null
+            order by argument_date, docket
+        """)
     finally:
         con.close()
 
@@ -294,6 +305,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     changed += write_if_changed(out_dir / "senate_floor_actions.json", dumps({"actions": senate_log}))
     changed += write_if_changed(out_dir / "laws_and_vetoes.json",
                                 dumps({"outcomes": laws_document(outcomes, latest_votes)}))
+    changed += write_if_changed(out_dir / "supreme_court_arguments.json", dumps({"arguments": court_arguments}))
     passages = senate_passages(senate_actions, senate_log)
 
     vote_dir = out_dir / "votes"

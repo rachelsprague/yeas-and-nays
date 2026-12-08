@@ -183,3 +183,14 @@ models:
   - name: stg_congress_gov__committee_meeting_witnesses
     description: >
       One row per named witness per saved meeting, in the API's order (ordinal).
+
+  - name: stg_supreme_court__calendar_cases
+    description: One row per case on a saved Supreme Court argument calendar, with the calendar's month.
+  - name: stg_supreme_court__dockets
+    description: >
+      One row per saved Supreme Court docket, with the latest dates set for argument and
+      argued. A date that doesn't parse is null, and shows in supreme_court_arguments' tests.
+  - name: stg_supreme_court__argument_lists
+    description: >
+      One row per case on a term's list of Supreme Court argument transcripts or audio,
+      with its date argued.

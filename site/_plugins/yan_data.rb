@@ -18,6 +18,8 @@
 #                          page's are in its committee's "hearings"
 #   site.data["senate_actions"]  data/out/senate_floor_actions.json by day, with recent days (Yan.senate_actions)
 #   site.data["laws"]      data/out/laws_and_vetoes.json by day, with the latest few (Yan.laws_and_vetoes)
+#   site.data["court"]     data/out/supreme_court_arguments.json: upcoming and this term's argued, by day
+#                          (Yan.court_arguments)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
 # each session), /members/{bioguide_id}/ and /committees/{committee_id}/.
@@ -450,6 +452,44 @@ module Yan
         "earlier" => earlier.first(COMMITTEE_HEARINGS_EARLIER), "earlier_total" => earlier.size }
     end
     { "week" => week, "by_committee" => by_committee }
+  end
+
+  # supreme_court_arguments.json's cases (earliest first), for /supreme-court/.
+  # "upcoming": those not yet argued, dated today (the build date, `now`, in ET)
+  # or later, by day, earliest first. "argued": the rest of this October Term's
+  # (the build date's term, October to September), so a case argued this
+  # morning moves there once the Court records it, by day, latest day first.
+  # Each line keeps the
+  # Court's links (web URLs only) and "argued_with", the docket numbers of the
+  # cases heard with it. A case with no name or date is left out.
+  def self.court_arguments(arguments, now)
+    today = now.to_date
+    term = today.month >= 10 ? today.year : today.year - 1
+    lines = (arguments || []).filter_map do |a|
+      name = text_or_nil(a["case_name"])
+      date = begin
+        Date.iso8601(a["argument_date"].to_s)
+      rescue Date::Error
+        nil
+      end
+      next unless name && date
+
+      { "docket" => a["docket"].to_s, "name" => name, "date" => date.to_s,
+        "day" => "#{Date::DAYNAMES[date.wday]}, #{Filters.ap_date(date)}",
+        "term" => date.month >= 10 ? date.year : date.year - 1,
+        "argued" => a["is_argued"] == true, "lower_court" => text_or_nil(a["lower_court"]),
+        "docket_url" => web_url(a["docket_url"]), "question_url" => web_url(a["question_presented_url"]),
+        "transcript_url" => web_url(a["transcript_url"]), "audio_url" => web_url(a["audio_url"]),
+        "argued_with" => Array(a["argued_with"]).grep(String) }
+    end
+    by_day = lambda do |ls|
+      ls.chunk_while { |x, y| x["date"] == y["date"] }
+        .map { |d| { "date" => d.first["date"], "day" => d.first["day"], "cases" => d } }
+    end
+    upcoming, earlier = lines.partition { |l| l["date"] >= today.to_s && !l["argued"] }
+    argued = earlier.select { |l| l["term"] == term }
+    { "term" => term, "upcoming" => by_day.call(upcoming), "argued" => by_day.call(argued).reverse,
+      "argued_count" => argued.size }
   end
 
   BOARD_HEARINGS_SHOWN = 4
@@ -1755,6 +1795,10 @@ module Yan
       hearings = Yan.hearings((read_optional.call("hearings.json") || {})["hearings"], committees_by_id, site.time)
       site.data["hearings"] = hearings
       committees.each { |c| c["hearings"] = hearings["by_committee"][c["committee_id"]] }
+      # Absent until the pipeline first exports it.
+      site.data["court"] = Yan.court_arguments(
+        (read_optional.call("supreme_court_arguments.json") || {})["arguments"], site.time
+      )
 
       site.data["meta"] = meta
       site.data["dictionary"] = Yan.dictionary(site.data["procedures"] || {})

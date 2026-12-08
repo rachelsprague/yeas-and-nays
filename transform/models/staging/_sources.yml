@@ -97,6 +97,19 @@ sources:
         description: >
           One row per witness listed on a saved committee meeting, numbered in the API's
           order (ordinal). The API lists witnesses for House meetings only.
+      - name: supreme_court_calendar_cases
+        description: >
+          One row per case linked from a saved Supreme Court monthly argument calendar
+          (supremecourt.gov, PDF), by docket number. Empty until a calendar is saved.
+      - name: supreme_court_dockets
+        description: >
+          One row per saved Supreme Court docket (supremecourt.gov docket JSON): the parties
+          as titled, the lower court, the question presented's link, and the latest dates set
+          for argument and argued, as recorded.
+      - name: supreme_court_argument_lists
+        description: >
+          One row per case on a term's list of Supreme Court argument transcripts or audio
+          (supremecourt.gov), with the case name and date argued as listed.
       - name: directory_bios
         description: >
           One row per biography in the newest Congressional Directory (GovInfo collection

@@ -923,6 +923,52 @@ files:
         type: string or null
         about: The latest roll call on the measure on this site, in either chamber; null if none.
 
+  - path: supreme_court_arguments.json
+    id: supreme-court-arguments
+    title: Supreme Court oral arguments
+    pending: true
+    about: "Cases on the Supreme Court's monthly argument calendars, and on its lists of argument transcripts and audio, earliest first, from supremecourt.gov. A case argued is named as on the Court's transcript list; one not yet argued, by its parties as titled on its docket. Arguments only: the Court's decisions aren't included."
+    fields:
+      - name: arguments
+        type: list
+        about: One entry per case, by argument date, earliest first, then by docket number.
+      - name: "arguments[].docket"
+        type: string
+        about: The Court's docket number, e.g. "25-840".
+      - name: "arguments[].case_name"
+        type: string
+        about: The case's name (see case_name_source).
+      - name: "arguments[].case_name_source"
+        type: string
+        about: "\"argument_list\" (the Court's short name, from its transcript or audio list) or \"docket\" (the parties as titled on the docket, without \"Petitioners\" or \"Respondents\")."
+      - name: "arguments[].argument_date"
+        type: string
+        about: The date argued, or for a case not yet argued, the date its docket says it is set for argument.
+      - name: "arguments[].is_argued"
+        type: boolean
+        about: True once the case has been argued on argument_date.
+      - name: "arguments[].term"
+        type: integer
+        about: The October Term of the argument date. October Term 2026 runs from October 2026 to September 2027.
+      - name: "arguments[].lower_court"
+        type: string or null
+        about: The court whose decision is under review, as the docket names it.
+      - name: "arguments[].docket_url"
+        type: string
+        about: The case's docket on supremecourt.gov.
+      - name: "arguments[].question_presented_url"
+        type: string or null
+        about: The question presented, as the Court posts it (PDF).
+      - name: "arguments[].transcript_url"
+        type: string or null
+        about: The argument's transcript (PDF), once the Court posts it.
+      - name: "arguments[].audio_url"
+        type: string or null
+        about: The argument's audio page, once the Court posts it.
+      - name: "arguments[].argued_with"
+        type: list
+        about: Docket numbers of the cases the Court hears with this one, which share its transcript and audio. Empty for none.
+
   - path: laws_and_vetoes.json
     id: laws-and-vetoes
     title: Laws and vetoes

@@ -54,7 +54,8 @@ def artifact(tmp_path):
     (root / "out" / "votes").mkdir(parents=True)
     (root / "out" / "members").mkdir()
     (root / "bot").mkdir()
-    for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings"):
+    for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings",
+                 "supreme_court_arguments"):
         (root / "out" / f"{name}.json").write_text("{}")
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
     (root / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [OUTCOME]}))

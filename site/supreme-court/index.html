@@ -1,0 +1,51 @@
+---
+layout: default
+title: Supreme Court oral arguments
+description: Cases the Supreme Court is scheduled to hear or has heard this term, by date, with links to each case's docket, question presented, transcript and audio on supremecourt.gov.
+---
+{%- comment -%}
+  The cases in data/out/supreme_court_arguments.json (Yan.court_arguments):
+  those not yet argued by day, earliest first, then this term's argued ones, latest first.
+{%- endcomment -%}
+{%- assign court = site.data.court %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">October Term {{ court.term }}</span>
+    <h1 class="vote-h">Supreme Court oral arguments</h1>
+    <p class="soft intro">The Supreme Court hears oral arguments in the cases it has agreed to review. Its Term begins on the first Monday in October. The Justices hear cases in sittings of about two weeks, alternating with recesses, and with rare exceptions each side is allowed 30 minutes to present its argument. Since most cases review the decision of another court, there is no jury and no witnesses are heard. Source: <a class="link" href="https://www.supremecourt.gov/about/procedures.aspx">The Court and Its Procedures</a>, supremecourt.gov.</p>
+    <p class="small soft">Each case links to its docket on supremecourt.gov, and to the question presented: the legal question the Court agreed to decide, as the Court posts it. The transcript and audio links appear once the Court posts them. The Court announces its decisions later, in its opinions; this page lists arguments only.</p>
+  </section>
+
+  <section class="section" aria-labelledby="upcoming-h">
+    <h2 id="upcoming-h" class="section-h sm">Scheduled</h2>
+    {%- if court.upcoming.size > 0 %}
+    {%- for d in court.upcoming %}
+    <h3 class="small soft">{{ d.day }}</h3>
+    <ul class="ruled">
+      {%- for c in d.cases %}{% include court_argument.html case=c %}{% endfor %}
+    </ul>
+    {%- endfor %}
+    <p class="small muted">The Court convenes at 10 a.m. Eastern. Its calendar can be revised before a sitting.</p>
+    {%- else %}
+    <p class="empty">No arguments scheduled yet. The Court posts each sitting's calendar on supremecourt.gov a few weeks ahead.</p>
+    {%- endif %}
+  </section>
+
+  {%- if court.argued.size > 0 %}
+  <section class="section" aria-labelledby="argued-h">
+    <h2 id="argued-h" class="section-h sm">Argued this term</h2>
+    <p class="small soft nums">{{ court.argued_count }} {% if court.argued_count == 1 %}case{% else %}cases{% endif %}, latest first.</p>
+    {%- for d in court.argued %}
+    <h3 class="small soft">{{ d.day }}</h3>
+    <ul class="ruled">
+      {%- for c in d.cases %}{% include court_argument.html case=c %}{% endfor %}
+    </ul>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
+  <section class="section" aria-labelledby="source-h">
+    <h2 id="source-h" class="section-h sm">Source</h2>
+    <p class="small soft">From supremecourt.gov: the Court's monthly <a class="link" href="https://www.supremecourt.gov/oral_arguments/calendarsandlists.aspx">argument calendars</a>, each case's docket, and its lists of <a class="link" href="https://www.supremecourt.gov/oral_arguments/argument_transcript.aspx">argument transcripts</a> and <a class="link" href="https://www.supremecourt.gov/oral_arguments/argument_audio.aspx">audio</a>. A case argued is named as on the Court's transcript list. A case not yet argued is named by its parties as titled on its docket, and dated by the day its docket says it is set for argument. Cases the Court hears together are listed under each docket number, with the same transcript and audio. Updated hourly.</p>
+  </section>
+</main>
