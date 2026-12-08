@@ -4345,5 +4345,76 @@ class CourtArgumentsTest < Minitest::Test
     page = built.fetch("/supreme-court/index.html")
     assert_includes page, "No arguments scheduled yet."
     refute_includes page, "Argued this term"
+    # No board screen, card or link without a case this week.
+    refute_includes built.fetch("/board/index.html"), 'data-screen="court"'
+    refute_includes built.fetch("/keep-up/index.html"), "screen=court"
+    refute_includes page, "screen=court"
+  end
+
+  # Today's cases (argued ones first) and the next six days', the first few days only.
+  def test_board_court_keeps_todays_argued_and_caps_the_days
+    court = Yan.court_arguments([
+      argument("25-1", "2026-12-04", argued: true), # last week
+      argument("25-2", "2026-12-07"), argument("25-3", "2026-12-07", argued: true),
+      argument("25-4", "2026-12-08"), argument("25-5", "2026-12-09"), argument("25-6", "2026-12-10"),
+      argument("25-7", "2026-12-13"), # the last of the six days ahead
+      argument("25-8", "2026-12-14") # past them
+    ], NOW)
+    board = Yan.board_court(court, NOW)
+    assert_equal [["Monday, Dec. 7, 2026", %w[25-3 25-2]], ["Tuesday, Dec. 8, 2026", %w[25-4]],
+                  ["Wednesday, Dec. 9, 2026", %w[25-5]], ["Thursday, Dec. 10, 2026", %w[25-6]]],
+                 board["days"].map { |d| [d["day"], d["cases"].map { |c| c["docket"] }] }
+    assert_equal 1, board["more"]
+    # The window's last day (six days ahead) is in; the day after isn't.
+    edge = Yan.court_arguments([argument("25-7", "2026-12-13"), argument("25-8", "2026-12-14")], NOW)
+    assert_equal [["2026-12-13", %w[25-7]]],
+                 Yan.board_court(edge, NOW)["days"].map { |d| [d["date"], d["cases"].map { |c| c["docket"] }] }
+    assert_equal 0, Yan.board_court(Yan.court_arguments([argument("25-4", "2026-12-08")], NOW), NOW)["more"]
+    # Between sittings: the next argument is weeks off, so no screen.
+    assert_nil Yan.board_court(Yan.court_arguments([argument("25-1", "2026-12-04", argued: true),
+                                                    argument("25-9", "2027-01-11")], NOW), NOW)
+    assert_nil Yan.board_court(Yan.court_arguments(nil, NOW), NOW)
+  end
+
+  def test_board_shows_them_after_the_hearings_screen_with_text_escaped
+    court = [
+      argument("25-840", "2026-12-07", name: "Partners v. Ferguson", argued: true,
+               transcript_url: "https://www.supremecourt.gov/oral_arguments/argument_transcripts/2026/25-840_x.pdf"),
+      argument("25-238", "2026-12-08", name: "Viramontes v. Cook County", argued_with: ["25-566"]),
+      argument("25-1017", "2026-12-09", name: SenateActionsTest::ODD)
+    ]
+    hearing = { "meeting_id" => "h-1", "chamber" => "house", "meeting_time_et" => "2026-12-08T10:00:00",
+                "meeting_status" => "scheduled", "title" => "Hearing", "committees" => [] }
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], court: court,
+                       hearings: [hearing], time: NOW)
+    html = built.fetch("/board/index.html")
+    assert_equal %w[today votes floor hearings court], html.scan(/data-screen="([^"]+)"/).flatten.first(5)
+    screen = html[%r{<section class="board-screen" data-screen="court".*?</section>}m]
+    assert_includes screen, '<h2 id="b-court-h" class="board-h">Supreme Court oral arguments</h2>'
+    assert_equal ["Monday, Dec. 7, 2026", "Tuesday, Dec. 8, 2026", "Wednesday, Dec. 9, 2026"],
+                 screen.scan(%r{<h3 class="board-sub">([^<]+)</h3>}).flatten
+    assert_includes screen, '<span class="kicker muted nums">No. 25-840 · Argued</span>'
+    assert_includes screen, '<span class="kicker muted nums">No. 25-238 · To be heard with No. 25-566</span>'
+    assert_includes screen, '<span class="kicker muted nums">No. 25-1017</span>'
+    assert_includes screen, %(<a class="link" href="https://www.supremecourt.gov/docket/docketfiles/html/public/25-238.html">Viramontes v. Cook County</a>)
+    assert_includes screen, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co"
+    refute_includes screen, "<ss>"
+    # No lower court or file links on the wall display.
+    refute_includes screen, "Court X"
+    refute_includes screen, "Transcript"
+    refute_includes screen, "more day"
+    # A fifth day of arguments in the window: four shown, one counted.
+    more = court + [argument("25-9", "2026-12-10"), argument("25-10", "2026-12-11")]
+    fifth = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], court: more, time: NOW)
+              .fetch("/board/index.html")[%r{<section class="board-screen" data-screen="court".*?</section>}m]
+    assert_equal 4, fifth.scan('<h3 class="board-sub">').size
+    assert_includes fifth, "And 1 more day of arguments."
+    # /keep-up/ shows the screen's card after the hearings screen's, with its picture.
+    keep = built.fetch("/keep-up/index.html")
+    assert_equal %w[today votes floor hearings court], keep.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten.first(5)
+    assert_includes keep, 'src="/assets/img/board/court.webp"'
+    assert File.exist?(File.join(SiteBuild::SOURCE, "assets/img/board/court.webp"))
+    # The Supreme Court page links the screen.
+    assert_includes built.fetch("/supreme-court/index.html"), '<a class="link" href="/board/?screen=court">status board</a>'
   end
 end

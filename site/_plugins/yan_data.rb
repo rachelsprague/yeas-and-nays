@@ -515,6 +515,28 @@ module Yan
     { "chambers" => chambers }
   end
 
+  BOARD_COURT_DAYS = 4
+
+  # The status board's Supreme Court screen, from court_arguments' view: the
+  # cases dated today (the build date, `now`, in ET) and the
+  # HEARINGS_DAYS_AHEAD days after, by day, earliest first. Today's include
+  # those already argued, so a case stays on the screen the day it's heard.
+  # The first BOARD_COURT_DAYS days, so the screen fits a wall display, and
+  # "more", the count of days left out. nil when no case is dated in the window.
+  def self.board_court(court, now)
+    today = now.to_date.to_s
+    last = (now.to_date + HEARINGS_DAYS_AHEAD).to_s
+    argued_today = court["argued"].select { |d| d["date"] == today }.flat_map { |d| d["cases"] }
+    upcoming = court["upcoming"].flat_map { |d| d["cases"] }.select { |c| c["date"] <= last }
+    # Argued first within today, each list in its own order.
+    days = (argued_today + upcoming).each_with_index.sort_by { |c, i| [c["date"], i] }.map(&:first)
+                                    .chunk_while { |a, b| a["date"] == b["date"] }
+                                    .map { |d| { "date" => d.first["date"], "day" => d.first["day"], "cases" => d } }
+    return nil if days.empty?
+
+    { "days" => days.first(BOARD_COURT_DAYS), "more" => [days.size - BOARD_COURT_DAYS, 0].max }
+  end
+
   def self.closed_meeting_committee(c, committees_by_id)
     id = c["committee_id"].to_s
     page = committees_by_id[id[0, 4]]
@@ -1831,7 +1853,8 @@ module Yan
       site.data["board"] = { "breakdowns" => Yan.board_breakdowns(votes, views, site.time), "updated" => Yan.updated_label(site.time),
                              "today" => Yan.board_today(shown_items, votes, site.data["live_floor"], site.time,
                                                                        site.data["senate_actions"]["days"]),
-                             "hearings" => Yan.board_hearings(site.data["hearings"]["week"]) }
+                             "hearings" => Yan.board_hearings(site.data["hearings"]["week"]),
+                             "court" => Yan.board_court(site.data["court"], site.time) }
     end
   end
 

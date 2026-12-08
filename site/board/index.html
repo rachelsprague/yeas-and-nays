@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Status board
-description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's committee hearings, the week's roll calls, and how each chamber voted on the day's votes that decide a measure, with the measure's path to law, for a wall display.
+description: A full-screen board of the day's floor sessions, the latest recorded votes, the floor schedule, the week's committee hearings, the week's Supreme Court oral arguments, the week's roll calls, and how each chamber voted on the day's votes that decide a measure, with the measure's path to law, for a wall display.
 sitemap: false
 search: false
 noindex: true
@@ -179,6 +179,32 @@ stylesheet: board.css
         {%- endfor %}
       </div>
       <p class="small muted">Committee hearings open to the public, today and the next six days, as listed on Congress.gov. Times are Eastern.</p>
+    </section>
+    {%- endif %}
+
+    {%- comment -%}
+      Supreme Court oral arguments on the build date and the days ahead, a day
+      per cell of a two-by-two grid (Yan.board_court); today's stay on after
+      they're argued. No screen when none is dated in the window.
+    {%- endcomment %}
+    {%- assign court = site.data.board.court %}
+    {%- if court %}
+    <section class="board-screen" data-screen="court" aria-labelledby="b-court-h">
+      <h2 id="b-court-h" class="board-h">Supreme Court oral arguments</h2>
+      <div class="board-cols board-court">
+        {%- for d in court.days %}
+        <div class="board-floor">
+          <h3 class="board-sub">{{ d.day }}</h3>
+          <ul class="ruled">
+            {%- for c in d.cases %}{% include court_argument.html case=c board=true %}{% endfor %}
+          </ul>
+        </div>
+        {%- endfor %}
+      </div>
+      {%- if court.more > 0 %}
+      <p class="small muted nums">And {{ court.more }} more day{% if court.more != 1 %}s{% endif %} of arguments.</p>
+      {%- endif %}
+      <p class="small muted">Cases on the Supreme Court's argument calendars, today and the next six days, from supremecourt.gov. The calendars list 10 a.m. Eastern as the time the Court convenes.</p>
     </section>
     {%- endif %}
 
