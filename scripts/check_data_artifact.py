@@ -6,14 +6,15 @@ a compromised or broken update job can't push arbitrary files to main, empty
 the site, move the bot's state backwards (which would repost old votes) or
 past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
-malformed log of Senate actions without a roll call). It uses only the
+malformed log of Senate actions without a roll call, or one that drops old
+entries, or links a law or action to another measure's vote). It uses only the
 standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
 root, so data/bot/state.json is main's committed state and
-data/out/corrections.json its committed corrections. Exits 1 and lists
+data/out/corrections.json and senate_floor_actions.json its committed logs. Exits 1 and lists
 every problem if anything is wrong. Names from the artifact are printed with
 repr(), so a file name can't start a log line with a workflow command.
 """
@@ -23,12 +24,13 @@ import os
 import re
 import stat
 import sys
-from datetime import date
+from datetime import date, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMITTED_STATE = ROOT / "data" / "bot" / "state.json"
 COMMITTED_CORRECTIONS = ROOT / "data" / "out" / "corrections.json"
+COMMITTED_SENATE_ACTIONS = ROOT / "data" / "out" / "senate_floor_actions.json"
 
 # What export writes (src/yan/export/json_export.py): a few top-level files, a
 # file per vote and a file per member. A new kind of file needs a pattern here.
@@ -307,19 +309,55 @@ def senate_action_problems(entry) -> list[str]:
     return problems
 
 
-def check_senate_actions(path: Path) -> list[str]:
-    """The log of Senate actions without a roll call is the shape export writes, so the
-    site build, and the next export, which reads it back, can use it. Whether it keeps
-    every committed entry isn't checked: export drops an entry the Senate has since
-    corrected on a day its floor log still covers."""
+def read_senate_actions(path: Path) -> tuple[list | None, list[str]]:
+    """The Senate actions log's entries, or None and the problems if the file or any entry
+    isn't the shape export writes."""
     try:
         doc = load_json(path)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError):
-        return []  # check_json reports it
+        return None, []  # check_json reports it
     if not isinstance(doc, dict) or set(doc) != {"actions"} or not isinstance(doc["actions"], list):
-        return [f'{path.name}: must be {{"actions": [...]}}']
-    return [f"{path.name}: entry {i}: {p}"
-            for i, entry in enumerate(doc["actions"]) for p in senate_action_problems(entry)]
+        return None, [f'{path.name}: must be {{"actions": [...]}}']
+    problems = [f"{path.name}: entry {i}: {p}"
+                for i, entry in enumerate(doc["actions"]) for p in senate_action_problems(entry)]
+    return (doc["actions"] if not problems else None), problems
+
+
+# Export drops a logged entry only on a day the senate.gov floor log on hand still covers
+# (merge_senate_actions): the last SENATE_RECENT_DAYS (10) session days ingest fetches, a
+# few weeks at most. The artifact doesn't say which days those are, so an older entry is
+# one export must keep.
+SENATE_CORRECTION_WINDOW_DAYS = 30
+
+
+def check_senate_actions_kept(new: list, committed_path: Path) -> list[str]:
+    """Every committed entry is still in the log, except one on a recent day: export
+    replaces those with what the floor log says now, so the Senate's correction can drop
+    one. Older entries are kept as logged, and dropping one would hide it from the site.
+    "Recent" is within SENATE_CORRECTION_WINDOW_DAYS of the newest entry."""
+    if not committed_path.exists():
+        return []
+    old, old_problems = read_senate_actions(committed_path)
+    if old is None:
+        return [f"committed {p}" for p in old_problems] or []
+    if not old:
+        return []
+    kept = {e["action_id"] for e in new}
+    newest = max(date.fromisoformat(e["action_date"]) for e in old + new)
+    cutoff = newest - timedelta(days=SENATE_CORRECTION_WINDOW_DAYS)
+    dropped = [e for e in old if e["action_id"] not in kept and date.fromisoformat(e["action_date"]) < cutoff]
+    return [f"senate_floor_actions.json: {len(dropped)} committed entries dropped from days the floor log "
+            f"no longer covers (e.g. {dropped[0]['action_id']})"] if dropped else []
+
+
+def check_senate_actions(path: Path, committed_path: Path | None = None) -> list[str]:
+    """The log of Senate actions without a roll call is the shape export writes, so the
+    site build, and the next export, which reads it back, can use it; and it keeps the
+    committed entries export keeps (check_senate_actions_kept)."""
+    actions, problems = read_senate_actions(path)
+    if actions is None:
+        return problems
+    return check_senate_actions_kept(actions, committed_path) if committed_path else []
 
 
 # An outcome's keys and their types (yan.export.json_export.laws_document).
@@ -387,6 +425,31 @@ def read_outcomes(path: Path) -> tuple[list | None, list[str]]:
     return (doc["outcomes"] if not problems else None), problems
 
 
+def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name: str) -> list[str]:
+    """Each entry's vote_id (null when the measure has no roll call here) is an exported
+    vote on the entry's own measure, as export links the measure's latest roll call, so
+    the site and the bot never link a law to another measure's vote. `entries` have
+    passed their shape check."""
+    by_id = {f.stem: f for f in vote_files}
+    problems = []
+    for i, entry in enumerate(entries):
+        vote_id = entry["vote_id"]
+        if vote_id is None:
+            continue
+        if vote_id not in by_id:
+            problems.append(f"{name}: entry {i}: vote_id {vote_id} has no out/votes/{vote_id}.json")
+            continue
+        try:
+            vote = load_json(by_id[vote_id]).get("vote")
+        except (UnicodeDecodeError, ValueError, RecursionError, AttributeError):
+            continue  # check_json reports it
+        measure = (entry["congress"], entry["bill_type"], entry["bill_number"])
+        if not isinstance(vote, dict) or (vote.get("congress"), vote.get("bill_type"),
+                                          str(vote.get("bill_number"))) != measure:
+            problems.append(f"{name}: entry {i}: vote_id {vote_id} isn't a vote on {entry['measure_label']}")
+    return problems
+
+
 def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
     """Each vote file's own corrections, which its page shows, are exactly its
     entries in the log (without vote_id), as export writes them; so they have the
@@ -409,9 +472,11 @@ def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
     return problems
 
 
-def check(root: Path, committed_state: Path | None = None, committed_corrections: Path | None = None) -> list[str]:
+def check(root: Path, committed_state: Path | None = None, committed_corrections: Path | None = None,
+          committed_senate_actions: Path | None = None) -> list[str]:
     committed_state = committed_state or COMMITTED_STATE
     committed_corrections = committed_corrections or COMMITTED_CORRECTIONS
+    committed_senate_actions = committed_senate_actions or COMMITTED_SENATE_ACTIONS
     problems, files = check_files(root)
     state = root / "bot" / "state.json"
     corrections = root / "out" / "corrections.json"
@@ -427,11 +492,16 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     if outcomes_path in files:
         outcomes, outcome_problems_found = read_outcomes(outcomes_path)
         problems += outcome_problems_found
+        if outcomes:
+            problems += check_measure_votes(root, vote_files, outcomes, outcomes_path.name)
     if state in files:
         problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []})
     senate_actions = root / "out" / "senate_floor_actions.json"
     if senate_actions in files:
-        problems += check_senate_actions(senate_actions)
+        problems += check_senate_actions(senate_actions, committed_senate_actions)
+        actions, _ = read_senate_actions(senate_actions)
+        if actions:
+            problems += check_measure_votes(root, vote_files, actions, senate_actions.name)
     return problems
 
 

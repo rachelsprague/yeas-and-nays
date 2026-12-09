@@ -34,6 +34,12 @@ OUTCOME = {
 }
 
 
+def write_vote(root, vote_id, congress, bill_type, bill_number):
+    """A vote file with the measure fields export writes under "vote" (bill_number is a string there)."""
+    doc = {"vote": {"vote_id": vote_id, "congress": congress, "bill_type": bill_type, "bill_number": bill_number}}
+    (root / "out" / "votes" / f"{vote_id}.json").write_text(json.dumps(doc))
+
+
 @pytest.fixture
 def committed(tmp_path):
     path = tmp_path / "committed_state.json"
@@ -45,6 +51,7 @@ def committed(tmp_path):
 def no_committed_corrections(tmp_path, monkeypatch):
     """Keep the repo's own data/out/corrections.json, which hourly runs change, out of the tests."""
     monkeypatch.setattr(cda, "COMMITTED_CORRECTIONS", tmp_path / "no_committed_corrections.json")
+    monkeypatch.setattr(cda, "COMMITTED_SENATE_ACTIONS", tmp_path / "no_committed_senate_actions.json")
 
 
 @pytest.fixture
@@ -62,6 +69,7 @@ def artifact(tmp_path):
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
         (root / "out" / "votes" / f"{vote_id}.json").write_text("{}")
+    write_vote(root, "h119-2-0324", 119, "hr", 185)
     (root / "out" / "members" / "A000055.json").write_text("{}")
     (root / "bot" / "state.json").write_text(json.dumps(state("h119-2-0324", "s119-2-0262")))
     return root
@@ -291,7 +299,9 @@ def export_corrections(artifact, entries):
     write_corrections(artifact / "out" / "corrections.json", entries)
     for path in (artifact / "out" / "votes").glob("*.json"):
         own = [{k: v for k, v in e.items() if k != "vote_id"} for e in entries if e["vote_id"] == path.stem]
-        path.write_text(json.dumps({"vote": {}, **({"corrections": own} if own else {})}))
+        doc = {"vote": {}, **json.loads(path.read_text())}
+        doc.pop("corrections", None)
+        path.write_text(json.dumps({**doc, **({"corrections": own} if own else {})}))
 
 
 @pytest.fixture
@@ -351,7 +361,9 @@ def test_a_vote_file_whose_corrections_differ_from_the_log_fails(artifact, commi
     entry = correction("h119-2-0324")
     export_corrections(artifact, [entry])
     path = artifact / "out" / "votes" / "h119-2-0324.json"
-    path.write_text(json.dumps({"vote": {}} if listed is None else {"vote": {}, "corrections": listed}))
+    doc = json.loads(path.read_text())
+    doc.pop("corrections", None)
+    path.write_text(json.dumps(doc if listed is None else {**doc, "corrections": listed}))
     assert cda.check(artifact, committed) == [
         "out/votes/h119-2-0324.json: corrections aren't its entries in corrections.json"
     ]
@@ -532,3 +544,58 @@ def test_senate_actions_log_that_isnt_json_is_reported_once(artifact, committed)
     (artifact / "out" / "senate_floor_actions.json").write_text("{")
     problems = cda.check(artifact, committed)
     assert len(problems) == 1 and "not valid JSON" in problems[0]
+
+
+@pytest.mark.parametrize("name, doc", [
+    ("laws_and_vetoes.json", lambda e: {"outcomes": [e]}),
+    ("senate_floor_actions.json", lambda e: {"actions": [e]}),
+])
+@pytest.mark.parametrize("vote_id, expected", [
+    ("h119-2-0001", "vote_id h119-2-0001 isn't a vote on H.R. 185"),   # another measure's vote
+    ("h119-2-0999", "vote_id h119-2-0999 has no out/votes/h119-2-0999.json"),
+    ("s119-2-0262", "vote_id s119-2-0262 isn't a vote on H.R. 185"),   # a vote file with no measure
+])
+def test_a_vote_id_must_be_a_vote_on_the_same_measure(artifact, committed, name, doc, vote_id, expected):
+    write_vote(artifact, "h119-2-0001", 119, "hr", "186")
+    base = OUTCOME if name.startswith("laws") else SENATE_ACTION
+    (artifact / "out" / name).write_text(json.dumps(doc({**base, "vote_id": vote_id})))
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and name in problems[0] and expected in problems[0], problems
+
+
+def test_a_vote_on_the_same_measure_in_another_congress_fails(artifact, committed):
+    write_vote(artifact, "h119-2-0324", 118, "hr", "185")
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 2 and all("isn't a vote on H.R. 185" in p for p in problems), problems
+
+
+def _committed_senate_actions(tmp_path, monkeypatch, actions):
+    (tmp_path / "committed").mkdir()
+    path = tmp_path / "committed" / "senate_floor_actions.json"
+    path.write_text(json.dumps({"actions": actions}))
+    monkeypatch.setattr(cda, "COMMITTED_SENATE_ACTIONS", path)
+
+
+def _action(action_id, day):
+    return {**SENATE_ACTION, "action_id": action_id, "action_date": day, "vote_id": None}
+
+
+def test_senate_actions_keep_committed_entries_except_on_recent_days(artifact, committed, tmp_path, monkeypatch):
+    old, recent, newest = _action("a:old", "2026-10-01"), _action("a:recent", "2026-11-20"), _action("a:new", "2026-12-08")
+    _committed_senate_actions(tmp_path, monkeypatch, [newest, recent, old])
+    # The Senate corrected a recent day: its entry is gone, the old one stays.
+    _write_senate_actions(artifact, {"actions": [newest, old]})
+    assert cda.check(artifact, committed) == []
+    # Dropping an old entry fails, and so does emptying the log.
+    _write_senate_actions(artifact, {"actions": [newest, recent]})
+    problems = cda.check(artifact, committed)
+    assert problems == ["senate_floor_actions.json: 1 committed entries dropped from days the floor log "
+                        "no longer covers (e.g. a:old)"]
+    _write_senate_actions(artifact, {"actions": []})
+    assert len(cda.check(artifact, committed)) == 1
+
+
+def test_a_malformed_committed_senate_actions_log_fails(artifact, committed, tmp_path, monkeypatch):
+    _committed_senate_actions(tmp_path, monkeypatch, [{"extra": 1}])
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and problems[0].startswith("committed senate_floor_actions.json: entry 0")
