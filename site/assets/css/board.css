@@ -73,19 +73,19 @@ html { background: var(--surface); }
    The Today screen's Senate measures passed without a roll call, and the
    Supreme Court screen's case names, are cut the same way. */
 .board-day { margin: 0; font-size: 0.7em; }
-.board :is(.hearing-item, .senate-action, .court-case) { gap: 4px; padding: 8px 0; }
+.board :is(.hearing-item, .senate-action, .court-case, .closed-item) { gap: 4px; padding: 8px 0; }
 /* A joint hearing's committees can run long: two lines at most. */
 .board .hearing-item .small {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.board :is(.hearing-item, .senate-action, .court-case) .t {
+.board :is(.hearing-item, .senate-action, .court-case, .closed-item) .t {
   font-size: 1.15em; line-height: 1.2;
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
 }
-.board :is(.hearing-item, .senate-action, .court-case) .kicker { font-size: 0.7em; }
+.board :is(.hearing-item, .senate-action, .court-case, .closed-item) .kicker { font-size: 0.7em; }
 /* Unlined at wall distance, like the vote titles' headline links. */
-.board :is(.hearing-item, .court-case) a { color: inherit; text-decoration-line: none; }
-.board :is(.hearing-item, .court-case) a:hover { text-decoration-line: underline; }
+.board :is(.hearing-item, .court-case, .closed-item) a { color: inherit; text-decoration-line: none; }
+.board :is(.hearing-item, .court-case, .closed-item) a:hover { text-decoration-line: underline; }
 /* The Supreme Court screen: a day per cell of the two columns, two rows on a sitting week. */
 .board-court { row-gap: clamp(16px, 3vh, 40px); }
 .board .small { font-size: 0.7em; }
