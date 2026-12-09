@@ -13,7 +13,7 @@ standard library and runs from the commit job's fresh checkout of main:
     python3 -I scripts/check_data_artifact.py <artifact dir>
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
-root, so data/bot/state.json is main's committed state and
+root, so data/bot/state.json is main's committed state, and
 data/out/corrections.json and senate_floor_actions.json its committed logs. Exits 1 and lists
 every problem if anything is wrong. Names from the artifact are printed with
 repr(), so a file name can't start a log line with a workflow command.
@@ -324,10 +324,11 @@ def read_senate_actions(path: Path) -> tuple[list | None, list[str]]:
 
 
 # Export drops a logged entry only on a day the senate.gov floor log on hand still covers
-# (merge_senate_actions): the last SENATE_RECENT_DAYS (10) session days ingest fetches, a
-# few weeks at most. The artifact doesn't say which days those are, so an older entry is
-# one export must keep.
-SENATE_CORRECTION_WINDOW_DAYS = 30
+# (merge_senate_actions): every day since the 10th most recent full session day ingest
+# fetches (SENATE_RECENT_DAYS), which a recess can stretch past a month. The artifact doesn't
+# say which days those are, so an entry older than this many days before the newest one is
+# one export must keep. Generous on purpose: the aim is to catch wholesale drops.
+SENATE_CORRECTION_WINDOW_DAYS = 90
 
 
 def check_senate_actions_kept(new: list, committed_path: Path) -> list[str]:
@@ -339,15 +340,16 @@ def check_senate_actions_kept(new: list, committed_path: Path) -> list[str]:
         return []
     old, old_problems = read_senate_actions(committed_path)
     if old is None:
-        return [f"committed {p}" for p in old_problems] or []
+        return [f"committed {p}" for p in old_problems] or [f"committed {committed_path.name}: can't be read"]
     if not old:
         return []
     kept = {e["action_id"] for e in new}
     newest = max(date.fromisoformat(e["action_date"]) for e in old + new)
     cutoff = newest - timedelta(days=SENATE_CORRECTION_WINDOW_DAYS)
     dropped = [e for e in old if e["action_id"] not in kept and date.fromisoformat(e["action_date"]) < cutoff]
-    return [f"senate_floor_actions.json: {len(dropped)} committed entries dropped from days the floor log "
-            f"no longer covers (e.g. {dropped[0]['action_id']})"] if dropped else []
+    return [f"senate_floor_actions.json: {len(dropped)} committed "
+            f"{'entry' if len(dropped) == 1 else 'entries'} from more than {SENATE_CORRECTION_WINDOW_DAYS} days "
+            f"before the newest one dropped (e.g. {dropped[0]['action_id']!r})"] if dropped else []
 
 
 def check_senate_actions(path: Path, committed_path: Path | None = None) -> list[str]:
@@ -429,7 +431,8 @@ def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name:
     """Each entry's vote_id (null when the measure has no roll call here) is an exported
     vote on the entry's own measure, as export links the measure's latest roll call, so
     the site and the bot never link a law to another measure's vote. `entries` have
-    passed their shape check."""
+    passed their shape check. It makes the artifact agree with itself (a vote file is as
+    untrusted as the entry), so it catches export bugs, not a crafted artifact."""
     by_id = {f.stem: f for f in vote_files}
     problems = []
     for i, entry in enumerate(entries):
@@ -445,8 +448,8 @@ def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name:
             continue  # check_json reports it
         measure = (entry["congress"], entry["bill_type"], entry["bill_number"])
         if not isinstance(vote, dict) or (vote.get("congress"), vote.get("bill_type"),
-                                          str(vote.get("bill_number"))) != measure:
-            problems.append(f"{name}: entry {i}: vote_id {vote_id} isn't a vote on {entry['measure_label']}")
+                                          vote.get("bill_number")) != measure:
+            problems.append(f"{name}: entry {i}: vote_id {vote_id} isn't a vote on {entry['measure_label']!r}")
     return problems
 
 
