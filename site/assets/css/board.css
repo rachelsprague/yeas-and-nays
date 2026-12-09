@@ -84,8 +84,8 @@ html { background: var(--surface); }
 }
 .board :is(.hearing-item, .senate-action, .court-case, .closed-item) .kicker { font-size: 0.7em; }
 /* Unlined at wall distance, like the vote titles' headline links. */
-.board :is(.hearing-item, .court-case) a { color: inherit; text-decoration-line: none; }
-.board :is(.hearing-item, .court-case) a:hover { text-decoration-line: underline; }
+.board :is(.hearing-item, .court-case, .closed-item) a { color: inherit; text-decoration-line: none; }
+.board :is(.hearing-item, .court-case, .closed-item) a:hover { text-decoration-line: underline; }
 /* The Supreme Court screen: a day per cell of the two columns, two rows on a sitting week. */
 .board-court { row-gap: clamp(16px, 3vh, 40px); }
 .board .small { font-size: 0.7em; }
