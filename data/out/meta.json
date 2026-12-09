@@ -1,8 +1,8 @@
 {
   "congress": 119,
   "has_sponsored_bills": true,
-  "latest_roll_number": {"house":{"119":{"1":362,"2":339}},"senate":{"119":{"1":659,"2":297}}},
+  "latest_roll_number": {"house":{"119":{"1":362,"2":341}},"senate":{"119":{"1":659,"2":298}}},
   "latest_vote_date": "2026-12-08",
   "member_count": 557,
-  "vote_count": 1657
+  "vote_count": 1660
 }
