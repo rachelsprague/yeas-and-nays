@@ -6,7 +6,7 @@
   text field is free text from the API, so all of it is escaped.
 {%- endcomment -%}
 {%- assign m = include.meeting -%}
-<li class="vote-item closed-item" data-row data-chamber="{{ m.chamber | escape }}">
+<li class="closed-item" data-row data-chamber="{{ m.chamber | escape }}">
   <span class="kicker muted nums">{% unless include.short %}{{ m.chamber_name }} · {{ m.day }}, {% endunless %}{{ m.time }}{% if m.type %} · {{ m.type | escape }}{% endif %}{% if m.status %} · {{ m.status | escape }}{% endif %}</span>
   {%- comment -%} With no committees listed, the official title takes their place. {%- endcomment %}
   {%- assign title_shown = false %}

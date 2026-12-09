@@ -3895,7 +3895,7 @@ class ClosedMeetingsTest < Minitest::Test
     assert_equal %w[overview votes committees], page.scan(/data-panel-tab="(\w+)"/).flatten
     assert_match %r{<div id="committees" data-panel>\s*<section class="section" id="closed"}, page
     activity = built.fetch("/activity/index.html")[%r{<section class="section" id="closed".*?</section>}m]
-    first = activity[%r{<li class="vote-item closed-item".*?</li>}m]
+    first = activity[%r{<li class="closed-item".*?</li>}m]
     assert_includes first, "Senate · Tuesday, Dec. 1, 2026, 9 a.m. ET</span>"
     assert_includes first, %(<span class="t"><a class="link" href="https://www.congress.gov/event/x">Untitled briefing</a></span>)
     assert_equal 1, first.scan("Untitled briefing").size
