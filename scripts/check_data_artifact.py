@@ -309,7 +309,8 @@ def senate_action_problems(entry) -> list[str]:
     # The site and the next export read these back: each string is one short line, and the ID is
     # built from the entry's own measure, day and kind (json_export.senate_action_entry).
     if not problems:
-        if entry["action_id"] != f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}:{entry['action_date']}:{entry['kind']}":
+        expected = f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}:{entry['action_date']}:{entry['kind']}"
+        if entry["action_id"] != expected:
             problems.append("action_id doesn't match its congress, bill_type, bill_number, action_date and kind")
         for field, value in entry.items():
             if isinstance(value, str) and (not one_line(value) or len(value) > MAX_TITLE):
@@ -446,6 +447,15 @@ def read_outcomes(path: Path) -> tuple[list | None, list[str]]:
     return (doc["outcomes"] if not problems else None), problems
 
 
+def load_json_ok(path: Path) -> bool:
+    """Whether the file parses as JSON (check_json reports one that doesn't)."""
+    try:
+        load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return False
+    return True
+
+
 def read_vote_rows(path: Path) -> dict | None:
     """votes.json's rows by vote ID, or None if the file isn't the shape export writes
     (check_json reports an unreadable one; there are then no rows to compare with)."""
@@ -531,6 +541,8 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         problems += check_vote_corrections(corrections, vote_files)
     votes_path = root / "out" / "votes.json"
     vote_rows = read_vote_rows(votes_path) if votes_path in files else None
+    if votes_path in files and vote_rows is None and load_json_ok(votes_path):
+        problems.append('votes.json: must be {"votes": [...]}, each row with a vote_id')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
     outcomes = None
     if outcomes_path in files:

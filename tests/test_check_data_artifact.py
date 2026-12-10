@@ -593,9 +593,12 @@ def test_a_vote_file_must_match_its_row_in_votes_json(artifact, committed):
     path.write_text(json.dumps({"votes": []}))
     problems = cda.check(artifact, committed)
     assert len(problems) == 2 and all("vote_id h119-2-0324 isn't in votes.json" in p for p in problems)
-    # A votes.json that isn't a list of rows is no reference; the vote file is still checked on its own.
+    # A votes.json that isn't a list of rows can't be compared with, so it fails (once, if it isn't JSON at all).
     path.write_text(json.dumps({"votes": {}}))
-    assert cda.check(artifact, committed) == []
+    assert cda.check(artifact, committed) == ['votes.json: must be {"votes": [...]}, each row with a vote_id']
+    path.write_text("{")
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and "not valid JSON" in problems[0], problems
 
 
 def test_a_null_vote_id_and_an_unreadable_vote_file(artifact, committed):
@@ -661,6 +664,19 @@ def test_a_newer_entry_moves_the_window(artifact, committed, tmp_path, monkeypat
     assert cda.check(artifact, committed) == []  # 68 days back: a recent day
     _write_senate_actions(artifact, {"actions": [_action("6", "2027-01-15")]})
     assert len(cda.check(artifact, committed)) == 1  # the same entry is now 106 days back
+
+
+def test_dropped_and_changed_old_entries_are_both_reported(artifact, committed, tmp_path, monkeypatch):
+    dropped, changed, newest = _action("1", "2026-08-01"), _action("2", "2026-08-02"), _action("3", "2026-12-08")
+    _committed_senate_actions(tmp_path, monkeypatch, [newest, dropped, changed])
+    _write_senate_actions(artifact, {"actions": [newest, {**changed, "title": "Another title"}]})
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 2 and "dropped" in problems[0] and "changed" in problems[1], problems
+
+
+def test_a_title_of_the_longest_allowed_length_passes(artifact, committed):
+    _write_senate_actions(artifact, {"actions": [{**SENATE_ACTION, "title": "x" * 2000}]})
+    assert cda.check(artifact, committed) == []
 
 
 def test_an_empty_or_unreadable_committed_senate_actions_log(artifact, committed, tmp_path, monkeypatch):
