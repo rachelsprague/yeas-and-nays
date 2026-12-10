@@ -58,6 +58,10 @@ jobs:
         working-directory: site
         run: bundle exec ruby test/toc_test.rb
 
+      - name: Pages built from hand-kept data
+        working-directory: site
+        run: bundle exec ruby test/pages_test.rb
+
   jstest:
     runs-on: ubuntu-latest
     timeout-minutes: 15
