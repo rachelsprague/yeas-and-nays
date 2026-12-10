@@ -20,10 +20,18 @@ RETRY_BACKOFF_SECONDS = [5, 15, 45, 120]
 # gets at most len(RETRY_BACKOFF_SECONDS) retries in all.
 TRANSIENT_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
 TRANSIENT_RETRIES = 2
+# The largest file an ingester fetches (the legislators history) is about
+# 13 MB; a body past this cap is a fault at the source, not data.
+DEFAULT_MAX_BYTES = 64 * 1024 * 1024
+
+
+class ResponseTooLarge(httpx.HTTPError):
+    """A response body went over the caller's max_bytes; the rest was never read."""
 
 
 class Client:
-    def __init__(self, delay: float = REQUEST_DELAY_SECONDS, transport: httpx.BaseTransport | None = None):
+    def __init__(self, delay: float = REQUEST_DELAY_SECONDS, transport: httpx.BaseTransport | None = None,
+                 max_bytes: int = DEFAULT_MAX_BYTES):
         self._client = httpx.Client(
             headers={"User-Agent": USER_AGENT},
             timeout=30.0,
@@ -31,6 +39,7 @@ class Client:
             transport=transport or httpx.HTTPTransport(retries=3),
         )
         self._delay = delay
+        self._max_bytes = max_bytes
         self._last_request = 0.0
 
     def get(self, url: str, headers: dict | None = None) -> httpx.Response:
@@ -40,6 +49,11 @@ class Client:
         forwards custom headers to the redirect target, even on another host.
         A redirect on such a request raises instead. A timeout or network error
         that outlasts its retries raises (one of TRANSIENT_ERRORS).
+
+        A body over the client's max_bytes raises ResponseTooLarge, without a
+        retry: a Content-Length over it before any body is read, otherwise
+        once the decoded body passes it. The body stays compressed on the
+        wire, so memory can reach max_bytes plus one decoded chunk.
         """
         transient = 0
         for backoff in [*RETRY_BACKOFF_SECONDS, None]:
@@ -67,7 +81,19 @@ class Client:
         if wait > 0:
             time.sleep(wait)
         try:
-            return self._client.get(url, headers=headers, follow_redirects=not headers)
+            with self._client.stream("GET", url, headers=headers, follow_redirects=not headers) as resp:
+                status = f"HTTP {resp.status_code}"
+                declared = resp.headers.get("content-length", "")
+                if declared.isascii() and declared.isdigit() and int(declared) > self._max_bytes:
+                    raise ResponseTooLarge(f"{status} Content-Length {declared} for {url} is over {self._max_bytes} bytes")
+                body = bytearray()
+                for chunk in resp.iter_bytes():
+                    body += chunk
+                    if len(body) > self._max_bytes:
+                        raise ResponseTooLarge(f"{status} response for {url} is over {self._max_bytes} bytes")
+                kept = [(k, v) for k, v in resp.headers.multi_items() if k.lower() not in _BODY_HEADERS]
+                return httpx.Response(resp.status_code, headers=kept, content=bytes(body),
+                                      request=resp.request, history=resp.history)
         finally:
             self._last_request = time.monotonic()
 
@@ -82,10 +108,6 @@ class Client:
 
 
 MAX_REDIRECTS = 5
-
-
-class ResponseTooLarge(httpx.HTTPError):
-    """A response body went over the caller's max_bytes; the rest was never read."""
 
 
 def get_on_host(url: str, max_bytes: int | None = None) -> httpx.Response:
@@ -119,8 +141,8 @@ def get_on_host(url: str, max_bytes: int | None = None) -> httpx.Response:
     raise httpx.TooManyRedirects(f"More than {MAX_REDIRECTS} redirects", request=resp.request)
 
 
-# Body-framing headers that no longer describe the body _get_hop returns,
-# which is read in full (or empty, for a redirect).
+# Body-framing headers that no longer describe the body Client.get or _get_hop
+# returns, which is read in full and decoded (or empty, for a redirect).
 _BODY_HEADERS = {"content-encoding", "content-length", "transfer-encoding"}
 TIMEOUT_SECONDS = 30.0
 

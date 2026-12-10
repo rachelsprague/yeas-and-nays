@@ -68,6 +68,83 @@ def test_a_timeout_that_outlasts_its_retries_raises(monkeypatch):
     assert len(seen) == http.TRANSIENT_RETRIES + 1
 
 
+def chunked_transport(chunks, headers=None, status=200):
+    """Answers every request with a body streamed in `chunks`; returns the
+    transport, the requests seen, and the chunks read so far."""
+    seen, read = [], []
+
+    def body():
+        for chunk in chunks:
+            read.append(chunk)
+            yield chunk
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(status, headers=headers or {}, content=body())
+
+    return httpx.MockTransport(handler), seen, read
+
+
+def test_client_returns_a_body_within_its_cap():
+    transport, _, _ = chunked_transport([b"<a/>", b"<b/>"], {"content-type": "text/xml; charset=utf-8"})
+    with Client(delay=0, transport=transport, max_bytes=8) as client:
+        resp = client.get("https://clerk.house.gov/evs/2026/roll001.xml")
+    assert resp.status_code == 200
+    assert resp.text == "<a/><b/>"
+    assert resp.headers["content-type"] == "text/xml; charset=utf-8"
+    assert str(resp.url) == "https://clerk.house.gov/evs/2026/roll001.xml"
+
+
+def test_client_stops_reading_once_past_its_cap_and_does_not_retry(monkeypatch):
+    monkeypatch.setattr(http.time, "sleep", lambda s: pytest.fail("retried an oversized response"))
+    transport, seen, read = chunked_transport([b"12345", b"67890", b"never read"])
+    with Client(delay=0, transport=transport, max_bytes=8) as client:
+        with pytest.raises(ResponseTooLarge, match="HTTP 200 response .* is over 8 bytes"):
+            client.get("https://clerk.house.gov/big")
+    assert read == [b"12345", b"67890"]
+    assert len(seen) == 1
+
+
+def test_client_refuses_a_large_content_length_before_reading():
+    transport, _, read = chunked_transport([b"x"], {"content-length": "9"})
+    with Client(delay=0, transport=transport, max_bytes=8) as client:
+        with pytest.raises(ResponseTooLarge, match="Content-Length 9"):
+            client.get("https://clerk.house.gov/big")
+    assert read == []
+
+
+def test_client_caps_the_decoded_body_of_a_compressed_response():
+    packed = gzip.compress(b"x" * 100)
+    transport, _, _ = chunked_transport([packed], {"content-encoding": "gzip", "content-length": str(len(packed))})
+    with Client(delay=0, transport=transport, max_bytes=50) as client:
+        with pytest.raises(ResponseTooLarge):
+            client.get("https://clerk.house.gov/packed")
+
+
+def test_client_returns_a_decoded_body_without_its_encoding_headers():
+    packed = gzip.compress(b"x" * 100)
+    transport, _, _ = chunked_transport([packed], {"content-encoding": "gzip", "content-length": str(len(packed))})
+    with Client(delay=0, transport=transport) as client:
+        resp = client.get("https://clerk.house.gov/packed")
+    assert resp.content == b"x" * 100
+    assert "content-encoding" not in resp.headers
+
+
+def test_client_cap_defaults_to_default_max_bytes():
+    transport, _, _ = chunked_transport([b""], {"content-length": str(http.DEFAULT_MAX_BYTES + 1)})
+    with Client(delay=0, transport=transport) as client:
+        with pytest.raises(ResponseTooLarge):
+            client.get("https://clerk.house.gov/big")
+
+
+def test_client_names_the_status_of_an_oversized_error_page(monkeypatch):
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
+    transport, _, _ = chunked_transport([b"x" * 9], status=503)
+    with Client(delay=0, transport=transport, max_bytes=8) as client:
+        with pytest.raises(ResponseTooLarge, match="HTTP 503"):
+            client.get("https://clerk.house.gov/down")
+
+
 def fake_hops(monkeypatch, locations):
     """httpx.get answers a redirect to locations[url] when it has one, else 200.
     Returns the URLs requested."""
