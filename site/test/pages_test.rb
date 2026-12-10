@@ -83,5 +83,7 @@ class PagesTest < Minitest::Test
     has_senate_screen = board.include?("?screen=senate") || board.include?('data-screen="senate"')
     assert_equal has_senate_screen, html.include?('href="/board/?screen=senate"'),
                  "the Senate card should show exactly when the board has a Senate breakdown screen"
+    # With no Senate screen in today's export the equality above is false == false: say so.
+    skip "the export has no Senate breakdown screen, so only the absent case was checked" unless has_senate_screen
   end
 end
