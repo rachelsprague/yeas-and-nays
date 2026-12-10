@@ -507,7 +507,7 @@ def senate_action_entry(action: dict, latest_votes: dict) -> dict:
         "title": one_line(action["title"]),
         "kind": action["kind"],
         "method": action["method"],
-        "action_text": action["action_text"],
+        "action_text": one_line(action["action_text"]),
         "congress_gov_url": action["congress_gov_url"],
         "floor_log_url": SENATE_DAY_URL.format(day=day),
         "vote_id": latest_votes.get(bill),
