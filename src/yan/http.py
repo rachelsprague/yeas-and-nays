@@ -21,7 +21,7 @@ RETRY_BACKOFF_SECONDS = [5, 15, 45, 120]
 TRANSIENT_ERRORS = (httpx.TimeoutException, httpx.NetworkError, httpx.RemoteProtocolError)
 TRANSIENT_RETRIES = 2
 # The largest file an ingester fetches (the legislators history) is about
-# 13 MB; a body past this cap is a fault at the source, not data.
+# 9 MB; a body past this cap is a fault at the source, not data.
 DEFAULT_MAX_BYTES = 64 * 1024 * 1024
 
 
@@ -84,11 +84,11 @@ class Client:
         wait = self._delay - (time.monotonic() - self._last_request)
         if wait > 0:
             time.sleep(wait)
-        deadline = time.monotonic() + TIMEOUT_SECONDS
-        sent = {**(headers or {}), "Accept-Encoding": "identity"}
+        sent = {k: v for k, v in (headers or {}).items() if k.lower() != "accept-encoding"}
+        sent["Accept-Encoding"] = "identity"
         try:
             with self._client.stream("GET", url, headers=sent, follow_redirects=not headers) as resp:
-                return _read_capped(resp, self._max_bytes, deadline)
+                return _read_capped(resp, self._max_bytes)
         finally:
             self._last_request = time.monotonic()
 
@@ -149,27 +149,29 @@ def _get_hop(url: str, max_bytes: int | None) -> httpx.Response:
     kwargs = {"timeout": TIMEOUT_SECONDS, "follow_redirects": False}
     if max_bytes is None:
         return httpx.get(url, headers=headers, **kwargs)
-    deadline = time.monotonic() + TIMEOUT_SECONDS
     with httpx.stream("GET", url, headers={**headers, "Accept-Encoding": "identity"}, **kwargs) as resp:
         if resp.has_redirect_location:
             kept = [(k, v) for k, v in resp.headers.multi_items() if k.lower() not in _BODY_HEADERS]
             return httpx.Response(resp.status_code, headers=kept, content=b"", request=resp.request)
-        return _read_capped(resp, max_bytes, deadline)
+        return _read_capped(resp, max_bytes)
 
 
-def _read_capped(resp: httpx.Response, max_bytes: int, deadline: float) -> httpx.Response:
+def _read_capped(resp: httpx.Response, max_bytes: int) -> httpx.Response:
     """Read a streamed response, asked for with Accept-Encoding: identity, into
-    a plain response, keeping at most max_bytes of body in memory.
+    a plain response, with at most max_bytes of body read (memory peaks at
+    about twice that while the pieces are joined).
 
     The body is counted as it arrives, undecoded: a compressed body could
     expand far past max_bytes in a single decoded chunk, so one is refused
     (httpx.DecodingError) rather than decoded. A Content-Length over
     max_bytes raises ResponseTooLarge before any body is read, and so does
-    a body that passes it. Reading also stops at deadline (httpx's own
-    timeout is per read, so a slow drip would otherwise never end).
+    a body that passes it. Reading the body also stops after TIMEOUT_SECONDS
+    in all (httpx's own timeout is per read, so a slow drip would otherwise
+    never end); the wait for the response headers is not counted.
     """
+    deadline = time.monotonic() + TIMEOUT_SECONDS
     status = f"HTTP {resp.status_code}"
-    encoding = resp.headers.get("content-encoding", "identity").strip().lower()
+    encoding = resp.headers.get("content-encoding", "").strip().lower() or "identity"
     if encoding != "identity":
         raise httpx.DecodingError(f"{status} body is {encoding}-encoded; asked for identity", request=resp.request)
     declared = resp.headers.get("content-length", "")

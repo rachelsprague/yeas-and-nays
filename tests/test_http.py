@@ -129,9 +129,16 @@ def test_client_ignores_a_content_length_that_is_not_a_number(declared):
 def test_client_asks_for_an_uncompressed_body_and_keeps_the_callers_headers():
     transport, seen, _ = chunked_transport([b"{}"])
     with Client(delay=0, transport=transport) as client:
-        client.get("https://api.congress.gov/v3/bill", headers={"X-Api-Key": "test-key"})
-    assert seen[0].headers["accept-encoding"] == "identity"
+        client.get("https://api.congress.gov/v3/bill", headers={"X-Api-Key": "test-key", "accept-encoding": "gzip"})
+    assert seen[0].headers.get_list("accept-encoding") == ["identity"]
     assert seen[0].headers["x-api-key"] == "test-key"
+
+
+@pytest.mark.parametrize("encoding", ["", " ", "Identity"])
+def test_client_reads_an_empty_or_identity_content_encoding_as_uncompressed(encoding):
+    transport, _, _ = chunked_transport([b"ok"], {"content-encoding": encoding})
+    with Client(delay=0, transport=transport) as client:
+        assert client.get("https://clerk.house.gov/roll").content == b"ok"
 
 
 @pytest.mark.parametrize("encoding", ["gzip", "zstd", "deflate"])
@@ -142,8 +149,10 @@ def test_client_refuses_a_compressed_body_without_decoding_it(encoding):
             client.get("https://clerk.house.gov/packed")
 
 
-def test_client_stops_a_slow_body_after_the_total_timeout(monkeypatch):
-    clock = iter([0.0, 0.0, 10.0, 31.0, 31.0])
+def test_client_stops_a_slow_body_after_the_total_timeout_not_counting_the_header_wait(monkeypatch):
+    # Clock readings: pacing check, body starts (headers took 25 s), after
+    # each chunk, then the finally. The limit runs 30 s from 25 s, to 55 s.
+    clock = iter([0.0, 25.0, 50.0, 56.0, 56.0])
     monkeypatch.setattr(http.time, "monotonic", lambda: next(clock))
     transport, _, read = chunked_transport([b"a", b"b", b"never read"])
     with Client(delay=0, transport=transport) as client:
