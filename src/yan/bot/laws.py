@@ -14,19 +14,18 @@ the action days after it happens.
 
 import datetime as dt
 import json
-import re
 from pathlib import Path
 
 from yan.bot.format import (ELLIPSIS, MAX_GRAPHEMES, MIN_TITLE, PostTooLong, closing_marks, cut_title,
                             display_url, grapheme_length, vote_page_url)
 from yan.cards import ap_date
 from yan.config import OUT_DIR
+from yan.text import NOT_ONE_LINE
 
 # An outcome first seen this long after its date isn't posted: Congress.gov records an
 # action days after it happens, not weeks, so a late one is old news (or a backfill, as
 # when the export lists a measure again after a lapse) and is marked handled instead.
 MAX_OUTCOME_AGE = dt.timedelta(days=30)
-NOT_ONE_LINE = re.compile("[\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]")
 
 
 def load_outcomes(out_dir: Path = OUT_DIR) -> list[dict] | None:
