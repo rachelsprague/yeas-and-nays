@@ -306,6 +306,15 @@ def senate_action_problems(entry) -> list[str]:
         problems.append(f"method must be one of {', '.join(sorted(SENATE_ACTION_METHODS))}")
     if entry["vote_id"] is not None and not VOTE_ID.fullmatch(entry["vote_id"]):
         problems.append("vote_id isn't a vote ID")
+    # The site and the next export read these back: each string is one short line, and the ID is
+    # built from the entry's own measure, day and kind (json_export.senate_action_entry).
+    if not problems:
+        expected = f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}:{entry['action_date']}:{entry['kind']}"
+        if entry["action_id"] != expected:
+            problems.append("action_id doesn't match its congress, bill_type, bill_number, action_date and kind")
+        for field, value in entry.items():
+            if isinstance(value, str) and (not one_line(value) or len(value) > MAX_TITLE):
+                problems.append(f"{field} must be one line of printable text, at most {MAX_TITLE} characters")
     return problems
 
 
@@ -334,7 +343,8 @@ SENATE_CORRECTION_WINDOW_DAYS = 90
 def check_senate_actions_kept(new: list, committed_path: Path) -> list[str]:
     """Every committed entry is still in the log, except one on a recent day: export
     replaces those with what the floor log says now, so the Senate's correction can drop
-    one. Older entries are kept as logged, and dropping one would hide it from the site.
+    one. Older entries are kept as logged (bar vote_id, which export refreshes), and
+    dropping or rewriting one would hide or change it on the site.
     "Recent" is within SENATE_CORRECTION_WINDOW_DAYS of the newest entry."""
     if not committed_path.exists():
         return []
@@ -343,13 +353,23 @@ def check_senate_actions_kept(new: list, committed_path: Path) -> list[str]:
         return [f"committed {p}" for p in old_problems] or [f"committed {committed_path.name}: can't be read"]
     if not old:
         return []
-    kept = {e["action_id"] for e in new}
+    kept = {e["action_id"]: e for e in new}
     newest = max(date.fromisoformat(e["action_date"]) for e in old + new)
     cutoff = newest - timedelta(days=SENATE_CORRECTION_WINDOW_DAYS)
-    dropped = [e for e in old if e["action_id"] not in kept and date.fromisoformat(e["action_date"]) < cutoff]
-    return [f"senate_floor_actions.json: {len(dropped)} committed "
-            f"{'entry' if len(dropped) == 1 else 'entries'} from more than {SENATE_CORRECTION_WINDOW_DAYS} days "
-            f"before the newest one dropped (e.g. {dropped[0]['action_id']!r})"] if dropped else []
+    older = [e for e in old if date.fromisoformat(e["action_date"]) < cutoff]
+    dropped = [e for e in older if e["action_id"] not in kept]
+    # Only vote_id changes on a kept entry: export relinks it to the measure's latest roll call.
+    changed = [e for e in older if e["action_id"] in kept
+               and {k: v for k, v in kept[e["action_id"]].items() if k != "vote_id"}
+               != {k: v for k, v in e.items() if k != "vote_id"}]
+    problems = []
+    for entries, what in ((dropped, "dropped"), (changed, "changed")):
+        if entries:
+            problems.append(f"senate_floor_actions.json: {len(entries)} committed "
+                            f"{'entry' if len(entries) == 1 else 'entries'} from more than "
+                            f"{SENATE_CORRECTION_WINDOW_DAYS} days before the newest one {what} "
+                            f"(e.g. {entries[0]['action_id']!r})")
+    return problems
 
 
 def check_senate_actions(path: Path, committed_path: Path | None = None) -> list[str]:
@@ -427,12 +447,37 @@ def read_outcomes(path: Path) -> tuple[list | None, list[str]]:
     return (doc["outcomes"] if not problems else None), problems
 
 
-def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name: str) -> list[str]:
+def load_json_ok(path: Path) -> bool:
+    """Whether the file parses as JSON (check_json reports one that doesn't)."""
+    try:
+        load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return False
+    return True
+
+
+def read_vote_rows(path: Path) -> dict | None:
+    """votes.json's rows by vote ID, or None if the file isn't the shape export writes
+    (check_json reports an unreadable one; there are then no rows to compare with)."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return None
+    rows = doc.get("votes") if isinstance(doc, dict) else None
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("vote_id"), str) for r in rows):
+        return None
+    return {r["vote_id"]: r for r in rows}
+
+
+def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name: str,
+                        rows: dict | None = None) -> list[str]:
     """Each entry's vote_id (null when the measure has no roll call here) is an exported
     vote on the entry's own measure, as export links the measure's latest roll call, so
     the site and the bot never link a law to another measure's vote. `entries` have
-    passed their shape check. It makes the artifact agree with itself (a vote file is as
-    untrusted as the entry), so it catches export bugs, not a crafted artifact."""
+    passed their shape check. `rows` is votes.json by vote ID: the vote must be listed
+    there and its file must say what that row says, so a vote file can't vouch for itself.
+    Both come from the same artifact, so this catches export bugs and a vote file that
+    disagrees with the list, not a crafted pair that agree."""
     by_id = {f.stem: f for f in vote_files}
     problems = []
     for i, entry in enumerate(entries):
@@ -450,6 +495,10 @@ def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name:
         if not isinstance(vote, dict) or (vote.get("congress"), vote.get("bill_type"),
                                           vote.get("bill_number")) != measure:
             problems.append(f"{name}: entry {i}: vote_id {vote_id} isn't a vote on {entry['measure_label']!r}")
+        elif rows is not None and vote_id not in rows:
+            problems.append(f"{name}: entry {i}: vote_id {vote_id} isn't in votes.json")
+        elif rows is not None and vote != rows[vote_id]:
+            problems.append(f"{name}: entry {i}: out/votes/{vote_id}.json doesn't match its row in votes.json")
     return problems
 
 
@@ -490,13 +539,17 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     if corrections in files:
         problems += check_corrections(corrections, committed_corrections, vote_ids)
         problems += check_vote_corrections(corrections, vote_files)
+    votes_path = root / "out" / "votes.json"
+    vote_rows = read_vote_rows(votes_path) if votes_path in files else None
+    if votes_path in files and vote_rows is None and load_json_ok(votes_path):
+        problems.append('votes.json: must be {"votes": [...]}, each row with a vote_id')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
     outcomes = None
     if outcomes_path in files:
         outcomes, outcome_problems_found = read_outcomes(outcomes_path)
         problems += outcome_problems_found
         if outcomes:
-            problems += check_measure_votes(root, vote_files, outcomes, outcomes_path.name)
+            problems += check_measure_votes(root, vote_files, outcomes, outcomes_path.name, vote_rows)
     if state in files:
         problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []})
     senate_actions = root / "out" / "senate_floor_actions.json"
@@ -504,7 +557,7 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         problems += check_senate_actions(senate_actions, committed_senate_actions)
         actions, _ = read_senate_actions(senate_actions)
         if actions:
-            problems += check_measure_votes(root, vote_files, actions, senate_actions.name)
+            problems += check_measure_votes(root, vote_files, actions, senate_actions.name, vote_rows)
     return problems
 
 
