@@ -35,9 +35,13 @@ OUTCOME = {
 
 
 def write_vote(root, vote_id, congress, bill_type, bill_number):
-    """A vote file with the measure fields export writes under "vote" (bill_number is a string there)."""
-    doc = {"vote": {"vote_id": vote_id, "congress": congress, "bill_type": bill_type, "bill_number": bill_number}}
-    (root / "out" / "votes" / f"{vote_id}.json").write_text(json.dumps(doc))
+    """A vote file with the measure fields export writes under "vote" (bill_number is a string there),
+    and the same row in votes.json."""
+    vote = {"vote_id": vote_id, "congress": congress, "bill_type": bill_type, "bill_number": bill_number}
+    (root / "out" / "votes" / f"{vote_id}.json").write_text(json.dumps({"vote": vote}))
+    path = root / "out" / "votes.json"
+    rows = json.loads(path.read_text()).get("votes", [])
+    path.write_text(json.dumps({"votes": [r for r in rows if r["vote_id"] != vote_id] + [vote]}))
 
 
 @pytest.fixture
@@ -500,6 +504,12 @@ def test_an_empty_senate_actions_log_passes(artifact, committed):
     ({"actions": [{**SENATE_ACTION, "method": "roll_call"}]}, "entry 0: method must be one of"),
     ({"actions": [{**SENATE_ACTION, "kind": "confirmed"}]}, "entry 0: kind must be one of"),
     ({"actions": [{**SENATE_ACTION, "vote_id": "x"}]}, "entry 0: vote_id isn't a vote ID"),
+    ({"actions": [{**SENATE_ACTION, "action_id": "119-hr-186:2026-12-02:passed"}]}, "entry 0: action_id doesn't match"),
+    ({"actions": [{**SENATE_ACTION, "action_id": "x"}]}, "entry 0: action_id doesn't match"),
+    ({"actions": [{**SENATE_ACTION, "action_text": "Passed.\nPosted text"}]}, "entry 0: action_text must be one line"),
+    ({"actions": [{**SENATE_ACTION, "title": "x" * 2001}]}, "entry 0: title must be one line"),
+    ({"actions": [{**SENATE_ACTION, "floor_log_url": "https://x.test/" + chr(0x202e)}]},
+     "entry 0: floor_log_url must be one line"),
 ])
 def test_a_malformed_senate_actions_log_fails(artifact, committed, doc, problem):
     _write_senate_actions(artifact, doc)
@@ -573,6 +583,21 @@ def test_a_vote_on_the_same_measure_in_another_congress_fails(artifact, committe
     assert len(problems) == 2 and all("isn't a vote on 'H.R. 185'" in p for p in problems), problems
 
 
+def test_a_vote_file_must_match_its_row_in_votes_json(artifact, committed):
+    # The file and the entry agree on the measure, but votes.json lists the vote differently or not at all.
+    path = artifact / "out" / "votes.json"
+    row = json.loads(path.read_text())["votes"][0]
+    path.write_text(json.dumps({"votes": [{**row, "bill_number": "999"}]}))
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 2 and all("h119-2-0324.json doesn't match its row in votes.json" in p for p in problems)
+    path.write_text(json.dumps({"votes": []}))
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 2 and all("vote_id h119-2-0324 isn't in votes.json" in p for p in problems)
+    # A votes.json that isn't a list of rows is no reference; the vote file is still checked on its own.
+    path.write_text(json.dumps({"votes": {}}))
+    assert cda.check(artifact, committed) == []
+
+
 def test_a_null_vote_id_and_an_unreadable_vote_file(artifact, committed):
     (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [{**OUTCOME, "vote_id": None}]}))
     assert cda.check(artifact, committed) == []
@@ -584,19 +609,21 @@ def test_a_null_vote_id_and_an_unreadable_vote_file(artifact, committed):
 
 
 def _committed_senate_actions(tmp_path, monkeypatch, actions):
-    (tmp_path / "committed").mkdir()
+    (tmp_path / "committed").mkdir(exist_ok=True)
     path = tmp_path / "committed" / "senate_floor_actions.json"
     path.write_text(json.dumps({"actions": actions}))
     monkeypatch.setattr(cda, "COMMITTED_SENATE_ACTIONS", path)
 
 
-def _action(action_id, day):
-    return {**SENATE_ACTION, "action_id": action_id, "action_date": day, "vote_id": None}
+def _action(number, day, **changes):
+    """An entry on a measure (H.R. `number`) passed on `day`, with the ID export builds."""
+    return {**SENATE_ACTION, "action_id": f"119-hr-{number}:{day}:passed", "action_date": day,
+            "bill_number": number, "measure_label": f"H.R. {number}", "vote_id": None, **changes}
 
 
 def test_senate_actions_keep_committed_entries_except_on_recent_days(artifact, committed, tmp_path, monkeypatch):
-    old, recent, newest = _action("a:old", "2026-08-01"), _action("a:recent", "2026-11-20"), _action("a:new", "2026-12-08")
-    edge = _action("a:edge", "2026-09-09")  # exactly 90 days before the newest: still a recent day
+    old, recent, newest = _action("1", "2026-08-01"), _action("2", "2026-11-20"), _action("3", "2026-12-08")
+    edge = _action("4", "2026-09-09")  # exactly 90 days before the newest: still a recent day
     _committed_senate_actions(tmp_path, monkeypatch, [newest, recent, edge, old])
     # The Senate corrected recent days: those entries are gone, the old one stays.
     _write_senate_actions(artifact, {"actions": [newest, old]})
@@ -605,17 +632,34 @@ def test_senate_actions_keep_committed_entries_except_on_recent_days(artifact, c
     _write_senate_actions(artifact, {"actions": [newest, recent, edge]})
     problems = cda.check(artifact, committed)
     assert problems == ["senate_floor_actions.json: 1 committed entry from more than 90 days before the "
-                        "newest one dropped (e.g. 'a:old')"]
+                        "newest one dropped (e.g. '119-hr-1:2026-08-01:passed')"]
     _write_senate_actions(artifact, {"actions": []})
     assert len(cda.check(artifact, committed)) == 1
 
 
+def test_an_old_committed_entry_may_only_change_its_vote_id(artifact, committed, tmp_path, monkeypatch):
+    old, newest = _action("185", "2026-08-01"), _action("3", "2026-12-08")  # H.R. 185 has a vote on file
+    _committed_senate_actions(tmp_path, monkeypatch, [newest, old])
+    # Export relinks the measure's latest roll call, so a later vote is fine.
+    _write_senate_actions(artifact, {"actions": [newest, {**old, "vote_id": "h119-2-0324"}]})
+    assert cda.check(artifact, committed) == []
+    # Any other change to an old entry fails, though the log is well formed.
+    _write_senate_actions(artifact, {"actions": [newest, {**old, "action_text": "Passed with a changed text."}]})
+    assert cda.check(artifact, committed) == ["senate_floor_actions.json: 1 committed entry from more than 90 "
+                                              "days before the newest one changed (e.g. '119-hr-185:2026-08-01:passed')"]
+    # A recent entry may change: export replaces those from the floor log.
+    recent = _action("2", "2026-11-20")
+    _committed_senate_actions(tmp_path, monkeypatch, [newest, recent])
+    _write_senate_actions(artifact, {"actions": [newest, {**recent, "action_text": "Passed with a corrected text."}]})
+    assert cda.check(artifact, committed) == []
+
+
 def test_a_newer_entry_moves_the_window(artifact, committed, tmp_path, monkeypatch):
-    mid = _action("a:mid", "2026-10-01")
-    _committed_senate_actions(tmp_path, monkeypatch, [_action("a:new", "2026-12-08"), mid])
-    _write_senate_actions(artifact, {"actions": [_action("a:new", "2026-12-08")]})
+    mid = _action("5", "2026-10-01")
+    _committed_senate_actions(tmp_path, monkeypatch, [_action("3", "2026-12-08"), mid])
+    _write_senate_actions(artifact, {"actions": [_action("3", "2026-12-08")]})
     assert cda.check(artifact, committed) == []  # 68 days back: a recent day
-    _write_senate_actions(artifact, {"actions": [_action("a:newer", "2027-01-15")]})
+    _write_senate_actions(artifact, {"actions": [_action("6", "2027-01-15")]})
     assert len(cda.check(artifact, committed)) == 1  # the same entry is now 106 days back
 
 
