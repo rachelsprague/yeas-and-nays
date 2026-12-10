@@ -510,6 +510,22 @@ def test_laws_document_orders_newest_first_then_laws_before_vetoes_then_by_measu
     assert [d["vote_id"] for d in docs] == [None, "h119-2-0300", None, None, None, None]
 
 
+def test_titles_with_line_breaks_are_exported_on_one_line():
+    from yan.export.json_export import laws_document, one_line, senate_action_entry
+
+    assert one_line("A bill\nto do\r\n\u2028things") == "A bill to do things"
+    assert one_line("Two  spaces stay") == "Two  spaces stay"
+    assert one_line(None) is None
+    assert one_line("") == ""
+    assert one_line("a\x00b\x7fc\x85d\u202ee\u2066f") == "a b c d e f"
+    entry = senate_action_entry(_senate_action("s", "1", "2026-12-01", title="To amend\nthe Act"), {})
+    assert entry["title"] == "To amend the Act"
+    assert senate_action_entry({**_senate_action("s", "1", "2026-12-01"), "action_text": "Passed\u202e."},
+                               {})["action_text"] == "Passed ."
+    outcome = {**_outcome("hr", "9", "2026-12-01"), "title": "An Act\nto provide"}
+    assert laws_document([outcome], {})[0]["title"] == "An Act to provide"
+
+
 def test_merge_senate_actions_replaces_logged_entries_on_days_the_floor_log_covers():
     from yan.export.json_export import merge_senate_actions, senate_action_entry
 

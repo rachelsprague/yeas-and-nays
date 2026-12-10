@@ -504,10 +504,10 @@ def senate_action_entry(action: dict, latest_votes: dict) -> dict:
         "bill_type": action["bill_type"],
         "bill_number": action["bill_number"],
         "measure_label": bill_label(action["bill_type"], action["bill_number"]),
-        "title": action["title"],
+        "title": one_line(action["title"]),
         "kind": action["kind"],
         "method": action["method"],
-        "action_text": action["action_text"],
+        "action_text": one_line(action["action_text"]),
         "congress_gov_url": action["congress_gov_url"],
         "floor_log_url": SENATE_DAY_URL.format(day=day),
         "vote_id": latest_votes.get(bill),
@@ -544,6 +544,16 @@ BILL_TYPE_ORDER = ("hr", "s", "hjres", "sjres", "hconres", "sconres", "hres", "s
 OUTCOME_ORDER = ("became_law", "vetoed", "pocket_vetoed")
 
 
+NOT_ONE_LINE = re.compile("[\\x00-\\x1f\\x7f-\\x9f\\u2028\\u2029\\u202a-\\u202e\\u2066-\\u2069]+")
+
+
+def one_line(text: str | None) -> str | None:
+    """A title with each run of line breaks, control characters and bidirectional overrides
+    replaced by one space, so it passes the artifact check's one-line rule. Text that
+    already passes is returned unchanged (committed entries must not change)."""
+    return NOT_ONE_LINE.sub(" ", text) if text else text
+
+
 def laws_document(outcomes: list[dict], latest_votes: dict) -> list[dict]:
     """Laws, vetoes and pocket vetoes (laws_and_vetoes mart), newest first; on one day by
     outcome, then bills before joint resolutions, numbers in numeric order. Each carries the
@@ -554,6 +564,7 @@ def laws_document(outcomes: list[dict], latest_votes: dict) -> list[dict]:
         day = o["outcome_date"]
         docs.append({
             **o,
+            "title": one_line(o["title"]),
             "outcome_date": day.isoformat() if isinstance(day, dt.date) else day,
             "measure_label": bill_label(o["bill_type"], o["bill_number"]),
             "vote_id": latest_votes.get((o["congress"], o["bill_type"], o["bill_number"])),
