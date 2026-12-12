@@ -16,7 +16,7 @@ class TocTest < Minitest::Test
   # Pages that use the list today; one dropping out of the search fails.
   EXPECTED = %w[about privacy how/bills how/voting how/missed-votes how/house-and-senate
                 how/opening-prayers how/expulsion how/when-congress-meets
-                how/amendments-between-chambers data].freeze
+                how/amendments-between-chambers how/caucuses data].freeze
   LINK = %r{<li><a href="#([^"]+)">([^<]+)</a></li>}
 
   class << self

@@ -3068,7 +3068,8 @@ class HouseAdTest < Minitest::Test
   EXPLAINERS = ["/how/bills/index.html", "/how/dictionary/index.html", "/how/expulsion/index.html",
                 "/how/house-and-senate/index.html", "/how/missed-votes/index.html",
                 "/how/opening-prayers/index.html", "/how/voting/index.html",
-                "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html"].freeze
+                "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html",
+                "/how/caucuses/index.html"].freeze
 
   def pages
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
@@ -3445,6 +3446,28 @@ class OpeningPrayersPageTest < Minitest::Test
     assert_includes page, %(<a href="/how/house-and-senate/">How the House and Senate differ</a>)
     link = %(<a href="/how/opening-prayers/">Opening prayers and the chaplains</a>)
     %w[/about/ /how/house-and-senate/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
+  end
+end
+
+# Party caucuses and member organizations: linked from the footer.
+class CaucusesPageTest < Minitest::Test
+  include SiteBuild
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_footer_links_it
+    page = pages.fetch("/how/caucuses/index.html")
+    assert_includes page, %(<h1 class="vote-h">Party caucuses and member organizations</h1>)
+    assert_includes pages.fetch("/about/index.html"), %(<a href="/how/caucuses/">Party caucuses and member organizations</a>)
+  end
+
+  def test_internal_links_resolve
+    page = pages.fetch("/how/caucuses/index.html")
+    %w[/how/house-and-senate/ /how/dictionary/].each { |url| assert_includes pages.keys, "#{url}index.html" }
+    page.scan(%r{href="(/how/[^"#]*)"}).flatten.each { |url| assert_includes pages.keys, "#{url}index.html" }
+    %w[party cmos informal differences sources].each { |id| assert_includes page, %(<section id="#{id}">) }
   end
 end
 
