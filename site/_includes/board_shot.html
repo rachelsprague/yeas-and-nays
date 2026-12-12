@@ -1,0 +1,6 @@
+{%- comment -%}
+  A status board picture on /keep-up/: the dark-mode one for readers whose
+  browser asks for dark, the light one otherwise. Both come from
+  scripts/board_screenshots.py. Takes name (the screen) and alt.
+{%- endcomment -%}
+<picture><source srcset="/assets/img/board/{{ include.name }}-dark.webp" media="(prefers-color-scheme: dark)"><img class="board-shot" src="/assets/img/board/{{ include.name }}.webp" width="1200" height="675" loading="lazy" decoding="async" alt="{{ include.alt }}"></picture>

@@ -780,6 +780,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .prose .shot-card dt { padding: var(--space-2) 0 0; }
 .prose .shot-card dd { display: contents; }
 .prose .shot-card dd > p { margin: 0; font-size: 0.95em; color: var(--ink-soft); }
+/* The picture element (light and dark versions) gives way to its img, which holds the grid area. */
+.prose .shot-card picture { display: contents; }
 .prose .board-shot {
   grid-area: shot; display: block; width: 100%; height: auto; box-sizing: border-box;
   border: 6px solid var(--bezel); border-radius: var(--radius-md); outline: 1px solid var(--line);

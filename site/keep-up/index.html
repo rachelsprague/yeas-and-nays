@@ -33,24 +33,24 @@ nav: keep-up
         <div class="shot-card"><dt><a href="/board/?screen=today">The day on the floor</a></dt>
         <dd><p>The date, and for each chamber when it convened or is next set to convene, how many recorded votes it took that day, and the House measures decided that day without a recorded vote, such as by voice vote.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/today.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The day on the floor screen: the date as its heading, then the House and Senate side by side, each with its session time, its number of recorded votes that day, and for the House the measures decided without a recorded vote.">
+          {% include board_shot.html name="today" alt="The day on the floor screen: the date as its heading, then the House and Senate side by side, each with its session time, its number of recorded votes that day, and for the House the measures decided without a recorded vote." %}
           {%- endif %}</dd></div>
         <div class="shot-card"><dt><a href="/board/?screen=votes">Latest recorded votes</a></dt>
         <dd><p>The newest roll call in the House and in the Senate, with the result and the tally, and the date of the last one when a chamber has had none since.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/votes.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Latest recorded votes screen: the newest House and Senate roll calls side by side, each with its question, title, result, and counts of yea, nay, present and not voting over a tally bar.">
+          {% include board_shot.html name="votes" alt="The Latest recorded votes screen: the newest House and Senate roll calls side by side, each with its question, title, result, and counts of yea, nay, present and not voting over a tally bar." %}
           {%- endif %}</dd></div>
         <div class="shot-card"><dt><a href="/board/?screen=floor">Coming up on the floor</a></dt>
         <dd><p>The first items on the House floor schedule, and the Senate's cloture motions on file.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/floor.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Coming up on the floor screen: the Senate's next convening time and cloture motions on one side, and the House's first scheduled measures on the other.">
+          {% include board_shot.html name="floor" alt="The Coming up on the floor screen: the Senate's next convening time and cloture motions on one side, and the House's first scheduled measures on the other." %}
           {%- endif %}</dd></div>
         {%- comment -%} On the board only when a hearing is listed for the week. {%- endcomment %}
         {%- if site.data.board.hearings %}
         <div class="shot-card"><dt><a href="/board/?screen=hearings">Committee hearings</a></dt>
         <dd><p>The first open committee hearings listed in each chamber, today and the next six days, with the time, the title and the committee.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/hearings.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Committee hearings screen: the House and Senate side by side, each listing its upcoming hearings by day with the time, the hearing's title and the committee holding it.">
+          {% include board_shot.html name="hearings" alt="The Committee hearings screen: the House and Senate side by side, each listing its upcoming hearings by day with the time, the hearing's title and the committee holding it." %}
           {%- endif %}</dd></div>
         {%- endif %}
         {%- comment -%} On the board only when the Supreme Court has an argument this week. {%- endcomment %}
@@ -58,18 +58,18 @@ nav: keep-up
         <div class="shot-card"><dt><a href="/board/?screen=court">Supreme Court oral arguments</a></dt>
         <dd><p>The cases the Supreme Court hears today and in the next six days, by day, with each case's docket number. A case stays on through the day it's heard. More on the <a href="/supreme-court/">Supreme Court page</a>.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/court.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Supreme Court oral arguments screen: the days of this week's arguments, each listing its cases by docket number and name.">
+          {% include board_shot.html name="court" alt="The Supreme Court oral arguments screen: the days of this week's arguments, each listing its cases by docket number and name." %}
           {%- endif %}</dd></div>
         {%- endif %}
         <div class="shot-card"><dt><a href="/board/?screen=week">Roll calls by week</a></dt>
         <dd><p>How many roll calls each chamber has taken this week, beside the weeks before it.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/week.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Roll calls by week screen: the number of House and Senate roll calls in the latest week, each over a bar chart of roll calls per week for recent months.">
+          {% include board_shot.html name="week" alt="The Roll calls by week screen: the number of House and Senate roll calls in the latest week, each over a bar chart of roll calls per week for recent months." %}
           {%- endif %}</dd></div>
         <div class="shot-card"><dt><a href="/board/?screen=recent">Recent roll calls</a></dt>
         <dd><p>The six most recent roll calls in either chamber.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/recent.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The Recent roll calls screen: six recent roll calls in two columns, each with its chamber, roll number, date, question, title, result and tally.">
+          {% include board_shot.html name="recent" alt="The Recent roll calls screen: six recent roll calls in two columns, each with its chamber, roll number, date, question, title, result and tally." %}
           {%- endif %}</dd></div>
         {%- comment -%} Each breakdown screen is on the board only when its chamber has a vote of that kind on file. {%- endcomment %}
         {%- assign breakdowns = site.data.board.breakdowns | map: "vote" | map: "chamber" %}
@@ -77,14 +77,14 @@ nav: keep-up
         <div class="shot-card"><dt><a href="/board/?screen=house">How the House voted</a></dt>
         <dd><p>One screen for each House vote of the day that decides a measure, the kind posted on Bluesky, in the order taken, or the latest one on a day with none. Each shows its tally, a square for each member by party, and a map of how each district's representative voted, and a vote on a bill or resolution shows its path from introduction to law. This link shows the newest.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/house.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The How the House voted screen: a House vote's title, result and tally, with a grid of squares for each party's members on one side and a map of House districts filled by each representative's vote on the other, and the measure's path from introduction to law under the map.">
+          {% include board_shot.html name="house" alt="The How the House voted screen: a House vote's title, result and tally, with a grid of squares for each party's members on one side and a map of House districts filled by each representative's vote on the other, and the measure's path from introduction to law under the map." %}
           {%- endif %}</dd></div>
         {%- endif %}
         {%- if breakdowns contains "senate" %}
         <div class="shot-card"><dt><a href="/board/?screen=senate">How the Senate voted</a></dt>
         <dd><p>The same for the Senate's votes, with each state split in two, one side per senator.</p>
           {%- if shots.taken %}
-          <img class="board-shot" src="/assets/img/board/senate.webp" width="1200" height="675" loading="lazy" decoding="async" alt="The How the Senate voted screen: a Senate vote's title, result and tally, with a grid of squares for each party's senators on one side and a map of the states, each split in two and filled by its senators' votes, on the other.">
+          {% include board_shot.html name="senate" alt="The How the Senate voted screen: a Senate vote's title, result and tally, with a grid of squares for each party's senators on one side and a map of the states, each split in two and filled by its senators' votes, on the other." %}
           {%- endif %}</dd></div>
         {%- endif %}
       </dl>

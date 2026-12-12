@@ -104,6 +104,16 @@ class PagesTest < Minitest::Test
     srcs.each { |src| assert File.file?(File.join(SITE, src)), "#{src} is missing under site/assets/img/board/" }
   end
 
+  # Each picture has a dark version, offered to browsers that ask for dark.
+  def test_keep_up_screenshots_have_dark_versions_that_exist
+    html = built_page("keep-up", built: self.class.built_with_shots)
+    light = html.scan(%r{<img class="board-shot" src="(/assets/img/board/[a-z]+)\.webp"}).flatten
+    dark = html.scan(%r{<source srcset="(/assets/img/board/[a-z]+-dark\.webp)" media="\(prefers-color-scheme: dark\)">}).flatten
+    refute_empty light
+    assert_equal light.map { |s| "#{s}-dark.webp" }, dark
+    dark.each { |src| assert File.file?(File.join(SITE, src)), "#{src} is missing under site/assets/img/board/" }
+  end
+
   def test_keep_up_has_a_senate_card_when_the_export_has_a_senate_breakdown
     html = built_page("keep-up")
     board = built_page("board")
