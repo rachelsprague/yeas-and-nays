@@ -39,7 +39,9 @@ stylesheet: board.css
       The build date's floor (Yan.board_today), headed by the date rather than
       "Today": the site is rebuilt only when data changes, so the page can
       still be up the next day. live-floor.js flags a session line once its
-      time has come.
+      time has come. Each list's data-trim is its full count: on a busy day
+      board.js may drop items from the bottom to fit the screen, recounting
+      the "And N more." line after it (data-trim-more), hidden and empty while there's none.
     {%- endcomment %}
     {%- assign today = site.data.board.today %}
     <section class="board-screen" data-screen="today" aria-labelledby="b-today-h">
@@ -59,37 +61,31 @@ stylesheet: board.css
           <p class="board-fig nums"><span class="fig">{{ c.roll_calls }}</span> <span class="soft">recorded vote{% if c.roll_calls != 1 %}s{% endif %}</span></p>
           {%- if c.decided.size > 0 %}
           <p class="kicker muted nums">Decided without a recorded vote: {{ c.decided.size }}</p>
-          <ul class="ruled">
+          <ul class="ruled" data-trim="{{ c.decided.size }}">
             {%- for item in c.decided limit: 3 %}
               {%- include schedule_item.html item=item %}
             {%- endfor %}
           </ul>
-          {%- if c.decided.size > 3 %}
-          <p class="small muted nums">And {{ c.decided.size | minus: 3 }} more.</p>
-          {%- endif %}
+          <p class="small muted nums" data-trim-more{% if c.decided.size > 3 %}>And {{ c.decided.size | minus: 3 }} more.{% else %} hidden>{% endif %}</p>
           {%- endif %}
           {%- if c.senate_actions.size > 0 %}
           <p class="kicker muted nums">Passed without a roll call: {{ c.senate_actions.size }}</p>
-          <ul class="ruled">
+          <ul class="ruled" data-trim="{{ c.senate_actions.size }}">
             {%- for a in c.senate_actions limit: 3 %}
               {%- include senate_action.html action=a board=true %}
             {%- endfor %}
           </ul>
-          {%- if c.senate_actions.size > 3 %}
-          <p class="small muted nums">And {{ c.senate_actions.size | minus: 3 }} more.</p>
-          {%- endif %}
+          <p class="small muted nums" data-trim-more{% if c.senate_actions.size > 3 %}>And {{ c.senate_actions.size | minus: 3 }} more.{% else %} hidden>{% endif %}</p>
           {%- endif %}
           {%- assign closed = site.data.closed_meetings.today[c.chamber] %}
           {%- if closed.size > 0 %}
           <p class="kicker muted nums">Closed committee meetings: {{ closed.size }}</p>
-          <ul class="ruled">
+          <ul class="ruled" data-trim="{{ closed.size }}">
             {%- for m in closed limit: 3 %}
               {%- include closed_meeting.html meeting=m short=true %}
             {%- endfor %}
           </ul>
-          {%- if closed.size > 3 %}
-          <p class="small muted nums">And {{ closed.size | minus: 3 }} more.</p>
-          {%- endif %}
+          <p class="small muted nums" data-trim-more{% if closed.size > 3 %}>And {{ closed.size | minus: 3 }} more.{% else %} hidden>{% endif %}</p>
           {%- endif %}
         </div>
         {%- endfor %}
@@ -153,6 +149,9 @@ stylesheet: board.css
     {%- comment -%}
       Open committee hearings on the build date and the days ahead, a few per
       chamber (Yan.board_hearings). No screen when neither chamber has one.
+      Each chamber's column is a data-trim group, like the Today screen's
+      lists: its count is the week's (listed plus more), and a day whose
+      hearings board.js drops loses its heading too (data-trim-day).
     {%- endcomment %}
     {%- assign hearings = site.data.board.hearings %}
     {%- if hearings %}
@@ -160,18 +159,18 @@ stylesheet: board.css
       <h2 id="b-hearings-h" class="board-h">Committee hearings</h2>
       <div class="board-cols">
         {%- for c in hearings.chambers %}
-        <div class="board-floor">
+        {%- assign listed = 0 %}
+        {%- for d in c.days %}{% assign listed = listed | plus: d.hearings.size %}{% endfor %}
+        <div class="board-floor"{% if c.days.size > 0 %} data-trim="{{ listed | plus: c.more }}"{% endif %}>
           <h3 class="board-sub">{{ c.name }}</h3>
           {%- if c.days.size > 0 %}
           {%- for d in c.days %}
-          <h4 class="kicker muted nums board-day">{{ d.day }}</h4>
+          <h4 class="kicker muted nums board-day" data-trim-day>{{ d.day }}</h4>
           <ul class="ruled">
             {%- for h in d.hearings %}{% include hearing.html hearing=h short=true board=true %}{% endfor %}
           </ul>
           {%- endfor %}
-          {%- if c.more > 0 %}
-          <p class="small muted nums">And {{ c.more }} more this week.</p>
-          {%- endif %}
+          <p class="small muted nums" data-trim-more="this week"{% if c.more > 0 %}>And {{ c.more }} more this week.{% else %} hidden>{% endif %}</p>
           {%- else %}
           <p class="soft">No open hearings listed this week.</p>
           {%- endif %}

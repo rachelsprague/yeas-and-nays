@@ -26,11 +26,23 @@ html { background: var(--surface); }
 
 .board-screens { flex: 1; display: flex; flex-direction: column; gap: 64px; }
 .board.is-cycling .board-screens { display: grid; gap: 0; }
-.board.is-cycling .board-screen { grid-area: 1 / 1; opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s; }
+/* Each screen only as tall as its contents (align-self), so board.js can
+   measure it against the room under the header and fit it by height. From
+   900px, where the board turns two-column for a wall display (board.js's
+   FIT_MEDIA), the board itself stays one viewport tall; narrower, the columns
+   stack and the page scrolls. */
+@media (min-width: 900px) { .board.is-cycling { height: 100vh; } }
+.board.is-cycling .board-screen { grid-area: 1 / 1; align-self: start; opacity: 0; visibility: hidden; transition: opacity 1.2s ease, visibility 0s linear 1.2s; }
 .board.is-cycling .board-screen.is-current { opacity: 1; visibility: visible; transition: opacity 1.2s ease 0.6s, visibility 0s; }
 
-.board-screen { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 40px); min-width: 0; }
-.board-h { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: clamp(28px, 3vw, 72px); line-height: 1.1; }
+/* --fit (board.js, 1 unless the screen runs too tall) scales everything sized
+   in em on the screen, the party grid included; the map's vh caps take it
+   below. */
+/* What board.js hides to fit a screen stays hidden: site.css sets display on
+   hearing, Senate action and closed meeting rows, which outranks [hidden]. */
+.board [hidden] { display: none; }
+.board-screen { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 40px); min-width: 0; font-size: calc(var(--fit, 1) * 1em); }
+.board-h { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: calc(var(--fit, 1) * clamp(28px, 3vw, 72px)); line-height: 1.1; }
 .board-sub { margin: 0; font-size: 1em; font-weight: 600; }
 .board-cols { display: grid; gap: clamp(24px, 4vw, 96px); }
 @media (min-width: 900px) { .board-cols { grid-template-columns: 1fr 1fr; } }
@@ -101,7 +113,7 @@ html { background: var(--surface); }
 .board-breakdown .grid-label { font-size: 0.7em; }
 .board-map { min-width: 0; }
 .board-map .vmap { margin: 0; }
-.board-map .vmap svg { max-width: none; max-height: 52vh; }
+.board-map .vmap svg { max-width: none; max-height: calc(var(--fit, 1) * 52vh); }
 .board-map .vmap-key { font-size: 0.7em; }
 
 /* Nay stripes on the board are wider apart than on the site (the hatch sizes
@@ -135,7 +147,7 @@ html { background: var(--surface); }
   .board-path .step:not(:last-child)::before { left: calc(0.8em + 6px); right: 2px; top: calc(0.4em - 0.75px); bottom: auto; width: auto; height: 1.5px; }
   .board-path .step.done:not(:last-child)::before { left: calc(0.8em + 6px); top: calc(0.4em - 1.25px); width: auto; height: 2.5px; }
 }
-.board-side:has(.board-path) .vmap svg { max-height: 44vh; }
+.board-side:has(.board-path) .vmap svg { max-height: calc(var(--fit, 1) * 44vh); }
 
 /* Header: when the page was built, and one dot per screen (board.js), the current one filled. */
 .board-dots { display: inline-flex; gap: 8px; align-self: center; }

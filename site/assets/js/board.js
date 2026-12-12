@@ -11,6 +11,15 @@
 // from each read. Every SHIFT_MS the board's contents move a
 // pixel or two (a few positions in turn) so nothing sits still on a wall display, and
 // it asks to keep the screen awake where the browser allows.
+// From 900px wide (FIT_MEDIA, where the board turns two-column for a wall
+// display), a screen taller than the room under the header (a busy day's
+// lists on a 1280x720 screen) is fit by height: its --fit drops below 1, and
+// board.css scales its type, party grid and map by it, down to MIN_FIT at
+// most. If it still runs over, items are dropped from the bottom of its
+// [data-trim] groups (the Today screen's lists, the hearings screen's
+// columns), each group's "And N more." line recounted. It's fit each time
+// it's shown, and the screen showing again on a resize, once the fonts load,
+// and once a vote map in it is drawn. Narrower, the page scrolls instead.
 (function () {
   "use strict";
 
@@ -21,6 +30,16 @@
   // Past this many screens (a day with many vote screens), the dots are too
   // many to count from across a room, so only the "6 / 20" count shows.
   var MAX_DOTS = 10;
+  // Type smaller than this is hard to read from across a room: past it, a
+  // screen drops list items instead, or with none to drop is cut off.
+  var MIN_FIT = 0.7;
+  // Room kept below a fit screen for the burn-in shift (up to 2px).
+  var FIT_SLACK = 4;
+  // Text rewraps and fixed gaps don't scale, so height isn't proportional to
+  // the scale: it's found by halving the range this many times (within 0.3%).
+  var FIT_TRIES = 7;
+  // Matches board.css: narrower, the columns stack and the page scrolls.
+  var FIT_MEDIA = "(min-width: 900px)";
 
   // The screens' markup as built: live-floor.js may already have marked a
   // line live, and a served page never has that mark.
@@ -66,6 +85,96 @@
       });
     }
 
+    // The height a screen can take: from the top of the screens to the
+    // viewport's bottom, less the board's bottom padding.
+    function room() {
+      var pad = parseFloat(getComputedStyle(board).paddingBottom) || 0;
+      return window.innerHeight - holder.getBoundingClientRect().top - pad - FIT_SLACK;
+    }
+
+    // A trimmable group ([data-trim], its full count): a list, or a column of
+    // lists under day headings ([data-trim-day]), with an "And N more." line
+    // ([data-trim-more], its value any words after "more") right after it or
+    // inside it, recounted for the items still showing. A list with none
+    // showing is hidden, and its day heading with it.
+    function visible(group) {
+      return group.querySelectorAll("li:not([hidden])");
+    }
+    function recount(group) {
+      group.querySelectorAll("ul").forEach(function (ul) {
+        var empty = !ul.querySelector("li:not([hidden])");
+        ul.hidden = empty;
+        var head = ul.previousElementSibling;
+        if (head && head.hasAttribute("data-trim-day")) head.hidden = empty;
+      });
+      var more = group.nextElementSibling;
+      if (!more || !more.hasAttribute("data-trim-more")) more = group.querySelector("[data-trim-more]");
+      if (!more) return;
+      var left = (parseInt(group.dataset.trim, 10) || 0) - visible(group).length;
+      var words = more.getAttribute("data-trim-more");
+      more.textContent = "And " + left + " more" + (words ? " " + words : "") + ".";
+      more.hidden = left <= 0;
+    }
+
+    // Drops the last item of the group showing the most (the later one on a
+    // tie), keeping one in each. False when there's none to drop.
+    function trimOne(s) {
+      var pick = null;
+      s.querySelectorAll("[data-trim]").forEach(function (group) {
+        var n = visible(group).length;
+        if (n > 1 && (!pick || n >= visible(pick).length)) pick = group;
+      });
+      if (!pick) return false;
+      var items = visible(pick);
+      var last = items[items.length - 1];
+      last.hidden = true;
+      last.setAttribute("data-trimmed", "");
+      recount(pick);
+      return true;
+    }
+
+    // Brings back only the items trimOne dropped.
+    function untrim(s) {
+      s.querySelectorAll("[data-trim]").forEach(function (group) {
+        var dropped = group.querySelectorAll("li[data-trimmed]");
+        if (!dropped.length) return;
+        dropped.forEach(function (li) { li.hidden = false; li.removeAttribute("data-trimmed"); });
+        recount(group);
+      });
+    }
+
+    // Fits a screen by height: the largest scale, down to MIN_FIT, at which
+    // it fits; if none, items dropped from its trimmable lists until it fits
+    // at MIN_FIT, then the largest scale again. All in one task, so the
+    // tries are never painted.
+    function fit(s) {
+      if (!s) return;
+      untrim(s);
+      s.style.removeProperty("--fit");
+      if (window.matchMedia && !window.matchMedia(FIT_MEDIA).matches) return;
+      var space = room();
+      if (s.offsetHeight <= space) return;
+      function fits(scale) {
+        s.style.setProperty("--fit", String(scale));
+        return s.offsetHeight <= space;
+      }
+      while (!fits(MIN_FIT) && trimOne(s)) { /* drop until it fits */ }
+      var lo = MIN_FIT;
+      var hi = 1;
+      if (fits(lo)) {
+        for (var i = 0; i < FIT_TRIES; i++) {
+          var mid = Math.round((lo + hi) / 2 * 1000) / 1000;
+          if (fits(mid)) lo = mid;
+          else hi = mid;
+        }
+      }
+      s.style.setProperty("--fit", String(lo));
+    }
+
+    function fitCurrent() {
+      fit(screens().filter(function (s) { return s.dataset.screen === current; })[0]);
+    }
+
     function show(name) {
       var list = screens();
       if (!list.length) return;
@@ -79,6 +188,7 @@
       });
       current = target.dataset.screen;
       mark(list, target);
+      fit(target);
     }
 
     function next() {
@@ -151,6 +261,14 @@
     cycle();
     setInterval(refresh, REFRESH_MS);
     setInterval(move, SHIFT_MS);
+    window.addEventListener("resize", fitCurrent);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCurrent);
+    // vote-map.js marks a map .ready once drawn, which can change its height.
+    if (window.MutationObserver) {
+      new MutationObserver(function (changes) {
+        if (changes.some(function (c) { return c.target.hasAttribute("data-vmap") && c.target.classList.contains("ready"); })) fitCurrent();
+      }).observe(holder, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    }
     awake();
     document.addEventListener("visibilitychange", awake);
   }
