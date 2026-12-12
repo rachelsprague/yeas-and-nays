@@ -11,6 +11,13 @@
 // from each read. Every SHIFT_MS the board's contents move a
 // pixel or two (a few positions in turn) so nothing sits still on a wall display, and
 // it asks to keep the screen awake where the browser allows.
+// A screen taller than the room under the header (a busy day's lists on a
+// 1280x720 screen) is fit by height: its --fit drops below 1, and board.css
+// scales its type, party grid and map by it, down to MIN_FIT at most. If it
+// still runs over, items are dropped from the bottom of its [data-trim]
+// lists (the Today screen's), each list's "And N more." line recounted. It's
+// fit each time it's shown, and the screen showing again on a resize, once
+// the fonts load, and once a vote map in it is drawn.
 (function () {
   "use strict";
 
@@ -21,6 +28,14 @@
   // Past this many screens (a day with many vote screens), the dots are too
   // many to count from across a room, so only the "6 / 20" count shows.
   var MAX_DOTS = 10;
+  // Type smaller than this is hard to read from across a room: past it, a
+  // screen drops list items instead, or with none to drop is cut off.
+  var MIN_FIT = 0.7;
+  // Room kept below a fit screen for the burn-in shift (up to 2px).
+  var FIT_SLACK = 4;
+  // Text rewraps and fixed gaps don't scale, so height isn't proportional to
+  // the scale: it's found by halving the range this many times (within 0.3%).
+  var FIT_TRIES = 7;
 
   // The screens' markup as built: live-floor.js may already have marked a
   // line live, and a served page never has that mark.
@@ -66,6 +81,79 @@
       });
     }
 
+    // The height a screen can take: from the top of the screens to the
+    // viewport's bottom, less the board's bottom padding.
+    function room() {
+      var pad = parseFloat(getComputedStyle(board).paddingBottom) || 0;
+      return window.innerHeight - holder.getBoundingClientRect().top - pad - FIT_SLACK;
+    }
+
+    // A trimmable list ([data-trim], its full count) and its "And N more."
+    // line, recounted for the items still showing.
+    function shown(list) {
+      return list.querySelectorAll(":scope > li:not([hidden])").length;
+    }
+    function recount(list) {
+      var more = list.nextElementSibling;
+      if (!more || !more.hasAttribute("data-trim-more")) return;
+      var left = (parseInt(list.dataset.trim, 10) || 0) - shown(list);
+      more.textContent = "And " + left + " more.";
+      more.hidden = left <= 0;
+    }
+
+    // Drops the last item of the trimmable list showing the most (the later
+    // one on a tie), keeping one in each. False when there's none to drop.
+    function trimOne(s) {
+      var pick = null;
+      s.querySelectorAll("[data-trim]").forEach(function (list) {
+        var n = shown(list);
+        if (n > 1 && (!pick || n >= shown(pick))) pick = list;
+      });
+      if (!pick) return false;
+      var items = pick.querySelectorAll(":scope > li:not([hidden])");
+      items[items.length - 1].hidden = true;
+      recount(pick);
+      return true;
+    }
+
+    function untrim(s) {
+      s.querySelectorAll("[data-trim]").forEach(function (list) {
+        list.querySelectorAll(":scope > li[hidden]").forEach(function (li) { li.hidden = false; });
+        recount(list);
+      });
+    }
+
+    // Fits a screen by height: the largest scale, down to MIN_FIT, at which
+    // it fits; if none, items dropped from its trimmable lists until it fits
+    // at MIN_FIT, then the largest scale again. All in one task, so the
+    // tries are never painted.
+    function fit(s) {
+      if (!s) return;
+      untrim(s);
+      s.style.removeProperty("--fit");
+      var space = room();
+      if (s.offsetHeight <= space) return;
+      function fits(scale) {
+        s.style.setProperty("--fit", String(scale));
+        return s.offsetHeight <= space;
+      }
+      while (!fits(MIN_FIT) && trimOne(s)) { /* drop until it fits */ }
+      var lo = MIN_FIT;
+      var hi = 1;
+      if (fits(lo)) {
+        for (var i = 0; i < FIT_TRIES; i++) {
+          var mid = Math.round((lo + hi) / 2 * 1000) / 1000;
+          if (fits(mid)) lo = mid;
+          else hi = mid;
+        }
+      }
+      s.style.setProperty("--fit", String(lo));
+    }
+
+    function fitCurrent() {
+      fit(screens().filter(function (s) { return s.dataset.screen === current; })[0]);
+    }
+
     function show(name) {
       var list = screens();
       if (!list.length) return;
@@ -79,6 +167,7 @@
       });
       current = target.dataset.screen;
       mark(list, target);
+      fit(target);
     }
 
     function next() {
@@ -151,6 +240,14 @@
     cycle();
     setInterval(refresh, REFRESH_MS);
     setInterval(move, SHIFT_MS);
+    window.addEventListener("resize", fitCurrent);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCurrent);
+    // vote-map.js marks a map .ready once drawn, which can change its height.
+    if (window.MutationObserver) {
+      new MutationObserver(function (changes) {
+        if (changes.some(function (c) { return c.target.hasAttribute("data-vmap") && c.target.classList.contains("ready"); })) fitCurrent();
+      }).observe(holder, { subtree: true, attributes: true, attributeFilter: ["class"] });
+    }
     awake();
     document.addEventListener("visibilitychange", awake);
   }

@@ -16,7 +16,9 @@ const THREE = screen("votes") + screen("floor") + screen("recent");
 
 // Resolves once DOMContentLoaded has run the script. `served` is what the
 // page's own address returns to fetch (an HTML string, or an Error).
-async function load(inner = THREE, { search = "", served } = {}) {
+// `layout(window)`, if given, runs first, to stand in for the layout jsdom
+// doesn't do (the fit-by-height tests).
+async function load(inner = THREE, { search = "", served, layout } = {}) {
   const dom = new JSDOM(`<!doctype html><body>${board(inner)}</body>`, {
     url: `https://example.test/board/${search}`,
     runScripts: "outside-only",
@@ -29,6 +31,7 @@ async function load(inner = THREE, { search = "", served } = {}) {
     if (page.served instanceof Error) return Promise.reject(page.served);
     return Promise.resolve({ ok: true, text: () => Promise.resolve(page.served) });
   };
+  if (layout) layout(window);
   const ready = new Promise((resolve) => window.addEventListener("DOMContentLoaded", resolve));
   window.eval(SCRIPT);
   await ready;
@@ -296,6 +299,118 @@ test("vote maps swapped in by a refresh are drawn; the old page's markup compare
   served = board(screen("votes") + screen("house", map(2)));
   await refresh();
   assert.deepEqual(drawn, ["1", "2"]);
+});
+
+// Fit by height. jsdom lays nothing out, so each test gives screens a height:
+// `base` px plus `item` px per list item showing, all times the screen's
+// --fit. The room is the window's height less the script's 4px slack (the
+// screens start at the top, the board has no padding).
+function heights({ room = 600, base, item = 0, perScreen = {} }) {
+  return (window) => {
+    window.innerHeight = room + 4;
+    Object.defineProperty(window.HTMLElement.prototype, "offsetHeight", {
+      configurable: true,
+      get() {
+        if (!this.hasAttribute("data-screen")) return 0;
+        const fit = parseFloat(this.style.getPropertyValue("--fit")) || 1;
+        const b = perScreen[this.dataset.screen] ?? base;
+        return fit * (b + item * this.querySelectorAll("li:not([hidden])").length);
+      },
+    });
+  };
+}
+const fitOf = (page, name) => page.document.querySelector(`[data-screen="${name}"]`).style.getPropertyValue("--fit");
+const trimList = (total, shownCount) =>
+  `<ul data-trim="${total}">${"<li>x</li>".repeat(shownCount)}</ul>` +
+  `<p data-trim-more${total <= shownCount ? " hidden" : ""}>And ${total - shownCount} more.</p>`;
+
+test("a screen that fits is left at full size", async () => {
+  const page = await load(THREE, { layout: heights({ base: 500 }) });
+  assert.equal(fitOf(page, "votes"), "");
+});
+
+test("a screen taller than the room is scaled to the largest size that fits", async () => {
+  const page = await load(THREE, { layout: heights({ base: 750 }) });
+  const fit = parseFloat(fitOf(page, "votes"));
+  assert.ok(fit * 750 <= 600, `${fit} doesn't fit`);
+  assert.ok(fit > 0.79, `${fit} is smaller than it needs to be (0.8 fits)`);
+});
+
+test("each screen is fit as it's shown, not before", async () => {
+  const page = await load(THREE, { layout: heights({ base: 500, perScreen: { floor: 900 } }) });
+  assert.equal(fitOf(page, "floor"), "");
+  await page.tick(CYCLE);
+  assert.ok(parseFloat(fitOf(page, "floor")) < 1);
+});
+
+test("a screen is never scaled below 0.7; with no list to trim, it stays cut off", async () => {
+  const page = await load(THREE, { layout: heights({ base: 2000 }) });
+  assert.equal(fitOf(page, "votes"), "0.7");
+});
+
+test("past 0.7, the longest list drops items from the bottom and its 'And N more.' is recounted", async () => {
+  // At 0.7 the room is 857px: 300 base + 100 per item fits five of the six items.
+  const today = screen("today", trimList(7, 3) + trimList(3, 3));
+  const page = await load(today + screen("votes"), { layout: heights({ base: 300, item: 100 }) });
+  const [decided, closed] = page.document.querySelectorAll("[data-trim]");
+  const more = page.document.querySelectorAll("[data-trim-more]");
+  const shownIn = (list) => list.querySelectorAll("li:not([hidden])").length;
+  // Ties drop from the later list: closed first, then the two have 3 and 2.
+  assert.equal(shownIn(decided), 3);
+  assert.equal(shownIn(closed), 2);
+  assert.equal(more[0].textContent, "And 4 more.");
+  assert.equal(more[1].hidden, false);
+  assert.equal(more[1].textContent, "And 1 more.");
+  // Then the type grows back as far as five items allow: 800px at 0.75.
+  const fit = parseFloat(fitOf(page, "today"));
+  assert.ok(fit > 0.74 && fit <= 0.75, String(fit));
+});
+
+test("trimming keeps one item in each list, then stops", async () => {
+  const today = screen("today", trimList(5, 3) + trimList(2, 2));
+  const page = await load(today, { layout: heights({ base: 2000, item: 100 }) });
+  const counts = [...page.document.querySelectorAll("[data-trim]")].map((l) => l.querySelectorAll("li:not([hidden])").length);
+  assert.deepEqual(counts, [1, 1]);
+  assert.deepEqual([...page.document.querySelectorAll("[data-trim-more]")].map((p) => p.textContent), ["And 4 more.", "And 1 more."]);
+});
+
+test("a resize with more room restores dropped items and the full size", async () => {
+  let room = 400;
+  const today = screen("today", trimList(3, 3));
+  const page = await load(today, {
+    layout: (window) => {
+      // 700px at first; at 0.7 it fits in 400 only with one item (350px).
+      heights({ room, base: 400, item: 100 })(window);
+      Object.defineProperty(window, "innerHeight", { configurable: true, get: () => room + 4 });
+    },
+  });
+  const more = page.document.querySelector("[data-trim-more]");
+  assert.equal(page.document.querySelectorAll("li[hidden]").length, 2);
+  assert.equal(more.textContent, "And 2 more.");
+  room = 800;
+  page.window.dispatchEvent(new page.window.Event("resize"));
+  assert.equal(page.document.querySelectorAll("li[hidden]").length, 0);
+  assert.equal(more.hidden, true);
+  assert.equal(fitOf(page, "today"), "");
+});
+
+test("a vote map drawn in the screen showing refits it", async () => {
+  let drawn = false;
+  const page = await load(screen("house", '<div data-vmap></div>'), {
+    layout: (window) => {
+      heights({ base: 500 })(window);
+      const plain = Object.getOwnPropertyDescriptor(window.HTMLElement.prototype, "offsetHeight").get;
+      Object.defineProperty(window.HTMLElement.prototype, "offsetHeight", {
+        configurable: true,
+        get() { return plain.call(this) + (drawn && this.hasAttribute("data-screen") ? 400 : 0); },
+      });
+    },
+  });
+  assert.equal(fitOf(page, "house"), "");
+  drawn = true;
+  page.document.querySelector("[data-vmap]").classList.add("ready");
+  await new Promise((resolve) => setTimeout(resolve, 0)); // the MutationObserver's callback
+  assert.ok(parseFloat(fitOf(page, "house")) < 1);
 });
 
 test("without a board on the page, it does nothing", async () => {

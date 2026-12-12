@@ -45,6 +45,20 @@ test("without board.js (no .is-cycling) every screen shows", () => {
   }
 });
 
+test("while cycling, each screen is only as tall as its contents, so board.js can fit it by height", () => {
+  const { style } = page(true);
+  for (const id of ["a", "b"]) assert.equal(style(id).alignSelf, "start", id);
+});
+
+test("a screen's type, and its map's height caps, scale by its --fit", () => {
+  const rules = Array.from(page(true).window.document.styleSheets[0].cssRules).filter((r) => r.style);
+  const rule = (selector) => rules.find((r) => r.selectorText === selector);
+  assert.match(rule(".board-screen").style.fontSize, /var\(--fit, 1\)/);
+  assert.match(rule(".board-h").style.fontSize, /var\(--fit, 1\)/);
+  assert.match(rule(".board-map .vmap svg").style.maxHeight, /var\(--fit, 1\)/);
+  assert.match(rule(".board-side:has(.board-path) .vmap svg").style.maxHeight, /var\(--fit, 1\)/);
+});
+
 test("reduced motion turns off the cross-fade and the shift", () => {
   const { window } = page(true);
   const sheet = window.document.styleSheets[0];

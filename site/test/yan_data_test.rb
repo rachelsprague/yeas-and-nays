@@ -1390,7 +1390,10 @@ class LayoutTest < Minitest::Test
                  today.scan(%r{<p class="board-fig nums">(.*?)</p>}).flatten
     assert_includes today, "Decided without a recorded vote: 5</p>"
     assert_equal (1..3).map { |n| "House item #{n}" }, today.scan(%r{<span class="t">(.*?)</span>}).flatten
-    assert_includes today, '<p class="small muted nums">And 2 more.</p>'
+    # The list's full count and its "And N more." line, for board.js to
+    # recount if it drops items to fit the screen.
+    assert_includes today, '<ul class="ruled" data-trim="5">'
+    assert_includes today, '<p class="small muted nums" data-trim-more>And 2 more.</p>'
     refute_includes html, "board-quiet"
   end
 
@@ -3922,6 +3925,10 @@ class ClosedMeetingsTest < Minitest::Test
 
     today = built.fetch("/board/index.html")[%r{<section class="board-screen" data-screen="today".*?</section>}m]
     assert_includes today, "Closed committee meetings: 1"
+    # Nothing more to list: the "And N more." line is there, hidden and
+    # empty, for board.js to fill in if it drops items to fit the screen.
+    assert_includes today, '<p class="small muted nums" data-trim-more hidden></p>'
+    refute_includes today, "more.</p>"
     assert_includes today, "2:15 p.m. ET · Closed #{esc}"
     refute_includes today, "Briefing on"
     refute_includes today, ODD
