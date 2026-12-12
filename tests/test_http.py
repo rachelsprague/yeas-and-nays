@@ -219,16 +219,42 @@ def test_keyed_request_raises_on_a_redirect_without_reading_its_body():
 
 
 def test_client_follows_a_redirect_chain_and_keeps_every_hop():
+    seen = []
+
     def handler(request):
-        hops = {"/a": "/b", "/b": "/c"}
+        seen.append(request)
+        hops = {"/a": "/b", "/b": "https://www.clerk.house.gov/c"}
         if request.url.path in hops:
             return httpx.Response(301, headers={"Location": hops[request.url.path]})
         return httpx.Response(200, content=b"ok")
 
     with Client(delay=0, transport=httpx.MockTransport(handler)) as client:
         resp = client.get("https://clerk.house.gov/a")
-    assert str(resp.url) == "https://clerk.house.gov/c"
+    assert str(resp.url) == "https://www.clerk.house.gov/c"
     assert [str(r.url) for r in resp.history] == ["https://clerk.house.gov/a", "https://clerk.house.gov/b"]
+    # Every hop, the cross-host one too, keeps the client's identity and an
+    # uncompressed body, which the size cap relies on.
+    for request in seen:
+        assert request.headers["user-agent"] == http.USER_AGENT
+        assert request.headers.get_list("accept-encoding") == ["identity"]
+
+
+def test_client_retries_a_redirect_chain_that_ends_in_a_retryable_status(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
+    seen = []
+
+    def handler(request):
+        seen.append(request.url.path)
+        if request.url.path == "/old":
+            return httpx.Response(302, headers={"Location": "/new"})
+        return httpx.Response(503 if seen.count("/new") == 1 else 200, content=b"ok")
+
+    with Client(delay=0, transport=httpx.MockTransport(handler)) as client:
+        resp = client.get("https://clerk.house.gov/old")
+    assert resp.status_code == 200 and [r.status_code for r in resp.history] == [302]
+    assert seen == ["/old", "/new", "/old", "/new"]
+    assert sleeps == http.RETRY_BACKOFF_SECONDS[:1]
 
 
 def test_client_gives_up_on_a_redirect_loop():
