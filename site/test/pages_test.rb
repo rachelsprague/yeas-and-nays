@@ -95,6 +95,15 @@ class PagesTest < Minitest::Test
     assert_equal cards, images, "every screen card should have its picture when the date file exists"
   end
 
+  # An img src that points at a missing file would show a broken picture, so
+  # each one must be a file in the site's assets.
+  def test_keep_up_screenshots_exist_as_files
+    html = built_page("keep-up", built: self.class.built_with_shots)
+    srcs = html.scan(%r{<img class="board-shot" src="(/assets/img/board/[a-z]+\.webp)"}).flatten
+    refute_empty srcs
+    srcs.each { |src| assert File.file?(File.join(SITE, src)), "#{src} is missing under site/assets/img/board/" }
+  end
+
   def test_keep_up_has_a_senate_card_when_the_export_has_a_senate_breakdown
     html = built_page("keep-up")
     board = built_page("board")

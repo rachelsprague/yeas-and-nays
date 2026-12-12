@@ -2110,6 +2110,33 @@ class VotePageTest < Minitest::Test
     assert_includes many.fetch("/votes/119/house/1/11/index.html"), '<summary class="small">Show all 11</summary>'
   end
 
+  # With 12 roll calls on a measure, a vote page shows its own row and two on
+  # each side (fewer at either end), and "Show all" holds all 12 rows, so the
+  # window's rows are rendered twice: once in the window, once in the full list.
+  def test_a_vote_page_on_a_measure_with_many_roll_calls_shows_a_window_and_all_rows
+    on_hr = ->(roll) {
+      vote(roll, "On Question #{roll}").merge("vote_id" => "h119-1-#{format("%04d", roll)}", "bill_type" => "hr",
+                                               "bill_number" => "1", "measure_label" => "H.R. 1")
+    }
+    yea = doc({ "A000001" => "Yea" }, { "yes" => 1 })
+    built = build_site([member("A000001", "AL", 1)], (1..12).map { |r| [on_hr[r], yea] })
+    # Roll calls shown in the window (before the "Show all" list) and in the full list.
+    rolls = lambda do |html|
+      window, full = html[%r{<section class="section" aria-labelledby="measure-votes-h".*?</section>}m].split('<details class="crs">')
+      [window, full].map { |part| part.scan(/On Question (\d+)/).flatten.map(&:to_i).uniq }
+    end
+    { 1 => [1, 2, 3], 6 => [4, 5, 6, 7, 8], 12 => [10, 11, 12] }.each do |roll, expected|
+      html = built.fetch("/votes/119/house/1/#{roll}/index.html")
+      window, full = rolls.call(html)
+      assert_equal expected, window, "window on roll #{roll}"
+      assert_equal (1..12).to_a, full, "full list on roll #{roll}"
+      assert_includes html, '<summary class="small">Show all 12</summary>'
+      section = html[%r{<section class="section" aria-labelledby="measure-votes-h".*?</section>}m]
+      assert_equal 1, section.scan('aria-current="page"').size, "only the window marks the current row"
+      assert_equal 2, section.scan(%r{<span class="kicker">This vote</span>}).size, "the current row shows in both lists"
+    end
+  end
+
   def test_the_path_view_keeps_only_known_statuses_anchors_and_dates
     path = { "steps" => [
       { "label" => "A", "status" => "done", "date" => "2025-13-99x", "anchor" => "elsewhere", "current" => "yes" },
