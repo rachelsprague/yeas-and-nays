@@ -1592,7 +1592,8 @@ module Yan
     # Party and seat when the measure was introduced; the member's latest in data without those columns.
     introduced = vote["sponsor_party"] && %w[party chamber state district].to_h { |k| [k, vote["sponsor_#{k}"]] }
     sponsor = (m = latest_by_id[vote["sponsor_bioguide_id"]]) && {
-      "name" => member_name(m), "url" => member_url(m["bioguide_id"]),
+      "name" => member_name(m), "url" => member_url(m["bioguide_id"]), "bioguide_id" => m["bioguide_id"],
+      "initials" => "#{m["first_name"].to_s[0]}#{m["last_name"].to_s[0]}",
       "code" => "#{(introduced || m)["party"]}-#{seat(introduced || m)}"
     }
 
