@@ -288,6 +288,24 @@ class EscapingTest < Minitest::Test
     end
   end
 
+  # The sponsor's portrait (bioguide ID, initials underneath) sits beside the line.
+  def test_sponsor_portrait_beside_introduced_by
+    page = build["/votes/119/house/1/1/index.html"]
+    line = page[%r{<div class="sponsor-line">.*?</div>}m]
+    assert_includes line, '<span class="portrait sm">'
+    assert_includes line, "congress/225x275/Z000001.jpg"
+    assert_includes line, '<span class="initials" aria-hidden="true" data-pagefind-ignore>JD</span>'
+    assert_includes line, "Introduced by"
+  end
+
+  # A vote with no sponsor (a Speaker election) has no sponsor line.
+  def test_no_sponsor_line_without_a_sponsor
+    vote = VOTE.merge("sponsor_bioguide_id" => nil)
+    page = build_site([MEMBER], [[vote, DOC]])["/votes/119/house/1/1/index.html"]
+    refute_includes page, "sponsor-line"
+    refute_includes page, "Introduced by"
+  end
+
   # The sponsor's party and seat are as of introduction, not the member's latest.
   def test_sponsor_code_is_as_of_introduction
     senator = MEMBER.merge("party" => "I", "chamber" => "senate", "district" => nil)
