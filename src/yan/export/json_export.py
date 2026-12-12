@@ -15,7 +15,8 @@
                                   chamber's floor status (in session or next convening)
     data/out/closed_meetings.json House and Senate committee meetings closed to the
                                   public, this Congress and later, earliest first
-                                  (Congress.gov API)
+                                  (Congress.gov API); kept once logged
+                                  (merge_closed_meetings)
     data/out/hearings.json        House and Senate committee hearings open to the public,
                                   this Congress and later, earliest first, with their
                                   witnesses as listed (House only) and video link, once
@@ -53,8 +54,9 @@ there, so add a line there for any new field.
 Output is a pure function of the warehouse and the corrections seen so far:
 keys are sorted, each list element sits on its own line, and nothing
 time-of-run is written except the date a new correction is first seen. A
-re-run with no new data produces no git diff. senate_floor_actions.json, like
-corrections.json, also keeps what earlier exports logged.
+re-run with no new data produces no git diff. senate_floor_actions.json and
+closed_meetings.json, like corrections.json, also keep what earlier exports
+logged.
 
 A past Congress's votes never leave the site: if a vote from before the
 current Congress is in the existing votes.json but not the warehouse (its raw
@@ -237,6 +239,9 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             where is_closed and congress >= {CONGRESS} and meeting_time_et is not null
             order by meeting_time_et, chamber, meeting_id
         """)
+        # Every meeting the warehouse has, closed or not: a logged closed meeting missing
+        # from it is kept (merge_closed_meetings).
+        meeting_ids = {row["meeting_id"] for row in _rows(con, "select meeting_id from committee_meetings")}
         senate_actions = _rows(con, """
             select action_id, congress, bill_type, bill_number, action_date, kind, method,
                    action_text, title, source, congress_gov_url
@@ -390,7 +395,10 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
 
     changed += write_if_changed(
         out_dir / "closed_meetings.json",
-        dumps({"meetings": closed_meetings_document(closed_meetings, meeting_committees)}),
+        dumps({"meetings": merge_closed_meetings(
+            load_closed_meetings(out_dir / "closed_meetings.json"),
+            closed_meetings_document(closed_meetings, meeting_committees), meeting_ids,
+        )}),
     )
     changed += write_if_changed(
         out_dir / "hearings.json",
@@ -415,6 +423,28 @@ def closed_meetings_document(meetings: list[dict], committees: list[dict]) -> li
     for c in committees:
         by_meeting[c["meeting_id"]].append({"committee_id": c["committee_id"], "name": c["name"]})
     return [{**m, "committees": by_meeting.get(m["meeting_id"], [])} for m in meetings]
+
+
+def load_closed_meetings(path: Path) -> list[dict]:
+    """The meetings in the last export's closed_meetings.json, or none."""
+    return json.loads(path.read_text())["meetings"] if path.exists() else []
+
+
+def merge_closed_meetings(logged: list[dict], meetings: list[dict], meeting_ids: set[str]) -> list[dict]:
+    """Closed meetings from the warehouse (`meetings`, as closed_meetings_document gives
+    them), plus each logged one the warehouse no longer has at all (`meeting_ids`), still
+    of this Congress or later; earliest first.
+
+    Ingest keeps a meeting's raw file once saved, but the raw files live in a cache, and
+    after a cache loss it refetches only the last 30 days of updates, so older meetings
+    would drop off the site. A meeting the warehouse has, closed or not, is taken from the
+    warehouse, so an update (or a meeting no longer closed) still shows."""
+    kept = [m for m in logged if m["meeting_id"] not in meeting_ids and int(m["congress"]) >= CONGRESS]
+
+    def order(m):
+        when = m["meeting_time_et"]
+        return when.isoformat() if isinstance(when, dt.datetime) else when, m["chamber"], m["meeting_id"]
+    return sorted(meetings + kept, key=order)
 
 
 def hearings_document(hearings: list[dict], committees: list[dict], witnesses: list[dict]) -> list[dict]:

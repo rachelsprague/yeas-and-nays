@@ -656,7 +656,7 @@ files:
   - path: closed_meetings.json
     id: closed-meetings
     title: Closed committee meetings
-    about: "House and Senate committee meetings closed to the public, this Congress and after, earliest first, from the Congress.gov API. The Senate records whether a meeting is closed in its type. The House records no such type, so a House meeting is listed when its official title says it's closed (\"closed hearing\", \"closed briefing\", \"(closed)\" and the like); a closed House meeting whose title doesn't say so isn't listed. Times are Eastern."
+    about: "House and Senate committee meetings closed to the public, this Congress and after, earliest first, from the Congress.gov API. The Senate records whether a meeting is closed in its type. The House records no such type, so a House meeting is listed when its official title says it's closed (\"closed hearing\", \"closed briefing\", \"(closed)\" and the like); a closed House meeting whose title doesn't say so isn't listed. A meeting stays listed once seen, updated while the API still lists it. Times are Eastern."
     fields:
       - name: meetings
         type: list
