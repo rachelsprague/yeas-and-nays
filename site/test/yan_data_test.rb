@@ -2926,7 +2926,8 @@ class PolicyAreasTest < Minitest::Test
   def test_rules_note_on_the_congress_page_only
     v = EscapingTest::VOTE.merge("policy_area" => "Congress", "measure_label" => "H.Res. 1", "bill_type" => "hres", "bill_number" => "1")
     page = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC]]).fetch("/policy-areas/congress/index.html")
-    assert_includes page, "rules (resolutions setting how a measure is debated) to this policy area"
+    assert_includes page, "rules (resolutions setting how a measure is debated) under this policy area"
+    assert_includes page, %(<a class="link" href="https://www.congress.gov/bill/119th-congress/house-resolution/5">H.Res. 5</a>)
   end
 
   def test_no_area_yet_leaves_the_links_out
