@@ -16,6 +16,31 @@ models:
               config:
                 severity: warn
 
+  - name: stg_legislators__leadership_roles
+    description: >
+      One row per leadership role listed for a current member in congress-legislators, as
+      recorded (past roles included). These tests warn because leadership roles are
+      secondary to votes.
+    columns:
+      - name: bioguide_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: chamber
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [house, senate]
+              config:
+                severity: warn
+      - name: role_start
+        description: Null when the recorded date is missing or malformed; such a role is never current.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
   - name: stg_legislators__committees
     description: >
       One row per committee and subcommittee in congress-legislators' current list. These

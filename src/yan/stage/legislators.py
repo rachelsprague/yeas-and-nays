@@ -1,5 +1,5 @@
 """Flatten congress-legislators JSON into people, terms, party affiliations,
-and official social media accounts.
+leadership roles, and official social media accounts.
 
 A term can carry `party_affiliations` when a member changes party mid-term;
 those periods are emitted as their own rows so dbt can resolve party and
@@ -97,6 +97,31 @@ def parse_dir(raw_root: Path) -> tuple[list[dict], list[dict], list[dict]]:
         terms += t
         affiliations += a
     return people, terms, affiliations
+
+
+def parse_leadership(people: list[dict]) -> list[dict]:
+    """One row per leadership role listed for a member (Speaker, floor leaders and whips,
+    President pro tempore, party conference posts), as recorded, past roles included."""
+    rows = []
+    for p in people:
+        if not _is_entry(p):
+            continue
+        name = _object(p.get("name"))
+        bioguide = _bioguide(p.get("id"), name.get("official_full") or name.get("last"))
+        if not bioguide:
+            continue
+        for r in _list(p.get("leadership_roles")):
+            if not _is_entry(r):
+                continue
+            rows.append({"bioguide_id": bioguide} | {
+                f: _text(r.get(f), f, bioguide) for f in ("title", "chamber", "start", "end")
+            })
+    return rows
+
+
+def parse_leadership_dir(raw_root: Path) -> list[dict]:
+    # Current members only: a former member holds no current role.
+    return parse_leadership(_load(raw_root / "legislators-current.json"))
 
 
 def parse_social(entries: list[dict]) -> list[dict]:

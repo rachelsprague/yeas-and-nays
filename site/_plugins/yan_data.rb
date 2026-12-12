@@ -10,7 +10,7 @@
 #   site.data["policy_volume"]  roll calls by policy area, chamber and kind of vote (Yan.policy_volume)
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
-#   site.data["home"]      the home page's modules: week, closest, against, areas
+#   site.data["home"]      the home page's modules: week, closest, against, areas, leaders
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
 #   site.data["closed_meetings"]  data/out/closed_meetings.json: upcoming, recent and today's (Yan.closed_meetings)
@@ -784,6 +784,37 @@ module Yan
     from, to = m["other_chamber_from_year"], m["other_chamber_to_year"]
     line += " Also served in the #{other}, #{from == to ? from : "#{from}–#{to}"}." if from && to
     line
+  end
+
+  # The posts the home page lists for each chamber, in order: congress-legislators' title,
+  # then the shorter label shown under the chamber's name. Party conference posts are
+  # listed on member pages only.
+  LEADER_POSTS = {
+    "house" => [["Speaker of the House", "Speaker"], ["House Majority Leader", "Majority leader"],
+                ["House Minority Leader", "Minority leader"], ["House Majority Whip", "Majority whip"],
+                ["House Minority Whip", "Minority whip"]],
+    "senate" => [["President Pro Tempore of the Senate", "President pro tempore"],
+                 ["Senate Majority Leader", "Majority leader"], ["Senate Minority Leader", "Minority leader"],
+                 ["Senate Majority Whip", "Majority whip"], ["Senate Minority Whip", "Minority whip"]]
+  }.freeze
+
+  # The home page's leadership module: per chamber (House, then Senate), each post in
+  # LEADER_POSTS someone holds now, with the member. A post no one holds (at the start of a
+  # Congress, before the source lists the new holders) is left out, as is a chamber with
+  # none. Nil when no one holds any.
+  def self.chamber_leaders(members)
+    holders = {}
+    members.each do |m|
+      (m["leadership_roles"] || []).each { |r| holders[[r["chamber"], r["title"]]] ||= m }
+    end
+    chambers = LEADER_POSTS.filter_map do |chamber, posts|
+      rows = posts.filter_map do |title, label|
+        m = holders[[chamber, title]]
+        m && { "label" => label, "member" => m }
+      end
+      rows.empty? ? nil : { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber], "rows" => rows }
+    end
+    chambers.empty? ? nil : chambers
   end
 
   # A Congressional Directory biography for the member page: the opening as a sentence
@@ -1855,7 +1886,8 @@ module Yan
         "week" => Yan.home_week(site.data["vote_volume"]),
         "closest" => Yan.closest_votes(votes, views),
         "against" => Yan.against_votes(votes, views),
-        "areas" => Yan.home_areas(site.data["policy_volume"])
+        "areas" => Yan.home_areas(site.data["policy_volume"]),
+        "leaders" => Yan.chamber_leaders(members)
       }
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
       site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)

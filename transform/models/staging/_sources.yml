@@ -72,6 +72,11 @@ sources:
           Washington office recorded for that term.
       - name: legislator_party_affiliations
         description: Party periods within a term, present only when a member changed party mid-term.
+      - name: legislator_leadership_roles
+        description: >
+          One row per leadership role listed for a current member in congress-legislators
+          (Speaker, floor leaders and whips, President pro tempore, party conference posts),
+          with its chamber and start and end dates as recorded.
       - name: legislator_social_media
         description: >
           One row per current member in congress-legislators' social media file: official

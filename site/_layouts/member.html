@@ -21,6 +21,10 @@ layout: default
       {%- if m.service_line %}
       <p class="term nums">{{ m.service_line | escape }}</p>
       {%- endif %}
+      {%- comment -%} Roles held now, as titled in congress-legislators; none for former members. {%- endcomment %}
+      {%- for r in m.leadership_roles %}
+      <p class="term nums leader-role">{{ r.title | escape }} since {{ r.start | ap_date }}</p>
+      {%- endfor %}
       {% include share.html title=m.name %}
     </div>
   </section>

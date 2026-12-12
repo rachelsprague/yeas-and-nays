@@ -10,7 +10,8 @@
   chamber_first_term_start count every term in the member's latest chamber, on the
   site or not; other_chamber_* give years in the other chamber. Official links (website, contact form,
   phone, office, social media) are filled only for members in office now:
-  former members' records keep links that no longer work.
+  former members' records keep links that no longer work. leadership_roles lists the
+  leadership roles a member in office holds now (null for none), from congress-legislators.
 -#}
 
 with periods as (
@@ -81,6 +82,26 @@ chamber_service as (
     group by bioguide_id, chamber
 ),
 
+-- Roles held now, begun in the Congress in session: on the day a new Congress begins,
+-- the last one's roles drop off until congress-legislators lists the new holders, so a
+-- page never names a past holder as current.
+congress_in_session as (
+    select start_date from {{ ref('congresses') }} where congress = {{ var('congress') }}
+),
+
+leadership as (
+    select
+        roles.bioguide_id,
+        list({'title': roles.title, 'chamber': roles.chamber, 'start': roles.role_start}
+            order by roles.role_start, roles.title) as leadership_roles
+    from {{ ref('stg_legislators__leadership_roles') }} as roles
+    cross join congress_in_session
+    where roles.role_start >= congress_in_session.start_date
+        and roles.role_start <= current_date
+        and (roles.role_end is null or roles.role_end > current_date)
+    group by roles.bioguide_id
+),
+
 -- One row per member, so a repeated entry in the source can't duplicate a member.
 social as (
     select *
@@ -124,7 +145,8 @@ select
     social.instagram_url,
     social.youtube_url,
     social.mastodon_url,
-    social.bluesky_url
+    social.bluesky_url,
+    leadership.leadership_roles
 from latest
 inner join people on people.bioguide_id = latest.bioguide_id
 left join service on service.bioguide_id = latest.bioguide_id
@@ -134,3 +156,4 @@ left join chamber_service as other_chamber
     on other_chamber.bioguide_id = latest.bioguide_id and other_chamber.chamber != latest.chamber
 left join latest_term on latest_term.bioguide_id = latest.bioguide_id and people.is_current
 left join social on social.bioguide_id = latest.bioguide_id and people.is_current
+left join leadership on leadership.bioguide_id = latest.bioguide_id and people.is_current
