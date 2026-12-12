@@ -20,8 +20,8 @@
     data/out/hearings.json        House and Senate committee hearings open to the public,
                                   this Congress and later, earliest first, with their
                                   witnesses as listed (House only) and video link, once
-                                  posted (Congress.gov API); kept once logged
-                                  (merge_logged_meetings)
+                                  posted (Congress.gov API); kept once logged,
+                                  this Congress and later (merge_logged_meetings)
     data/out/votes.json           one entry per vote (metadata + tallies, and whether
                                   the bot posts it), newest first
     data/out/votes/{vote_id}.json one vote: metadata, party totals, caucus majorities,
