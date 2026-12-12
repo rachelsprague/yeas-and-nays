@@ -1,0 +1,43 @@
+---
+layout: default
+---
+{%- comment -%}
+  One CRS policy area's measures with roll calls (Yan.policy_areas): by
+  Congress, newest first, each measure once, under its latest roll call.
+  Titles and questions are free text, so they're escaped.
+{%- endcomment -%}
+{%- assign a = page.area -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <a class="back" href="/policy-areas/" data-pagefind-ignore>← All policy areas</a>
+    <span class="kicker muted">Policy area</span>
+    <h1 class="vote-h">{{ a.area | escape }}</h1>
+    <p class="soft intro">Bills and resolutions the Congressional Research Service assigns to this policy area that have at least one recorded vote on this site. Each measure is listed once, newest roll call first, and links to that roll call.</p>
+    <p class="small soft nums">{{ a.measure_count }} measure{% if a.measure_count != 1 %}s{% endif %} · {{ a.roll_calls }} roll call{% if a.roll_calls != 1 %}s{% endif %}{% if a.house > 0 and a.senate > 0 %} (House {{ a.house }}, Senate {{ a.senate }}){% elsif a.house > 0 %} in the House{% else %} in the Senate{% endif %}</p>
+    {%- if a.slug == "congress" %}
+    <p class="small muted">CRS assigns the House's rules (resolutions setting how a measure is debated) to this policy area, so a rule is listed here, not under the measure it brings up.</p>
+    {%- endif %}
+    {% include share.html title=a.area %}
+  </section>
+
+  {%- for c in a.congresses %}
+  <section class="section" aria-labelledby="c-{{ c.congress }}">
+    <h2 id="c-{{ c.congress }}" class="section-h sm">{{ c.congress | ordinal }} Congress</h2>
+    <ul class="ruled">
+      {%- for m in c.measures %}
+      {%- assign v = m.latest %}
+      <li class="area-measure">
+        <span class="kicker muted nums">{{ m.measure_label | escape }} · {{ m.roll_calls }} roll call{% if m.roll_calls != 1 %}s{% endif %}{% if m.house > 0 and m.senate > 0 %}: House {{ m.house }}, Senate {{ m.senate }}{% endif %}</span>
+        <span class="t"><a class="link" href="{{ v.url }}">{% if m.title %}{{ m.title | escape }}{% else %}{{ m.measure_label | escape }}{% endif %}</a></span>
+        <span class="small soft nums">Latest roll call: {{ v.chamber_name }}, {{ v.vote_date | ap_date }} · {{ v.result_label | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endfor %}
+
+  <section class="section" aria-labelledby="source-h">
+    <h2 id="source-h" class="section-h sm">Source</h2>
+    <p class="small soft">Policy areas as published on Congress.gov, where the Congressional Research Service assigns each bill and resolution one; an area can change if CRS updates it. A measure passed without a recorded vote (by <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a> or <a class="link" href="/how/dictionary/#voice_vote">voice vote</a>) isn't listed.</p>
+  </section>
+</main>

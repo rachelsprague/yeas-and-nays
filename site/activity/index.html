@@ -102,13 +102,17 @@ description: Roll call votes taken each week in the House and Senate, by kind of
           <thead><tr><th scope="col">Policy area</th><th scope="col" class="r">House</th><th scope="col" class="r">Senate</th><th scope="col" class="r">Total</th></tr></thead>
           <tbody>
             {%- for t in pv.table %}
-            <tr><th scope="row">{{ t.area | escape }}</th><td class="r">{{ t.house }}</td><td class="r">{{ t.senate }}</td><td class="r">{{ t.total }}</td></tr>
+            {%- assign area_url = site.data.policy_area_urls[t.area] %}
+            <tr><th scope="row">{% if area_url %}<a class="link" href="{{ area_url }}">{{ t.area | escape }}</a>{% else %}{{ t.area | escape }}{% endif %}</th><td class="r">{{ t.house }}</td><td class="r">{{ t.senate }}</td><td class="r">{{ t.total }}</td></tr>
             {%- endfor %}
           </tbody>
         </table>
       </div>
     </details>
     <p class="small muted">{% if pv.chambers.size > 1 %}Both chambers use the same scale. {% endif %}Policy areas as published on Congress.gov; an area can change if CRS updates it.</p>
+    {%- if site.data.policy_areas.size > 0 %}
+    <p class="small soft" data-pagefind-ignore>Each area&rsquo;s measures and their roll calls are listed under <a class="link" href="/policy-areas/">Policy areas</a>.</p>
+    {%- endif %}
   </section>
   {%- endif %}
 

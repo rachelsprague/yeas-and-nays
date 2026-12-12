@@ -8,6 +8,8 @@
 #   site.data["leads"]     the newest vote overall and per chamber, prepared for display
 #   site.data["vote_volume"]  roll calls per week by chamber and kind of vote (Yan.vote_volume)
 #   site.data["policy_volume"]  roll calls by policy area, chamber and kind of vote (Yan.policy_volume)
+#   site.data["policy_areas"]  each policy area's measures, for /policy-areas/ and a page per area (Yan.policy_areas)
+#   site.data["policy_area_urls"]  each policy area's page, by area name
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
 #   site.data["home"]      the home page's modules: week, closest, against, areas
@@ -22,7 +24,8 @@
 #                          (Yan.court_arguments)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
-# each session), /members/{bioguide_id}/ and /committees/{committee_id}/.
+# each session), /members/{bioguide_id}/, /committees/{committee_id}/ and
+# /policy-areas/{slug}/.
 
 require "date"
 require "json"
@@ -1287,6 +1290,49 @@ module Yan
     { "shown" => rows.first(n), "more" => rows.drop(n) }
   end
 
+  # ---- Policy area pages ----
+
+  # "/policy-areas/health/", or nil for an area whose name has no letter or
+  # digit to make an address from.
+  def self.policy_area_url(area)
+    slug = area_slug(area.to_s)
+    "/policy-areas/#{slug}/" unless slug.empty?
+  end
+
+  # A page per CRS policy area at /policy-areas/{slug}/, listing the measures in
+  # it with at least one roll call: by Congress, newest first, and in each one
+  # the measure with the latest roll call first. Votes with no area (nominations,
+  # votes that record no bill, bills CRS hasn't assigned yet) have no page.
+  # Areas run alphabetically, for the index; areas whose names share a slug
+  # share a page, under the first name.
+  def self.policy_areas(votes)
+    newest_first = ->(list) { list.sort_by { |v| [v["vote_date"].to_s, v["vote_time_et"].to_s, v["session"].to_i, v["roll_number"].to_i] }.reverse }
+    with_area = votes.select { |v| measure_key(v) && policy_area_url(v["policy_area"]) }
+    with_area.group_by { |v| area_slug(v["policy_area"]) }.map do |slug, list|
+      measures = list.group_by { |v| measure_key(v) }.map { |_, mv| policy_area_measure(newest_first.call(mv)) }
+      congresses = measures.group_by { |m| m["congress"] }.sort_by { |c, _| -c }.map do |c, ms|
+        { "congress" => c, "measures" => ms.sort_by { |m| m["sort"] }.reverse.each { |m| m.delete("sort") } }
+      end
+      counts = list.map { |v| v["chamber"] }.tally
+      { "area" => newest_first.call(list).first["policy_area"], "slug" => slug, "url" => "/policy-areas/#{slug}/",
+        "measure_count" => measures.size, "roll_calls" => list.size,
+        "house" => counts.fetch("house", 0), "senate" => counts.fetch("senate", 0), "congresses" => congresses }
+    end.sort_by { |a| a["area"].downcase }
+  end
+
+  # One measure's row on its policy area page, from its roll calls (newest
+  # first): its label and title, its latest roll call, and its roll calls by
+  # chamber. "sort" orders rows by that latest roll call.
+  def self.policy_area_measure(list)
+    latest = list.first
+    title = list.map { |v| v["measure_title"] }.find { |t| !t.to_s.strip.empty? }
+    counts = list.map { |v| v["chamber"] }.tally
+    { "congress" => latest["congress"].to_i, "measure_label" => latest["measure_label"], "title" => title,
+      "latest" => latest, "roll_calls" => list.size,
+      "house" => counts.fetch("house", 0), "senate" => counts.fetch("senate", 0),
+      "sort" => [latest["vote_date"].to_s, latest["vote_time_et"].to_s, latest["session"].to_i, latest["roll_number"].to_i] }
+  end
+
   # "2026-03" for a vote.
   def self.month_of(v) = v["vote_date"].to_s[0, 7]
 
@@ -1666,6 +1712,19 @@ module Yan
     end
   end
 
+  # /policy-areas/{slug}/ (Yan.policy_areas).
+  class PolicyAreaPage < Jekyll::PageWithoutAFile
+    def initialize(site, area)
+      super(site, site.source, area["url"], "index.html")
+      data["layout"] = "policy_area"
+      data["title"] = area["area"]
+      data["description"] = "Measures in the policy area #{area["area"]}, as assigned by the Congressional Research Service, " \
+                            "with their recorded votes in the House and Senate."
+      data["nav"] = "votes"
+      data["area"] = area
+    end
+  end
+
   # /activity/rollcalls.json (Yan.activity_votes), as plain JSON with no layout.
   class ActivityVotesFile < Jekyll::PageWithoutAFile
     def initialize(site, rows)
@@ -1731,6 +1790,8 @@ module Yan
         # What /votes/ filters by (the groupings of the Activity charts).
         v["kind"] = Yan.vote_kind(v.dig("procedure", "key"))
         v["area_row"] = Yan.policy_row(v)
+        # Its policy area's page, when it has one (Yan.policy_areas).
+        v["policy_area_url"] = Yan.policy_area_url(v["policy_area"]) if Yan.measure_key(v)
         doc = read.call("votes/#{v["vote_id"]}.json")
         as_of = Yan.members_as_of(doc, by_id)
         v["result_label"] = Yan.result_label(v, as_of)
@@ -1845,6 +1906,10 @@ module Yan
       site.data["vote_kinds"] = Yan::VOTE_KINDS.map { |k| k.slice("key", "label") }
       site.data["vote_volume"] = Yan.vote_volume(votes)
       site.data["policy_volume"] = Yan.policy_volume(votes)
+      site.data["policy_areas"] = Yan.policy_areas(votes)
+      site.data["policy_areas"].each { |a| site.pages << PolicyAreaPage.new(site, a) }
+      # Each area's page, by name, for the Activity table and the home page's list.
+      site.data["policy_area_urls"] = votes.filter_map { |v| [v["policy_area"], v["policy_area_url"]] if v["policy_area_url"] }.to_h
       site.pages << ActivityVotesFile.new(site, Yan.activity_votes(votes))
       site.data["leads"] = {
         "all" => views[votes.first["vote_id"]],

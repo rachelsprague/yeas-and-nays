@@ -563,10 +563,11 @@ table.roll { border-collapse: collapse; width: 100%; }
 
 /* A committee hearing (_includes/hearing.html): title, committees, room, witnesses.
    A Senate action without a roll call (_includes/senate_action.html) and a closed
-   meeting (_includes/closed_meeting.html) are laid out the same. These rows don't
+   meeting (_includes/closed_meeting.html) are laid out the same, as is a measure on
+   a policy area page (_layouts/policy_area.html). These rows don't
    carry .vote-item, whose rule pads every link inside them. */
-:is(.hearing-item, .senate-action, .law-outcome, .court-case, .closed-item) { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; }
-:is(.hearing-item, .senate-action, .law-outcome, .court-case, .closed-item) .t { font-family: var(--font-display); font-size: 19px; line-height: 25px; font-weight: 600; }
+:is(.hearing-item, .senate-action, .law-outcome, .court-case, .closed-item, .area-measure) { display: flex; flex-direction: column; gap: 6px; padding: 16px 0; }
+:is(.hearing-item, .senate-action, .law-outcome, .court-case, .closed-item, .area-measure) .t { font-family: var(--font-display); font-size: 19px; line-height: 25px; font-weight: 600; }
 .hearing-item .witnesses summary { cursor: pointer; color: var(--ink-soft); }
 .hearing-item .witnesses ul { list-style: none; padding: 6px 0 0; margin: 0; display: flex; flex-direction: column; gap: 4px; }
 

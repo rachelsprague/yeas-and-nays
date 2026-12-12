@@ -23,6 +23,9 @@ nav: votes
     {%- if site.data.laws.count > 0 %}
     <p class="small soft" data-pagefind-ignore>See which measures voted on here <a class="link" href="/votes/laws/">became law or were vetoed</a>.</p>
     {%- endif %}
+    {%- if site.data.policy_areas.size > 0 %}
+    <p class="small soft" data-pagefind-ignore>Browse the measures voted on here <a class="link" href="/policy-areas/">by policy area</a>.</p>
+    {%- endif %}
     {%- comment -%} A chamber with no roll call on the build date says since when (Yan.quiet_since). {%- endcomment %}
     {%- for chamber in site.data.quiet %}
     <p class="small soft nums" data-pagefind-ignore>{{ chamber[1] | escape }}</p>

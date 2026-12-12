@@ -895,7 +895,8 @@ class LayoutTest < Minitest::Test
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
     "/committees/index.html" => "/committees/", "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
     "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/board/",
-    "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/"
+    "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
+    "/policy-areas/index.html" => "/votes/"
   }.freeze
 
   def test_masthead_and_footer_link_to_the_schedule_and_activity_and_mark_the_current_page
@@ -2778,7 +2779,7 @@ class PolicyVolumeTest < Minitest::Test
 
   def test_activity_page_bars_match_the_area_table_with_zero_for_a_chamber_with_none
     areas = { "house" => [*%w[Health Health Health Taxation Taxation], nil], "senate" => %w[Taxation Taxation Energy] }
-    fields = areas.flat_map { |chamber, list| list.map { |area| { "chamber" => chamber, "policy_area" => area } } } +
+    fields = areas.flat_map { |chamber, list| list.map { |area| { "chamber" => chamber, "policy_area" => area, "bill_number" => "1" } } } +
              # A Senate nomination and a Senate vote that records no bill.
              [{ "chamber" => "senate", "bill_type" => nil, "measure_number" => "PN5" }, { "chamber" => "senate", "bill_type" => nil }]
     votes = fields.each_with_index.map do |f, i|
@@ -2794,7 +2795,7 @@ class PolicyVolumeTest < Minitest::Test
     section = html[/<section class="section" aria-labelledby="area-h">.*?<\/section>/m]
     bars = section.scan(/data-chamber="(\w+)" data-area="([^"]*)"[^>]*data-total="(\d+)"/)
     bars.each { |c, a, n| assert_equal n.to_i, listed.count { |v| v["c"] == c && v["a"] == a }, [c, a] }
-    rows = section.scan(%r{<tr><th scope="row">([^<]*)</th><td class="r">(\d+)</td><td class="r">(\d+)</td><td class="r">(\d+)</td></tr>})
+    rows = section.scan(%r{<tr><th scope="row">(?:<a class="link" href="[^"]*">)?([^<]*)(?:</a>)?</th><td class="r">(\d+)</td><td class="r">(\d+)</td><td class="r">(\d+)</td></tr>})
     # Taxation 4, Health 3, Energy 1: each area's House and Senate bars carry the counts in its table row, in the same order.
     # The votes with no area get table rows last but no bars, and are counted under the chart instead.
     assert_equal [["Taxation", "2", "2", "4"], ["Health", "3", "0", "3"], ["Energy", "0", "1", "1"],
@@ -2802,6 +2803,10 @@ class PolicyVolumeTest < Minitest::Test
     assert_equal rows[0, 3].flat_map { |a, h, s, _| [["house", a, h], ["senate", a, s]] }, bars
     assert_includes section.gsub(/\s+/, " "), "Not drawn above, as no policy area is recorded for them: " \
                                                 "Nominations (Senate 1); No bill recorded (Senate 1); Not yet assigned (House 1)."
+    # Areas with a page link to it; the rows with no area have none.
+    assert_includes section, %(<th scope="row"><a class="link" href="/policy-areas/taxation/">Taxation</a></th>)
+    assert_includes section, %(<th scope="row">Nominations</th>)
+    assert_includes section, %(<a class="link" href="/policy-areas/">Policy areas</a>)
   end
 
   def test_activity_page_escapes_area_names
@@ -2810,6 +2815,87 @@ class PolicyVolumeTest < Minitest::Test
     assert_includes html, "By policy area"
     assert_includes html, "Arts &amp; &quot;Culture&quot; &lt;x&gt;"
     refute_includes html, "<x>"
+  end
+end
+
+# /policy-areas/ and a page per area (Yan.policy_areas).
+class PolicyAreasTest < Minitest::Test
+  include SiteBuild
+
+  def vote(id, chamber, area, number, date, roll, bill_type: "hr", measure: nil, title: "A bill", question: "On Passage")
+    { "vote_id" => id, "congress" => 119, "chamber" => chamber, "session" => 2, "roll_number" => roll,
+      "vote_date" => date, "vote_time_et" => "#{date}T12:00:00", "bill_type" => bill_type,
+      "bill_number" => (number.to_s if bill_type), "measure_number" => measure,
+      "measure_label" => measure || "H.R. #{number}", "measure_title" => title, "policy_area" => area,
+      "question" => question, "url" => "/votes/119/#{chamber}/2/#{roll}/", "chamber_name" => chamber.capitalize }
+  end
+
+  def test_slug_and_url
+    assert_equal "/policy-areas/science-technology-communications/", Yan.policy_area_url("Science, Technology, Communications")
+    assert_nil Yan.policy_area_url("&&")
+    assert_nil Yan.policy_area_url(nil)
+  end
+
+  def test_measures_once_each_newest_roll_call_first_by_area_alphabetically
+    votes = [
+      vote("h1", "house", "Taxation", 1, "2026-11-01", 10, title: ""),
+      vote("h2", "house", "Taxation", 1, "2026-11-03", 12, title: "Tax Act"),
+      vote("s1", "senate", "Taxation", 1, "2026-11-05", 4, title: "Tax Act"),
+      vote("h3", "house", "Taxation", 2, "2026-11-04", 13),
+      vote("h4", "house", "Health", 3, "2026-11-02", 11),
+      # No page: a nomination, a vote that records no bill, a bill with no area yet.
+      vote("s2", "senate", nil, nil, "2026-11-05", 5, bill_type: nil, measure: "PN5"),
+      vote("s3", "senate", nil, nil, "2026-11-05", 6, bill_type: nil),
+      vote("h5", "house", "", 4, "2026-11-05", 14)
+    ]
+    areas = Yan.policy_areas(votes)
+    assert_equal %w[Health Taxation], areas.map { |a| a["area"] }
+    tax = areas.last
+    assert_equal({ "slug" => "taxation", "url" => "/policy-areas/taxation/", "measure_count" => 2, "roll_calls" => 4,
+                   "house" => 3, "senate" => 1 }, tax.slice("slug", "url", "measure_count", "roll_calls", "house", "senate"))
+    assert_equal [119], tax["congresses"].map { |c| c["congress"] }
+    rows = tax["congresses"].first["measures"]
+    # H.R. 1's latest roll call (Senate, Nov. 5) is newer than H.R. 2's (Nov. 4).
+    assert_equal ["H.R. 1", "H.R. 2"], rows.map { |m| m["measure_label"] }
+    # Its title is the first one not blank, and its latest roll call the Senate's.
+    assert_equal "s1", rows.first["latest"]["vote_id"]
+    assert_equal ["Tax Act", 3, 2, 1], rows.first.values_at("title", "roll_calls", "house", "senate")
+    refute rows.first.key?("sort")
+  end
+
+  def test_pages_link_from_index_activity_home_votes_list_and_vote_page
+    v = EscapingTest::VOTE.merge("policy_area" => %q(Arts & "Culture" <x>), "measure_label" => "H.R. 1",
+                                 "bill_number" => "1")
+    built = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC]])
+    page = without_footer(built.fetch("/policy-areas/arts-culture-x/index.html"))
+    assert_includes page, %(<h1 class="vote-h">Arts &amp; &quot;Culture&quot; &lt;x&gt;</h1>)
+    assert_includes page, "1 measure · 1 roll call in the House"
+    assert_includes page, %(<h2 id="c-119" class="section-h sm">119th Congress</h2>)
+    assert_includes page, %(<a class="link" href="/votes/119/house/1/1/">A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office</a>)
+    refute_includes page, "<x>"
+    refute_includes page, "<kk>"
+    refute_includes page, "rules (resolutions"
+    index = built.fetch("/policy-areas/index.html")
+    assert_includes index, %(<a class="link" href="/policy-areas/arts-culture-x/">Arts &amp; &quot;Culture&quot; &lt;x&gt;</a>)
+    assert_includes built.fetch("/activity/index.html"), %(href="/policy-areas/arts-culture-x/")
+    assert_includes built.fetch("/index.html"), %(<a class="link" href="/policy-areas/arts-culture-x/">)
+    assert_includes built.fetch("/votes/index.html"), 'href="/policy-areas/"'
+    assert_includes built.fetch("/votes/119/house/1/1/index.html"),
+                    %(Policy area: <a class="link" href="/policy-areas/arts-culture-x/">Arts &amp; &quot;Culture&quot; &lt;x&gt;</a>)
+  end
+
+  def test_rules_note_on_the_congress_page_only
+    v = EscapingTest::VOTE.merge("policy_area" => "Congress", "measure_label" => "H.Res. 1", "bill_type" => "hres", "bill_number" => "1")
+    page = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC]]).fetch("/policy-areas/congress/index.html")
+    assert_includes page, "rules (resolutions setting how a measure is debated) to this policy area"
+  end
+
+  def test_no_area_yet_leaves_the_links_out
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    assert_includes built.fetch("/policy-areas/index.html"), "None listed yet."
+    refute_includes built.fetch("/votes/index.html"), 'href="/policy-areas/"'
+    refute_includes built.fetch("/votes/119/house/1/1/index.html"), "Policy area:"
+    assert_equal ["/policy-areas/index.html"], built.keys.grep(%r{\A/policy-areas/})
   end
 end
 

@@ -249,12 +249,13 @@ nav: votes
       <ul class="area-top">
         {%- for a in areas %}
         <li>
-          <span class="small nums"><span>{{ a.area | escape }}</span><span>{{ a.total }}</span></span>
+          {%- assign area_url = site.data.policy_area_urls[a.area] %}
+          <span class="small nums"><span>{% if area_url %}<a class="link" href="{{ area_url }}">{{ a.area | escape }}</a>{% else %}{{ a.area | escape }}{% endif %}</span><span>{{ a.total }}</span></span>
           <span class="area-top-bar" aria-hidden="true"><span style="width: {{ a.pct | escape }}%"></span></span>
         </li>
         {%- endfor %}
       </ul>
-      <a class="more" href="/activity/#area-h">All policy areas →</a>
+      <a class="more" href="/policy-areas/">All policy areas →</a>
     </section>
     {%- endif %}
   </div>
