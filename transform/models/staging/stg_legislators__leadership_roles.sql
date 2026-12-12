@@ -1,8 +1,9 @@
 {#-
   Leadership roles are secondary to votes: a malformed date reads as null (try_cast)
-  rather than failing the run, and a role with no start date is never current.
+  rather than failing the run, and a role with no start date is never current. A row
+  repeated in the source is kept once (distinct), so a member page can't list it twice.
 -#}
-select
+select distinct
     bioguide_id,
     title,
     lower(chamber) as chamber,

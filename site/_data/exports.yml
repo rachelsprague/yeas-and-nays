@@ -496,7 +496,7 @@ files:
         about: house or senate.
       - name: "members[].leadership_roles[].start"
         type: string
-        about: The date the role began, YYYY-MM-DD.
+        about: "The date the member's unbroken stretch in the role began, YYYY-MM-DD: congress-legislators lists a role again each Congress, and back-to-back entries count as one stretch."
 
   - path: members/{bioguide_id}.json
     id: member-files

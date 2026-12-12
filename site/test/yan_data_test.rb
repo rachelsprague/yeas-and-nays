@@ -3429,6 +3429,15 @@ class LeadershipTest < Minitest::Test
     assert_includes profile, %(<p class="term nums leader-role">House Example Caucus Chair since June 2, 2025</p>)
   end
 
+  def test_home_page_names_a_leader_with_no_member_page_without_a_link
+    speaker = { "title" => "Speaker of the House", "chamber" => "house", "start" => "2025-01-03" }
+    leader = EscapingTest::MEMBER.merge("bioguide_id" => "Z000009", "official_full_name" => "New Leader",
+                                        "leadership_roles" => [speaker])
+    home = build_site([EscapingTest::MEMBER, leader], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/index.html")
+    assert_includes home, %(<div><dt>Speaker</dt><dd>New Leader <span class="small soft nums">(R-AL-4)</span></dd></div>)
+    refute_includes home, %(href="/members/Z000009/")
+  end
+
   def test_no_module_or_line_without_roles
     pages = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
     refute_includes pages.fetch("/index.html"), "Who leads each chamber"

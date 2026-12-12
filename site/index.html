@@ -261,7 +261,8 @@ nav: votes
 
   {%- comment -%}
     Who holds each chamber's top posts now (Yan.chamber_leaders): each chamber's
-    block is a data-row, so the chamber tabs hide the other one. Left out until
+    block is a data-row, so the chamber tabs hide the other one. A leader with no
+    recorded votes yet has no member page, so no link. Left out until
     congress-legislators lists the holders, e.g. at the start of a new Congress.
   {%- endcomment %}
   {%- assign leaders = home.leaders %}
@@ -276,7 +277,7 @@ nav: votes
           <dl class="leader-list">
             {%- for r in c.rows %}
             {%- assign m = r.member %}
-            <div><dt>{{ r.label | escape }}</dt><dd><a class="link" href="{{ m.url | escape }}">{{ m.name | escape }}</a> <span class="small soft nums">({{ m.party | escape }}-{{ m.seat | escape }})</span></dd></div>
+            <div><dt>{{ r.label | escape }}</dt><dd>{% if m.has_page %}<a class="link" href="{{ m.url | escape }}">{{ m.name | escape }}</a>{% else %}{{ m.name | escape }}{% endif %} <span class="small soft nums">({{ m.party | escape }}-{{ m.seat | escape }})</span></dd></div>
             {%- endfor %}
           </dl>
         </div>

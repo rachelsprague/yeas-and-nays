@@ -11,7 +11,8 @@
   site or not; other_chamber_* give years in the other chamber. Official links (website, contact form,
   phone, office, social media) are filled only for members in office now:
   former members' records keep links that no longer work. leadership_roles lists the
-  leadership roles a member in office holds now (null for none), from congress-legislators.
+  leadership roles a member in office holds now (null for none), from congress-legislators,
+  each with the date their unbroken stretch in it began.
 -#}
 
 with periods as (
@@ -89,12 +90,37 @@ congress_in_session as (
     select start_date from {{ ref('congresses') }} where congress = {{ var('congress') }}
 ),
 
+-- The source lists a role again each Congress (a Speaker elected in October 2023 has one
+-- entry to Jan. 3, 2025 and another from then), so back-to-back entries for the same title,
+-- one ending the day the next begins, are one stretch in the post: `tenure_start` is when
+-- it began. After a gap, the stretch starts over.
+role_stretches as (
+    select
+        *,
+        sum(case when previous_end = role_start then 0 else 1 end)
+            over (partition by bioguide_id, chamber, title order by role_start) as stretch
+    from (
+        select
+            *,
+            lag(role_end) over (partition by bioguide_id, chamber, title order by role_start) as previous_end
+        from {{ ref('stg_legislators__leadership_roles') }}
+        where role_start is not null
+    )
+),
+
+roles as (
+    select
+        *,
+        min(role_start) over (partition by bioguide_id, chamber, title, stretch) as tenure_start
+    from role_stretches
+),
+
 leadership as (
     select
         roles.bioguide_id,
-        list({'title': roles.title, 'chamber': roles.chamber, 'start': roles.role_start}
-            order by roles.role_start, roles.title) as leadership_roles
-    from {{ ref('stg_legislators__leadership_roles') }} as roles
+        list({'title': roles.title, 'chamber': roles.chamber, 'start': roles.tenure_start}
+            order by roles.tenure_start, roles.title) as leadership_roles
+    from roles
     cross join congress_in_session
     where roles.role_start >= congress_in_session.start_date
         and roles.role_start <= current_date
