@@ -2779,11 +2779,13 @@ class PolicyVolumeTest < Minitest::Test
 
   def test_activity_page_bars_match_the_area_table_with_zero_for_a_chamber_with_none
     areas = { "house" => [*%w[Health Health Health Taxation Taxation], nil], "senate" => %w[Taxation Taxation Energy] }
-    fields = areas.flat_map { |chamber, list| list.map { |area| { "chamber" => chamber, "policy_area" => area, "bill_number" => "1" } } } +
+    fields = areas.flat_map { |chamber, list| list.map { |area| { "chamber" => chamber, "policy_area" => area } } } +
              # A Senate nomination and a Senate vote that records no bill.
              [{ "chamber" => "senate", "bill_type" => nil, "measure_number" => "PN5" }, { "chamber" => "senate", "bill_type" => nil }]
     votes = fields.each_with_index.map do |f, i|
-      [EscapingTest::VOTE.merge("vote_id" => "#{f["chamber"][0]}119-1-#{i + 1}", "roll_number" => i + 1).merge(f), EscapingTest::DOC]
+      # Each on its own bill, so each counts under its own area.
+      [EscapingTest::VOTE.merge("vote_id" => "#{f["chamber"][0]}119-1-#{i + 1}", "roll_number" => i + 1, "bill_number" => (i + 1).to_s).merge(f),
+       EscapingTest::DOC]
     end
     pages = build_site([EscapingTest::MEMBER], votes, files: "*.{html,json}")
     html = pages["/activity/index.html"]
@@ -2848,7 +2850,7 @@ class PolicyAreasTest < Minitest::Test
       vote("s3", "senate", nil, nil, "2026-11-05", 6, bill_type: nil),
       vote("h5", "house", "", 4, "2026-11-05", 14)
     ]
-    areas = Yan.policy_areas(votes)
+    areas = Yan.policy_areas(Yan.measure_areas(votes))
     assert_equal %w[Health Taxation], areas.map { |a| a["area"] }
     tax = areas.last
     assert_equal({ "slug" => "taxation", "url" => "/policy-areas/taxation/", "measure_count" => 2, "roll_calls" => 4,
@@ -2861,6 +2863,43 @@ class PolicyAreasTest < Minitest::Test
     assert_equal "s1", rows.first["latest"]["vote_id"]
     assert_equal ["Tax Act", 3, 2, 1], rows.first.values_at("title", "roll_calls", "house", "senate")
     refute rows.first.key?("sort")
+  end
+
+  # CRS moved H.R. 1 from Health to Taxation: it's listed once, under Taxation,
+  # with all three roll calls, including the one with no area recorded.
+  def test_a_measure_goes_under_the_area_on_its_latest_roll_call_that_has_one
+    votes = [vote("h1", "house", "Health", 1, "2026-11-01", 10),
+             vote("h2", "house", "Taxation", 1, "2026-11-02", 11),
+             vote("h3", "house", nil, 1, "2026-11-03", 12)]
+    areas = Yan.policy_areas(Yan.measure_areas(votes))
+    assert_equal [["Taxation", 1, 3]], areas.map { |a| a.values_at("area", "measure_count", "roll_calls") }
+    assert_equal "h3", areas.first["congresses"].first["measures"].first["latest"]["vote_id"]
+  end
+
+  def test_ties_go_by_chamber_then_vote_id_and_congresses_run_newest_first
+    a = vote("h7", "house", "Health", 7, "2026-11-01", 5).merge("vote_time_et" => nil)
+    b = vote("s7", "senate", "Health", 7, "2026-11-01", 5).merge("vote_time_et" => nil)
+    old = vote("h118", "house", "Health", 9, "2024-05-01", 3).merge("congress" => 118)
+    [[a, b, old], [old, b, a]].each do |votes|
+      area = Yan.policy_areas(Yan.measure_areas(votes)).first
+      assert_equal [119, 118], area["congresses"].map { |c| c["congress"] }
+      assert_equal "s7", area["congresses"].first["measures"].first["latest"]["vote_id"]
+    end
+  end
+
+  def test_area_page_rows_name_the_question_and_both_chambers
+    house = EscapingTest::VOTE.merge("policy_area" => "Health", "measure_label" => "H.R. 1", "bill_number" => "1",
+                                     "question" => "On Motion to Suspend the Rules and Pass", "yea_count" => 394, "nay_count" => 6)
+    senate = house.merge("vote_id" => "s119-1-0002", "chamber" => "senate", "roll_number" => 2, "vote_date" => "2025-01-04",
+                         "question" => "On the Motion to Proceed", "result" => "Motion to Proceed Rejected",
+                         "yea_count" => 48, "nay_count" => 51)
+    page = build_site([EscapingTest::MEMBER], [[senate, EscapingTest::DOC], [house, EscapingTest::DOC]])
+           .fetch("/policy-areas/health/index.html")
+    assert_includes page, "1 measure · 2 roll calls (House 1, Senate 1)"
+    assert_includes page, "H.R. 1 · 2 roll calls: House 1, Senate 1"
+    assert_includes page, "Latest roll call: Senate, Jan. 4, 2025 · On the Motion to Proceed · Motion to Proceed Rejected · 48–51"
+    senate_only = build_site([EscapingTest::MEMBER], [[senate, EscapingTest::DOC]]).fetch("/policy-areas/health/index.html")
+    assert_includes senate_only, "1 measure · 1 roll call in the Senate"
   end
 
   def test_pages_link_from_index_activity_home_votes_list_and_vote_page

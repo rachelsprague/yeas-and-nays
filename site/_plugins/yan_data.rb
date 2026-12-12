@@ -1299,24 +1299,43 @@ module Yan
     "/policy-areas/#{slug}/" unless slug.empty?
   end
 
+  # Orders roll calls oldest to newest; chamber and vote ID settle ties, so the
+  # order is the same on every build.
+  def self.vote_order(v) = [v["vote_date"].to_s, v["vote_time_et"].to_s, v["session"].to_i, v["roll_number"].to_i,
+                            v["chamber"].to_s, v["vote_id"].to_s]
+
+  # Each measure's roll calls, newest first, with its policy area: the one on
+  # its latest roll call that has one, so a measure CRS moved to another area
+  # is filed once, under the area it has now. { measure_key => [area, votes] };
+  # measures with no area are left out.
+  def self.measure_areas(votes)
+    votes.select { |v| measure_key(v) }.group_by { |v| measure_key(v) }.each_with_object({}) do |(key, list), out|
+      list = list.sort_by { |v| vote_order(v) }.reverse
+      area = list.map { |v| v["policy_area"] }.find { |a| policy_area_url(a) }
+      out[key] = [area, list] if area
+    end
+  end
+
   # A page per CRS policy area at /policy-areas/{slug}/, listing the measures in
-  # it with at least one roll call: by Congress, newest first, and in each one
-  # the measure with the latest roll call first. Votes with no area (nominations,
-  # votes that record no bill, bills CRS hasn't assigned yet) have no page.
-  # Areas run alphabetically, for the index; areas whose names share a slug
-  # share a page, under the first name.
-  def self.policy_areas(votes)
-    newest_first = ->(list) { list.sort_by { |v| [v["vote_date"].to_s, v["vote_time_et"].to_s, v["session"].to_i, v["roll_number"].to_i] }.reverse }
-    with_area = votes.select { |v| measure_key(v) && policy_area_url(v["policy_area"]) }
-    with_area.group_by { |v| area_slug(v["policy_area"]) }.map do |slug, list|
-      measures = list.group_by { |v| measure_key(v) }.map { |_, mv| policy_area_measure(newest_first.call(mv)) }
+  # it with at least one roll call (Yan.measure_areas), each with all its roll
+  # calls: by Congress, newest first, and in each one the measure with the
+  # latest roll call first. Votes with no area (nominations, votes that record
+  # no bill, bills CRS hasn't assigned yet) have no page. Areas run
+  # alphabetically, for the index; areas whose names share a slug share a page,
+  # under the name on its latest roll call.
+  def self.policy_areas(measure_areas)
+    measure_areas.values.group_by { |area, _| area_slug(area) }.map do |slug, pairs|
+      measures = pairs.map { |area, list| policy_area_measure(list).merge("area" => area) }
+      measures.sort_by! { |m| m["sort"] }.reverse!
       congresses = measures.group_by { |m| m["congress"] }.sort_by { |c, _| -c }.map do |c, ms|
-        { "congress" => c, "measures" => ms.sort_by { |m| m["sort"] }.reverse.each { |m| m.delete("sort") } }
+        { "congress" => c, "measures" => ms }
       end
-      counts = list.map { |v| v["chamber"] }.tally
-      { "area" => newest_first.call(list).first["policy_area"], "slug" => slug, "url" => "/policy-areas/#{slug}/",
-        "measure_count" => measures.size, "roll_calls" => list.size,
-        "house" => counts.fetch("house", 0), "senate" => counts.fetch("senate", 0), "congresses" => congresses }
+      house, senate = %w[house senate].map { |c| measures.sum { |m| m[c] } }
+      area = measures.first["area"]
+      measures.each { |m| m.delete("sort"); m.delete("area") }
+      { "area" => area, "slug" => slug, "url" => "/policy-areas/#{slug}/",
+        "measure_count" => measures.size, "roll_calls" => house + senate,
+        "house" => house, "senate" => senate, "congresses" => congresses }
     end.sort_by { |a| a["area"].downcase }
   end
 
@@ -1329,8 +1348,7 @@ module Yan
     counts = list.map { |v| v["chamber"] }.tally
     { "congress" => latest["congress"].to_i, "measure_label" => latest["measure_label"], "title" => title,
       "latest" => latest, "roll_calls" => list.size,
-      "house" => counts.fetch("house", 0), "senate" => counts.fetch("senate", 0),
-      "sort" => [latest["vote_date"].to_s, latest["vote_time_et"].to_s, latest["session"].to_i, latest["roll_number"].to_i] }
+      "house" => counts.fetch("house", 0), "senate" => counts.fetch("senate", 0), "sort" => vote_order(latest) }
   end
 
   # "2026-03" for a vote.
@@ -1780,6 +1798,7 @@ module Yan
       positions_by_member = Hash.new { |h, k| h[k] = [] }
       views = {}
       vote_pages = {}
+      measure_areas = Yan.measure_areas(votes)
       votes.each do |v|
         v["url"] = Yan.vote_url(v)
         v["source_url"] = Yan.web_url(v["source_url"])
@@ -1790,8 +1809,10 @@ module Yan
         # What /votes/ filters by (the groupings of the Activity charts).
         v["kind"] = Yan.vote_kind(v.dig("procedure", "key"))
         v["area_row"] = Yan.policy_row(v)
-        # Its policy area's page, when it has one (Yan.policy_areas).
-        v["policy_area_url"] = Yan.policy_area_url(v["policy_area"]) if Yan.measure_key(v)
+        # Its measure's policy area and that area's page (Yan.measure_areas), when it has one.
+        if (area = measure_areas.dig(Yan.measure_key(v), 0))
+          v["policy_area_page"] = { "area" => area, "url" => Yan.policy_area_url(area) }
+        end
         doc = read.call("votes/#{v["vote_id"]}.json")
         as_of = Yan.members_as_of(doc, by_id)
         v["result_label"] = Yan.result_label(v, as_of)
@@ -1906,10 +1927,11 @@ module Yan
       site.data["vote_kinds"] = Yan::VOTE_KINDS.map { |k| k.slice("key", "label") }
       site.data["vote_volume"] = Yan.vote_volume(votes)
       site.data["policy_volume"] = Yan.policy_volume(votes)
-      site.data["policy_areas"] = Yan.policy_areas(votes)
+      site.data["policy_areas"] = Yan.policy_areas(measure_areas)
       site.data["policy_areas"].each { |a| site.pages << PolicyAreaPage.new(site, a) }
-      # Each area's page, by name, for the Activity table and the home page's list.
-      site.data["policy_area_urls"] = votes.filter_map { |v| [v["policy_area"], v["policy_area_url"]] if v["policy_area_url"] }.to_h
+      # Each area's page, by name, for the Activity table and the home page's list:
+      # only names a page is under, so every link has a page.
+      site.data["policy_area_urls"] = site.data["policy_areas"].to_h { |a| [a["area"], a["url"]] }
       site.pages << ActivityVotesFile.new(site, Yan.activity_votes(votes))
       site.data["leads"] = {
         "all" => views[votes.first["vote_id"]],

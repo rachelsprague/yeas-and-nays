@@ -29,7 +29,7 @@ layout: default
       <li class="area-measure">
         <span class="kicker muted nums">{{ m.measure_label | escape }} · {{ m.roll_calls }} roll call{% if m.roll_calls != 1 %}s{% endif %}{% if m.house > 0 and m.senate > 0 %}: House {{ m.house }}, Senate {{ m.senate }}{% endif %}</span>
         <span class="t"><a class="link" href="{{ v.url }}">{% if m.title %}{{ m.title | escape }}{% else %}{{ m.measure_label | escape }}{% endif %}</a></span>
-        <span class="small soft nums">Latest roll call: {{ v.chamber_name }}, {{ v.vote_date | ap_date }} · {{ v.result_label | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
+        <span class="small soft nums">Latest roll call: {{ v.chamber_name }}, {{ v.vote_date | ap_date }} · {{ v.question | escape }} · {{ v.result | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
       </li>
       {%- endfor %}
     </ul>
