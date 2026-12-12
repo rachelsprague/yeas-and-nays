@@ -1,7 +1,8 @@
 {%- comment -%}
   Every roll call on this vote's measure, both chambers (Yan.measure_votes),
   this one marked. include.group: { rows, house, senate }. More than 10
-  rows (an amendment-heavy bill) collapse behind "Show all".
+  rows (an amendment-heavy bill) show this vote and the two roll calls on
+  either side of it, with the full list behind "Show all".
 {%- endcomment -%}
 {%- assign v = include.vote -%}
 {%- assign g = include.group -%}
@@ -10,7 +11,15 @@
   <p class="small soft nums">{{ g.rows.size }} roll calls, procedural votes included:
     {%- if g.house > 0 %} {{ g.house }} in the House{% endif %}{% if g.house > 0 and g.senate > 0 %},{% endif %}
     {%- if g.senate > 0 %} {{ g.senate }} in the Senate{% endif %}.</p>
-  {%- capture table %}
+  {%- assign total = g.rows.size %}
+  {%- assign first = 0 %}{%- assign last = total | minus: 1 %}
+  {%- if total > 10 %}
+    {%- for r in g.rows %}{% if r.vote_id == v.vote_id %}
+      {%- assign first = forloop.index0 | minus: 2 %}{% assign last = forloop.index0 | plus: 2 %}
+    {%- endif %}{% endfor %}
+    {%- if first < 0 %}{% assign first = 0 %}{% endif %}
+  {%- endif %}
+  {%- capture head %}
   <div class="scroll">
     <table class="roll measure-votes">
       <thead><tr>
@@ -20,26 +29,36 @@
         <th scope="col">By party</th>
       </tr></thead>
       <tbody>
-        {%- for r in g.rows %}
-        {%- assign this = false %}{% if r.vote_id == v.vote_id %}{% assign this = true %}{% endif %}
-        <tr{% if this %} class="current" aria-current="page"{% endif %}>
+  {%- endcapture %}
+  {%- capture foot %}
+      </tbody>
+    </table>
+  </div>
+  {%- endcapture %}
+  {%- comment %}Each row is rendered once; the window adds aria-current to the current one.{% endcomment %}
+  {%- assign all_rows = "" %}{%- assign window_rows = "" %}
+  {%- for r in g.rows %}
+    {%- assign this = false %}{% if r.vote_id == v.vote_id %}{% assign this = true %}{% endif %}
+    {%- capture row %}
+        <tr{% if this %} class="current"{% endif %}>
           <td class="nums date">{{ r.date | ap_date }} <span class="small soft">{{ r.chamber }}</span></td>
           <td class="question">{% if this %}<span class="kicker">This vote</span> {{ r.question | escape }}{% else %}<a class="headline-link" href="{{ r.url | escape }}">{{ r.question | escape }}</a>{% endif %}{% if r.amendment %} <span class="soft">({{ r.amendment | escape }})</span>{% endif %}</td>
           <td>{{ r.result | escape }}{% if r.tie %} <span class="small soft tie">{{ r.tie | escape }}</span>{% endif %}</td>
           <td class="nums split">{{ r.split | escape }}</td>
         </tr>
-        {%- endfor %}
-      </tbody>
-    </table>
-  </div>
-  {%- endcapture %}
-  {%- if g.rows.size > 10 %}
+    {%- endcapture %}
+    {%- assign all_rows = all_rows | append: row %}
+    {%- if forloop.index0 >= first and forloop.index0 <= last %}
+      {%- if this %}{% assign row = row | replace: 'class="current"', 'class="current" aria-current="page"' %}{% endif %}
+      {%- assign window_rows = window_rows | append: row %}
+    {%- endif %}
+  {%- endfor %}
+  {{ head }}{{ window_rows }}{{ foot }}
+  {%- if total > 10 %}
   <details class="crs">
-    <summary class="small">Show all {{ g.rows.size }}</summary>
-    {{ table }}
+    <summary class="small">Show all {{ total }}</summary>
+    {{ head }}{{ all_rows }}{{ foot }}
   </details>
-  {%- else %}
-  {{ table }}
   {%- endif %}
   <p class="small muted">By party: each party's Yea–Nay (or Aye–No) count, with party as of the vote date.</p>
 </section>
