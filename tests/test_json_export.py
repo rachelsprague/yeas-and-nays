@@ -1,6 +1,8 @@
 import datetime as dt
 import json
 
+import pytest
+
 from yan.export.json_export import (
     EASTERN,
     committees_document,
@@ -835,6 +837,19 @@ def test_run_keeps_closed_meetings_the_warehouse_lost(tmp_path):
     text = (out / "closed_meetings.json").read_text()
     run(warehouse, out)
     assert (out / "closed_meetings.json").read_text() == text
+
+
+def test_run_with_a_malformed_closed_meetings_file_writes_nothing(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "closed_meetings.json").write_text('{"hearings": []}\n')
+    with pytest.raises(KeyError):
+        run(warehouse, out)
+    assert [p.name for p in out.iterdir()] == ["closed_meetings.json"]
 
 
 def test_merge_closed_meetings_orders_warehouse_and_kept_meetings_together():

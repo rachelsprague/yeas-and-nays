@@ -285,6 +285,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         con.close()
 
     check_past_votes_kept(out_dir, votes)
+    # Read before anything is written, so a malformed file fails the run with nothing changed.
+    logged_closed_meetings = load_closed_meetings(out_dir / "closed_meetings.json")
 
     by_vote = defaultdict(list)
     for p in positions:
@@ -396,7 +398,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     changed += write_if_changed(
         out_dir / "closed_meetings.json",
         dumps({"meetings": merge_closed_meetings(
-            load_closed_meetings(out_dir / "closed_meetings.json"),
+            logged_closed_meetings,
             closed_meetings_document(closed_meetings, meeting_committees), meeting_ids,
         )}),
     )
