@@ -3462,6 +3462,13 @@ class CaucusesPageTest < Minitest::Test
     assert_includes page, %(<h1 class="vote-h">Party caucuses and member organizations</h1>)
     assert_includes pages.fetch("/about/index.html"), %(<a href="/how/caucuses/">Party caucuses and member organizations</a>)
   end
+
+  def test_internal_links_resolve
+    page = pages.fetch("/how/caucuses/index.html")
+    %w[/how/house-and-senate/ /how/dictionary/].each { |url| assert_includes pages.keys, "#{url}index.html" }
+    page.scan(%r{href="(/how/[^"#]*)"}).flatten.each { |url| assert_includes pages.keys, "#{url}index.html" }
+    %w[party cmos informal differences sources].each { |id| assert_includes page, %(<section id="#{id}">) }
+  end
 end
 
 # When Congress meets: linked from the footer, and its dictionary links resolve.
