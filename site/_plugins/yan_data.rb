@@ -741,6 +741,11 @@ module Yan
     m["official_full_name"] || [m["first_name"], m["last_name"]].compact.join(" ")
   end
 
+  # First letters of the first and last name ("JD"), shown when a member has no portrait.
+  def self.initials(m)
+    "#{m["first_name"].to_s[0]}#{m["last_name"].to_s[0]}"
+  end
+
   # "KY-4" for House, "KY" for Senate and at-large House seats.
   def self.seat(m)
     m["chamber"] == "house" && m["district"].to_i.positive? ? "#{m["state"]}-#{m["district"]}" : m["state"]
@@ -1596,7 +1601,7 @@ module Yan
     introduced = vote["sponsor_party"] && %w[party chamber state district].to_h { |k| [k, vote["sponsor_#{k}"]] }
     sponsor = (m = latest_by_id[vote["sponsor_bioguide_id"]]) && {
       "name" => member_name(m), "url" => member_url(m["bioguide_id"]), "bioguide_id" => m["bioguide_id"],
-      "initials" => "#{m["first_name"].to_s[0]}#{m["last_name"].to_s[0]}",
+      "initials" => initials(m),
       "code" => "#{(introduced || m)["party"]}-#{seat(introduced || m)}"
     }
 
@@ -1695,7 +1700,7 @@ module Yan
         m["seat"] = Yan.seat(m)
         m["party_name"] = PARTY_NAMES[m["party"]]
         m["state_name"] = STATE_NAMES.fetch(m["state"], m["state"])
-        m["initials"] = "#{m["first_name"].to_s[0]}#{m["last_name"].to_s[0]}"
+        m["initials"] = Yan.initials(m)
         m["chamber_name"] = m["chamber"] == "senate" ? "U.S. Senate" : "U.S. House"
         m["where"] = Yan.where(m)
         m["service_line"] = Yan.service_line(m)
