@@ -209,6 +209,16 @@ def test_city_labels_flip_a_label_that_would_cover_a_neighbors_dot():
     assert sides == {"Dallas": None, "Fort Worth": "left", "Far Town": None}
 
 
+def test_city_labels_stay_right_when_a_dot_blocks_the_left_side_too():
+    places = [
+        ("TX", "Middle", 900_000, box(100, 0, 102, 2)),
+        ("TX", "East", 990_000, box(200, 0, 202, 2)),
+        ("TX", "West", 950_000, box(0, 0, 2, 2)),
+    ]
+    sides = {label["name"]: label.get("side") for label in dm.city_labels(places)}
+    assert sides["Middle"] is None
+
+
 def test_city_labels_do_not_flip_for_a_neighbor_shown_only_when_zoomed_in():
     places = [
         ("TX", "Big", 800_000, box(0, 0, 2, 2)),

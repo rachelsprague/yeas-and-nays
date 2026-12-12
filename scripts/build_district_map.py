@@ -276,7 +276,9 @@ TIER_ZOOM = {1: 1, 2: 2.5, 3: 6}  # same levels as ZOOM_LEVELS in district-map.j
 def flip_crowded_labels(labels):
     """Sets "side": "left" on a label whose text, drawn right of its dot, would
     cover the dot of another label shown at the same zoom (Fort Worth beside
-    Dallas). Labels are largest first, so the larger city keeps the right."""
+    Dallas). Each label is judged by position alone, and stays on the right when
+    a dot blocks its left side too. Sizes are a guess at one rendered map width,
+    so on a narrower screen a label may still touch a dot."""
     for i, label in enumerate(labels):
         scale = TIER_ZOOM[label["tier"]]
         reach = len(label["name"]) * LABEL_UNITS_PER_CHAR / scale
