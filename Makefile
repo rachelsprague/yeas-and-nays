@@ -43,7 +43,7 @@ sitetest:        ## tests for the site's Jekyll plugin
 toctest:         ## build the site and check its contents lists (about 30 s)
 	cd site && bundle install --quiet && bundle exec ruby test/toc_test.rb
 
-pagetest:        ## build the site with test data files and check /corrections/ and /keep-up/ (about 30 s)
+pagetest:        ## build the site with test data files and check /corrections/ and /keep-up/ (about a minute)
 	cd site && bundle install --quiet && bundle exec ruby test/pages_test.rb
 
 jstest:          ## tests for the site's JS (Node and jsdom, pinned in site/package-lock.json)
