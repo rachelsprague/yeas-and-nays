@@ -56,8 +56,8 @@ class Client:
 
         The body is capped at the client's max_bytes as _read_capped says
         (uncompressed, with a total time limit). Going over raises
-        ResponseTooLarge, without a retry. The body of a redirect httpx
-        follows is read by httpx itself, outside the cap.
+        ResponseTooLarge, without a retry. Redirects are followed one hop at a
+        time (see _get_once), so a redirect's body is never read at all.
         """
         transient = 0
         for backoff in [*RETRY_BACKOFF_SECONDS, None]:
@@ -81,14 +81,35 @@ class Client:
             time.sleep(backoff)
 
     def _get_once(self, url: str, headers: dict | None = None) -> httpx.Response:
+        """One paced GET, following redirects by hand (none with extra headers).
+
+        httpx reads the body of each redirect it follows itself, uncapped and
+        decoded, so each hop is sent with follow_redirects=False and its
+        next_request (httpx's own redirect request) sent in turn. A redirect's
+        body is never read; it stays in the history without one. Raises
+        httpx.TooManyRedirects past the client's max_redirects, as httpx does.
+        """
         wait = self._delay - (time.monotonic() - self._last_request)
         if wait > 0:
             time.sleep(wait)
         sent = {k: v for k, v in (headers or {}).items() if k.lower() != "accept-encoding"}
         sent["Accept-Encoding"] = "identity"
+        request = self._client.build_request("GET", url, headers=sent)
+        history = []
         try:
-            with self._client.stream("GET", url, headers=sent, follow_redirects=not headers) as resp:
-                return _read_capped(resp, self._max_bytes)
+            while True:
+                resp = self._client.send(request, stream=True, follow_redirects=False)
+                try:
+                    if not resp.has_redirect_location:
+                        return _read_capped(resp, self._max_bytes, history)
+                    if headers:
+                        return _bodiless(resp, history)
+                    history.append(_bodiless(resp))
+                    request = resp.next_request
+                finally:
+                    resp.close()
+                if len(history) > self._client.max_redirects:
+                    raise httpx.TooManyRedirects("Exceeded maximum allowed redirects.", request=request)
         finally:
             self._last_request = time.monotonic()
 
@@ -151,12 +172,18 @@ def _get_hop(url: str, max_bytes: int | None) -> httpx.Response:
         return httpx.get(url, headers=headers, **kwargs)
     with httpx.stream("GET", url, headers={**headers, "Accept-Encoding": "identity"}, **kwargs) as resp:
         if resp.has_redirect_location:
-            kept = [(k, v) for k, v in resp.headers.multi_items() if k.lower() not in _BODY_HEADERS]
-            return httpx.Response(resp.status_code, headers=kept, content=b"", request=resp.request)
+            return _bodiless(resp)
         return _read_capped(resp, max_bytes)
 
 
-def _read_capped(resp: httpx.Response, max_bytes: int) -> httpx.Response:
+def _bodiless(resp: httpx.Response, history: list | None = None) -> httpx.Response:
+    """A plain copy of a streamed response with an empty body, never read."""
+    kept = [(k, v) for k, v in resp.headers.multi_items() if k.lower() not in _BODY_HEADERS]
+    return httpx.Response(resp.status_code, headers=kept, content=b"", request=resp.request,
+                          history=history or [])
+
+
+def _read_capped(resp: httpx.Response, max_bytes: int, history: list | None = None) -> httpx.Response:
     """Read a streamed response, asked for with Accept-Encoding: identity, into
     a plain response, with at most max_bytes of body read (memory peaks at
     about twice that while the pieces are joined).
@@ -167,7 +194,8 @@ def _read_capped(resp: httpx.Response, max_bytes: int) -> httpx.Response:
     max_bytes raises ResponseTooLarge before any body is read, and so does
     a body that passes it. Reading the body also stops after TIMEOUT_SECONDS
     in all (httpx's own timeout is per read, so a slow drip would otherwise
-    never end); the wait for the response headers is not counted.
+    never end); the wait for the response headers is not counted. history
+    is the redirects that led here.
     """
     deadline = time.monotonic() + TIMEOUT_SECONDS
     status = f"HTTP {resp.status_code}"
@@ -189,7 +217,7 @@ def _read_capped(resp: httpx.Response, max_bytes: int) -> httpx.Response:
             raise httpx.ReadTimeout(f"{status} response took over {TIMEOUT_SECONDS:g} s", request=resp.request)
     kept = [(k, v) for k, v in resp.headers.multi_items() if k.lower() not in _BODY_HEADERS]
     return httpx.Response(resp.status_code, headers=kept, content=b"".join(chunks),
-                          request=resp.request, history=resp.history)
+                          request=resp.request, history=history or [])
 
 
 def redirect_target(resp: httpx.Response) -> httpx.URL:

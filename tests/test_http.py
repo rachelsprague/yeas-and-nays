@@ -183,6 +183,67 @@ def test_client_keeps_redirect_history_and_raise_for_status():
         resp.raise_for_status()
 
 
+def test_client_never_reads_the_body_of_a_redirect_it_follows():
+    # Over the cap and compressed: either would raise if the body were read.
+    read = []
+
+    def body():
+        read.append("redirect body")
+        yield gzip.compress(b"x" * 100)
+
+    def handler(request):
+        if request.url.path == "/old":
+            return httpx.Response(302, headers={"Location": "/new", "Content-Encoding": "gzip"}, content=body())
+        return httpx.Response(200, content=b"ok")
+
+    with Client(delay=0, transport=httpx.MockTransport(handler), max_bytes=8) as client:
+        resp = client.get("https://clerk.house.gov/old")
+    assert resp.content == b"ok" and read == []
+    assert resp.history[0].content == b"" and "content-encoding" not in resp.history[0].headers
+
+
+def test_keyed_request_raises_on_a_redirect_without_reading_its_body():
+    read = []
+
+    def body():
+        read.append("redirect body")
+        yield b"x" * 100
+
+    def handler(request):
+        return httpx.Response(302, headers={"Location": "https://elsewhere.example/"}, content=body())
+
+    with Client(delay=0, transport=httpx.MockTransport(handler), max_bytes=8) as client:
+        with pytest.raises(httpx.HTTPStatusError, match="not following"):
+            client.get("https://api.congress.gov/v3/bill", headers={"X-Api-Key": "test-key"})
+    assert read == []
+
+
+def test_client_follows_a_redirect_chain_and_keeps_every_hop():
+    def handler(request):
+        hops = {"/a": "/b", "/b": "/c"}
+        if request.url.path in hops:
+            return httpx.Response(301, headers={"Location": hops[request.url.path]})
+        return httpx.Response(200, content=b"ok")
+
+    with Client(delay=0, transport=httpx.MockTransport(handler)) as client:
+        resp = client.get("https://clerk.house.gov/a")
+    assert str(resp.url) == "https://clerk.house.gov/c"
+    assert [str(r.url) for r in resp.history] == ["https://clerk.house.gov/a", "https://clerk.house.gov/b"]
+
+
+def test_client_gives_up_on_a_redirect_loop():
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(302, headers={"Location": "/loop"})
+
+    with Client(delay=0, transport=httpx.MockTransport(handler)) as client:
+        with pytest.raises(httpx.TooManyRedirects):
+            client.get("https://clerk.house.gov/loop")
+    assert len(seen) == client._client.max_redirects + 1
+
+
 def test_client_cap_defaults_to_default_max_bytes():
     transport, _, _ = chunked_transport([b""], {"content-length": str(http.DEFAULT_MAX_BYTES + 1)})
     with Client(delay=0, transport=transport) as client:
