@@ -233,6 +233,10 @@ unit_tests:
         rows: []
       - input: ref('stg_legislators__social_media')
         rows: []
+      - input: ref('congresses')
+        rows: []
+      - input: ref('stg_legislators__leadership_roles')
+        rows: []
     expect:
       rows:
         - {bioguide_id: S1, last_congress: 120, served_from: "2027-01-03", served_to: "2029-01-03"}
@@ -261,6 +265,10 @@ unit_tests:
       - input: ref('stg_legislators__terms')
         rows: []
       - input: ref('stg_legislators__social_media')
+        rows: []
+      - input: ref('congresses')
+        rows: []
+      - input: ref('stg_legislators__leadership_roles')
         rows: []
     expect:
       rows:
@@ -573,11 +581,71 @@ unit_tests:
         rows:
           - {bioguide_id: C1, x_url: "https://x.com/one"}
           - {bioguide_id: F1, x_url: "https://x.com/former"}
+      - input: ref('congresses')
+        rows: []
+      - input: ref('stg_legislators__leadership_roles')
+        rows: []
     expect:
       rows:
         - {bioguide_id: C1, website_url: "https://new.example.gov", phone: "202-224-3441", phone_tel: "+12022243441", x_url: "https://x.com/one"}
         - {bioguide_id: C2, website_url: "https://two.example.gov", phone: "202-225-0000 ext. 5", phone_tel: null, x_url: null}
         - {bioguide_id: F1, website_url: null, phone: null, phone_tel: null, x_url: null}
+
+  - name: members_list_leadership_roles_held_now_in_this_congress
+    description: >
+      leadership_roles lists a member in office's roles begun in the Congress in session
+      and not ended, each dated from the start of its unbroken stretch (back-to-back
+      entries for the same title join; a gap starts over). A role from an earlier Congress with no end date
+      (congress-legislators not yet updated) is left out, as are ended and future roles
+      and any role listed for a former member.
+    model: members
+    overrides:
+      vars:
+        congress: 119
+    given:
+      - input: ref('int_member_periods')
+        rows:
+          - {bioguide_id: C1, chamber: senate, state: VT, party: D, caucus_party: D, member_label: "One (D-VT)", period_start: "2025-01-03", period_end: "2031-01-03", overlaps_site_congress: true}
+          - {bioguide_id: C2, chamber: house, state: CA, district: 3, party: R, caucus_party: R, member_label: "Two (R-CA-3)", period_start: "2025-01-03", period_end: "2027-01-03", overlaps_site_congress: true}
+          - {bioguide_id: F1, chamber: house, state: TX, district: 9, party: D, caucus_party: D, member_label: "Former (D-TX-9)", period_start: "2025-01-03", period_end: "2025-06-01", overlaps_site_congress: true}
+      - input: ref('int_positions_resolved')
+        rows: []
+      - input: ref('stg_legislators__people')
+        rows:
+          - {bioguide_id: C1, last_name: One, is_current: true}
+          - {bioguide_id: C2, last_name: Two, is_current: true}
+          - {bioguide_id: F1, last_name: Former, is_current: false}
+      - input: ref('member_congresses')
+        rows:
+          - {bioguide_id: C1, congress: 119}
+          - {bioguide_id: C2, congress: 119}
+          - {bioguide_id: F1, congress: 119}
+      - input: ref('stg_legislators__terms')
+        rows: []
+      - input: ref('stg_legislators__social_media')
+        rows: []
+      - input: ref('congresses')
+        rows:
+          - {congress: 118, start_date: "2023-01-03", end_date: "2025-01-03"}
+          - {congress: 119, start_date: "2025-01-03", end_date: "2027-01-03"}
+      - input: ref('stg_legislators__leadership_roles')
+        rows:
+          - {bioguide_id: C1, title: Senate Conference Secretary, chamber: senate, role_start: "2025-06-02", role_end: null}
+          # Listed again each Congress, back to back: one stretch, from Oct. 2023.
+          - {bioguide_id: C1, title: Senate Majority Whip, chamber: senate, role_start: "2023-10-25", role_end: "2025-01-03"}
+          - {bioguide_id: C1, title: Senate Majority Whip, chamber: senate, role_start: "2025-01-03", role_end: null}
+          - {bioguide_id: C1, title: Senate Policy Chair, chamber: senate, role_start: "2023-01-03", role_end: null}
+          - {bioguide_id: C2, title: House Majority Whip, chamber: house, role_start: "2025-01-03", role_end: "2025-03-01"}
+          - {bioguide_id: C2, title: Speaker of the House, chamber: house, role_start: "2099-01-03", role_end: null}
+          # After a gap, the stretch starts over.
+          - {bioguide_id: C2, title: House Minority Leader, chamber: house, role_start: "2019-01-03", role_end: "2021-01-03"}
+          - {bioguide_id: C2, title: House Minority Leader, chamber: house, role_start: "2025-03-01", role_end: null}
+          - {bioguide_id: F1, title: House Minority Whip, chamber: house, role_start: "2025-01-03", role_end: null}
+    expect:
+      rows:
+        - {bioguide_id: C1, leadership_roles: "[{'title': Senate Majority Whip, 'chamber': senate, 'start': 2023-10-25}, {'title': Senate Conference Secretary, 'chamber': senate, 'start': 2025-06-02}]"}
+        - {bioguide_id: C2, leadership_roles: "[{'title': House Minority Leader, 'chamber': house, 'start': 2025-03-01}]"}
+        - {bioguide_id: F1, leadership_roles: null}
 
   - name: votes_match_the_speaker_result_to_the_voter_with_that_name
     description: >

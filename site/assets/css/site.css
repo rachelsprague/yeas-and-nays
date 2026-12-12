@@ -625,6 +625,13 @@ table.roll { border-collapse: collapse; width: 100%; }
 .area-top-bar { display: block; height: 8px; background: var(--surface-alt); }
 .area-top-bar > span { display: block; height: 100%; background: var(--accent); }
 
+.leader-chambers { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; }
+.leader-chambers > div { display: flex; flex-direction: column; gap: 6px; }
+.leader-list { margin: 0; border-top: 1px solid var(--line); }
+.leader-list > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 12px; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 22px; }
+.leader-list dt { font-weight: 600; }
+.leader-list dd { margin: 0; }
+
 .new-here { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; border-top: 3px solid var(--ink); padding-top: 16px; }
 .new-here > div { display: flex; flex-direction: column; gap: 8px; }
 .new-here li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; }
@@ -910,6 +917,8 @@ footer.wrap { padding-bottom: 76px; }
   .modules > section:not(:has(~ section:not([hidden]))) { padding-right: 0; }
   .modules > section:not([hidden]) ~ section { border-top: 0; padding-top: 0; border-left: 1px solid var(--line); }
   .new-here { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
+  /* Side by side, half the row each, even when a chamber tab hides one. */
+  .leader-chambers { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 48px; }
 
   .who { gap: 28px; }
   .portrait { width: 160px; height: 200px; }

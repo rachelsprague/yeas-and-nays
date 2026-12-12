@@ -259,6 +259,35 @@ nav: votes
     {%- endif %}
   </div>
 
+  {%- comment -%}
+    Who holds each chamber's top posts now (Yan.chamber_leaders): each chamber's
+    block is a data-row, so the chamber tabs hide the other one. A leader with no
+    recorded votes yet has no member page, so no link. Left out until
+    congress-legislators lists the holders, e.g. at the start of a new Congress.
+  {%- endcomment %}
+  {%- assign leaders = home.leaders %}
+  {%- if leaders %}
+  <div class="modules">
+    <section class="leaders" aria-labelledby="leaders-h" data-row data-chamber="{{ leaders | map: "chamber" | join: " " | escape }}">
+      <h2 id="leaders-h" class="module-h">Who leads each chamber</h2>
+      <div class="leader-chambers">
+        {%- for c in leaders %}
+        <div data-row data-chamber="{{ c.chamber | escape }}">
+          <h3 class="small soft">{{ c.name | escape }}</h3>
+          <dl class="leader-list">
+            {%- for r in c.rows %}
+            {%- assign m = r.member %}
+            <div><dt>{{ r.label | escape }}</dt><dd>{% if m.has_page %}<a class="link" href="{{ m.url | escape }}">{{ m.name | escape }}</a>{% else %}{{ m.name | escape }}{% endif %} <span class="small soft nums">({{ m.party | escape }}-{{ m.seat | escape }})</span></dd></div>
+            {%- endfor %}
+          </dl>
+        </div>
+        {%- endfor %}
+      </div>
+      <p class="small muted">The House elects the Speaker and the Senate elects the President pro tempore. Each party's members elect its leader and whip in each chamber. As published by <a class="link" href="https://github.com/unitedstates/congress-legislators">congress-legislators</a>; party conference posts are listed on member pages.</p>
+    </section>
+  </div>
+  {%- endif %}
+
   <section class="new-here" aria-labelledby="new-h">
     <div>
       <h2 id="new-h" class="section-h sm">New to roll calls?</h2>

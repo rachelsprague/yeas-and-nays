@@ -111,6 +111,16 @@ models:
           Official account links built from the account names in congress-legislators' social
           media file (x_url, facebook_url, instagram_url, youtube_url, mastodon_url,
           bluesky_url). The file's other services, such as Threads, are not staged.
+      - name: leadership_roles
+        description: >
+          Leadership roles the member holds now, as titled in congress-legislators (e.g.
+          "Speaker of the House", "Senate Majority Whip", party conference posts), each with
+          its chamber and start date, earliest first. The source lists a role again each
+          Congress; back-to-back entries for the same title count as one stretch, dated from
+          its first (a gap starts a new one). Only roles begun in the Congress in
+          session (dbt's `congress` var) and not ended count, so on the day a new Congress
+          begins this is null for everyone until the source lists the new holders. Null for
+          members with none and for members no longer in office.
 
   - name: committees
     description: >

@@ -484,6 +484,19 @@ files:
       - name: "members[].bluesky_url"
         type: string or null
         about: Official Bluesky account.
+      - name: "members[].leadership_roles"
+        type: list or null
+        optional: true
+        about: "Leadership roles the member holds now, such as Speaker of the House, a floor leader or whip, President pro tempore or a party conference post, from congress-legislators, earliest first. Only roles begun in the current Congress count, so it is null for everyone at the start of a new Congress until the source lists the new holders. Null for members with none and for former members."
+      - name: "members[].leadership_roles[].title"
+        type: string
+        about: The role's title as recorded, e.g. "Senate Majority Whip".
+      - name: "members[].leadership_roles[].chamber"
+        type: string
+        about: house or senate.
+      - name: "members[].leadership_roles[].start"
+        type: string
+        about: "The date the member's unbroken stretch in the role began, YYYY-MM-DD: congress-legislators lists a role again each Congress, and back-to-back entries count as one stretch."
 
   - path: members/{bioguide_id}.json
     id: member-files

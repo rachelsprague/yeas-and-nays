@@ -2,7 +2,9 @@ import json
 
 import pytest
 
-from yan.stage.legislators import parse, parse_dir, parse_social, parse_social_dir
+from yan.stage.legislators import (
+    parse, parse_dir, parse_leadership, parse_leadership_dir, parse_social, parse_social_dir,
+)
 
 PEOPLE = [
     {
@@ -52,6 +54,39 @@ def test_flattens_people_terms_and_affiliations():
         ("X000002", "Independent", "Republican"),
     ]
     assert all(a["term_start"] == "2025-01-03" for a in affiliations)
+
+
+def test_leadership_roles_kept_as_recorded():
+    rows = parse_leadership([
+        {"id": {"bioguide": "X000001"}, "name": {"last": "Example"},
+         "leadership_roles": [
+             {"title": "Senate Majority Whip", "chamber": "senate", "start": "2025-01-03"},
+             {"title": "Senate Policy Chair", "chamber": "senate", "start": "2021-01-03", "end": "2025-01-03"},
+         ]},
+        {"id": {"bioguide": "X000002"}, "name": {"last": "Sample"}},
+        {"id": {"bioguide": "X000003"}, "name": {"last": "Odd"},
+         "leadership_roles": ["not a role", {"title": ["a list"], "chamber": "house", "start": "2025-01-03"}]},
+        {"id": {"govtrack": 1}, "leadership_roles": [{"title": "Speaker of the House"}]},
+    ])
+
+    assert rows == [
+        {"bioguide_id": "X000001", "title": "Senate Majority Whip", "chamber": "senate",
+         "start": "2025-01-03", "end": None},
+        {"bioguide_id": "X000001", "title": "Senate Policy Chair", "chamber": "senate",
+         "start": "2021-01-03", "end": "2025-01-03"},
+        # A title of the wrong type reads as null; dbt's staging model drops the row.
+        {"bioguide_id": "X000003", "title": None, "chamber": "house", "start": "2025-01-03", "end": None},
+    ]
+
+
+def test_leadership_reads_current_members_only(tmp_path):
+    role = [{"title": "Speaker of the House", "chamber": "house", "start": "2025-01-03"}]
+    (tmp_path / "legislators-current.json").write_text(json.dumps(
+        [{"id": {"bioguide": "X000001"}, "name": {"last": "Now"}, "leadership_roles": role}]))
+    (tmp_path / "legislators-historical.json").write_text(json.dumps(
+        [{"id": {"bioguide": "X000009"}, "name": {"last": "Then"}, "leadership_roles": role}]))
+
+    assert [r["bioguide_id"] for r in parse_leadership_dir(tmp_path)] == ["X000001"]
 
 
 def test_social_keeps_account_names_as_recorded():

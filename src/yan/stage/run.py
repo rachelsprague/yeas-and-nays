@@ -41,6 +41,7 @@ STRING_COLUMNS = {
         "bioguide_id", "term_type", "term_start", "term_end", "state", "party", "caucus",
         "url", "contact_form", "phone", "office",
     ],
+    "legislator_leadership_roles": ["bioguide_id", "title", "chamber", "start", "end"],
     "legislator_social_media": [
         "bioguide_id", "twitter", "facebook", "instagram", "youtube", "youtube_id", "mastodon", "bluesky",
     ],
@@ -176,6 +177,7 @@ def run() -> None:
     write("legislators", people)
     write("legislator_terms", terms)
     write("legislator_party_affiliations", affiliations)
+    write("legislator_leadership_roles", legislators.parse_leadership_dir(RAW_DIR / "legislators"))
     write("legislator_social_media", legislators.parse_social_dir(RAW_DIR / "legislators"))
     committee_rows, membership_rows = committees.parse_dir(RAW_DIR / "legislators")
     write("committees", committee_rows)

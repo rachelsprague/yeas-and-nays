@@ -3383,6 +3383,68 @@ class MemberBioTest < Minitest::Test
   end
 end
 
+# Who leads each chamber: the home page's module and the line on member pages.
+class LeadershipTest < Minitest::Test
+  include SiteBuild
+
+  def leader(id, chamber, *titles)
+    { "bioguide_id" => id, "chamber" => chamber,
+      "leadership_roles" => titles.map { |t| { "title" => t, "chamber" => chamber, "start" => "2025-01-03" } } }
+  end
+
+  def test_chamber_leaders_in_post_order_house_first
+    leaders = Yan.chamber_leaders([
+      leader("S1", "senate", "Senate Minority Whip"),
+      leader("H2", "house", "House Majority Leader"),
+      leader("H1", "house", "Speaker of the House"),
+      leader("S2", "senate", "President Pro Tempore of the Senate", "Senate Republican Conference Chair"),
+      { "bioguide_id" => "N1", "chamber" => "house", "leadership_roles" => nil },
+      { "bioguide_id" => "N2", "chamber" => "house" }
+    ])
+    assert_equal %w[house senate], leaders.map { |c| c["chamber"] }
+    assert_equal %w[House Senate], leaders.map { |c| c["name"] }
+    rows = leaders.map { |c| c["rows"].map { |r| [r["label"], r["member"]["bioguide_id"]] } }
+    # Posts no one holds are left out; party conference posts aren't listed here.
+    assert_equal [[%w[Speaker H1], ["Majority leader", "H2"]],
+                  [["President pro tempore", "S2"], ["Minority whip", "S1"]]], rows
+  end
+
+  def test_chamber_leaders_leave_out_a_chamber_with_none_and_nil_with_none_at_all
+    assert_equal %w[senate], Yan.chamber_leaders([leader("S1", "senate", "Senate Majority Leader")]).map { |c| c["chamber"] }
+    assert_nil Yan.chamber_leaders([leader("H1", "house", "House Democratic Caucus Chair"), { "bioguide_id" => "N1" }])
+  end
+
+  def test_home_page_lists_leaders_and_member_page_shows_roles
+    member = EscapingTest::MEMBER.merge(
+      "leadership_roles" => [{ "title" => "Speaker of the House", "chamber" => "house", "start" => "2025-01-03" },
+                             { "title" => "House Example Caucus Chair", "chamber" => "house", "start" => "2025-06-02" }]
+    )
+    pages = build_site([member], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    home = pages.fetch("/index.html")
+    assert_includes home, %(<h2 id="leaders-h" class="module-h">Who leads each chamber</h2>)
+    assert_includes home, %(<div><dt>Speaker</dt><dd><a class="link" href="/members/Z000001/">Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe</a> <span class="small soft nums">(R-AL-4)</span></dd></div>)
+    refute_includes home, "House Example Caucus Chair"
+    profile = pages.fetch("/members/Z000001/index.html")
+    assert_includes profile, %(<p class="term nums leader-role">Speaker of the House since Jan. 3, 2025</p>)
+    assert_includes profile, %(<p class="term nums leader-role">House Example Caucus Chair since June 2, 2025</p>)
+  end
+
+  def test_home_page_names_a_leader_with_no_member_page_without_a_link
+    speaker = { "title" => "Speaker of the House", "chamber" => "house", "start" => "2025-01-03" }
+    leader = EscapingTest::MEMBER.merge("bioguide_id" => "Z000009", "official_full_name" => "New Leader",
+                                        "leadership_roles" => [speaker])
+    home = build_site([EscapingTest::MEMBER, leader], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/index.html")
+    assert_includes home, %(<div><dt>Speaker</dt><dd>New Leader <span class="small soft nums">(R-AL-4)</span></dd></div>)
+    refute_includes home, %(href="/members/Z000009/")
+  end
+
+  def test_no_module_or_line_without_roles
+    pages = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    refute_includes pages.fetch("/index.html"), "Who leads each chamber"
+    refute_includes pages.fetch("/members/Z000001/index.html"), "leader-role"
+  end
+end
+
 # The missed votes page states each chamber's median and how many members
 # missed more than 10%, from the current Congress's members with roll calls.
 class MissedVotesPageTest < Minitest::Test
