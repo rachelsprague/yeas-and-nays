@@ -11,14 +11,15 @@
 // from each read. Every SHIFT_MS the board's contents move a
 // pixel or two (a few positions in turn) so nothing sits still on a wall display, and
 // it asks to keep the screen awake where the browser allows.
-// A screen taller than the room under the header (a busy day's lists on a
-// 1280x720 screen) is fit by height: its --fit drops below 1, and board.css
-// scales its type, party grid and map by it, down to MIN_FIT at most. If it
-// still runs over, items are dropped from the bottom of its [data-trim]
-// groups (the Today screen's lists, the hearings screen's columns), each
-// group's "And N more." line recounted. It's
-// fit each time it's shown, and the screen showing again on a resize, once
-// the fonts load, and once a vote map in it is drawn.
+// From 900px wide (FIT_MEDIA, where the board turns two-column for a wall
+// display), a screen taller than the room under the header (a busy day's
+// lists on a 1280x720 screen) is fit by height: its --fit drops below 1, and
+// board.css scales its type, party grid and map by it, down to MIN_FIT at
+// most. If it still runs over, items are dropped from the bottom of its
+// [data-trim] groups (the Today screen's lists, the hearings screen's
+// columns), each group's "And N more." line recounted. It's fit each time
+// it's shown, and the screen showing again on a resize, once the fonts load,
+// and once a vote map in it is drawn. Narrower, the page scrolls instead.
 (function () {
   "use strict";
 
@@ -37,6 +38,8 @@
   // Text rewraps and fixed gaps don't scale, so height isn't proportional to
   // the scale: it's found by halving the range this many times (within 0.3%).
   var FIT_TRIES = 7;
+  // Matches board.css: narrower, the columns stack and the page scrolls.
+  var FIT_MEDIA = "(min-width: 900px)";
 
   // The screens' markup as built: live-floor.js may already have marked a
   // line live, and a served page never has that mark.
@@ -148,6 +151,7 @@
       if (!s) return;
       untrim(s);
       s.style.removeProperty("--fit");
+      if (window.matchMedia && !window.matchMedia(FIT_MEDIA).matches) return;
       var space = room();
       if (s.offsetHeight <= space) return;
       function fits(scale) {

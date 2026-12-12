@@ -416,6 +416,49 @@ test("a resize with more room restores dropped items and the full size", async (
   assert.equal(fitOf(page, "today"), "");
 });
 
+test("below 900px wide the columns stack and the page scrolls: no screen is scaled or trimmed", async () => {
+  let wide = false;
+  const today = screen("today", trimList(5, 3));
+  const page = await load(today, {
+    layout: (window) => {
+      heights({ base: 2000, item: 100 })(window);
+      window.matchMedia = (query) => ({ matches: query === "(min-width: 900px)" && wide });
+    },
+  });
+  assert.equal(fitOf(page, "today"), "");
+  assert.equal(page.document.querySelectorAll("li[hidden]").length, 0);
+  // Widening past 900px fits it; narrowing again puts it back.
+  wide = true;
+  page.window.dispatchEvent(new page.window.Event("resize"));
+  assert.equal(fitOf(page, "today"), "0.7");
+  assert.equal(page.document.querySelectorAll("li[hidden]").length, 2);
+  wide = false;
+  page.window.dispatchEvent(new page.window.Event("resize"));
+  assert.equal(fitOf(page, "today"), "");
+  assert.equal(page.document.querySelectorAll("li[hidden]").length, 0);
+  assert.equal(page.document.querySelector("[data-trim-more]").textContent, "And 2 more.");
+});
+
+test("a pinned screen is fit", async () => {
+  const page = await load(THREE, { search: "?screen=floor", layout: heights({ base: 500, perScreen: { floor: 900 } }) });
+  assert.deepEqual(page.current(), ["floor"]);
+  assert.ok(parseFloat(fitOf(page, "floor")) < 1);
+});
+
+test("a refresh while a screen is trimmed swaps in the new items and fits them afresh", async () => {
+  const today = (n) => screen("today", trimList(n, Math.min(n, 3))) + screen("votes");
+  const page = await load(today(3), { served: board(today(2)), layout: heights({ base: 650, item: 100 }) });
+  // 950px at first: at 0.7 only two items fit (595px), so one is dropped.
+  assert.equal(page.document.querySelectorAll("li[hidden]").length, 1);
+  await page.tick(REFRESH);
+  // The new page lists two: none dropped, the line hidden, the screen refit.
+  assert.equal(page.document.querySelectorAll("li").length, 2);
+  assert.equal(page.document.querySelectorAll("li[hidden]").length, 0);
+  assert.equal(page.document.querySelector("[data-trim-more]").hidden, true);
+  const fit = parseFloat(fitOf(page, "today"));
+  assert.ok(fit * 850 <= 600 && fit > 0.7, String(fit));
+});
+
 test("a vote map drawn in the screen showing refits it", async () => {
   let drawn = false;
   const page = await load(screen("house", '<div data-vmap></div>'), {
