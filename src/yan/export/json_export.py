@@ -16,11 +16,12 @@
     data/out/closed_meetings.json House and Senate committee meetings closed to the
                                   public, this Congress and later, earliest first
                                   (Congress.gov API); kept once logged
-                                  (merge_closed_meetings)
+                                  (merge_logged_meetings)
     data/out/hearings.json        House and Senate committee hearings open to the public,
                                   this Congress and later, earliest first, with their
                                   witnesses as listed (House only) and video link, once
-                                  posted (Congress.gov API)
+                                  posted (Congress.gov API); kept once logged
+                                  (merge_logged_meetings)
     data/out/votes.json           one entry per vote (metadata + tallies, and whether
                                   the bot posts it), newest first
     data/out/votes/{vote_id}.json one vote: metadata, party totals, caucus majorities,
@@ -55,8 +56,8 @@ Output is a pure function of the warehouse and the corrections seen so far:
 keys are sorted, each list element sits on its own line, and nothing
 time-of-run is written except the date a new correction is first seen. A
 re-run with no new data produces no git diff. senate_floor_actions.json and
-closed_meetings.json, like corrections.json, also keep what earlier exports
-logged.
+closed_meetings.json and hearings.json, like corrections.json, also keep what
+earlier exports logged.
 
 A past Congress's votes never leave the site: if a vote from before the
 current Congress is in the existing votes.json but not the warehouse (its raw
@@ -240,7 +241,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             order by meeting_time_et, chamber, meeting_id
         """)
         # Every meeting the warehouse has, closed or not: a logged closed meeting missing
-        # from it is kept (merge_closed_meetings).
+        # from it is kept (merge_logged_meetings), as is a logged hearing.
         meeting_ids = {row["meeting_id"] for row in _rows(con, "select meeting_id from committee_meetings")}
         senate_actions = _rows(con, """
             select action_id, congress, bill_type, bill_number, action_date, kind, method,
@@ -286,7 +287,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
 
     check_past_votes_kept(out_dir, votes)
     # Read before anything is written, so a malformed file fails the run with nothing changed.
-    logged_closed_meetings = load_closed_meetings(out_dir / "closed_meetings.json")
+    logged_closed_meetings = load_logged_meetings(out_dir / "closed_meetings.json", "meetings")
+    logged_hearings = load_logged_meetings(out_dir / "hearings.json", "hearings")
 
     by_vote = defaultdict(list)
     for p in positions:
@@ -397,14 +399,17 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
 
     changed += write_if_changed(
         out_dir / "closed_meetings.json",
-        dumps({"meetings": merge_closed_meetings(
+        dumps({"meetings": merge_logged_meetings(
             logged_closed_meetings,
             closed_meetings_document(closed_meetings, meeting_committees), meeting_ids,
         )}),
     )
     changed += write_if_changed(
         out_dir / "hearings.json",
-        dumps({"hearings": hearings_document(hearings, meeting_committees, meeting_witnesses)}),
+        dumps({"hearings": merge_logged_meetings(
+            logged_hearings,
+            hearings_document(hearings, meeting_committees, meeting_witnesses), meeting_ids,
+        )}),
     )
 
     meta = meta_document(votes, members)
@@ -427,15 +432,16 @@ def closed_meetings_document(meetings: list[dict], committees: list[dict]) -> li
     return [{**m, "committees": by_meeting.get(m["meeting_id"], [])} for m in meetings]
 
 
-def load_closed_meetings(path: Path) -> list[dict]:
-    """The meetings in the last export's closed_meetings.json, or none."""
-    return json.loads(path.read_text())["meetings"] if path.exists() else []
+def load_logged_meetings(path: Path, key: str) -> list[dict]:
+    """The list under `key` in the last export's file at `path` (closed_meetings.json or
+    hearings.json), or none if there is no file."""
+    return json.loads(path.read_text())[key] if path.exists() else []
 
 
-def merge_closed_meetings(logged: list[dict], meetings: list[dict], meeting_ids: set[str]) -> list[dict]:
-    """Closed meetings from the warehouse (`meetings`, as closed_meetings_document gives
-    them), plus each logged one the warehouse no longer has at all (`meeting_ids`), still
-    of this Congress or later; earliest first.
+def merge_logged_meetings(logged: list[dict], meetings: list[dict], meeting_ids: set[str]) -> list[dict]:
+    """Closed meetings or hearings from the warehouse (`meetings`, as closed_meetings_document
+    or hearings_document gives them), plus each logged one the warehouse no longer has at
+    all (`meeting_ids`), still of this Congress or later; earliest first.
 
     Ingest keeps a meeting's raw file once saved, but the raw files live in a cache, and
     after a cache loss it refetches only the last 30 days of updates, so older meetings

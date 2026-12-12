@@ -839,6 +839,47 @@ def test_run_keeps_closed_meetings_the_warehouse_lost(tmp_path):
     assert (out / "closed_meetings.json").read_text() == text
 
 
+def test_run_keeps_hearings_the_warehouse_lost(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    out.mkdir()
+    lost = {**_logged_meeting("h-90", 119, "2026-11-01T10:00:00", title="Logged hearing"),
+            "meeting_type": "Hearing", "witnesses": [], "video_url": None}
+    del lost["closed_basis"]
+    (out / "hearings.json").write_text(dumps({"hearings": [
+        lost,
+        {**lost, "meeting_id": "h-91", "congress": 118, "meeting_time_et": "2024-11-01T10:00:00"},  # past Congress: dropped
+        {**lost, "meeting_id": "h-3", "title": "Old title"},  # in the warehouse
+    ]}))
+    run(warehouse, out)
+
+    hearings = json.loads((out / "hearings.json").read_text())["hearings"]
+    assert [h["meeting_id"] for h in hearings] == ["h-90", "h-3", "s-5"]
+    assert hearings[0] == lost
+    assert hearings[1]["title"] != "Old title"
+
+    # A second run over its own output changes nothing.
+    text = (out / "hearings.json").read_text()
+    run(warehouse, out)
+    assert (out / "hearings.json").read_text() == text
+
+
+def test_run_with_a_malformed_hearings_file_writes_nothing(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "hearings.json").write_text('{"meetings": []}\n')
+    with pytest.raises(KeyError):
+        run(warehouse, out)
+    assert [p.name for p in out.iterdir()] == ["hearings.json"]
+
+
 def test_run_with_a_malformed_closed_meetings_file_writes_nothing(tmp_path):
     from yan.export.json_export import run
 
@@ -852,22 +893,22 @@ def test_run_with_a_malformed_closed_meetings_file_writes_nothing(tmp_path):
     assert [p.name for p in out.iterdir()] == ["closed_meetings.json"]
 
 
-def test_merge_closed_meetings_orders_warehouse_and_kept_meetings_together():
-    from yan.export.json_export import merge_closed_meetings
+def test_merge_logged_meetings_orders_warehouse_and_kept_meetings_together():
+    from yan.export.json_export import merge_logged_meetings
 
     warehouse = [{**_logged_meeting("s-2", 119, "x", chamber="senate"),
                   "meeting_time_et": dt.datetime(2026, 12, 2, 15)}]
     logged = [_logged_meeting("h-9", 119, "2026-12-02T15:00:00"),  # same time: house first
               _logged_meeting("h-8", 119, "2026-12-03T09:00:00")]
-    merged = merge_closed_meetings(logged, warehouse, {"s-2"})
+    merged = merge_logged_meetings(logged, warehouse, {"s-2"})
     assert [m["meeting_id"] for m in merged] == ["h-9", "s-2", "h-8"]
 
 
-def test_merge_closed_meetings_with_nothing_logged_is_the_warehouse():
-    from yan.export.json_export import merge_closed_meetings
+def test_merge_logged_meetings_with_nothing_logged_is_the_warehouse():
+    from yan.export.json_export import merge_logged_meetings
 
     warehouse = [_logged_meeting("h-1", 119, "2026-12-01T10:00:00")]
-    assert merge_closed_meetings([], warehouse, {"h-1"}) == warehouse
+    assert merge_logged_meetings([], warehouse, {"h-1"}) == warehouse
 
 
 def _committee(committee_id, chamber, name, parent=None):
