@@ -413,10 +413,11 @@ module Yan
   # (earliest first) and "earlier" ones (latest first, at most
   # COMMITTEE_HEARINGS_EARLIER of "earlier_total"). Each line is meeting_line's
   # plus its witnesses as listed: name, and position and organization joined as
-  # "detail" (nil when neither is listed). A joint hearing of two committees
+  # "detail" (nil when neither is listed), and "video_url", the hearing's video
+  # (nil until one is posted). A joint hearing of two committees
   # can be listed once per committee, under two event IDs: listings with the
   # same chamber, start, status, building, room and title (not blank) are one line, with every
-  # committee (and every witness, once).
+  # committee (and every witness, once) and the first video listed.
   def self.hearings(hearings, committees_by_id, now)
     today = now.to_date.to_s
     last = (now.to_date + HEARINGS_DAYS_AHEAD).to_s
@@ -428,7 +429,8 @@ module Yan
     end.transform_values { |pairs| pairs.map(&:first) }
     merged = joint.values.map do |same|
       same.first.merge("committees" => same.flat_map { |h| h["committees"] || [] }.uniq,
-                       "witnesses" => same.flat_map { |h| h["witnesses"] || [] }.uniq)
+                       "witnesses" => same.flat_map { |h| h["witnesses"] || [] }.uniq,
+                       "video_url" => same.filter_map { |h| web_url(h["video_url"]) }.first)
     end
     lines = merged.map do |h|
       witnesses = (h["witnesses"] || []).filter_map do |w|
@@ -439,7 +441,8 @@ module Yan
         { "name" => name, "detail" => text_or_nil(detail) }
       end
       ids = (h["committees"] || []).filter_map { |c| c["committee_id"].to_s[0, 4] if c["committee_id"].is_a?(String) }
-      meeting_line(h, committees_by_id).merge("witnesses" => witnesses, "committee_ids" => ids.uniq)
+      meeting_line(h, committees_by_id).merge("witnesses" => witnesses, "committee_ids" => ids.uniq,
+                                              "video_url" => web_url(h["video_url"]))
     end
     week = lines.select { |l| l["date"] >= today && l["date"] <= last }
                 .chunk_while { |a, b| a["date"] == b["date"] }

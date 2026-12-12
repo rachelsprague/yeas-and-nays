@@ -183,6 +183,9 @@ models:
   - name: stg_congress_gov__committee_meeting_witnesses
     description: >
       One row per named witness per saved meeting, in the API's order (ordinal).
+  - name: stg_congress_gov__committee_meeting_videos
+    description: >
+      One row per video link per saved meeting, in the API's order (ordinal).
 
   - name: stg_supreme_court__calendar_cases
     description: One row per case on a saved Supreme Court argument calendar, with the calendar's month.

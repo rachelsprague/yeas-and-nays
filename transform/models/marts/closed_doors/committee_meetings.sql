@@ -22,8 +22,8 @@
   hearings.
 
   The committees meeting are in committee_meeting_committees, the witnesses
-  (House only) in committee_meeting_witnesses. url is the
-  meeting's page on Congress.gov. Meetings listed under neither chamber are
+  (House only) in committee_meeting_witnesses, the video link once posted in
+  committee_meeting_videos. url is the meeting's page on Congress.gov. Meetings listed under neither chamber are
   left out (Congress.gov has no page address for them).
 -#}
 

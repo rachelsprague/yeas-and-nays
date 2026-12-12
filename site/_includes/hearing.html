@@ -2,9 +2,11 @@
   One open committee hearing in a ruled list (Yan.hearings). include.hearing;
   include.short leaves out the day, for lists already headed by it;
   include.board also leaves out the chamber (each column is headed by it),
-  the room and witnesses, for the status board's wall display. The official title links to the hearing's page on Congress.gov (documents,
-  video). Witnesses are as listed (House only). Every text field is free text
-  from the API, so all of it is escaped.
+  the room, video link and witnesses, for the status board's wall display. The official title links to the hearing's page on Congress.gov (documents,
+  video). "Video" links out to the video itself, once posted: the committee's
+  YouTube (House) or senate.gov's player (Senate); no embed. Witnesses are as
+  listed (House only). Every text field is free text from the API, so all of it
+  is escaped.
 {%- endcomment -%}
 {%- assign h = include.hearing -%}
 <li class="hearing-item" data-row data-chamber="{{ h.chamber | escape }}">
@@ -21,8 +23,12 @@
   </span>
   {%- endif %}
   {%- unless include.board %}
-  {%- if h.place %}
-  <span class="small muted">{{ h.place | escape }}</span>
+  {%- if h.place or h.video_url %}
+  <span class="small muted">
+    {%- if h.place %}{{ h.place | escape }}{% endif -%}
+    {%- if h.place and h.video_url %} · {% endif -%}
+    {%- if h.video_url %}<a class="link" href="{{ h.video_url | escape }}">Video</a>{% endif -%}
+  </span>
   {%- endif %}
   {%- if h.witnesses.size > 0 %}
   <details class="small witnesses">

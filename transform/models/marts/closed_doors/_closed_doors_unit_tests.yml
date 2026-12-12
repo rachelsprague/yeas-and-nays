@@ -124,3 +124,36 @@ unit_tests:
       rows:
         - {meeting_id: s-1, committee_id: SLIN, name: Senate Select Committee on Intelligence}
         - {meeting_id: s-1, committee_id: null, name: Senate Example}
+
+  - name: committee_meeting_videos_prefers_the_video_over_the_congress_gov_page
+    description: >
+      The first link not on Congress.gov is shown, wherever it's listed; with only
+      Congress.gov links, the first of those. A link that isn't https is never shown, and a
+      meeting with no link shown, or not in committee_meetings, has no row.
+    model: committee_meeting_videos
+    given:
+      - input: ref('stg_congress_gov__committee_meeting_videos')
+        rows:
+          - {meeting_id: h-1, ordinal: 1, url: "https://www.congress.gov/event/119th-Congress/house-event/1"}
+          - {meeting_id: h-1, ordinal: 2, url: "https://www.youtube.com/watch?v=abc"}
+          - {meeting_id: s-2, ordinal: 1, url: "https://www.senate.gov/isvp/?comm=armed&filename=armed111926"}
+          - {meeting_id: s-2, ordinal: 2, url: "https://www.congress.gov/event/119th-Congress/senate-event/2"}
+          - {meeting_id: s-3, ordinal: 1, url: "https://www.congress.gov/event/119th-Congress/senate-event/3"}
+          - {meeting_id: s-3, ordinal: 2, url: "https://CONGRESS.gov/event/119th-Congress/senate-event/3"}
+          - {meeting_id: h-4, ordinal: 1, url: "https://www.congress.gov/event/119th-Congress/house-event/4"}
+          - {meeting_id: h-4, ordinal: 2, url: "http://www.youtube.com/watch?v=def"}
+          - {meeting_id: h-5, ordinal: 1, url: "javascript:alert(1)"}
+          - {meeting_id: h-6, ordinal: 1, url: "https://www.youtube.com/watch?v=ghi"}
+      - input: ref('committee_meetings')
+        rows:
+          - {meeting_id: h-1}
+          - {meeting_id: s-2}
+          - {meeting_id: s-3}
+          - {meeting_id: h-4}
+          - {meeting_id: h-5}
+    expect:
+      rows:
+        - {meeting_id: h-1, video_url: "https://www.youtube.com/watch?v=abc"}
+        - {meeting_id: s-2, video_url: "https://www.senate.gov/isvp/?comm=armed&filename=armed111926"}
+        - {meeting_id: s-3, video_url: "https://www.congress.gov/event/119th-Congress/senate-event/3"}
+        - {meeting_id: h-4, video_url: "https://www.congress.gov/event/119th-Congress/house-event/4"}

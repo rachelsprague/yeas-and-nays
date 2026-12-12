@@ -18,7 +18,8 @@
                                   (Congress.gov API)
     data/out/hearings.json        House and Senate committee hearings open to the public,
                                   this Congress and later, earliest first, with their
-                                  witnesses as listed (House only) (Congress.gov API)
+                                  witnesses as listed (House only) and video link, once
+                                  posted (Congress.gov API)
     data/out/votes.json           one entry per vote (metadata + tallies, and whether
                                   the bot posts it), newest first
     data/out/votes/{vote_id}.json one vote: metadata, party totals, caucus majorities,
@@ -247,8 +248,9 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
                           for row in _rows(con, "select activity_date from senate_floor_log_days")}
         hearings = _rows(con, f"""
             select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
-                   meeting_status, title, building, room, url
+                   meeting_status, title, building, room, url, videos.video_url
             from committee_meetings
+            left join committee_meeting_videos as videos using (meeting_id)
             where is_hearing and congress >= {CONGRESS} and meeting_time_et is not null
             order by meeting_time_et, chamber, meeting_id
         """)

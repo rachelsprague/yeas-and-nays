@@ -97,6 +97,10 @@ sources:
         description: >
           One row per witness listed on a saved committee meeting, numbered in the API's
           order (ordinal). The API lists witnesses for House meetings only.
+      - name: committee_meeting_videos
+        description: >
+          One row per video link listed on a saved committee meeting, numbered in the API's
+          order (ordinal). The API lists none until a video is posted.
       - name: supreme_court_calendar_cases
         description: >
           One row per case linked from a saved Supreme Court monthly argument calendar

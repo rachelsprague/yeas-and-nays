@@ -90,3 +90,20 @@ models:
         description: As listed; null when none is.
       - name: position
         description: As listed; null when none is.
+
+  - name: committee_meeting_videos
+    description: >
+      One row per meeting in committee_meetings that the API lists a video for, with the
+      link to show: the first not on Congress.gov (the committee's YouTube for the House,
+      senate.gov's player for the Senate), else the first on it. https links only.
+    columns:
+      - name: meeting_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('committee_meetings')
+                field: meeting_id
+      - name: video_url
+        data_tests: [not_null]
