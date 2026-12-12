@@ -2,7 +2,8 @@
 # (_data/corrections.yml) and /keep-up/ (_data/board_screenshots.yml, and the
 # Senate card that shows when the export has a Senate breakdown). Run with
 # `make pagetest`. Builds a temporary copy of the site, so each case's data
-# files can differ from the committed ones, once per run (about half a minute).
+# files can differ from the committed ones: one build without the screenshot
+# date file and one with it, once per run (about a minute).
 
 require "minitest/autorun"
 require "jekyll"
@@ -24,31 +25,39 @@ class PagesTest < Minitest::Test
       change: A date was off by one day. It is fixed.
   YAML
 
-  class << self
-    attr_reader :built
+  # The date file as scripts/board_screenshots.py writes it.
+  SHOTS_DATE = "taken: 2026-12-07\n".freeze
 
-    def build
+  class << self
+    attr_reader :built, :built_with_shots
+
+    # Builds a temporary copy of the site. With a screenshots date, the copy
+    # has _data/board_screenshots.yml; without, it has none (the screenshots
+    # haven't been taken).
+    def build(shots_date: nil)
       source = Dir.mktmpdir("yan-pages-source")
-      @built = Dir.mktmpdir("yan-pages-built")
-      Minitest.after_run { [source, @built].each { |d| FileUtils.remove_entry(d) } }
+      built = Dir.mktmpdir("yan-pages-built")
+      Minitest.after_run { [source, built].each { |d| FileUtils.remove_entry(d) } }
       FileUtils.cp_r(Dir.children(SITE).reject { |n| %w[node_modules _site .jekyll-cache .bundle vendor].include?(n) }
                         .map { |n| File.join(SITE, n) }, source)
       # assets/brand is a relative symlink to the repo's brand/, dangling in the copy.
       FileUtils.rm_f(File.join(source, "assets", "brand"))
       File.write(File.join(source, "_data", "corrections.yml"), CORRECTIONS)
-      # No date file: the screenshots haven't been taken.
-      FileUtils.rm_f(File.join(source, "_data", "board_screenshots.yml"))
+      shots_file = File.join(source, "_data", "board_screenshots.yml")
+      shots_date ? File.write(shots_file, shots_date) : FileUtils.rm_f(shots_file)
       Jekyll.logger.log_level = :error
-      config = Jekyll.configuration("source" => source, "destination" => @built, "quiet" => true,
+      config = Jekyll.configuration("source" => source, "destination" => built, "quiet" => true,
                                     "yan_data" => DATA_OUT)
       Jekyll::Site.new(config).process
+      built
     end
   end
 
-  build
+  @built = build
+  @built_with_shots = build(shots_date: SHOTS_DATE)
 
-  def built_page(rel)
-    File.read(File.join(self.class.built, rel, "index.html"))
+  def built_page(rel, built: self.class.built)
+    File.read(File.join(built, rel, "index.html"))
   end
 
   def test_corrections_list_the_sites_own_errors_newest_first
@@ -75,6 +84,15 @@ class PagesTest < Minitest::Test
     refute_includes html, 'class="board-shot"'
     assert_includes html, 'class="shot-card"'
     assert_includes html, 'href="/board/?screen=today"'
+  end
+
+  def test_keep_up_with_a_screenshot_date_has_the_taken_line_and_an_image_per_card
+    html = built_page("keep-up", built: self.class.built_with_shots)
+    assert_includes html, "Pictures of each screen, taken Dec. 7, 2026."
+    cards = html.scan('class="shot-card"').size
+    images = html.scan(%r{<img class="board-shot" src="/assets/img/board/[a-z]+\.webp"}).size
+    assert_operator cards, :>, 0
+    assert_equal cards, images, "every screen card should have its picture when the date file exists"
   end
 
   def test_keep_up_has_a_senate_card_when_the_export_has_a_senate_breakdown
