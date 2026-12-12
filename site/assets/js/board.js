@@ -15,7 +15,8 @@
 // 1280x720 screen) is fit by height: its --fit drops below 1, and board.css
 // scales its type, party grid and map by it, down to MIN_FIT at most. If it
 // still runs over, items are dropped from the bottom of its [data-trim]
-// lists (the Today screen's), each list's "And N more." line recounted. It's
+// groups (the Today screen's lists, the hearings screen's columns), each
+// group's "And N more." line recounted. It's
 // fit each time it's shown, and the screen showing again on a resize, once
 // the fonts load, and once a vote map in it is drawn.
 (function () {
@@ -88,38 +89,54 @@
       return window.innerHeight - holder.getBoundingClientRect().top - pad - FIT_SLACK;
     }
 
-    // A trimmable list ([data-trim], its full count) and its "And N more."
-    // line, recounted for the items still showing.
-    function shown(list) {
-      return list.querySelectorAll(":scope > li:not([hidden])").length;
+    // A trimmable group ([data-trim], its full count): a list, or a column of
+    // lists under day headings ([data-trim-day]), with an "And N more." line
+    // ([data-trim-more], its value any words after "more") right after it or
+    // inside it, recounted for the items still showing. A list with none
+    // showing is hidden, and its day heading with it.
+    function visible(group) {
+      return group.querySelectorAll("li:not([hidden])");
     }
-    function recount(list) {
-      var more = list.nextElementSibling;
-      if (!more || !more.hasAttribute("data-trim-more")) return;
-      var left = (parseInt(list.dataset.trim, 10) || 0) - shown(list);
-      more.textContent = "And " + left + " more.";
+    function recount(group) {
+      group.querySelectorAll("ul").forEach(function (ul) {
+        var empty = !ul.querySelector("li:not([hidden])");
+        ul.hidden = empty;
+        var head = ul.previousElementSibling;
+        if (head && head.hasAttribute("data-trim-day")) head.hidden = empty;
+      });
+      var more = group.nextElementSibling;
+      if (!more || !more.hasAttribute("data-trim-more")) more = group.querySelector("[data-trim-more]");
+      if (!more) return;
+      var left = (parseInt(group.dataset.trim, 10) || 0) - visible(group).length;
+      var words = more.getAttribute("data-trim-more");
+      more.textContent = "And " + left + " more" + (words ? " " + words : "") + ".";
       more.hidden = left <= 0;
     }
 
-    // Drops the last item of the trimmable list showing the most (the later
-    // one on a tie), keeping one in each. False when there's none to drop.
+    // Drops the last item of the group showing the most (the later one on a
+    // tie), keeping one in each. False when there's none to drop.
     function trimOne(s) {
       var pick = null;
-      s.querySelectorAll("[data-trim]").forEach(function (list) {
-        var n = shown(list);
-        if (n > 1 && (!pick || n >= shown(pick))) pick = list;
+      s.querySelectorAll("[data-trim]").forEach(function (group) {
+        var n = visible(group).length;
+        if (n > 1 && (!pick || n >= visible(pick).length)) pick = group;
       });
       if (!pick) return false;
-      var items = pick.querySelectorAll(":scope > li:not([hidden])");
-      items[items.length - 1].hidden = true;
+      var items = visible(pick);
+      var last = items[items.length - 1];
+      last.hidden = true;
+      last.setAttribute("data-trimmed", "");
       recount(pick);
       return true;
     }
 
+    // Brings back only the items trimOne dropped.
     function untrim(s) {
-      s.querySelectorAll("[data-trim]").forEach(function (list) {
-        list.querySelectorAll(":scope > li[hidden]").forEach(function (li) { li.hidden = false; });
-        recount(list);
+      s.querySelectorAll("[data-trim]").forEach(function (group) {
+        var dropped = group.querySelectorAll("li[data-trimmed]");
+        if (!dropped.length) return;
+        dropped.forEach(function (li) { li.hidden = false; li.removeAttribute("data-trimmed"); });
+        recount(group);
       });
     }
 

@@ -36,6 +36,9 @@ html { background: var(--surface); }
 /* --fit (board.js, 1 unless the screen runs too tall) scales everything sized
    in em on the screen, the party grid included; the map's vh caps take it
    below. */
+/* What board.js hides to fit a screen stays hidden: site.css sets display on
+   hearing, Senate action and closed meeting rows, which outranks [hidden]. */
+.board [hidden] { display: none; }
 .board-screen { display: flex; flex-direction: column; gap: clamp(16px, 2vw, 40px); min-width: 0; font-size: calc(var(--fit, 1) * 1em); }
 .board-h { margin: 0; font-family: var(--font-display); font-weight: 500; font-size: calc(var(--fit, 1) * clamp(28px, 3vw, 72px)); line-height: 1.1; }
 .board-sub { margin: 0; font-size: 1em; font-weight: 600; }

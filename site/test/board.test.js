@@ -374,6 +374,28 @@ test("trimming keeps one item in each list, then stops", async () => {
   assert.deepEqual([...page.document.querySelectorAll("[data-trim-more]")].map((p) => p.textContent), ["And 4 more.", "And 1 more."]);
 });
 
+// A hearings column: a day heading and list per day, one hearing each, and
+// the week's "And N more this week." line inside the column.
+const hearingsColumn = (days, more) =>
+  `<div data-trim="${days + more}">` +
+  Array.from({ length: days }, (_, i) => `<h4 data-trim-day>Day ${i + 1}</h4><ul><li>Hearing ${i + 1}</li></ul>`).join("") +
+  `<p data-trim-more="this week"${more ? `>And ${more} more this week.` : " hidden>"}</p></div>`;
+
+test("a hearings day whose hearings are dropped loses its heading; the week's count is recounted", async () => {
+  // At 0.7 the room is 857px: 400 base + 100 per hearing fits four of the six.
+  const hearings = screen("hearings", hearingsColumn(3, 1) + hearingsColumn(3, 0));
+  const page = await load(hearings, { layout: heights({ base: 400, item: 100 }) });
+  const [house, senate] = page.document.querySelectorAll("[data-trim]");
+  const days = (col) => [...col.querySelectorAll("[data-trim-day]:not([hidden])")].map((h) => h.textContent);
+  assert.deepEqual(days(house), ["Day 1", "Day 2"]);
+  assert.deepEqual(days(senate), ["Day 1", "Day 2"]);
+  assert.equal(house.querySelectorAll("ul[hidden]").length, 1);
+  assert.equal(house.querySelector("[data-trim-more]").textContent, "And 2 more this week.");
+  const senateMore = senate.querySelector("[data-trim-more]");
+  assert.equal(senateMore.hidden, false);
+  assert.equal(senateMore.textContent, "And 1 more this week.");
+});
+
 test("a resize with more room restores dropped items and the full size", async () => {
   let room = 400;
   const today = screen("today", trimList(3, 3));

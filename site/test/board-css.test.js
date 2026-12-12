@@ -59,6 +59,13 @@ test("a screen's type, and its map's height caps, scale by its --fit", () => {
   assert.match(rule(".board-side:has(.board-path) .vmap svg").style.maxHeight, /var\(--fit, 1\)/);
 });
 
+test("a row board.js hides stays hidden, though site.css gives rows their own display", () => {
+  const { window } = new JSDOM(`<!doctype html><style>
+    .hearing-item { display: flex; }
+    ${CSS}</style><body><main class="board"><ul><li class="hearing-item" id="h" hidden>x</li></ul></main></body>`);
+  assert.equal(window.getComputedStyle(window.document.getElementById("h")).display, "none");
+});
+
 test("reduced motion turns off the cross-fade and the shift", () => {
   const { window } = page(true);
   const sheet = window.document.styleSheets[0];

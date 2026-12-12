@@ -4162,7 +4162,12 @@ class HearingsTest < Minitest::Test
     assert_includes screen, '<h2 id="b-hearings-h" class="board-h">Committee hearings</h2>'
     house, senate = screen.split('<h3 class="board-sub">Senate</h3>')
     assert_equal ["Tuesday, Dec. 1, 2026", "Thursday, Dec. 3, 2026"],
-                 house.scan(%r{<h4 class="kicker muted nums board-day">([^<]+)</h4>}).flatten
+                 house.scan(%r{<h4 class="kicker muted nums board-day" data-trim-day>([^<]+)</h4>}).flatten
+    # The column's count for board.js to recount if it drops hearings to fit
+    # the screen: the week's, listed and more. A chamber with none has no count.
+    assert_includes house, %(<div class="board-floor" data-trim="#{Yan::BOARD_HEARINGS_SHOWN + 1}">)
+    assert_includes house, '<p class="small muted nums" data-trim-more="this week">And 1 more this week.</p>'
+    refute_includes senate, "data-trim"
     assert_includes house, %(<a class="link" href="https://www.congress.gov/event/h-1">Hearing on #{ESC}</a>)
     assert_includes house, %(<a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on #{ESC}</a>)
     # Each column is headed by its chamber, so a line's kicker is its time.
