@@ -748,6 +748,10 @@ files:
       - name: "hearings[].url"
         type: string
         about: The hearing's page on Congress.gov, with its documents and, when posted, its video.
+      - name: "hearings[].video_url"
+        type: string or null
+        optional: true
+        about: "The hearing's video, as the API lists it once posted: the committee's YouTube video (House) or senate.gov's video player (Senate). Null when no video is listed."
       - name: "hearings[].committees"
         type: list
         about: The committees holding the hearing, as listed. Empty when none is listed.

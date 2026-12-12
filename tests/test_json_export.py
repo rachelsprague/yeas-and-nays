@@ -216,6 +216,7 @@ def _committee_tables(con, with_rows: bool) -> None:
                    name varchar)""")
     con.execute("""create table committee_meeting_witnesses (meeting_id varchar, ordinal integer, name varchar,
                    organization varchar, position varchar)""")
+    con.execute("create table committee_meeting_videos (meeting_id varchar, video_url varchar)")
     if with_rows:
         con.execute("""insert into committee_meetings values
             ('s-2', 'senate', 119, timestamp '2026-12-02 15:00', date '2026-12-02', 'Closed Hearing', 'scheduled',
@@ -238,6 +239,7 @@ def _committee_tables(con, with_rows: bool) -> None:
             ('h-1', null, 'Joint Panel'), ('h-3', 'HSXX01', 'Small Examples')""")
         con.execute("""insert into committee_meeting_witnesses values
             ('h-3', 2, 'Mr. B', null, 'Chair'), ('h-3', 1, 'Ms. A', 'Org A', 'Director')""")
+        con.execute("insert into committee_meeting_videos values ('h-3', 'https://www.youtube.com/watch?v=abc')")
 
 
 def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
@@ -759,7 +761,7 @@ def test_run_writes_no_committees_when_none_are_staged(tmp_path):
     assert json.loads((out / "hearings.json").read_text()) == {"hearings": []}
 
 
-def test_run_writes_open_hearings_this_congress_earliest_first_with_witnesses(tmp_path):
+def test_run_writes_open_hearings_this_congress_earliest_first_with_witnesses_and_video(tmp_path):
     from yan.export.json_export import run
 
     warehouse = tmp_path / "warehouse.duckdb"
@@ -777,6 +779,8 @@ def test_run_writes_open_hearings_this_congress_earliest_first_with_witnesses(tm
         {"name": "Mr. B", "organization": None, "position": "Chair"},
     ]
     assert hearings[1]["witnesses"] == []
+    assert hearings[0]["video_url"] == "https://www.youtube.com/watch?v=abc"
+    assert hearings[1]["video_url"] is None
 
 
 def test_run_writes_closed_meetings_this_congress_earliest_first(tmp_path):

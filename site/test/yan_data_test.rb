@@ -3960,7 +3960,8 @@ class HearingsTest < Minitest::Test
     a = hearing("h-1", "house", "2026-12-02T13:00:00", room: "2154", title: "Joint", witnesses: w,
                 committees: [{ "committee_id" => "HSGO05", "name" => "Sub 5" }])
     b = hearing("h-2", "house", "2026-12-02T13:00:00", room: "2154", title: "Joint", witnesses: w,
-                committees: [{ "committee_id" => "HSGO12", "name" => "Sub 12" }])
+                committees: [{ "committee_id" => "HSGO12", "name" => "Sub 12" }],
+                video_url: "https://www.youtube.com/watch?v=b")
     other_room = hearing("h-3", "house", "2026-12-02T13:00:00", room: "2128", title: "Joint")
     canceled = hearing("h-4", "house", "2026-12-02T13:00:00", room: "2154", title: "Joint", meeting_status: "canceled")
     untitled = [5, 6].map { |n| hearing("h-#{n}", "house", "2026-12-02T13:00:00", room: nil, title: nil) }
@@ -3969,6 +3970,9 @@ class HearingsTest < Minitest::Test
     assert_equal ["Sub 5", "Sub 12"], day.first["committees"].map { |c| c["name"] }
     assert_equal ["Mr. A"], day.first["witnesses"].map { |x| x["name"] }
     assert_equal ["HSGO"], day.first["committee_ids"]
+    # Either listing's video serves the merged line.
+    assert_equal "https://www.youtube.com/watch?v=b", day.first["video_url"]
+    assert_nil day[1]["video_url"]
   end
 
   def test_earlier_hearings_are_capped_per_committee
@@ -3993,9 +3997,12 @@ class HearingsTest < Minitest::Test
   def test_activity_and_committee_page_show_them_with_text_escaped
     odd = hearing("h-1", "house", "2026-12-01T10:00:00", title: "Hearing on #{ODD}", building: ODD, room: "2128",
                   committees: [{ "committee_id" => "HSZZ01", "name" => "Subcommittee on #{ODD}" }],
-                  witnesses: [{ "name" => "Ms. #{ODD}", "organization" => ODD, "position" => "Director" }])
-    senate = hearing("s-2", "senate", "2026-12-02T09:30:00", url: "javascript:alert(1)")
-    earlier = hearing("h-3", "house", "2026-11-20T10:00:00", committees: zz)
+                  witnesses: [{ "name" => "Ms. #{ODD}", "organization" => ODD, "position" => "Director" }],
+                  video_url: "https://www.youtube.com/watch?v=a&t=\"1\"")
+    senate = hearing("s-2", "senate", "2026-12-02T09:30:00", url: "javascript:alert(1)",
+                     video_url: "javascript:alert(2)")
+    earlier = hearing("h-3", "house", "2026-11-20T10:00:00", committees: zz,
+                      video_url: "https://www.senate.gov/isvp/?comm=zz")
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
                        time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE],
                        hearings: [earlier, odd, senate])
@@ -4010,7 +4017,8 @@ class HearingsTest < Minitest::Test
     assert_includes activity, %(<a class="link" href="https://www.congress.gov/event/h-1">Hearing on #{ESC}</a>)
     assert_includes activity, %(<a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on #{ESC}</a>) +
                               %(<span class="muted"> (House Committee on #{ESC})</span>)
-    assert_includes activity, "#{ESC}, 2128"
+    # The video links out beside the place, escaped.
+    assert_includes activity, %(#{ESC}, 2128 · <a class="link" href="https://www.youtube.com/watch?v=a&amp;t=&quot;1&quot;">Video</a>)
     assert_includes activity, "<summary>1 witness</summary>"
     assert_includes activity, "Ms. #{ESC}<span class=\"muted\">, Director, #{ESC}</span>"
     # A link that isn't the web's is dropped; the title stays.
@@ -4024,6 +4032,8 @@ class HearingsTest < Minitest::Test
     assert_includes page, "House · Tuesday, Dec. 1, 2026, 10 a.m. ET"
     assert_includes page, "Earlier"
     assert_includes page, "Hearing h-3"
+    # With no place listed, the video has the line to itself.
+    assert_includes page, %(<span class="small muted"><a class="link" href="https://www.senate.gov/isvp/?comm=zz">Video</a></span>)
     refute_includes page, "Hearing s-2"
     refute_includes page, ODD
   end
@@ -4061,7 +4071,8 @@ class HearingsTest < Minitest::Test
   def test_board_shows_them_after_the_floor_screen_with_text_escaped
     odd = hearing("h-1", "house", "2026-12-01T10:00:00", title: "Hearing on #{ODD}", building: ODD, room: "2128",
                   committees: [{ "committee_id" => "HSZZ01", "name" => "Subcommittee on #{ODD}" }],
-                  witnesses: [{ "name" => "Ms. #{ODD}", "organization" => ODD, "position" => "Director" }])
+                  witnesses: [{ "name" => "Ms. #{ODD}", "organization" => ODD, "position" => "Director" }],
+                  video_url: "https://www.youtube.com/watch?v=a")
     later = (2..Yan::BOARD_HEARINGS_SHOWN + 1).map { |n| hearing("h-#{n}", "house", "2026-12-03T14:00:00", title: "Hearing #{n}") }
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
                        time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE],
@@ -4079,8 +4090,9 @@ class HearingsTest < Minitest::Test
     assert_includes house, '<span class="kicker muted nums">10 a.m. ET</span>'
     assert_equal Yan::BOARD_HEARINGS_SHOWN, house.scan('class="hearing-item"').size
     assert_includes house, "And 1 more this week."
-    # No room or witnesses on the wall display.
+    # No room, video link or witnesses on the wall display.
     refute_includes screen, "2128"
+    refute_includes screen, "youtube"
     refute_includes screen, "witness"
     refute_includes screen, ODD
     assert_includes senate, "No open hearings listed this week."

@@ -100,6 +100,7 @@ STRING_COLUMNS = {
     ],
     "committee_meeting_committees": ["chamber", "event_id", "system_code", "name"],
     "committee_meeting_witnesses": ["chamber", "event_id", "name", "organization", "position"],
+    "committee_meeting_videos": ["chamber", "event_id", "url"],
     "supreme_court_calendar_cases": ["source_file", "calendar", "docket"],
     "supreme_court_dockets": [
         "source_file", "docket", "petitioner_title", "respondent_title", "lower_court", "question_presented_url",
@@ -117,6 +118,7 @@ SCHEMAS["directory_bios"] = SCHEMAS["directory_bios"].append(pa.field("district"
 SCHEMAS["committee_memberships"] = SCHEMAS["committee_memberships"].append(pa.field("rank", pa.int64()))
 SCHEMAS["committee_meeting_witnesses"] = SCHEMAS["committee_meeting_witnesses"].append(
     pa.field("ordinal", pa.int64()))
+SCHEMAS["committee_meeting_videos"] = SCHEMAS["committee_meeting_videos"].append(pa.field("ordinal", pa.int64()))
 SCHEMAS["legislators"] = pa.schema([
     ("bioguide_id", pa.string()), ("lis_id", pa.string()), ("first_name", pa.string()),
     ("last_name", pa.string()), ("official_full_name", pa.string()), ("is_current", pa.bool_()),
@@ -178,10 +180,11 @@ def run() -> None:
     committee_rows, membership_rows = committees.parse_dir(RAW_DIR / "legislators")
     write("committees", committee_rows)
     write("committee_memberships", membership_rows)
-    meetings, meeting_committees, witnesses = committee_meetings.parse_dir(RAW_DIR / "committee_meetings")
+    meetings, meeting_committees, witnesses, videos = committee_meetings.parse_dir(RAW_DIR / "committee_meetings")
     write("committee_meetings", meetings)
     write("committee_meeting_committees", meeting_committees)
     write("committee_meeting_witnesses", witnesses)
+    write("committee_meeting_videos", videos)
 
     calendar_cases, dockets, argument_lists = supreme_court.parse_dir(RAW_DIR / "supreme_court")
     write("supreme_court_calendar_cases", calendar_cases)
