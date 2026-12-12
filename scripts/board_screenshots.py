@@ -6,8 +6,9 @@
 
 Serves the built site (site/_site/, from `make site`) on a local port, opens
 /board/?screen=<name> for each screen in a headless Chromium at a 16:9 TV
-size, and writes site/assets/img/board/<name>.webp (light) and <name>-dark.webp, plus the date taken to
-site/_data/board_screenshots.yml for the page's caption.
+size, and writes site/assets/img/board/<name>.webp (light) and
+<name>-dark.webp, plus the date taken to site/_data/board_screenshots.yml for
+the page's caption.
 
     make site
     uv run scripts/board_screenshots.py
