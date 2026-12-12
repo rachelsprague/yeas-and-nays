@@ -15,7 +15,7 @@ layout: default
     <p class="soft intro">Bills and resolutions the Congressional Research Service assigns to this policy area that have at least one recorded vote on this site. Each measure is listed once, newest roll call first, and links to that roll call.</p>
     <p class="small soft nums">{{ a.measure_count }} measure{% if a.measure_count != 1 %}s{% endif %} · {{ a.roll_calls }} roll call{% if a.roll_calls != 1 %}s{% endif %}{% if a.house > 0 and a.senate > 0 %} (House {{ a.house }}, Senate {{ a.senate }}){% elsif a.house > 0 %} in the House{% else %} in the Senate{% endif %}</p>
     {%- if a.slug == "congress" %}
-    <p class="small muted">CRS assigns the House's rules (resolutions setting how a measure is debated) to this policy area, so a rule is listed here, not under the measure it brings up.</p>
+    <p class="small muted">Congress.gov lists the House's rules (resolutions setting how a measure is debated) under this policy area, as on <a class="link" href="https://www.congress.gov/bill/119th-congress/house-resolution/5">H.Res. 5</a>, so a rule is listed here, not under the measure it brings up.</p>
     {%- endif %}
     {% include share.html title=a.area %}
   </section>
