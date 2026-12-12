@@ -298,6 +298,14 @@ class EscapingTest < Minitest::Test
     assert_includes line, "Introduced by"
   end
 
+  # A vote with no sponsor (a Speaker election) has no sponsor line.
+  def test_no_sponsor_line_without_a_sponsor
+    vote = VOTE.merge("sponsor_bioguide_id" => nil)
+    page = build_site([MEMBER], [[vote, DOC]])["/votes/119/house/1/1/index.html"]
+    refute_includes page, "sponsor-line"
+    refute_includes page, "Introduced by"
+  end
+
   # The sponsor's party and seat are as of introduction, not the member's latest.
   def test_sponsor_code_is_as_of_introduction
     senator = MEMBER.merge("party" => "I", "chamber" => "senate", "district" => nil)
