@@ -742,6 +742,8 @@ table.roll { border-collapse: collapse; width: 100%; }
   stroke: var(--surface); stroke-opacity: 0.6; stroke-width: calc(var(--u, 11) * 2px); stroke-linejoin: round; paint-order: stroke;
   transform: translate(calc(var(--u, 11) * 4px), calc(var(--u, 11) * 4px));
 }
+/* A label that would cover a neighbor's dot is drawn left of its own (build_district_map.py). */
+.dmap .city.left text { text-anchor: end; transform: translate(calc(var(--u, 11) * -4px), calc(var(--u, 11) * 4px)); }
 /* Cities in the chosen district sit on its accent fill (district-map.js); a
    solid halo keeps a label readable where it runs past the district's edge. */
 .dmap .city.in circle { fill: var(--on-accent); }

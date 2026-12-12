@@ -486,7 +486,11 @@ class EscapingTest < Minitest::Test
     assert_match(%r{<a href="/members/Z000001/" tabindex="-1" data-seat="AL-4"><path d="M[^"]+"/><title>Alabama, 4th District: Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe \(R\)</title></a>}, html)
     assert_includes html, '<a href="/members/?state=AL" tabindex="-1" data-seat="AL-1">'
     assert_includes html, "<title>Alabama, 1st District: vacant</title>"
-    assert_match(%r{<g class="city t2" transform="translate\([\d.]+ [\d.]+\)"><circle/><text>Long Beach</text></g>}, html)
+    assert_match(%r{<g class="city t2 left" transform="translate\([\d.]+ [\d.]+\)"><circle/><text>Long Beach</text></g>}, html)
+    # A label beside a larger city's dot is drawn to its left; the larger one is not.
+    assert_match(%r{<g class="city t1 left" [^>]+><circle/><text>Fort Worth</text></g>}, html)
+    assert_match(%r{<g class="city t1" [^>]+><circle/><text>Dallas</text></g>}, html)
+    assert_match(%r{<text>Nashville</text>}, html)
     # The members page reads ?state= into its State filter by the select's name.
     assert_includes pages.fetch("/members/index.html"), '<select id="m-state" class="field" name="state" data-filter="state">'
     home = pages.fetch("/index.html")
