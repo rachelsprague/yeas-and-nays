@@ -2,5 +2,10 @@
   A status board picture on /keep-up/: the dark-mode one for readers whose
   browser asks for dark, the light one otherwise. Both come from
   scripts/board_screenshots.py. Takes name (the screen) and alt.
+  A screen that appeared after the last picture run (the Court card) has no
+  dark file yet, so the dark source is left out and dark-mode readers see the
+  light picture instead of a broken one.
 {%- endcomment -%}
-<picture><source srcset="/assets/img/board/{{ include.name }}-dark.webp" media="(prefers-color-scheme: dark)"><img class="board-shot" src="/assets/img/board/{{ include.name }}.webp" width="1200" height="675" loading="lazy" decoding="async" alt="{{ include.alt | escape }}"></picture>
+{%- assign dark_path = "/assets/img/board/" | append: include.name | append: "-dark.webp" -%}
+{%- assign dark_file = site.static_files | where: "path", dark_path | first -%}
+<picture>{% if dark_file %}<source srcset="{{ dark_path }}" media="(prefers-color-scheme: dark)">{% endif %}<img class="board-shot" src="/assets/img/board/{{ include.name }}.webp" width="1200" height="675" loading="lazy" decoding="async" alt="{{ include.alt | escape }}"></picture>
