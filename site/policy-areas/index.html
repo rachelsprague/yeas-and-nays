@@ -1,0 +1,48 @@
+---
+layout: default
+title: Policy areas
+nav: votes
+description: Browse recorded votes in the House and Senate by policy area, the subject the Congressional Research Service assigns each bill and resolution.
+---
+{%- comment -%}
+  Every CRS policy area with a roll call on this site, alphabetically, each
+  linking to its page (Yan.policy_areas). The rows with no area (nominations
+  and the rest) come from the Activity chart's data (Yan.policy_volume).
+{%- endcomment -%}
+{%- assign areas = site.data.policy_areas %}
+{%- assign pv = site.data.policy_volume %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <h1 class="vote-h">Policy areas</h1>
+    <p class="soft intro">The Congressional Research Service assigns each bill and resolution one policy area, listed on Congress.gov. Each area below lists its measures with at least one recorded vote on this site.</p>
+  </section>
+
+  {%- if areas.size > 0 %}
+  <section class="section" aria-labelledby="areas-h">
+    <h2 id="areas-h" class="section-h sm">{{ areas.size }} policy area{% if areas.size != 1 %}s{% endif %} with roll calls</h2>
+    <div class="scroll">
+      <table class="roll nums">
+        <thead><tr><th scope="col">Policy area</th><th scope="col" class="r">Measures</th><th scope="col" class="r">House</th><th scope="col" class="r">Senate</th><th scope="col" class="r">Roll calls</th></tr></thead>
+        <tbody>
+          {%- for a in areas %}
+          <tr><th scope="row"><a class="link" href="{{ a.url }}">{{ a.area | escape }}</a></th><td class="r">{{ a.measure_count }}</td><td class="r">{{ a.house }}</td><td class="r">{{ a.senate }}</td><td class="r">{{ a.roll_calls }}</td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- if pv and pv.other.size > 0 %}
+    <p class="small">No policy area is recorded for these roll calls:
+      {%- for o in pv.other %} {{ o.area | escape }} ({{ o.counts | escape }}){% if forloop.last %}.{% else %};{% endif %}{% endfor %} They are on <a class="link" href="/votes/">All votes</a>.</p>
+    {%- endif %}
+    <p class="small muted">CRS assigns the House's rules (resolutions setting how a measure is debated) to the policy area Congress, so votes on a rule count there, not under the measure the rule brings up.</p>
+    <p class="small soft" data-pagefind-ignore>See roll calls by policy area and kind of vote, by chamber, on <a class="link" href="/activity/#area-h">Floor activity</a>.</p>
+  </section>
+  {%- else %}
+  <p class="empty">None listed yet.</p>
+  {%- endif %}
+
+  <section class="section" aria-labelledby="source-h">
+    <h2 id="source-h" class="section-h sm">Source</h2>
+    <p class="small soft">Policy areas as published on Congress.gov; an area can change if CRS updates it. Only measures with at least one recorded vote are listed.</p>
+  </section>
+</main>
