@@ -169,14 +169,14 @@ def test_place_lists_shows_the_largest_and_counts_the_rest(monkeypatch):
 def test_city_labels_tiers_by_population_and_stops_below_the_last_tier():
     places = [
         ("TX", "Mid", 300_000, box(0, 0, 2, 2)),
-        ("TX", "Big", 800_000, box(10, 10, 12, 12)),
-        ("TX", "Small", 150_000, box(20, 20, 22, 22)),
-        ("TX", "Tiny", 99_999, box(30, 30, 32, 32)),
+        ("TX", "Big", 800_000, box(1000, 1000, 1002, 1002)),
+        ("TX", "Small", 150_000, box(2000, 2000, 2002, 2002)),
+        ("TX", "Tiny", 99_999, box(3000, 3000, 3002, 3002)),
     ]
     assert dm.city_labels(places) == [
-        {"name": "Big", "x": 11, "y": 11, "tier": 1},
+        {"name": "Big", "x": 1001, "y": 1001, "tier": 1},
         {"name": "Mid", "x": 1, "y": 1, "tier": 2},
-        {"name": "Small", "x": 21, "y": 21, "tier": 3},
+        {"name": "Small", "x": 2001, "y": 2001, "tier": 3},
     ]
 
 
@@ -188,6 +188,43 @@ def test_city_labels_add_the_state_to_a_name_labeled_twice():
     ]
     assert [label["name"] for label in dm.city_labels(places)] == [
         "Austin", "Kansas City, MO", "Kansas City, KS"]
+
+
+def test_label_name_drops_legal_suffixes():
+    assert dm.label_name("Indianapolis city (balance)") == "Indianapolis"
+    assert dm.label_name("Nashville-Davidson metropolitan government (balance)") == "Nashville"
+    assert dm.label_name("Louisville/Jefferson County metro government (balance)") == "Louisville"
+    assert dm.label_name("Athens-Clarke County unified government (balance)") == "Athens"
+    assert dm.label_name("San Buenaventura (Ventura)") == "San Buenaventura (Ventura)"
+    assert dm.label_name("Fort Worth") == "Fort Worth"
+
+
+def test_city_labels_flip_a_label_that_would_cover_a_neighbors_dot():
+    places = [
+        ("TX", "Dallas", 1_300_000, box(100, 0, 102, 2)),
+        ("TX", "Fort Worth", 990_000, box(0, 0, 2, 2)),
+        ("TX", "Far Town", 900_000, box(5000, 0, 5002, 2)),
+    ]
+    sides = {label["name"]: label.get("side") for label in dm.city_labels(places)}
+    assert sides == {"Dallas": None, "Fort Worth": "left", "Far Town": None}
+
+
+def test_city_labels_stay_right_when_a_dot_blocks_the_left_side_too():
+    places = [
+        ("TX", "Middle", 900_000, box(100, 0, 102, 2)),
+        ("TX", "East", 990_000, box(200, 0, 202, 2)),
+        ("TX", "West", 950_000, box(0, 0, 2, 2)),
+    ]
+    sides = {label["name"]: label.get("side") for label in dm.city_labels(places)}
+    assert sides["Middle"] is None
+
+
+def test_city_labels_do_not_flip_for_a_neighbor_shown_only_when_zoomed_in():
+    places = [
+        ("TX", "Big", 800_000, box(0, 0, 2, 2)),
+        ("TX", "Near", 150_000, box(30, 0, 32, 2)),
+    ]
+    assert "side" not in dm.city_labels(places)[0]
 
 
 # load_districts

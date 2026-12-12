@@ -35,6 +35,7 @@ Sources:
 
 import io
 import json
+import re
 import sys
 import urllib.request
 import zipfile
@@ -255,21 +256,62 @@ def place_lists(drawn_full, places_placed):
     return out
 
 
+def label_name(name):
+    """A city's label text: the Census's legal-style suffixes dropped, so
+    "Indianapolis city (balance)" reads "Indianapolis" and "Nashville-Davidson
+    metropolitan government (balance)" reads "Nashville"."""
+    name = name.removesuffix(" (balance)").removesuffix(" city")
+    if name.endswith(" government"):
+        name = re.split(r"[-/]", name)[0]
+    return name
+
+
+# A label's text runs right of its dot, about this many map units per letter
+# at the whole-map zoom (tier 1); each zoom level shrinks it by its ratio.
+LABEL_UNITS_PER_CHAR = 55
+LABEL_ROW_UNITS = 60  # labels this close in y (at tier 1 zoom) share a row
+TIER_ZOOM = {1: 1, 2: 2.5, 3: 6}  # same levels as ZOOM_LEVELS in district-map.js
+
+
+def flip_crowded_labels(labels):
+    """Sets "side": "left" on a label whose text, drawn right of its dot, would
+    cover the dot of another label shown at the same zoom (Fort Worth beside
+    Dallas). Each label is judged by position alone, and stays on the right when
+    a dot blocks its left side too. Sizes are a guess at one rendered map width,
+    so on a narrower screen a label may still touch a dot."""
+    for i, label in enumerate(labels):
+        scale = TIER_ZOOM[label["tier"]]
+        reach = len(label["name"]) * LABEL_UNITS_PER_CHAR / scale
+        row = LABEL_ROW_UNITS / scale
+        right = left = False
+        for other in labels[:i] + labels[i + 1:]:
+            if other["tier"] > label["tier"]:
+                continue  # drawn only once zoomed further in
+            dx, dy = other["x"] - label["x"], abs(other["y"] - label["y"])
+            if dy < row:
+                right = right or 0 < dx < reach
+                left = left or -reach < dx < 0
+        if right and not left:  # no point moving it onto another dot
+            label["side"] = "left"
+
+
 def city_labels(places_placed):
     """[{name, x, y, tier}] for places big enough to label, largest first. A name
-    labeled in more than one state gets its state ("Kansas City, MO")."""
+    labeled in more than one state gets its state ("Kansas City, MO"). A label
+    that would cover a neighbor's dot adds "side": "left" (it is drawn left of its dot)."""
     labels = []
     for state, name, pop, geom in sorted(places_placed, key=lambda p: (-p[2], p[1])):
         tier = next((t for floor, t in LABEL_TIERS if pop >= floor), None)
         if tier is None:
             break
         pt = geom.representative_point()
-        labels.append({"state": state, "name": name, "x": round(pt.x, 1), "y": round(pt.y, 1), "tier": tier})
+        labels.append({"state": state, "name": label_name(name), "x": round(pt.x, 1), "y": round(pt.y, 1), "tier": tier})
     repeated = {n for n in (l["name"] for l in labels) if sum(l["name"] == n for l in labels) > 1}
     for label in labels:
         state = label.pop("state")
         if label["name"] in repeated:
             label["name"] += f", {state}"
+    flip_crowded_labels(labels)
     return labels
 
 
