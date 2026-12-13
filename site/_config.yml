@@ -10,6 +10,7 @@ yan_data: ../data/out
 yan_cards: assets/cards
 
 bluesky: https://bsky.app/profile/yeasandnaysdata.com
+youtube: https://www.youtube.com/@yeasandnaysdata
 github: https://github.com/rachelsprague/yeas-and-nays
 
 exclude:

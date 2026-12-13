@@ -1539,6 +1539,11 @@ class LayoutTest < Minitest::Test
     assert_equal %w[today floor], pages.fetch("/schedule/index.html").scan(%r{<a class="link" href="/board/\?screen=([^"]+)">}).flatten
     assert_includes html, '<a href="https://bsky.app/profile/yeasandnaysdata.com">@yeasandnaysdata.com</a>'
     assert_includes html, '<a href="/about/#bluesky">'
+    # The YouTube channel: its own section here, a line on About, a footer link.
+    yt = "https://www.youtube.com/@yeasandnaysdata"
+    assert_includes html, %(<a href="#{yt}">Yeas &amp; Nays YouTube channel</a>)
+    assert_includes pages.fetch("/about/index.html"), %(<a href="#{yt}">Yeas &amp; Nays YouTube channel</a>)
+    assert_includes pages.fetch("/index.html"), %(<a class="social" href="#{yt}" aria-label="Yeas &amp; Nays on YouTube">)
     floor = pages.fetch("/index.html")[%r{<ul aria-labelledby="foot-floor">.*?</ul>}m]
     assert_includes floor, '<a href="/keep-up/">Keep up with votes</a>'
     # About's own text links Keep up, not the board (the masthead's nav does).
