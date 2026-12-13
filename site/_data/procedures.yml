@@ -249,6 +249,9 @@ questions:
     definition: >-
       Members name their choice for Speaker. A candidate must receive a
       majority of the votes cast for a person by name.
+    more:
+      url: /how/leaders/
+      label: How congressional leaders are chosen
 
   - key: passage
     term: Passage
