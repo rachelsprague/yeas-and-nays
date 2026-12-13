@@ -617,6 +617,24 @@ class MemberCosponsoredTest < Minitest::Test
     refute_includes s, "Show all"
   end
 
+  # A bill's sponsor, when known and a member on the site, shows with a portrait; an
+  # unknown or unlisted sponsor leaves the row without the line.
+  def test_a_bills_sponsor_shows_with_a_portrait
+    sponsor = EscapingTest::MEMBER.merge("bioguide_id" => "Z000002", "official_full_name" => "Sam Roe",
+                                         "first_name" => "Sam", "last_name" => "Roe")
+    bills = [BILL.merge("sponsor_bioguide_id" => "Z000002"),
+             BILL.merge("title" => "Unknown sponsor", "sponsor_bioguide_id" => nil),
+             BILL.merge("title" => "Unlisted sponsor", "sponsor_bioguide_id" => "Z999999")]
+    files = { "Z000001" => { "sponsored" => [], "cosponsored" => bills } }
+    page = build_site([EscapingTest::MEMBER, sponsor], [[EscapingTest::VOTE, EscapingTest::DOC]], member_files: files)
+           .fetch("/members/Z000001/index.html")
+    s = page[%r{<section aria-labelledby="cosponsored-h".*?</section>}m]
+    assert_equal 1, s.scan("Introduced by").size
+    assert_includes s, %(Introduced by <a class="link" href="/members/Z000002/">Sam Roe</a>)
+    assert_includes s, "congress/225x275/Z000002.jpg"
+    assert_includes s, '<span class="initials" aria-hidden="true" data-pagefind-ignore>SR</span>'
+  end
+
   # The first five show; the rest go under "Show all".
   def test_more_than_five_bills_fold_the_rest_under_show_all
     bills = (1..6).map { |n| BILL.merge("measure_label" => "S. #{n}", "title" => "Bill #{n}") }
