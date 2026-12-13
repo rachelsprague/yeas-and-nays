@@ -520,7 +520,7 @@ models:
       - name: sponsor_bioguide_id
         description: >
           The member who introduced the measure, from the sponsored lists fetched so far, else from bills.
-          Null until one of them has it, or when the sponsor isn't a member on the site.
+          Null until one of them has it. The ID may belong to someone with no page on the site, such as a former member.
       - name: latest_vote_id
         description: The most recent roll call on the measure. Null when it hasn't had a recorded vote.
         data_tests:

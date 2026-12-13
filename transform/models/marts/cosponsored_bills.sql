@@ -2,8 +2,8 @@
   One row per bill or resolution a member cosponsored in a Congress on the site, with
   its latest action as Congress.gov records it, and the most recent roll call
   vote on it, if there has been one, and who introduced it (sponsor_bioguide_id: from the
-  sponsored lists fetched so far, else from bills; null until the sponsor's own list or the
-  bill's file has been fetched, or when the sponsor isn't a member on the site).
+  sponsored lists fetched so far, else from bills; null until one of them has the bill. The
+  ID may belong to someone with no page on the site, such as a former member).
 -#}
 
 with cosponsored as (
