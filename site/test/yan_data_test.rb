@@ -35,6 +35,12 @@ class ProcedureTest < Minitest::Test
     assert_nil Yan.procedure({ "question" => "On Passage" }, PROCEDURES)["more"]
   end
 
+  # A Speaker election, on any ballot, links the leadership explainer.
+  def test_a_speaker_election_links_the_leaders_explainer
+    more = Yan.procedure({ "question" => "Election of the Speaker" }, PROCEDURES)["more"]
+    assert_equal({ "url" => "/how/leaders/", "label" => "How congressional leaders are chosen" }, more)
+  end
+
   # Concur votes, in either chamber's wording, link the amendments explainer.
   def test_concur_votes_link_the_amendments_explainer
     link = { "url" => "/how/amendments-between-chambers/", "label" => "Amendments between the House and Senate" }
@@ -1950,6 +1956,12 @@ class VotePageTest < Minitest::Test
                     'data-title="Election of the Speaker (House, Jan. 3, 2025)"'
   end
 
+  # The Speaker election's vote page links the leadership explainer.
+  def test_a_speaker_election_vote_page_links_the_leaders_explainer
+    assert_includes pages.fetch("/votes/119/house/1/2/index.html"),
+                    '<a class="link small" href="/how/leaders/" data-pagefind-ignore>How congressional leaders are chosen</a>'
+  end
+
   # A definition with an explainer page links it from the vote page and About;
   # one without links only How votes work.
   def test_an_expulsion_vote_links_the_explainer
@@ -3247,7 +3259,7 @@ class HouseAdTest < Minitest::Test
                 "/how/house-and-senate/index.html", "/how/missed-votes/index.html",
                 "/how/opening-prayers/index.html", "/how/voting/index.html",
                 "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html",
-                "/how/caucuses/index.html"].freeze
+                "/how/caucuses/index.html", "/how/leaders/index.html"].freeze
 
   def pages
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
