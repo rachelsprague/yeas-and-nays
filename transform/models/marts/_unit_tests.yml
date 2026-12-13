@@ -368,14 +368,27 @@ unit_tests:
           - {bioguide_id: A1, congress: 119, bill_type: s, bill_number: "7"}
           - {bioguide_id: B2, congress: 119, bill_type: s, bill_number: "7"}
           - {bioguide_id: B2, congress: 119, bill_type: sres, bill_number: "3"}
+          - {bioguide_id: B2, congress: 119, bill_type: hr, bill_number: "9"}
+          - {bioguide_id: B2, congress: 119, bill_type: hr, bill_number: "10"}
       - input: ref('int_latest_vote_per_bill')
         rows:
           - {vote_id: s119-1-0050, congress: 119, bill_type: s, bill_number: "7"}
+      # The sponsor comes from a sponsored list when one has the measure (S. 7), else from
+      # bills (H.R. 9); null when neither does (S.Res. 3, H.R. 10).
+      - input: ref('stg_congress_gov__sponsored_bills')
+        rows:
+          - {bioguide_id: C3, congress: 119, bill_type: s, bill_number: "7"}
+      - input: ref('stg_congress_gov__bills')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "9", sponsor_bioguide_id: D4}
+          - {congress: 119, bill_type: hr, bill_number: "10", sponsor_bioguide_id: null}
     expect:
       rows:
-        - {bioguide_id: A1, bill_id: 119-s-7, latest_vote_id: s119-1-0050}
-        - {bioguide_id: B2, bill_id: 119-s-7, latest_vote_id: s119-1-0050}
-        - {bioguide_id: B2, bill_id: 119-sres-3, latest_vote_id: null}
+        - {bioguide_id: A1, bill_id: 119-s-7, latest_vote_id: s119-1-0050, sponsor_bioguide_id: C3}
+        - {bioguide_id: B2, bill_id: 119-s-7, latest_vote_id: s119-1-0050, sponsor_bioguide_id: C3}
+        - {bioguide_id: B2, bill_id: 119-sres-3, latest_vote_id: null, sponsor_bioguide_id: null}
+        - {bioguide_id: B2, bill_id: 119-hr-9, latest_vote_id: null, sponsor_bioguide_id: D4}
+        - {bioguide_id: B2, bill_id: 119-hr-10, latest_vote_id: null, sponsor_bioguide_id: null}
 
   - name: bill_milestones_mark_a_house_measure_the_senate_passed_without_amendment
     model: bill_milestones

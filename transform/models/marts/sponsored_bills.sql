@@ -14,6 +14,7 @@ latest_vote as (
 
 select
     sponsored.bioguide_id,
+    sponsored.bioguide_id as sponsor_bioguide_id,
     sponsored.congress || '-' || sponsored.bill_type || '-' || sponsored.bill_number as bill_id,
     sponsored.congress,
     sponsored.bill_type,

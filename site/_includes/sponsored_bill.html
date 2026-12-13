@@ -7,6 +7,9 @@
     {%- else %}
     <span class="t">{{ b.title | escape }}</span>
     {%- endif %}
+    {%- if b.sponsor %}
+    <span class="sponsor-line small">{% include portrait.html member=b.sponsor size="xs" %}<span>Introduced by <a class="link" href="{{ b.sponsor.url | escape }}">{{ b.sponsor.name | escape }}</a></span></span>
+    {%- endif %}
     {%- if b.latest_action_text %}
     <span class="q nums">Latest action{% if b.latest_action_date %}, {{ b.latest_action_date | ap_date }}{% endif %}: {{ b.latest_action_text | escape }}</span>
     {%- endif %}

@@ -488,6 +488,8 @@ models:
           - accepted_values:
               arguments:
                 values: ["hr", "s", "hres", "sres", "hjres", "sjres", "hconres", "sconres"]
+      - name: sponsor_bioguide_id
+        description: The member who introduced the measure, which is the list's own member.
       - name: latest_vote_id
         description: The most recent roll call on the measure. Null when it hasn't had a recorded vote.
         data_tests:
@@ -515,6 +517,10 @@ models:
           - accepted_values:
               arguments:
                 values: ["hr", "s", "hres", "sres", "hjres", "sjres", "hconres", "sconres"]
+      - name: sponsor_bioguide_id
+        description: >
+          The member who introduced the measure, from the sponsored lists fetched so far, else from bills.
+          Null until one of them has it, or when the sponsor isn't a member on the site.
       - name: latest_vote_id
         description: The most recent roll call on the measure. Null when it hasn't had a recorded vote.
         data_tests:

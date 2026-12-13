@@ -148,7 +148,7 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
         con.execute(f"""create table {table} (bioguide_id varchar, congress varchar, bill_id varchar, bill_type varchar,
                        bill_number varchar, title varchar, introduced_date date, latest_action_date date,
                        latest_action_text varchar, policy_area varchar, congress_gov_url varchar,
-                       latest_vote_id varchar)""")
+                       latest_vote_id varchar, sponsor_bioguide_id varchar)""")
         for row in rows:
             con.execute(f"insert into {table} (bioguide_id, congress, bill_type, bill_number, introduced_date) "
                         "values (?, ?, ?, ?, ?)", row if len(row) == 5 else (row[0], "120", *row[1:]))
@@ -599,6 +599,26 @@ def test_run_writes_cosponsored_bills_and_null_until_a_list_is_fetched(tmp_path)
     assert [b["measure_label"] for b in a["cosponsored"][0]["bills"]] == ["S.Res. 3", "S. 7"]
     # B000002's list hasn't been fetched yet: null, not an empty list.
     assert json.loads((out / "members" / "B000002.json").read_text())["cosponsored"] is None
+
+
+def test_run_writes_each_cosponsored_bills_sponsor(tmp_path):
+    import duckdb
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [],
+               cosponsored_rows=[("A000001", "s", "7", dt.date(2025, 2, 1)),
+                                 ("A000001", "sres", "3", dt.date(2025, 4, 1))],
+               cosponsored_lists=["A000001"])
+    con = duckdb.connect(str(warehouse))
+    con.execute("update cosponsored_bills set sponsor_bioguide_id = 'B000002' where bill_type = 's'")
+    con.close()
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    bills = json.loads((out / "members" / "A000001.json").read_text())["cosponsored"][0]["bills"]
+    # A bill whose sponsor isn't known yet exports null.
+    assert {b["measure_label"]: b["sponsor_bioguide_id"] for b in bills} == {"S.Res. 3": None, "S. 7": "B000002"}
 
 
 def test_run_writes_an_empty_cosponsored_list_once_fetched(tmp_path):

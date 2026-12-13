@@ -165,14 +165,14 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         sponsored = _rows(con, """
             select bioguide_id, cast(congress as integer) as congress, bill_id, bill_type, bill_number,
                    title, introduced_date, latest_action_date, latest_action_text, policy_area,
-                   congress_gov_url, latest_vote_id
+                   congress_gov_url, latest_vote_id, sponsor_bioguide_id
             from sponsored_bills
             order by bioguide_id, introduced_date desc, bill_type, try_cast(bill_number as integer) desc
         """)
         cosponsored = _rows(con, """
             select bioguide_id, cast(congress as integer) as congress, bill_id, bill_type, bill_number,
                    title, introduced_date, latest_action_date, latest_action_text, policy_area,
-                   congress_gov_url, latest_vote_id
+                   congress_gov_url, latest_vote_id, sponsor_bioguide_id
             from cosponsored_bills
             order by bioguide_id, introduced_date desc, bill_type, try_cast(bill_number as integer) desc
         """)

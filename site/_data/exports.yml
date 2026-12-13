@@ -545,6 +545,9 @@ files:
       - name: "sponsored[].bills[].congress_gov_url"
         type: string
         about: The measure's page on Congress.gov.
+      - name: "sponsored[].bills[].sponsor_bioguide_id"
+        type: string or null
+        about: The bioguide ID of the member who introduced the measure. On a sponsored list, the file's own member; on a cosponsored list, the sponsor named by any sponsored list fetched so far (or the bill's own file), null until one has it.
       - name: "sponsored[].bills[].latest_vote_id"
         type: string or null
         about: The most recent roll call on the measure, by vote ID. Null when it hasn't had one.

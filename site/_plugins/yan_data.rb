@@ -1913,6 +1913,12 @@ module Yan
           vote = b["latest_vote_id"] && votes_by_id[b["latest_vote_id"]]
           b["vote_url"] = vote && vote["url"]
         end
+        # Who introduced each cosponsored bill (nil until known, or for a member not on the site).
+        [*lists["cosponsored"], *lists["cosponsored_earlier"].flat_map { |g| g["bills"] }].each do |b|
+          s = by_id[b["sponsor_bioguide_id"]]
+          b["sponsor"] = s && { "name" => s["name"], "url" => s["url"], "bioguide_id" => s["bioguide_id"],
+                                "initials" => s["initials"] }
+        end
         lists["sponsored_areas"] = Yan.member_areas(lists["sponsored"])
         lists["cosponsored_areas"] = Yan.member_areas(lists["cosponsored"])
         lists["bio"] = Yan.member_bio(bills["bio"])
