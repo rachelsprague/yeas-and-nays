@@ -240,6 +240,12 @@ models:
                 values: [hr, s, hjres, sjres, hconres, sconres, hres, sres]
               config:
                 severity: warn
+      - name: introduced_date
+        description: Null if the date as listed doesn't parse.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
       - name: bill_number
         data_tests:
           - not_null:

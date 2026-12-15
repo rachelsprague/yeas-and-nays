@@ -70,4 +70,4 @@ models:
       - name: days_into_term
       - name: same_point_date
       - name: as_of_date
-        description: The newest action or introduced date in the newest Congress's data.
+        description: The newest date any measure of the newest Congress reached a step of the funnel.

@@ -6,8 +6,8 @@
 
   A Congress in progress is compared like with like: measures_at_same_point counts what
   each Congress had reached the same number of days into its term as the newest
-  Congress has now. "Now" is as_of_date, the newest action date or introduced date in
-  the newest Congress's data. A term starts on Jan. 3 of the year 1787 + 2 * congress
+  Congress has now. "Now" is as_of_date, the newest date any measure of the newest
+  Congress reached a step of the funnel. A term starts on Jan. 3 of the year 1787 + 2 * congress
   (the 119th, in 2025). For the newest Congress, both counts are the same.
 -#}
 

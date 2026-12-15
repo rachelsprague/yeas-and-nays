@@ -95,13 +95,38 @@ def test_parse_zip_refuses_a_file_that_isnt_its_measure(files, error):
 
 
 def test_parse_zip_refuses_a_zip_over_the_size_caps(monkeypatch):
-    content = zip_of({"BILLSTATUS-119hr1.xml": bill_xml(119, "hr", 1, INTRO)})
-    monkeypatch.setattr(ingest, "MAX_FILE_BYTES", 50)
-    with pytest.raises(ValueError, match="over 50 bytes"):
+    content = zip_of({f"BILLSTATUS-119hr{n}.xml": bill_xml(119, "hr", n, INTRO) for n in (1, 2)})
+    one = len(bill_xml(119, "hr", 1, INTRO))
+    monkeypatch.setattr(ingest, "MAX_FILE_BYTES", one - 1)
+    with pytest.raises(ValueError, match=f"over {one - 1} bytes"):
         ingest.parse_zip(content, 119, "hr")
-    monkeypatch.setattr(ingest, "MAX_UNZIPPED_BYTES", 50)
+    # The total counts the bytes read: each file fits, both together don't.
+    monkeypatch.setattr(ingest, "MAX_FILE_BYTES", one)
+    monkeypatch.setattr(ingest, "MAX_UNZIPPED_BYTES", one + 10)
     with pytest.raises(ValueError, match="unzipped"):
         ingest.parse_zip(content, 119, "hr")
+    monkeypatch.setattr(ingest, "MAX_UNZIPPED_BYTES", 10 * one)
+    monkeypatch.setattr(ingest, "MAX_FILES", 1)
+    with pytest.raises(ValueError, match="2 files"):
+        ingest.parse_zip(content, 119, "hr")
+
+
+def test_parse_zip_refuses_a_number_listed_twice():
+    content = zip_of({"BILLSTATUS-119hr1.xml": bill_xml(119, "hr", 1, INTRO),
+                      "BILLSTATUS-119hr01.xml": bill_xml(119, "hr", "01", INTRO)})
+    with pytest.raises(ValueError, match="holds measure number"):
+        ingest.parse_zip(content, 119, "hr")
+
+
+def test_parse_zip_turns_a_damaged_stream_into_a_value_error():
+    content = bytearray(zip_of({"BILLSTATUS-119hr1.xml": bill_xml(119, "hr", 1, INTRO) * 20}))
+    # Garble the deflate stream just after the local header and file name.
+    start = 30 + len("BILLSTATUS-119hr1.xml")
+    content[start:start + 40] = b"\xff" * 40
+    with pytest.raises(ValueError, match="can't be unzipped"):
+        ingest.parse_zip(bytes(content), 119, "hr")
+    with pytest.raises(ValueError, match="can't be unzipped"):
+        ingest.parse_zip(b"not a zip", 119, "hr")
 
 
 # Which files to fetch
@@ -115,10 +140,13 @@ def raw(tmp_path, monkeypatch):
     return tmp_path
 
 
-def save(congress, bill_type, age_days=0):
+def save(congress, bill_type, age_days=0, empty=False):
+    """A saved file, with one measure unless empty, last written age_days ago."""
     path = ingest.path_for(congress, bill_type)
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_bytes(b"")
+    bills = [] if empty else [{"number": "1", "introduced_date": "2025-01-09", "actions": []}]
+    path.write_bytes(gzip.compress(json.dumps({"congress": congress, "bill_type": bill_type,
+                                               "bills": bills}).encode()))
     then = time.time() - age_days * 86400
     os.utime(path, (then, then))
 
@@ -140,6 +168,27 @@ def test_to_fetch_is_empty_once_every_congress_is_saved_and_fresh(raw):
         for t in ingest.BILL_TYPES:
             save(c, t, age_days=1 if c == 119 else 900)
     assert ingest.to_fetch(TODAY) == []
+
+
+def test_to_fetch_checks_a_type_saved_empty_daily(raw):
+    for t in ingest.BILL_TYPES:
+        save(119, t, age_days=2, empty=t == "sjres")
+    for c in (116, 117, 118):
+        for t in ingest.BILL_TYPES:
+            save(c, t, age_days=900)
+    assert ingest.to_fetch(TODAY) == [(119, "sjres")]
+
+
+def test_to_fetch_after_the_next_congress_convenes(raw, monkeypatch):
+    # Jan. 10, 2027, CONGRESS bumped to 120: the 120th has nothing saved, and the 119th
+    # (ended Jan. 3) is still refetched weekly.
+    monkeypatch.setattr(ingest, "CONGRESS", 120)
+    for c in (116, 117, 118):
+        for t in ingest.BILL_TYPES:
+            save(c, t, age_days=900)
+    for t in ingest.BILL_TYPES:
+        save(119, t, age_days=8 if t == "hr" else 1)
+    assert ingest.to_fetch(dt.date(2027, 1, 10)) == [(119, "hr")] + [(120, t) for t in ingest.BILL_TYPES]
 
 
 def test_a_congress_that_just_ended_is_still_refetched(raw, monkeypatch):
@@ -197,6 +246,33 @@ def test_ingest_keeps_saved_files_and_waits_a_day_after_a_failure(raw, monkeypat
         seen.clear()
         ingest.ingest(client, TODAY)
     assert seen == []
+
+
+def test_a_404_for_a_type_saved_with_measures_is_a_failure_that_keeps_the_file(raw, monkeypatch):
+    monkeypatch.setattr(ingest, "FIRST_CONGRESS", 119)
+    for t in ingest.BILL_TYPES:
+        save(119, t, age_days=8, empty=t == "sjres")
+    zipped = {t: zip_of({f"BILLSTATUS-119{t}1.xml": bill_xml(119, t, 1, INTRO)})
+              for t in ingest.BILL_TYPES if t not in ("hr", "sjres")}
+    mock, seen = transport({url(119, t): httpx.Response(200, content=z) for t, z in zipped.items()})
+    with Client(delay=0, transport=mock) as client:
+        ingest.ingest(client, TODAY)
+    # hr 404s with measures saved: a failure; its file is kept, and the others still fetched.
+    assert len(seen) == len(ingest.BILL_TYPES)
+    assert (raw / "failed").exists()
+    assert len(read_saved(119, "hr")["bills"]) == 1
+    # sjres was saved empty, so its 404 still means none yet.
+    assert read_saved(119, "sjres")["bills"] == []
+
+
+def test_ingest_stops_starting_downloads_when_out_of_time(raw, monkeypatch):
+    monkeypatch.setattr(ingest, "FIRST_CONGRESS", 119)
+    monkeypatch.setattr(ingest, "RUN_SECONDS", -1)
+    mock, seen = transport({})
+    with Client(delay=0, transport=mock) as client:
+        ingest.ingest(client, TODAY)
+    assert seen == []
+    assert not (raw / "failed").exists()
 
 
 def test_ingest_refuses_an_empty_zip_for_a_past_congress(raw, monkeypatch):
