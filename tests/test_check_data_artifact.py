@@ -37,6 +37,17 @@ OUTCOME = {
     "law_number": "119-45", "over_veto": False,
     "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/185", "vote_id": "h119-2-0324",
 }
+# One measure awaiting the President in laws_and_vetoes.json, as export writes it.
+AWAITING = {
+    "bill_id": "119-hr-185", "congress": 119, "bill_type": "hr", "bill_number": "185", "measure_label": "H.R. 185",
+    "presented_date": "2026-12-04", "deadline_date": "2026-12-16", "title": "A title",
+    "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/185", "vote_id": "h119-2-0324",
+}
+
+
+def laws_doc(outcomes=(), awaiting=()):
+    """laws_and_vetoes.json's document, as export writes it."""
+    return {"outcomes": list(outcomes), "awaiting": list(awaiting)}
 
 
 def write_vote(root, vote_id, congress, bill_type, bill_number):
@@ -76,7 +87,7 @@ def artifact(tmp_path):
         (root / "out" / f"{name}.json").write_text("{}")
     (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [SITTING]}))
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
-    (root / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [OUTCOME]}))
+    (root / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([OUTCOME])))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
         (root / "out" / "votes" / f"{vote_id}.json").write_text("{}")
@@ -525,21 +536,34 @@ def test_a_malformed_senate_actions_log_fails(artifact, committed, doc, problem)
 
 
 @pytest.mark.parametrize("doc, problem", [
-    ({}, 'laws_and_vetoes.json: must be {"outcomes": [...]}'),
-    ({"outcomes": [{**OUTCOME, "extra": 1}]}, "laws_and_vetoes.json: entry 0: keys must be exactly"),
-    ({"outcomes": [{**OUTCOME, "congress": True}]}, "entry 0: congress has the wrong type"),
-    ({"outcomes": [{**OUTCOME, "over_veto": 0}]}, "entry 0: over_veto has the wrong type"),
-    ({"outcomes": [{**OUTCOME, "outcome": "signed"}]}, "entry 0: outcome must be one of"),
-    ({"outcomes": [{**OUTCOME, "outcome_date": "2026-02-30"}]}, "entry 0: outcome_date isn't a date"),
-    ({"outcomes": [{**OUTCOME, "law_type": "state"}]}, "entry 0: law_type must be one of"),
-    ({"outcomes": [{**OUTCOME, "law_number": "45"}]}, "entry 0: law_number isn't a number like 119-45"),
-    ({"outcomes": [{**OUTCOME, "vote_id": "x"}]}, "entry 0: vote_id isn't a vote ID"),
-    ({"outcomes": [{**OUTCOME, "bill_number": "9"}]}, "entry 0: outcome_id doesn't match its congress"),
-    ({"outcomes": [{**OUTCOME, "title": "An Act\nPosted text"}]}, "entry 0: title must be one line"),
-    ({"outcomes": [{**OUTCOME, "measure_label": "H.R. 185" + chr(0x202e)}]}, "entry 0: measure_label must be one line"),
-    ({"outcomes": [{**OUTCOME, "title": "x" * 2001}]}, "entry 0: title must be one line"),
-    ({"outcomes": [{**OUTCOME, "congress_gov_url": "https://example.test/"}]},
+    ({}, 'laws_and_vetoes.json: must be {"outcomes": [...], "awaiting": [...]}'),
+    ({"outcomes": [OUTCOME]}, 'laws_and_vetoes.json: must be {"outcomes": [...], "awaiting": [...]}'),
+    ({"outcomes": [], "awaiting": {}}, 'laws_and_vetoes.json: must be {"outcomes": [...], "awaiting": [...]}'),
+    (laws_doc([{**OUTCOME, "extra": 1}]), "laws_and_vetoes.json: entry 0: keys must be exactly"),
+    (laws_doc([{**OUTCOME, "congress": True}]), "entry 0: congress has the wrong type"),
+    (laws_doc([{**OUTCOME, "over_veto": 0}]), "entry 0: over_veto has the wrong type"),
+    (laws_doc([{**OUTCOME, "outcome": "signed"}]), "entry 0: outcome must be one of"),
+    (laws_doc([{**OUTCOME, "outcome_date": "2026-02-30"}]), "entry 0: outcome_date isn't a date"),
+    (laws_doc([{**OUTCOME, "law_type": "state"}]), "entry 0: law_type must be one of"),
+    (laws_doc([{**OUTCOME, "law_number": "45"}]), "entry 0: law_number isn't a number like 119-45"),
+    (laws_doc([{**OUTCOME, "vote_id": "x"}]), "entry 0: vote_id isn't a vote ID"),
+    (laws_doc([{**OUTCOME, "bill_number": "9"}]), "entry 0: outcome_id doesn't match its congress"),
+    (laws_doc([{**OUTCOME, "title": "An Act\nPosted text"}]), "entry 0: title must be one line"),
+    (laws_doc([{**OUTCOME, "measure_label": "H.R. 185" + chr(0x202e)}]), "entry 0: measure_label must be one line"),
+    (laws_doc([{**OUTCOME, "title": "x" * 2001}]), "entry 0: title must be one line"),
+    (laws_doc([{**OUTCOME, "congress_gov_url": "https://example.test/"}]),
      "entry 0: congress_gov_url must start with https://www.congress.gov/"),
+    (laws_doc(awaiting=[{**AWAITING, "extra": 1}]), "laws_and_vetoes.json: awaiting 0: keys must be exactly"),
+    (laws_doc(awaiting=[{**AWAITING, "congress": True}]), "awaiting 0: congress has the wrong type"),
+    (laws_doc(awaiting=[{**AWAITING, "bill_type": "hres", "bill_id": "119-hres-185"}]), "awaiting 0: bill_type must be one of"),
+    (laws_doc(awaiting=[{**AWAITING, "deadline_date": "2026-12-32"}]), "awaiting 0: deadline_date isn't a date"),
+    (laws_doc(awaiting=[{**AWAITING, "deadline_date": "2026-12-04"}]),
+     "awaiting 0: deadline_date must be after presented_date"),
+    (laws_doc(awaiting=[{**AWAITING, "vote_id": "x"}]), "awaiting 0: vote_id isn't a vote ID"),
+    (laws_doc(awaiting=[{**AWAITING, "bill_number": "9"}]), "awaiting 0: bill_id doesn't match its congress"),
+    (laws_doc(awaiting=[{**AWAITING, "title": "An Act\nPosted text"}]), "awaiting 0: title must be one line"),
+    (laws_doc(awaiting=[{**AWAITING, "congress_gov_url": "https://example.test/"}]),
+     "awaiting 0: congress_gov_url must start with https://www.congress.gov/"),
 ])
 def test_malformed_laws_and_vetoes_fail(artifact, committed, doc, problem):
     (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(doc))
@@ -549,11 +573,17 @@ def test_malformed_laws_and_vetoes_fail(artifact, committed, doc, problem):
 
 def test_laws_and_vetoes_with_no_law_number_yet_pass(artifact, committed):
     entry = {**OUTCOME, "law_type": None, "law_number": None, "title": None, "vote_id": None}
-    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [entry]}))
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([entry])))
     assert cda.check(artifact, committed) == []
     # A no-break space or a curly quote is part of a title, not a break in it.
     entry = {**OUTCOME, "title": "The " + chr(0xa0) + chr(0x201c) + "Act" + chr(0x201d)}
-    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [entry]}))
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([entry])))
+    assert cda.check(artifact, committed) == []
+
+
+def test_measures_awaiting_the_president_pass(artifact, committed):
+    entry = {**AWAITING, "title": None, "congress_gov_url": None, "vote_id": None}
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([OUTCOME], [AWAITING, entry])))
     assert cda.check(artifact, committed) == []
 
 
@@ -564,7 +594,8 @@ def test_senate_actions_log_that_isnt_json_is_reported_once(artifact, committed)
 
 
 @pytest.mark.parametrize("name, doc", [
-    ("laws_and_vetoes.json", lambda e: {"outcomes": [e]}),
+    ("laws_and_vetoes.json", lambda e: laws_doc([e])),
+    ("laws_and_vetoes.json", lambda e: laws_doc(awaiting=[{**AWAITING, "vote_id": e["vote_id"]}])),
     ("senate_floor_actions.json", lambda e: {"actions": [e]}),
 ])
 @pytest.mark.parametrize("vote_id, expected", [
@@ -609,7 +640,7 @@ def test_a_vote_file_must_match_its_row_in_votes_json(artifact, committed):
 
 
 def test_a_null_vote_id_and_an_unreadable_vote_file(artifact, committed):
-    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [{**OUTCOME, "vote_id": None}]}))
+    (artifact / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([{**OUTCOME, "vote_id": None}])))
     assert cda.check(artifact, committed) == []
     # An unreadable vote file is reported once, by the JSON check, not again by this one.
     (artifact / "out" / "votes" / "h119-2-0324.json").write_text("[")

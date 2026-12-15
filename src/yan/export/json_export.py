@@ -45,7 +45,9 @@
                                   newest first; kept once logged (merge_senate_actions)
     data/out/laws_and_vetoes.json measures with a roll call on the site that became law,
                                   were vetoed or were pocket vetoed, newest first, each
-                                  with its law number and its latest roll call here
+                                  with its law number and its latest roll call here; and
+                                  those presented to the President with no outcome yet,
+                                  each with its ten-day deadline (awaiting_document)
     data/out/supreme_court_arguments.json  Supreme Court cases on its argument
                                   calendars, earliest first: argument date and links
                                   to the docket, question presented, transcript and
@@ -278,6 +280,11 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
                    law_type, law_number, over_veto, congress_gov_url
             from laws_and_vetoes
         """)
+        awaiting = _rows(con, """
+            select bill_id, congress, bill_type, bill_number, presented_date, deadline_date,
+                   title, congress_gov_url
+            from awaiting_president
+        """)
         meeting_witnesses = _rows(con, """
             select meeting_id, name, organization, position
             from committee_meeting_witnesses
@@ -325,7 +332,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     )
     changed += write_if_changed(out_dir / "senate_floor_actions.json", dumps({"actions": senate_log}))
     changed += write_if_changed(out_dir / "laws_and_vetoes.json",
-                                dumps({"outcomes": laws_document(outcomes, latest_votes)}))
+                                dumps({"outcomes": laws_document(outcomes, latest_votes),
+                                       "awaiting": awaiting_document(awaiting, latest_votes)}))
     changed += write_if_changed(out_dir / "supreme_court_arguments.json", dumps({"arguments": court_arguments}))
     passages = senate_passages(senate_actions, senate_log)
 
@@ -629,6 +637,28 @@ def laws_document(outcomes: list[dict], latest_votes: dict) -> list[dict]:
         return (OUTCOME_ORDER.index(d["outcome"]), rank,
                 int(d["bill_number"]) if d["bill_number"].isdigit() else 0, d["outcome_id"])
     return sorted(sorted(docs, key=within_day), key=lambda d: d["outcome_date"], reverse=True)
+
+
+def awaiting_document(rows: list[dict], latest_votes: dict) -> list[dict]:
+    """Measures presented to the President with no outcome yet (awaiting_president mart),
+    soonest deadline first, then as laws_document orders measures. Each carries the
+    measure's citation and its latest roll call on this site, as laws_document does."""
+    def iso(day):
+        return day.isoformat() if isinstance(day, dt.date) else day
+
+    docs = [{
+        **r,
+        "title": one_line(r["title"]),
+        "presented_date": iso(r["presented_date"]),
+        "deadline_date": iso(r["deadline_date"]),
+        "measure_label": bill_label(r["bill_type"], r["bill_number"]),
+        "vote_id": latest_votes.get((r["congress"], r["bill_type"], r["bill_number"])),
+    } for r in rows]
+
+    def order(d):
+        rank = BILL_TYPE_ORDER.index(d["bill_type"]) if d["bill_type"] in BILL_TYPE_ORDER else len(BILL_TYPE_ORDER)
+        return (d["deadline_date"], rank, int(d["bill_number"]) if d["bill_number"].isdigit() else 0, d["bill_id"])
+    return sorted(docs, key=order)
 
 
 def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict]:

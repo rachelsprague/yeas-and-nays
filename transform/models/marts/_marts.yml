@@ -653,6 +653,33 @@ models:
         description: True when the measure became law after a veto (both chambers voted to override).
         data_tests: [not_null]
 
+  - name: awaiting_president
+    description: >
+      One row per bill or joint resolution with a recorded vote that has been presented to
+      the President (bill_milestones) and has no outcome yet (became law, vetoed, pocket
+      vetoed). For the "Awaiting the President" list on the site's laws and vetoes page.
+    columns:
+      - name: bill_id
+        data_tests: [unique, not_null]
+      - name: congress
+        data_tests: [not_null]
+      - name: bill_type
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [hr, s, hjres, sjres]
+      - name: bill_number
+        data_tests: [not_null]
+      - name: presented_date
+        description: The latest date Congress.gov records the measure presented to the President.
+        data_tests: [not_null]
+      - name: deadline_date
+        description: >
+          The last of the ten days (Sundays excepted) the Constitution gives the President after
+          presentment (Article I, Section 7): the tenth day after presented_date that isn't a Sunday.
+        data_tests: [not_null]
+
   - name: positions
     description: One row per member per vote.
     columns:

@@ -20,6 +20,8 @@
 #                          page's are in its committee's "hearings"
 #   site.data["senate_actions"]  data/out/senate_floor_actions.json by day, with recent days (Yan.senate_actions)
 #   site.data["laws"]      data/out/laws_and_vetoes.json by day, with the latest few (Yan.laws_and_vetoes)
+#   site.data["awaiting_president"]  its measures presented to the President with no outcome yet
+#                          (Yan.awaiting_president)
 #   site.data["court"]     data/out/supreme_court_arguments.json: upcoming and this term's argued, by day
 #                          (Yan.court_arguments)
 #
@@ -352,6 +354,22 @@ module Yan
     { "days" => days, "recent" => lines.first(LAWS_RECENT), "count" => lines.size,
       "laws" => lines.count { |l| l["outcome"] == "became_law" },
       "vetoes" => lines.count { |l| l["outcome"] != "became_law" } }
+  end
+
+  # laws_and_vetoes.json's "awaiting" (soonest deadline first), for /votes/laws/: each
+  # measure presented to the President with no outcome on Congress.gov yet, with its vote
+  # page when it has a roll call here. "ended" is true once the build date (`now`, in ET)
+  # is past the deadline, as Congress.gov can take days to record the outcome.
+  def self.awaiting_president(awaiting, votes_by_id, now)
+    today = now.to_date
+    (awaiting || []).map do |a|
+      vote = votes_by_id[a["vote_id"]]
+      a.slice("measure_label", "title", "presented_date", "deadline_date").merge(
+        "congress_gov_url" => web_url(a["congress_gov_url"]),
+        "vote_url" => vote && vote["url"],
+        "ended" => Date.parse(a["deadline_date"]) < today
+      )
+    end
   end
 
   def self.outcome_label(outcome)
@@ -2002,8 +2020,10 @@ module Yan
       site.data["senate_actions"] = Yan.senate_actions((read_optional.call("senate_floor_actions.json") || {})["actions"],
                                                        votes_by_id)
       # Absent until the pipeline first exports it.
-      site.data["laws"] = Yan.laws_and_vetoes((read_optional.call("laws_and_vetoes.json") || {})["outcomes"],
-                                              votes_by_id)
+      laws_doc = read_optional.call("laws_and_vetoes.json") || {}
+      site.data["laws"] = Yan.laws_and_vetoes(laws_doc["outcomes"], votes_by_id)
+      # site.time is Eastern (timezone in _config.yml).
+      site.data["awaiting_president"] = Yan.awaiting_president(laws_doc["awaiting"], votes_by_id, site.time)
       chamber_months = Yan.chamber_months(votes)
       map_file = File.join(site.source, "_maps", "#{meta["congress"]}.json")
       district_map = File.exist?(map_file) && JSON.parse(File.read(map_file))

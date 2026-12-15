@@ -180,6 +180,11 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                     'public', '119-3', false, 'https://www.congress.gov/bill/119th-congress/house-bill/1'))
                    t(outcome_id, outcome, outcome_date, congress, bill_type, bill_number, title,
                      law_type, law_number, over_veto, congress_gov_url)""")
+    con.execute("""create table awaiting_president as select * from (values
+                   ('119-hr-1', 119, 'hr', '1', date '2025-02-03', date '2025-02-14', 'An Act',
+                    'https://www.congress.gov/bill/119th-congress/house-bill/1'))
+                   t(bill_id, congress, bill_type, bill_number, presented_date, deadline_date, title,
+                     congress_gov_url)""")
     con.execute("""create table supreme_court_arguments as select * from (values
                    ('25-2', 'B v. C', 'docket', date '2026-12-09', false, 2026, 'Court X',
                     'https://www.supremecourt.gov/d/25-2', null, null, null, ['25-1']),
@@ -473,6 +478,43 @@ def test_run_writes_laws_and_vetoes_with_the_measures_latest_vote(tmp_path):
         "law_type": "public", "law_number": "119-3", "over_veto": False,
         "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/1", "vote_id": "h119-1-0001",
     }]
+
+
+def test_run_writes_measures_awaiting_the_president_with_their_deadline(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    assert json.loads((out / "laws_and_vetoes.json").read_text())["awaiting"] == [{
+        "bill_id": "119-hr-1", "congress": 119, "bill_type": "hr", "bill_number": "1", "measure_label": "H.R. 1",
+        "presented_date": "2025-02-03", "deadline_date": "2025-02-14", "title": "An Act",
+        "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/1", "vote_id": "h119-1-0001",
+    }]
+
+
+def _awaiting(bill_type, bill_number, deadline, title=None):
+    return {"bill_id": f"119-{bill_type}-{bill_number}", "congress": 119, "bill_type": bill_type,
+            "bill_number": bill_number, "presented_date": dt.date(2026, 12, 1),
+            "deadline_date": dt.date.fromisoformat(deadline), "title": title, "congress_gov_url": None}
+
+
+def test_awaiting_document_orders_soonest_deadline_first_then_by_measure():
+    from yan.export.json_export import awaiting_document
+
+    docs = awaiting_document([
+        _awaiting("hjres", "2", "2026-12-12"), _awaiting("s", "10", "2026-12-12"),
+        _awaiting("hr", "9", "2026-12-14"), _awaiting("hr", "20", "2026-12-12", title="An Act\nto provide"),
+        _awaiting("s", "9", "2026-12-12"),
+    ], {(119, "hr", "20"): "h119-2-0300"})
+    assert [(d["measure_label"], d["deadline_date"]) for d in docs] == [
+        ("H.R. 20", "2026-12-12"), ("S. 9", "2026-12-12"), ("S. 10", "2026-12-12"),
+        ("H.J.Res. 2", "2026-12-12"), ("H.R. 9", "2026-12-14")]
+    assert [d["vote_id"] for d in docs] == ["h119-2-0300", None, None, None, None]
+    assert docs[0]["title"] == "An Act to provide"
+    assert docs[0]["presented_date"] == "2026-12-01"
 
 
 def test_run_writes_supreme_court_arguments_earliest_first_without_unnamed_cases(tmp_path):

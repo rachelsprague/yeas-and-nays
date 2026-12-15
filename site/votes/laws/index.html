@@ -2,11 +2,13 @@
 layout: default
 title: Laws and vetoes
 nav: votes
-description: Bills and joint resolutions with a recorded vote on this site that became law, were vetoed or were pocket vetoed, newest first, from Congress.gov.
+description: Bills and joint resolutions with a recorded vote on this site that became law, were vetoed or were pocket vetoed, newest first, and those awaiting the President's action, from Congress.gov.
 ---
 {%- comment -%}
   Every outcome in data/out/laws_and_vetoes.json, by day, newest first
-  (Yan.laws_and_vetoes). Activity shows the latest few and links here.
+  (Yan.laws_and_vetoes), after the measures presented to the President with no
+  outcome yet, soonest deadline first (Yan.awaiting_president). Activity shows the
+  latest few outcomes and links here.
 {%- endcomment -%}
 {%- assign lv = site.data.laws %}
 <main id="main" class="wrap">
@@ -18,6 +20,23 @@ description: Bills and joint resolutions with a recorded vote on this site that 
     <p class="small soft nums">{{ lv.laws }} {% if lv.laws == 1 %}law{% else %}laws{% endif %} · {{ lv.vetoes }} {% if lv.vetoes == 1 %}veto{% else %}vetoes{% endif %}</p>
     {%- endif %}
   </section>
+
+  {%- assign awaiting = site.data.awaiting_president %}
+  {%- if awaiting.size > 0 %}
+  <section class="section" aria-labelledby="awaiting-h">
+    <h2 id="awaiting-h" class="section-h sm">Awaiting the President</h2>
+    <p class="small soft">Presented to the President, with no outcome on Congress.gov yet. The Constitution gives the President ten days, Sundays excepted, after a measure is presented to return it (<a class="link" href="https://www.archives.gov/founding-docs/constitution-transcript">Article I, Section 7</a>).</p>
+    <ul class="ruled">
+      {%- for a in awaiting %}
+      <li class="law-outcome">
+        <span class="kicker muted nums">{{ a.measure_label | escape }}</span>
+        <span class="t">{% if a.congress_gov_url %}<a class="link" href="{{ a.congress_gov_url | escape }}">{% endif %}{% if a.title %}{{ a.title | escape }}{% else %}{{ a.measure_label | escape }}{% endif %}{% if a.congress_gov_url %}</a>{% endif %}</span>
+        <span class="small soft nums">Presented {{ a.presented_date | ap_date }} · {% if a.ended %}Ten days ended {{ a.deadline_date | ap_date }}; no outcome recorded yet{% else %}Ten days end {{ a.deadline_date | ap_date }}{% endif %}{% if a.vote_url %} · <a class="link" href="{{ a.vote_url | escape }}">Latest roll call on {{ a.measure_label | escape }}</a>{% endif %}</span>
+      </li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
 
   {%- if lv.days.size > 0 %}
   {%- for d in lv.days %}
@@ -34,6 +53,6 @@ description: Bills and joint resolutions with a recorded vote on this site that 
 
   <section class="section" aria-labelledby="source-h">
     <h2 id="source-h" class="section-h sm">Source</h2>
-    <p class="small soft">From the actions Congress.gov lists for each measure, as recorded by the Library of Congress. Each date is that of the action; the law number is as Congress.gov lists it, and appears once it does. Congress.gov can take several days to record an action. Only measures with at least one recorded vote on this site are listed: a measure that passed both chambers by <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a> or <a class="link" href="/how/dictionary/#voice_vote">voice vote</a> can become law without appearing here.</p>
+    <p class="small soft">From the actions Congress.gov lists for each measure, as recorded by the Library of Congress. Each date is that of the action, and a measure is listed as presented once Congress.gov records it presented to the President; the law number is as Congress.gov lists it, and appears once it does. Congress.gov can take several days to record an action. Only measures with at least one recorded vote on this site are listed: a measure that passed both chambers by <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a> or <a class="link" href="/how/dictionary/#voice_vote">voice vote</a> can become law without appearing here.</p>
   </section>
 </main>

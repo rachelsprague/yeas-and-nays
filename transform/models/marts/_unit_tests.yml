@@ -452,6 +452,38 @@ unit_tests:
         - {outcome_id: "119-hr-3:became_law", outcome: became_law, outcome_date: 2026-04-01, law_type: private, law_number: "119-1", over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/3"}
         - {outcome_id: "121-s-1:vetoed", outcome: vetoed, outcome_date: 2029-03-01, law_type: null, law_number: null, over_veto: false, title: null, congress_gov_url: "https://www.congress.gov/bill/121st-congress/senate-bill/1"}
 
+  - name: awaiting_president_lists_presented_measures_without_an_outcome
+    model: awaiting_president
+    given:
+      - input: ref('bill_milestones')
+        rows:
+          # Presented Friday: ten days, Sundays (Dec. 6 and 13) excepted, end Wednesday Dec. 16.
+          - {bill_id: 119-hr-1, congress: 119, bill_type: hr, bill_number: "1", milestone: passed_senate, first_date: 2026-12-02, last_date: 2026-12-02}
+          - {bill_id: 119-hr-1, congress: 119, bill_type: hr, bill_number: "1", milestone: presented, first_date: 2026-12-04, last_date: 2026-12-04}
+          # Presented Saturday: Dec. 17. Presented Sunday: the same Dec. 17.
+          - {bill_id: 119-s-2, congress: 119, bill_type: s, bill_number: "2", milestone: presented, first_date: 2026-12-05, last_date: 2026-12-05}
+          - {bill_id: 119-sjres-3, congress: 119, bill_type: sjres, bill_number: "3", milestone: presented, first_date: 2026-12-06, last_date: 2026-12-06}
+          # Presented twice: the later date counts. Monday Dec. 14 to Friday Dec. 25 (a holiday counts).
+          - {bill_id: 119-hjres-4, congress: 119, bill_type: hjres, bill_number: "4", milestone: presented, first_date: 2026-12-01, last_date: 2026-12-14}
+          # Decided: signed, vetoed, pocket vetoed, or vetoed and passed over the veto.
+          - {bill_id: 119-hr-5, congress: 119, bill_type: hr, bill_number: "5", milestone: presented, first_date: 2026-12-01, last_date: 2026-12-01}
+          - {bill_id: 119-hr-5, congress: 119, bill_type: hr, bill_number: "5", milestone: became_law, first_date: 2026-12-08, last_date: 2026-12-08}
+          - {bill_id: 119-hr-6, congress: 119, bill_type: hr, bill_number: "6", milestone: presented, first_date: 2026-12-01, last_date: 2026-12-01}
+          - {bill_id: 119-hr-6, congress: 119, bill_type: hr, bill_number: "6", milestone: vetoed, first_date: 2026-12-09, last_date: 2026-12-09}
+          - {bill_id: 119-s-7, congress: 119, bill_type: s, bill_number: "7", milestone: presented, first_date: 2026-12-01, last_date: 2026-12-01}
+          - {bill_id: 119-s-7, congress: 119, bill_type: s, bill_number: "7", milestone: pocket_vetoed, first_date: 2026-12-28, last_date: 2026-12-28}
+          # Not presented yet.
+          - {bill_id: 119-hr-8, congress: 119, bill_type: hr, bill_number: "8", milestone: passed_house, first_date: 2026-12-01, last_date: 2026-12-01}
+      - input: ref('bills')
+        rows:
+          - {bill_id: 119-hr-1, title: An Act, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/1"}
+    expect:
+      rows:
+        - {bill_id: 119-hr-1, presented_date: 2026-12-04, deadline_date: 2026-12-16, title: An Act, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/1"}
+        - {bill_id: 119-s-2, presented_date: 2026-12-05, deadline_date: 2026-12-17, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/2"}
+        - {bill_id: 119-sjres-3, presented_date: 2026-12-06, deadline_date: 2026-12-17, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-joint-resolution/3"}
+        - {bill_id: 119-hjres-4, presented_date: 2026-12-14, deadline_date: 2026-12-25, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-joint-resolution/4"}
+
   - name: cloture_events_parse_the_senate_status_lines
     model: int_senate_cloture_events
     given:
