@@ -7,14 +7,14 @@ the site, move the bot's state backwards (which would repost old votes) or
 past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
-entries, or links a law or action to another measure's vote). It uses only the
+entries, or a malformed session-day log or one that drops a date, or links a law or action to another measure's vote). It uses only the
 standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
 root, so data/bot/state.json is main's committed state, and
-data/out/corrections.json and senate_floor_actions.json its committed logs. Exits 1 and lists
+data/out/corrections.json, senate_floor_actions.json and session_days.json its committed logs. Exits 1 and lists
 every problem if anything is wrong. Names from the artifact are printed with
 repr(), so a file name can't start a log line with a workflow command.
 """
@@ -24,13 +24,14 @@ import os
 import re
 import stat
 import sys
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 COMMITTED_STATE = ROOT / "data" / "bot" / "state.json"
 COMMITTED_CORRECTIONS = ROOT / "data" / "out" / "corrections.json"
 COMMITTED_SENATE_ACTIONS = ROOT / "data" / "out" / "senate_floor_actions.json"
+COMMITTED_SESSION_DAYS = ROOT / "data" / "out" / "session_days.json"
 
 # What export writes (src/yan/export/json_export.py): a few top-level files, a
 # file per vote and a file per member. A new kind of file needs a pattern here.
@@ -383,6 +384,76 @@ def check_senate_actions(path: Path, committed_path: Path | None = None) -> list
     return check_senate_actions_kept(actions, committed_path) if committed_path else []
 
 
+# A sitting's keys and their types (yan.export.json_export.session_days_document).
+SESSION_DAY_FIELDS = {
+    "date": str, "congress": int, "convened_at": str, "adjourned_at": (str, type(None)),
+    "pro_forma": (bool, type(None)),
+}
+
+
+def _is_datetime(value) -> bool:
+    """An ISO date and time with a UTC offset, as export writes (Eastern offset)."""
+    if not (isinstance(value, str) and re.fullmatch(r"[0-9T:+.\-]+", value)):
+        return False
+    try:
+        return datetime.fromisoformat(value).utcoffset() is not None
+    except ValueError:
+        return False
+
+
+def session_day_problems(entry) -> list[str]:
+    """What's wrong with one sitting, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(SESSION_DAY_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(SESSION_DAY_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in SESSION_DAY_FIELDS.items()
+                if not isinstance(entry[k], kind) or (isinstance(entry[k], bool) and kind is int)]
+    if problems:
+        return problems
+    if not _is_date(entry["date"]):
+        problems.append("date isn't a date")
+    for field in ("convened_at", "adjourned_at"):
+        if entry[field] is not None and not _is_datetime(entry[field]):
+            problems.append(f"{field} isn't a date and time with an offset")
+    return problems
+
+
+def read_session_days(path: Path) -> tuple[dict | None, list[str]]:
+    """The session-day log by chamber, or None and the problems if the file or any
+    sitting isn't the shape export writes."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return None, []  # check_json reports it
+    if (not isinstance(doc, dict) or set(doc) != set(CHAMBERS)
+            or not all(isinstance(doc[c], list) for c in CHAMBERS)):
+        return None, [f'{path.name}: must be {{"house": [...], "senate": [...]}}']
+    problems = [f"{path.name}: {chamber} entry {i}: {p}"
+                for chamber in CHAMBERS for i, entry in enumerate(doc[chamber])
+                for p in session_day_problems(entry)]
+    return (doc if not problems else None), problems
+
+
+def check_session_days(path: Path, committed_path: Path | None = None) -> list[str]:
+    """The session-day log is the shape export writes, and keeps every date already
+    committed: export replaces a sitting on a date the floor files cover but never drops
+    a date (merge_session_days), so a missing date means the log was rewritten."""
+    log, problems = read_session_days(path)
+    if log is None:
+        return problems
+    if not committed_path or not committed_path.exists():
+        return []
+    old, old_problems = read_session_days(committed_path)
+    if old is None:
+        return [f"committed {p}" for p in old_problems] or [f"committed {committed_path.name}: can't be read"]
+    for chamber in CHAMBERS:
+        kept = {e["date"] for e in log[chamber]}
+        dropped = sorted({e["date"] for e in old[chamber]} - kept)
+        if dropped:
+            problems.append(f"session_days.json: {len(dropped)} committed {chamber} "
+                            f"{'date' if len(dropped) == 1 else 'dates'} dropped (e.g. {dropped[0]})")
+    return problems
+
+
 # An outcome's keys and their types (yan.export.json_export.laws_document).
 OUTCOME_FIELDS = {
     "outcome_id": str, "outcome": str, "outcome_date": str, "congress": int, "bill_type": str,
@@ -526,10 +597,11 @@ def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
 
 
 def check(root: Path, committed_state: Path | None = None, committed_corrections: Path | None = None,
-          committed_senate_actions: Path | None = None) -> list[str]:
+          committed_senate_actions: Path | None = None, committed_session_days: Path | None = None) -> list[str]:
     committed_state = committed_state or COMMITTED_STATE
     committed_corrections = committed_corrections or COMMITTED_CORRECTIONS
     committed_senate_actions = committed_senate_actions or COMMITTED_SENATE_ACTIONS
+    committed_session_days = committed_session_days or COMMITTED_SESSION_DAYS
     problems, files = check_files(root)
     state = root / "bot" / "state.json"
     corrections = root / "out" / "corrections.json"
@@ -559,6 +631,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         actions, _ = read_senate_actions(senate_actions)
         if actions:
             problems += check_measure_votes(root, vote_files, actions, senate_actions.name, vote_rows)
+    session_days = root / "out" / "session_days.json"
+    if session_days in files:
+        problems += check_session_days(session_days, committed_session_days)
     return problems
 
 
