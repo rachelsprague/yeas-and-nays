@@ -8,7 +8,7 @@ import pyarrow.parquet as pq
 from yan.config import RAW_DIR, STAGED_DIR
 from yan.measures import parse_amended_measure, parse_measure
 from yan.stage import (
-    committee_meetings, committees, congress_gov, directory, floor, house, legislators, senate, supreme_court,
+    billstatus, committee_meetings, committees, congress_gov, directory, floor, house, legislators, senate, supreme_court,
 )
 
 log = logging.getLogger(__name__)
@@ -109,6 +109,11 @@ STRING_COLUMNS = {
         "set_for_argument", "argued", "argued_with",
     ],
     "supreme_court_argument_lists": ["source_file", "list", "term", "docket", "case_name", "date_argued", "url"],
+    "billstatus_bills": ["source_file", "congress", "bill_type", "bill_number", "introduced_date"],
+    "billstatus_actions": [
+        "source_file", "congress", "bill_type", "bill_number", "action_date", "action_code", "action_type",
+        "action_text",
+    ],
     "directory_bios": [
         "source_file", "edition", "date_issued", "state", "chamber", "printed_name", "opening",
         "education", "professional_history", "military_service", "election_history",
@@ -195,3 +200,7 @@ def run() -> None:
     write("supreme_court_argument_lists", argument_lists)
 
     write("directory_bios", directory.parse_dir(RAW_DIR / "directory"))
+
+    billstatus_bills, billstatus_actions = billstatus.parse_dir(RAW_DIR / "billstatus")
+    write("billstatus_bills", billstatus_bills)
+    write("billstatus_actions", billstatus_actions)

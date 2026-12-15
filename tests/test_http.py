@@ -161,6 +161,25 @@ def test_client_stops_a_slow_body_after_the_total_timeout_not_counting_the_heade
     assert read == [b"a", b"b"]
 
 
+def test_client_body_seconds_replaces_the_total_timeout_for_one_request(monkeypatch):
+    # As above, but with 300 s: the chunks at 50 s and 56 s are within it, one at 326 s isn't.
+    clock = iter([0.0, 25.0, 50.0, 56.0, 326.0, 326.0])
+    monkeypatch.setattr(http.time, "monotonic", lambda: next(clock))
+    transport, _, read = chunked_transport([b"a", b"b", b"c", b"never read"])
+    with Client(delay=0, transport=transport) as client:
+        with pytest.raises(httpx.ReadTimeout, match="over 300 s"):
+            client._get_once("https://www.govinfo.gov/bulk.zip", body_seconds=300)
+    assert read == [b"a", b"b", b"c"]
+
+
+def test_client_get_passes_body_seconds_on(monkeypatch):
+    clock = iter([0.0, 0.0, 100.0, 100.0])
+    monkeypatch.setattr(http.time, "monotonic", lambda: next(clock))
+    transport, _, _ = chunked_transport([b"zip"])
+    with Client(delay=0, transport=transport) as client:
+        assert client.get("https://www.govinfo.gov/bulk.zip", body_seconds=300).content == b"zip"
+
+
 def test_client_attaches_the_request_to_an_oversized_error():
     transport, _, _ = chunked_transport([b"x" * 9])
     with Client(delay=0, transport=transport, max_bytes=8) as client:

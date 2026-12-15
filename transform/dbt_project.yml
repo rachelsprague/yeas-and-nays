@@ -36,3 +36,6 @@ data_tests:
       # And the Supreme Court's oral arguments.
       supreme_court:
         +severity: warn
+      # And the bill funnel (GovInfo BILLSTATUS).
+      bill_funnel:
+        +severity: warn

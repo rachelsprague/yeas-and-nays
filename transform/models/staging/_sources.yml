@@ -124,3 +124,14 @@ sources:
           One row per biography in the newest Congressional Directory (GovInfo collection
           CDIR): the seat it's printed under, the name as printed, the opening ("of Oakland,
           CA; born in ...") and the labeled fields, as written. Empty until an edition is saved.
+      - name: billstatus_bills
+        description: >
+          One row per bill and resolution number of each Congress from the 108th on, from
+          GovInfo's BILLSTATUS bulk data (the same data as Congress.gov): its introduced date
+          as listed. Includes numbers reserved for leaders and never introduced, which have
+          no actions. A Congress's rows appear once its files are fetched.
+      - name: billstatus_actions
+        description: >
+          One row per action the Library of Congress (source system 9) recorded on a measure
+          in billstatus_bills, with its standard milestone code (8000 passed in the House,
+          17000 passed in the Senate, 36000 became public law, ...).

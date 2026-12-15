@@ -1,0 +1,73 @@
+version: 2
+
+# Tests here warn instead of failing the build (see dbt_project.yml): the funnel is
+# secondary to votes, and a quirk in GovInfo's bulk data must not stop the hourly run
+# before votes are exported and posted.
+
+models:
+  - name: bill_stages
+    description: >
+      One row per bill and resolution introduced in each Congress from the 108th on
+      (GovInfo BILLSTATUS), with the date it reached each step of the bill funnel, or a
+      later step (see the model). A null date means it hasn't reached that step, or the
+      step doesn't apply to its group.
+    columns:
+      - name: bill_id
+        description: Congress, type and number, e.g. "119-hr-1".
+        data_tests: [unique, not_null]
+      - name: congress
+        data_tests: [not_null]
+      - name: measure_group
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [bills, concurrent_resolutions, simple_resolutions]
+      - name: introduced_date
+        data_tests: [not_null]
+      - name: past_committee_date
+        description: Reported or discharged by a committee, or passed a chamber.
+      - name: passed_one_chamber_date
+      - name: passed_both_chambers_date
+        description: Null for a simple resolution, which goes through one chamber only.
+      - name: became_law_date
+        description: Bills and joint resolutions only.
+
+  - name: bill_funnel
+    description: >
+      One row per Congress, measure group and step of the bill funnel: how many measures
+      reached that step or a later one, in all and by the same point in the term as the
+      newest Congress (see the model). Zero rows are kept, so each Congress has every
+      step its groups can reach.
+    columns:
+      - name: funnel_id
+        description: Congress, group and step, e.g. "119-bills:became_law".
+        data_tests: [unique, not_null]
+      - name: congress
+        data_tests: [not_null]
+      - name: measure_group
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [bills, concurrent_resolutions, simple_resolutions]
+      - name: stage
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [introduced, past_committee, passed_one_chamber, passed_both_chambers, became_law]
+      - name: stage_order
+        description: 1 (introduced) to 5 (became law).
+      - name: measures
+        data_tests: [not_null]
+      - name: measures_at_same_point
+        description: >
+          Measures that reached the step by same_point_date: as many days into this
+          Congress's term as the newest Congress is at as_of_date.
+        data_tests: [not_null]
+      - name: is_newest_congress
+      - name: term_start_date
+        description: Jan. 3 of the Congress's first year.
+      - name: days_into_term
+      - name: same_point_date
+      - name: as_of_date
+        description: The newest action or introduced date in the newest Congress's data.

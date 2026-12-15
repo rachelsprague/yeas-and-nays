@@ -222,3 +222,36 @@ models:
     description: >
       One row per case on a term's list of Supreme Court argument transcripts or audio,
       with its date argued.
+  - name: stg_billstatus__bills
+    description: >
+      One row per bill and resolution number from GovInfo's BILLSTATUS bulk data, 108th
+      Congress on. The bill funnel is secondary to votes, so these tests warn (bill_stages
+      checks each measure is listed once).
+    columns:
+      - name: congress
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: bill_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [hr, s, hjres, sjres, hconres, sconres, hres, sres]
+              config:
+                severity: warn
+      - name: bill_number
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+  - name: stg_billstatus__actions
+    description: >
+      One row per Library of Congress action on a measure in stg_billstatus__bills. An
+      action with no date can't place a measure on a step of the funnel, so it warns.
+    columns:
+      - name: action_date
+        data_tests:
+          - not_null:
+              config:
+                severity: warn

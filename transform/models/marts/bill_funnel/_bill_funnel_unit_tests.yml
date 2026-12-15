@@ -1,0 +1,91 @@
+version: 2
+
+unit_tests:
+  - name: bill_stages_count_a_measure_at_each_step_it_or_a_later_step_reached
+    model: bill_stages
+    given:
+      - input: ref('stg_billstatus__bills')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "1", introduced_date: 2025-01-09}
+          # Reserved for the Speaker: no actions, never introduced.
+          - {congress: 119, bill_type: hr, bill_number: "2", introduced_date: 2025-01-03}
+          # Passed under suspension with no committee report.
+          - {congress: 119, bill_type: hr, bill_number: "3", introduced_date: 2025-02-01}
+          # A Senate committee's original bill: its report is its first action.
+          - {congress: 119, bill_type: s, bill_number: "4", introduced_date: 2025-04-01}
+          - {congress: 119, bill_type: hres, bill_number: "5", introduced_date: 2025-01-10}
+          - {congress: 119, bill_type: hconres, bill_number: "6", introduced_date: 2025-01-11}
+          # Became law by its action text, with no 36000 code.
+          - {congress: 119, bill_type: hjres, bill_number: "7", introduced_date: 2025-01-12}
+          # Introduced only.
+          - {congress: 119, bill_type: sjres, bill_number: "8", introduced_date: 2025-01-13}
+      - input: ref('stg_billstatus__actions')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "1", action_date: 2025-01-09, action_code: "1000", action_text: Introduced in House}
+          - {congress: 119, bill_type: hr, bill_number: "1", action_date: 2025-02-01, action_code: "5000", action_text: Reported by the Committee}
+          - {congress: 119, bill_type: hr, bill_number: "1", action_date: 2025-03-01, action_code: "8000", action_text: Passed House}
+          - {congress: 119, bill_type: hr, bill_number: "1", action_date: 2025-05-01, action_code: "17000", action_text: Passed Senate}
+          - {congress: 119, bill_type: hr, bill_number: "1", action_date: 2025-05-10, action_code: "36000", action_text: "Became Public Law No: 119-5."}
+          - {congress: 119, bill_type: hr, bill_number: "3", action_date: 2025-02-01, action_code: "1000", action_text: Introduced in House}
+          - {congress: 119, bill_type: hr, bill_number: "3", action_date: 2025-03-03, action_code: "8000", action_text: Passed House}
+          - {congress: 119, bill_type: s, bill_number: "4", action_date: 2025-04-01, action_code: "14000", action_text: Committee reported an original measure}
+          - {congress: 119, bill_type: hres, bill_number: "5", action_date: 2025-01-10, action_code: "1000", action_text: Introduced in House}
+          - {congress: 119, bill_type: hres, bill_number: "5", action_date: 2025-01-15, action_code: "8000", action_text: Agreed to in House}
+          - {congress: 119, bill_type: hconres, bill_number: "6", action_date: 2025-01-11, action_code: "1000", action_text: Introduced in House}
+          - {congress: 119, bill_type: hconres, bill_number: "6", action_date: 2025-01-20, action_code: "8000", action_text: Agreed to in House}
+          - {congress: 119, bill_type: hconres, bill_number: "6", action_date: 2025-01-25, action_code: "17000", action_text: Agreed to in Senate}
+          - {congress: 119, bill_type: hjres, bill_number: "7", action_date: 2025-01-12, action_code: "1000", action_text: Introduced in House}
+          - {congress: 119, bill_type: hjres, bill_number: "7", action_date: 2025-01-20, action_code: "5500", action_text: Committee discharged}
+          - {congress: 119, bill_type: hjres, bill_number: "7", action_date: 2025-01-21, action_code: "8000", action_text: Passed House}
+          - {congress: 119, bill_type: hjres, bill_number: "7", action_date: 2025-01-22, action_code: "17000", action_text: Passed Senate}
+          - {congress: 119, bill_type: hjres, bill_number: "7", action_date: 2025-01-30, action_code: "E40000", action_text: "Became Public Law No: 119-1."}
+          - {congress: 119, bill_type: sjres, bill_number: "8", action_date: 2025-01-13, action_code: "10000", action_text: Introduced in Senate}
+    expect:
+      rows:
+        - {bill_id: 119-hr-1, measure_group: bills, introduced_date: 2025-01-09, past_committee_date: 2025-02-01, passed_one_chamber_date: 2025-03-01, passed_both_chambers_date: 2025-05-01, became_law_date: 2025-05-10}
+        - {bill_id: 119-hr-3, measure_group: bills, introduced_date: 2025-02-01, past_committee_date: 2025-03-03, passed_one_chamber_date: 2025-03-03, passed_both_chambers_date: null, became_law_date: null}
+        - {bill_id: 119-s-4, measure_group: bills, introduced_date: 2025-04-01, past_committee_date: 2025-04-01, passed_one_chamber_date: null, passed_both_chambers_date: null, became_law_date: null}
+        - {bill_id: 119-hres-5, measure_group: simple_resolutions, introduced_date: 2025-01-10, past_committee_date: 2025-01-15, passed_one_chamber_date: 2025-01-15, passed_both_chambers_date: null, became_law_date: null}
+        - {bill_id: 119-hconres-6, measure_group: concurrent_resolutions, introduced_date: 2025-01-11, past_committee_date: 2025-01-20, passed_one_chamber_date: 2025-01-20, passed_both_chambers_date: 2025-01-25, became_law_date: null}
+        - {bill_id: 119-hjres-7, measure_group: bills, introduced_date: 2025-01-12, past_committee_date: 2025-01-20, passed_one_chamber_date: 2025-01-21, passed_both_chambers_date: 2025-01-22, became_law_date: 2025-01-30}
+        - {bill_id: 119-sjres-8, measure_group: bills, introduced_date: 2025-01-13, past_committee_date: null, passed_one_chamber_date: null, passed_both_chambers_date: null, became_law_date: null}
+
+  - name: bill_funnel_counts_each_step_in_all_and_at_the_same_point_in_the_term
+    description: >
+      The 119th is newest, at 2025-03-01 (57 days into its term). The 118th's law came
+      after day 57 of its term (2023-03-01), so it counts in all but not at the same point.
+      Every step a group can reach has a row, zero or not.
+    model: bill_funnel
+    given:
+      - input: ref('bill_stages')
+        rows:
+          - {bill_id: 119-hr-1, congress: 119, bill_type: hr, bill_number: "1", measure_group: bills, introduced_date: 2025-01-09, past_committee_date: 2025-03-01}
+          - {bill_id: 119-hres-1, congress: 119, bill_type: hres, bill_number: "1", measure_group: simple_resolutions, introduced_date: 2025-01-10}
+          - {bill_id: 118-hr-1, congress: 118, bill_type: hr, bill_number: "1", measure_group: bills, introduced_date: 2023-01-09, past_committee_date: 2023-02-01, passed_one_chamber_date: 2023-02-10, passed_both_chambers_date: 2023-02-20, became_law_date: 2023-06-01}
+          - {bill_id: 118-hr-2, congress: 118, bill_type: hr, bill_number: "2", measure_group: bills, introduced_date: 2023-05-01}
+    expect:
+      rows:
+        - {funnel_id: "119-bills:introduced", measures: 1, measures_at_same_point: 1, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-bills:past_committee", measures: 1, measures_at_same_point: 1, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-bills:passed_one_chamber", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-bills:passed_both_chambers", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-bills:became_law", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-concurrent_resolutions:introduced", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-concurrent_resolutions:past_committee", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-concurrent_resolutions:passed_one_chamber", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-concurrent_resolutions:passed_both_chambers", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-simple_resolutions:introduced", measures: 1, measures_at_same_point: 1, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-simple_resolutions:past_committee", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "119-simple_resolutions:passed_one_chamber", measures: 0, measures_at_same_point: 0, is_newest_congress: true, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-bills:introduced", measures: 2, measures_at_same_point: 1, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-bills:past_committee", measures: 1, measures_at_same_point: 1, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-bills:passed_one_chamber", measures: 1, measures_at_same_point: 1, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-bills:passed_both_chambers", measures: 1, measures_at_same_point: 1, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-bills:became_law", measures: 1, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-concurrent_resolutions:introduced", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-concurrent_resolutions:past_committee", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-concurrent_resolutions:passed_one_chamber", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-concurrent_resolutions:passed_both_chambers", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-simple_resolutions:introduced", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-simple_resolutions:past_committee", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+        - {funnel_id: "118-simple_resolutions:passed_one_chamber", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
