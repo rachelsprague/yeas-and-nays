@@ -46,7 +46,7 @@ class Client:
         self._max_bytes = max_bytes
         self._last_request = 0.0
 
-    def get(self, url: str, headers: dict | None = None) -> httpx.Response:
+    def get(self, url: str, headers: dict | None = None, body_seconds: float | None = None) -> httpx.Response:
         """GET with pacing and retries.
 
         Requests with extra headers (an API key) never follow redirects: httpx
@@ -58,11 +58,13 @@ class Client:
         (uncompressed, with a total time limit). Going over raises
         ResponseTooLarge, without a retry. Redirects are followed one hop at a
         time (see _get_once), so a redirect's body is never read at all.
+        body_seconds replaces the time limit on reading the body
+        (TIMEOUT_SECONDS), for a large file from a slow host.
         """
         transient = 0
         for backoff in [*RETRY_BACKOFF_SECONDS, None]:
             try:
-                resp = self._get_once(url, headers)
+                resp = self._get_once(url, headers, body_seconds)
             except TRANSIENT_ERRORS as e:
                 if backoff is None or transient >= TRANSIENT_RETRIES:
                     raise
@@ -80,7 +82,7 @@ class Client:
             log.warning("HTTP %d for %s; retrying in %ds", resp.status_code, url, backoff)
             time.sleep(backoff)
 
-    def _get_once(self, url: str, headers: dict | None = None) -> httpx.Response:
+    def _get_once(self, url: str, headers: dict | None = None, body_seconds: float | None = None) -> httpx.Response:
         """One paced GET, following redirects by hand (none with extra headers).
 
         httpx reads the body of each redirect it follows itself, uncapped and
@@ -101,7 +103,7 @@ class Client:
                 resp = self._client.send(request, stream=True, follow_redirects=False)
                 try:
                     if not resp.has_redirect_location:
-                        return _read_capped(resp, self._max_bytes, history)
+                        return _read_capped(resp, self._max_bytes, history, body_seconds or TIMEOUT_SECONDS)
                     if headers:
                         return _bodiless(resp, history)
                     history.append(_bodiless(resp))
@@ -183,7 +185,8 @@ def _bodiless(resp: httpx.Response, history: list | None = None) -> httpx.Respon
                           history=history or [])
 
 
-def _read_capped(resp: httpx.Response, max_bytes: int, history: list | None = None) -> httpx.Response:
+def _read_capped(resp: httpx.Response, max_bytes: int, history: list | None = None,
+                 seconds: float = TIMEOUT_SECONDS) -> httpx.Response:
     """Read a streamed response, asked for with Accept-Encoding: identity, into
     a plain response, with at most max_bytes of body read (memory peaks at
     about twice that while the pieces are joined).
@@ -192,12 +195,12 @@ def _read_capped(resp: httpx.Response, max_bytes: int, history: list | None = No
     expand far past max_bytes in a single decoded chunk, so one is refused
     (httpx.DecodingError) rather than decoded. A Content-Length over
     max_bytes raises ResponseTooLarge before any body is read, and so does
-    a body that passes it. Reading the body also stops after TIMEOUT_SECONDS
-    in all (httpx's own timeout is per read, so a slow drip would otherwise
-    never end); the wait for the response headers is not counted. history
-    is the redirects that led here.
+    a body that passes it. Reading the body also stops after `seconds`
+    (TIMEOUT_SECONDS unless the caller says) in all (httpx's own timeout is
+    per read, so a slow drip would otherwise never end); the wait for the
+    response headers is not counted. history is the redirects that led here.
     """
-    deadline = time.monotonic() + TIMEOUT_SECONDS
+    deadline = time.monotonic() + seconds
     status = f"HTTP {resp.status_code}"
     encoding = resp.headers.get("content-encoding", "").strip().lower() or "identity"
     if encoding != "identity":
@@ -214,7 +217,7 @@ def _read_capped(resp: httpx.Response, max_bytes: int, history: list | None = No
         if size > max_bytes:
             raise ResponseTooLarge(f"{status} response is over {max_bytes} bytes", request=resp.request)
         if time.monotonic() > deadline:
-            raise httpx.ReadTimeout(f"{status} response took over {TIMEOUT_SECONDS:g} s", request=resp.request)
+            raise httpx.ReadTimeout(f"{status} response took over {seconds:g} s", request=resp.request)
     kept = [(k, v) for k, v in resp.headers.multi_items() if k.lower() not in _BODY_HEADERS]
     return httpx.Response(resp.status_code, headers=kept, content=b"".join(chunks),
                           request=resp.request, history=history or [])
