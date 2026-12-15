@@ -125,4 +125,28 @@ class PagesTest < Minitest::Test
     # With no Senate screen in today's export the equality above is false == false: say so.
     skip "the export has no Senate breakdown screen, so only the absent case was checked" unless has_senate_screen
   end
+
+  # Member page maps (Yan.member_map, from the committed district map): every
+  # current voting member with a page gets one, with exactly one marked area for
+  # a representative; former members and delegates get none.
+  def test_member_maps_show_for_current_voting_members_only
+    members = JSON.parse(File.read(File.join(DATA_OUT, "members.json")))["members"]
+    checked = Hash.new(0)
+    members.each do |m|
+      file = File.join(self.class.built, "members", m["bioguide_id"], "index.html")
+      next unless File.exist?(file)
+
+      html = File.read(file)
+      mapped = m["is_current"] && m["is_voting_member"]
+      assert_equal mapped, html.include?("data-mmap"), m["bioguide_id"]
+      checked[mapped] += 1
+      next unless mapped && m["chamber"] == "house"
+
+      section = html[/<section aria-labelledby="map-h".*?<\/section>/m]
+      # No places row assumed: some districts have no incorporated place (Hawaii's 2nd).
+      assert_equal 1, section.scan(/<path class="on"/).size, m["bioguide_id"]
+    end
+    assert_operator checked[true], :>, 400
+    assert_operator checked[false], :>, 0
+  end
 end

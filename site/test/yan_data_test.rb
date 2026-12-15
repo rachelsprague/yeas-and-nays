@@ -1695,6 +1695,83 @@ class DistrictMapTest < Minitest::Test
   end
 end
 
+class MemberMapTest < Minitest::Test
+  def square(x, y, s)
+    "M#{x} #{y}l#{s} 0 0 #{s} -#{s} 0z"
+  end
+
+  # KY-4 and KY-5 side by side, Ohio's at-large seat north of them, and Hawaii's
+  # inset just south (close enough to fall in a Kentucky view).
+  MAP = {
+    "width" => 9750, "height" => 6100,
+    "districts" => [
+      { "state" => "KY", "district" => 4, "d" => "M1000 1000l100 0 0 100 -100 0z", "places" => %w[Lexington], "more_places" => 2 },
+      { "state" => "KY", "district" => 5, "d" => "M1100 1000l100 0 0 100 -100 0z" },
+      { "state" => "OH", "district" => 0, "d" => "M1000 900l200 0 0 100 -200 0z" },
+      { "state" => "HI", "district" => 1, "d" => "M1000 1150l50 0 0 30 -50 0z" },
+    ],
+    "cities" => [
+      { "name" => "Lex", "x" => 1050, "y" => 1050, "tier" => 2 },
+      { "name" => "Nearby", "x" => 1055, "y" => 1052, "tier" => 3 },  # crowds Lex: left out
+      { "name" => "Pike", "x" => 1150, "y" => 1050, "tier" => 1 },
+      { "name" => "Ohioville", "x" => 1050, "y" => 950, "tier" => 1 }, # another state: left out
+    ],
+  }.freeze
+
+  def member(chamber, state, district = nil, current: true, voting: true)
+    { "chamber" => chamber, "state" => state, "district" => district, "is_current" => current, "is_voting_member" => voting }
+  end
+
+  def index
+    @index ||= Yan.member_map_index(MAP)
+  end
+
+  def test_path_rings_are_absolute_points
+    assert_equal [[[1.0, 2.0], [4.0, 2.0], [4.0, 6.0]], [[0.0, 0.0], [1.0, 1.0]]], Yan.path_rings("M1 2l3 0 0 4zM0 0l1 1z")
+  end
+
+  def test_point_in_rings_counts_a_hole_as_outside
+    rings = Yan.path_rings("#{square(0, 0, 10)}#{square(3, 3, 4)}")
+    assert Yan.point_in_rings?(1, 1, rings)
+    refute Yan.point_in_rings?(5, 5, rings)
+    refute Yan.point_in_rings?(11, 5, rings)
+  end
+
+  def test_cities_get_the_seat_they_are_in
+    assert_equal ["KY-4", "KY-5", "OH"], index["cities"].values_at(0, 2, 3).map { |c| c["seat"] }
+  end
+
+  def test_a_representative_gets_their_district_marked_among_neighbors
+    m = Yan.member_map(member("house", "KY", 4), index)
+    assert_equal({ "Kentucky, 4th District" => "on", "Kentucky, 5th District" => "own", "Ohio, At Large" => "other" },
+                 m["districts"].to_h { |d| [d["where"], d["class"]] })
+    assert_equal [["Pike", false], ["Lex", true]], m["cities"].map { |c| [c["name"], c["in"]] }
+    assert_equal [%w[Lexington], 2], m.values_at("places", "more_places")
+    # A 100-unit district grows to the smallest view, around its center.
+    assert_equal "900.0 960.0 300 180.0", m["view_box"]
+  end
+
+  def test_a_senator_gets_the_whole_state_marked
+    m = Yan.member_map(member("senate", "KY"), index)
+    assert_equal %w[on on other], m["districts"].map { |d| d["class"] }
+    assert(m["cities"].all? { |c| c["in"] })
+    assert_equal [[], 0], m.values_at("places", "more_places")
+  end
+
+  def test_an_inset_state_has_no_neighbors_and_is_no_ones
+    refute_includes Yan.member_map(member("senate", "KY"), index)["districts"].map { |d| d["where"] }, "Hawaii, 1st District"
+    assert_equal ["Hawaii, 1st District"], Yan.member_map(member("house", "HI", 1), index)["districts"].map { |d| d["where"] }
+  end
+
+  def test_no_map_for_former_members_delegates_or_unmapped_seats
+    assert_nil Yan.member_map(member("house", "KY", 4, current: false), index)
+    assert_nil Yan.member_map(member("house", "DC", 0, voting: false), index)
+    assert_nil Yan.member_map(member("house", "KY", 9), index)
+    assert_nil Yan.member_map(member("house", "KY", 4), nil)
+    assert_nil Yan.member_map_index(nil)
+  end
+end
+
 class PartyGridTest < Minitest::Test
   WORDS = { "yes" => "Yea", "no" => "Nay" }.freeze
 
