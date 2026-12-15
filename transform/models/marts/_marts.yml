@@ -657,7 +657,8 @@ models:
     description: >
       One row per bill or joint resolution with a recorded vote that has been presented to
       the President (bill_milestones) and has no outcome yet (became law, vetoed, pocket
-      vetoed). For the "Awaiting the President" list on the site's laws and vetoes page.
+      vetoed), presented no more than 30 days before the latest roll call. For the
+      "Awaiting the President" list on the site's laws and vetoes page.
     columns:
       - name: bill_id
         data_tests: [unique, not_null]

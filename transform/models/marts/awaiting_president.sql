@@ -11,7 +11,18 @@
   It's what the Constitution says, not a prediction: what happens if the
   President doesn't act by then depends on whether Congress's adjournment
   prevents the measure's return, which this model doesn't judge.
+
+  A measure presented more than 30 days before the latest roll call in the
+  warehouse drops out, so a measure whose outcome Congress.gov never records
+  (e.g. a past Congress's) isn't listed forever. The ten days end within 14,
+  Congress.gov records an outcome days later, and ingest checks every run
+  for 30 days (PRESIDENT_WATCH_DAYS). Measured from the latest roll call,
+  not the day of the run, so the output depends on the data alone; a recess
+  with no votes ages nothing out. An outcome recorded later still lists in
+  laws_and_vetoes.
 -#}
+
+{% set watch_days = 30 %}
 
 with milestones as (
     select * from {{ ref('bill_milestones') }}
@@ -29,6 +40,7 @@ presented as (
     from milestones
     where milestone = 'presented'
         and bill_id not in (select bill_id from decided)
+        and last_date >= (select max(vote_date) from {{ ref('votes') }}) - {{ watch_days }}
 ),
 
 bills as (
