@@ -292,6 +292,32 @@ unit_tests:
       rows:
         - {legislative_day: 2026-11-18, adjourned: false}
 
+  - name: session_days_from_both_chambers
+    description: >
+      Every Senate convening and every House day on hand, not just the latest. A Senate
+      session's pro forma flag is the one recorded on the session before it. A row whose
+      convene time didn't parse is dropped.
+    model: session_days
+    given:
+      - input: ref('stg_floor__senate_session_days')
+        rows:
+          - {congress: 119, convene_time_et: "2026-11-20 10:00:00", adjourn_time_et: "2026-11-20 16:00:00", next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-11-24 11:00:00", adjourn_time_et: "2026-11-24 11:00:30", next_convene_pro_forma: null}
+          - {congress: 119, convene_time_et: "2026-11-25 12:00:00", adjourn_time_et: null, next_convene_pro_forma: null}
+          - {congress: 119, convene_time_et: null, adjourn_time_et: null, next_convene_pro_forma: false}
+      - input: ref('stg_floor__house_floor_days')
+        rows:
+          - {congress: 119, convene_time_et: "2026-11-17 12:00:00", adjourn_time_et: "2026-11-17 19:30:00"}
+          - {congress: 119, convene_time_et: "2026-11-18 10:00:00", adjourn_time_et: null}
+          - {congress: 119, convene_time_et: null, adjourn_time_et: null}
+    expect:
+      rows:
+        - {chamber: senate, congress: 119, session_date: 2026-11-20, convene_time_et: "2026-11-20 10:00:00", adjourn_time_et: "2026-11-20 16:00:00", pro_forma: null}
+        - {chamber: senate, congress: 119, session_date: 2026-11-24, convene_time_et: "2026-11-24 11:00:00", adjourn_time_et: "2026-11-24 11:00:30", pro_forma: true}
+        - {chamber: senate, congress: 119, session_date: 2026-11-25, convene_time_et: "2026-11-25 12:00:00", adjourn_time_et: null, pro_forma: null}
+        - {chamber: house, congress: 119, session_date: 2026-11-17, convene_time_et: "2026-11-17 12:00:00", adjourn_time_et: "2026-11-17 19:30:00", pro_forma: null}
+        - {chamber: house, congress: 119, session_date: 2026-11-18, convene_time_et: "2026-11-18 10:00:00", adjourn_time_et: null, pro_forma: null}
+
   - name: house_floor_days_malformed_latest_gives_no_row
     model: house_floor_days
     given:

@@ -83,6 +83,7 @@ def parse_session_days(content: bytes, source_file: str) -> list[dict]:
     return [
         {
             "source_file": source_file,
+            "congress": root.get("Congress"),
             "legislative_day": (day.get("LegislativeDayDate") or "")[:10] or None,
             "convene_time": _text(session, "ConveneDate"),
             "adjourn_time": _text(session, "AdjournDate"),
@@ -95,25 +96,45 @@ def parse_session_days(content: bytes, source_file: str) -> list[dict]:
     ]
 
 
-# The Clerk's action code for "The House convened, starting a new legislative day."
+# The Clerk's action codes for "The House convened" (starting a new legislative day,
+# or returning from a recess) and for "The House adjourned" or "do now recess".
 HOUSE_CONVENED = "H20100"
+HOUSE_ADJOURNED_OR_RECESSED = "H61000"
+
+
+def _action_times(root, code: str) -> list[str]:
+    """The times of the floor actions with the Clerk's action code `code`. The times are
+    fixed width ("20261113T10:00:00"), so they sort as text; the file lists the newest first."""
+    times = []
+    for action in root.iterfind("floor_actions/floor_action"):
+        time = action.find("action_time")
+        if action.get("act-id") == code and time is not None and time.get("for-search"):
+            times.append(time.get("for-search"))
+    return sorted(times)
 
 
 def parse_house_day(content: bytes, source_file: str) -> dict:
-    """When the House convened on a legislative day and, once it has adjourned,
-    when it next convenes. Times are Eastern ("20261113T10:00:00", "20261117T12:00")."""
+    """When the House convened on a legislative day and, once it has adjourned, when
+    it adjourned and when it next convenes. Times are Eastern ("20261113T10:00:00",
+    "20261117T12:00").
+
+    A day with a recess has a convening for each part; the first is when the day
+    began. Recesses and the adjournment share an action code, so the last is the
+    adjournment once the day is finished, and there is none before then."""
     root = ET.fromstring(content)
     day = root.find("legislative_day")
+    congress = root.find("legislative_congress")
     finished = root.find("floor_actions/legislative_day_finished")
-    convened = next(
-        (a.find("action_time") for a in root.iterfind("floor_actions/floor_action") if a.get("act-id") == HOUSE_CONVENED),
-        None,
-    )
+    finished_text = _text(root, "floor_actions/legislative_day_finished")
+    convened = _action_times(root, HOUSE_CONVENED)
+    adjourned = _action_times(root, HOUSE_ADJOURNED_OR_RECESSED) if finished_text == "Yes" else []
     return {
         "source_file": source_file,
+        "congress": congress.get("congress") if congress is not None else None,
         "legislative_day": day.get("date") if day is not None else None,
-        "convene_time": convened.get("for-search") if convened is not None else None,
-        "finished": _text(root, "floor_actions/legislative_day_finished"),
+        "convene_time": convened[0] if convened else None,
+        "adjourn_time": adjourned[-1] if adjourned else None,
+        "finished": finished_text,
         "next_convene_time": finished.get("next-legislative-day-convenes") if finished is not None else None,
     }
 

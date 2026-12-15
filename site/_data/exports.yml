@@ -866,6 +866,31 @@ files:
         type: boolean or null
         about: Senate only. Whether that is a pro forma session. Null when not recorded.
 
+  - path: session_days.json
+    id: session-days
+    title: Session days
+    pending: true
+    about: "Each time the House and Senate convened, by chamber, oldest first, from the House Clerk's floor proceedings and the Senate's session days (senate.gov). An entry stays once logged and is updated while the source still lists its date. The log starts with what the sources listed when it began: the Senate's current session (from Jan. 3, 2026) and the House's days from Dec. 2026 on. For the House, a day with a recess is one entry, from when the day began. Times carry their Eastern offset."
+    fields:
+      - name: "{chamber}"
+        type: list
+        about: One chamber's sittings, under house and senate, oldest first.
+      - name: "{chamber}[].date"
+        type: string
+        about: The date the chamber convened, Eastern time.
+      - name: "{chamber}[].congress"
+        type: integer or null
+        about: The Congress, as the source file gives it.
+      - name: "{chamber}[].convened_at"
+        type: string
+        about: When the chamber convened, with its Eastern offset, e.g. "2026-12-14T15:00:00-05:00".
+      - name: "{chamber}[].adjourned_at"
+        type: string or null
+        about: When it adjourned, with its Eastern offset. Null while it's in session, and for the House until the Clerk marks the day finished.
+      - name: "{chamber}[].pro_forma"
+        type: boolean or null
+        about: Senate only. Whether senate.gov marked it a pro forma session (it records this on the session before). Null when not recorded, and always for the House, whose record doesn't say.
+
   - path: corrections.json
     id: corrections
     title: Corrections

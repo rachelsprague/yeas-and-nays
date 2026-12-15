@@ -51,6 +51,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `floor_schedule` | one row per item that may come up for a vote: House weekly schedule items (removed items dropped) and Senate cloture motions filed but not yet voted on, each with the roll call that followed, or the House's decision without one, if any | `item_id`, e.g. `h-2026-11-16-409831`, `s-pn1272-3`, `s-h-r-2347-measure` |
 | `senate_sessions` | one row per time the Senate convened this session, with when it's set to convene next and whether that's a pro forma session | `convene_time_et` |
 | `house_floor_days` | the House's latest legislative day: when it convened, whether it has adjourned, and when it next convenes | `legislative_day` |
+| `session_days` | one row per time a chamber convened, from the floor files on hand (the Senate's session, the House's days this week), with when it adjourned and the Senate's pro forma flag | `chamber` + `convene_time_et` |
 | `committee_meetings` | one row per House and Senate committee meeting, with whether it's closed to the public (Senate: the meeting type; House: the official title says so) | `meeting_id`, e.g. `s-338910` |
 | `committee_meeting_committees` | one row per committee per meeting | `meeting_id` + `system_code` |
 | `supreme_court_arguments` | one row per Supreme Court case on a saved argument calendar or transcript or audio list, with its argument date (argued, or set for argument) and links to the Court's docket, question presented, transcript and audio | `docket`, e.g. `25-840` |
@@ -73,6 +74,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `laws_and_vetoes.json` | Bills and joint resolutions with a recorded vote that became law, were vetoed or were pocket vetoed, newest first, each with its law number (once Congress.gov lists it) and its latest roll call on the site, for `/votes/laws/` and the bot |
 | `supreme_court_arguments.json` | Supreme Court cases on its argument calendars and transcript and audio lists, earliest first, with links to the Court's documents, for `/supreme-court/` |
 | `floor_schedule.json` | `floor_schedule` items with display labels, when the Senate next convenes, and each chamber's floor status (when it convened if it hadn't adjourned, else when it next convenes), for the home page's floor band |
+| `session_days.json` | Each time the House and Senate convened, by chamber, oldest first, with when it adjourned and the Senate's pro forma flag; kept once logged, as the floor files on hand cover only the current session (Senate) or week (House) |
 | `votes.json` | All votes: metadata, official tallies, source links, newest first |
 | `votes/{vote_id}.json` | One vote: metadata, totals by party, caucus majority positions, members who voted against their party majority, every member's position as recorded, the party, caucus and seat held on the vote's date by members whose latest differ, and the CRS summary of the measure (HTML reduced to formatting tags), or null |
 

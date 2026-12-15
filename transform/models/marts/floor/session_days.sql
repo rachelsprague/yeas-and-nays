@@ -1,0 +1,46 @@
+{#-
+  Each time a chamber convened, from the floor files on hand: the Senate's session
+  days file (this session) and the House's floor proceedings files (this week's,
+  and the newest however old). Export keeps every row it has logged, so the log
+  outlasts these files.
+
+  The House file is one legislative day; a day with a recess counts once, from
+  its first convening (staging). The Senate lists each time it convened.
+
+  pro_forma is the Senate's own flag, which it records on the session before
+  (next_convene_pro_forma); null when that's blank or not on hand, and always for
+  the House, whose file doesn't say. A row whose convene time didn't parse is
+  dropped; the staging tests warn about it.
+-#}
+
+with senate as (
+    select
+        'senate' as chamber,
+        congress,
+        convene_time_et,
+        adjourn_time_et,
+        lag(next_convene_pro_forma) over (order by convene_time_et) as pro_forma
+    from {{ ref('stg_floor__senate_session_days') }}
+    where convene_time_et is not null
+),
+
+house as (
+    select
+        'house' as chamber,
+        congress,
+        convene_time_et,
+        -- Only once the Clerk marks the day finished (staging sets it no earlier).
+        adjourn_time_et,
+        cast(null as boolean) as pro_forma
+    from {{ ref('stg_floor__house_floor_days') }}
+    where convene_time_et is not null
+)
+
+select
+    chamber,
+    congress,
+    cast(convene_time_et as date) as session_date,
+    convene_time_et,
+    adjourn_time_et,
+    pro_forma
+from (select * from senate union all select * from house)

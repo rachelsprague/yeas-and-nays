@@ -121,6 +121,40 @@ models:
       - name: activity_date
         data_tests: [unique, not_null]
 
+  - name: session_days
+    description: >
+      Each time a chamber convened, from the floor files on hand: the Senate's session days
+      file (this session) and the House's floor proceedings (this week's days, and the newest
+      however old). Export logs the rows to session_days.json and keeps them after these files
+      have moved on. Eastern wall-clock times.
+    data_tests:
+      - unique:
+          arguments:
+            column_name: "chamber || ' ' || convene_time_et"
+    columns:
+      - name: chamber
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["house", "senate"]
+      - name: congress
+        description: The Congress the floor file is from.
+      - name: session_date
+        description: The date the chamber convened.
+        data_tests: [not_null]
+      - name: convene_time_et
+        description: >
+          When the chamber convened. For the House, the start of the legislative day (a
+          recess and its return don't make another row).
+        data_tests: [not_null]
+      - name: adjourn_time_et
+        description: When it adjourned. Null while it's in session, or for the House until the Clerk marks the day finished.
+      - name: pro_forma
+        description: >
+          The Senate's own flag for a pro forma session, recorded on the session before. Null
+          when senate.gov leaves it blank or the session before isn't on hand, and for the House.
+
   - name: house_floor_days
     description: >
       The House's latest legislative day from the Clerk's floor proceedings: when it convened

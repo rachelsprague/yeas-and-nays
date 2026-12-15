@@ -169,6 +169,8 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    next_convene_time_et timestamp, next_convene_pro_forma boolean)""")
     con.execute("""create table house_floor_days (legislative_day date, convene_time_et timestamp,
                    adjourned boolean, next_convene_time_et timestamp)""")
+    con.execute("""create table session_days (chamber varchar, congress integer, session_date date,
+                   convene_time_et timestamp, adjourn_time_et timestamp, pro_forma boolean)""")
     con.execute("""create table senate_floor_actions (action_id varchar, bill_id varchar, congress integer,
                    bill_type varchar, bill_number varchar, action_date date, kind varchar, method varchar,
                    action_text varchar, title varchar, source varchar, congress_gov_url varchar)""")
@@ -911,6 +913,64 @@ def test_run_with_a_malformed_closed_meetings_file_writes_nothing(tmp_path):
     with pytest.raises(KeyError):
         run(warehouse, out)
     assert [p.name for p in out.iterdir()] == ["closed_meetings.json"]
+
+
+def _sitting(date, convened, adjourned=None, pro_forma=None, congress=119):
+    return {"date": date, "congress": congress, "convened_at": convened, "adjourned_at": adjourned,
+            "pro_forma": pro_forma}
+
+
+def test_run_logs_session_days_and_keeps_them_after_the_floor_files_move_on(tmp_path):
+    import duckdb
+
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    con.execute("""insert into session_days values
+                   ('senate', 119, '2026-11-24', '2026-11-24 11:00', '2026-11-24 11:00:30', true),
+                   ('house', 119, '2026-12-14', '2026-12-14 12:00', null, null),
+                   ('senate', 119, '2026-11-20', '2026-11-20 10:00', '2026-11-20 16:00', null)""")
+    con.close()
+    out = tmp_path / "out"
+    out.mkdir()
+    # Logged by an earlier run: a House day this week's files no longer hold, and an entry
+    # for a date the Senate's file still covers, recorded before it adjourned.
+    (out / "session_days.json").write_text(json.dumps({
+        "house": [_sitting("2026-12-09", "2026-12-09T10:00:00-05:00", "2026-12-09T18:00:00-05:00")],
+        "senate": [_sitting("2026-11-24", "2026-11-24T11:00:00-05:00")],
+    }))
+
+    run(warehouse, out)
+
+    doc = json.loads((out / "session_days.json").read_text())
+    assert doc == {
+        "house": [
+            _sitting("2026-12-09", "2026-12-09T10:00:00-05:00", "2026-12-09T18:00:00-05:00"),
+            _sitting("2026-12-14", "2026-12-14T12:00:00-05:00"),
+        ],
+        "senate": [
+            _sitting("2026-11-20", "2026-11-20T10:00:00-05:00", "2026-11-20T16:00:00-05:00"),
+            _sitting("2026-11-24", "2026-11-24T11:00:00-05:00", "2026-11-24T11:00:30-05:00", pro_forma=True),
+        ],
+    }
+
+
+def test_session_days_with_nothing_logged_or_on_hand_is_empty():
+    from yan.export.json_export import merge_session_days, session_days_document
+
+    assert merge_session_days({"house": [], "senate": []}, session_days_document([])) == {"house": [], "senate": []}
+
+
+def test_merge_session_days_replaces_every_logged_sitting_on_a_covered_date():
+    from yan.export.json_export import merge_session_days
+
+    # The Senate met twice on Dec. 1; its file now lists only the later sitting's corrected time.
+    logged = {"senate": [_sitting("2026-12-01", "2026-12-01T10:00:00-05:00"),
+                         _sitting("2026-12-01", "2026-12-01T18:00:00-05:00")]}
+    current = {"senate": [_sitting("2026-12-01", "2026-12-01T18:05:00-05:00")]}
+    assert merge_session_days(logged, current) == {"house": [], "senate": current["senate"]}
 
 
 def test_merge_logged_meetings_orders_warehouse_and_kept_meetings_together():
