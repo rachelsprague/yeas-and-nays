@@ -671,7 +671,7 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         if outcomes:
             problems += check_measure_votes(root, vote_files, outcomes, outcomes_path.name, vote_rows)
         if awaiting:
-            problems += check_measure_votes(root, vote_files, awaiting, outcomes_path.name, vote_rows)
+            problems += check_measure_votes(root, vote_files, awaiting, f"{outcomes_path.name} awaiting", vote_rows)
     if state in files:
         problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []})
     senate_actions = root / "out" / "senate_floor_actions.json"
