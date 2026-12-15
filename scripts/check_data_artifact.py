@@ -7,15 +7,16 @@ the site, move the bot's state backwards (which would repost old votes) or
 past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
-entries, or a malformed session-day log or one that drops a date, or links a law or action to another measure's vote). It uses only the
+entries, or links a law or action to another measure's vote), or break the site build
+with a malformed session-day log, or drop a date from it. It uses only the
 standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
 root, so data/bot/state.json is main's committed state, and
-data/out/corrections.json, senate_floor_actions.json and session_days.json its committed logs. Exits 1 and lists
-every problem if anything is wrong. Names from the artifact are printed with
+data/out/corrections.json, senate_floor_actions.json and session_days.json its
+committed logs. Exits 1 and lists every problem if anything is wrong. Names from the artifact are printed with
 repr(), so a file name can't start a log line with a workflow command.
 """
 
@@ -385,8 +386,9 @@ def check_senate_actions(path: Path, committed_path: Path | None = None) -> list
 
 
 # A sitting's keys and their types (yan.export.json_export.session_days_document).
+# congress is null when a floor file's value doesn't parse (try_cast in staging).
 SESSION_DAY_FIELDS = {
-    "date": str, "congress": int, "convened_at": str, "adjourned_at": (str, type(None)),
+    "date": str, "congress": (int, type(None)), "convened_at": str, "adjourned_at": (str, type(None)),
     "pro_forma": (bool, type(None)),
 }
 
@@ -406,7 +408,7 @@ def session_day_problems(entry) -> list[str]:
     if not isinstance(entry, dict) or set(entry) != set(SESSION_DAY_FIELDS):
         return [f"keys must be exactly {', '.join(sorted(SESSION_DAY_FIELDS))}"]
     problems = [f"{k} has the wrong type" for k, kind in SESSION_DAY_FIELDS.items()
-                if not isinstance(entry[k], kind) or (isinstance(entry[k], bool) and kind is int)]
+                if not isinstance(entry[k], kind) or (k == "congress" and isinstance(entry[k], bool))]
     if problems:
         return problems
     if not _is_date(entry["date"]):

@@ -713,6 +713,13 @@ def test_session_days_with_a_still_open_sitting_and_a_pro_forma_flag_pass(artifa
     assert cda.check(artifact, committed) == []
 
 
+def test_session_days_may_have_a_null_congress_and_two_sittings_on_a_date(artifact, committed):
+    # A floor file's unparseable Congress exports as null; the Senate can sit twice on a date.
+    _write_session_days(artifact / "out" / "session_days.json", [_sitting("2026-12-14", congress=None)],
+                        [_sitting("2026-01-08"), _sitting("2026-01-08", convened_at="2026-01-08T18:00:00-05:00")])
+    assert cda.check(artifact, committed) == []
+
+
 @pytest.mark.parametrize("doc, problem", [
     ({}, "must be"),
     ({"house": [], "senate": [], "extra": []}, "must be"),
