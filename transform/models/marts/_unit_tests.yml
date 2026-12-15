@@ -474,6 +474,13 @@ unit_tests:
           - {bill_id: 119-s-7, congress: 119, bill_type: s, bill_number: "7", milestone: pocket_vetoed, first_date: 2026-12-28, last_date: 2026-12-28}
           # Not presented yet.
           - {bill_id: 119-hr-8, congress: 119, bill_type: hr, bill_number: "8", milestone: passed_house, first_date: 2026-12-01, last_date: 2026-12-01}
+          # Presented 30 days before the latest roll call (Dec. 16): kept. 31 days: aged out.
+          - {bill_id: 119-hr-9, congress: 119, bill_type: hr, bill_number: "9", milestone: presented, first_date: 2026-11-16, last_date: 2026-11-16}
+          - {bill_id: 118-hr-10, congress: 118, bill_type: hr, bill_number: "10", milestone: presented, first_date: 2026-11-15, last_date: 2026-11-15}
+      - input: ref('votes')
+        rows:
+          - {vote_date: 2026-12-02}
+          - {vote_date: 2026-12-16}
       - input: ref('bills')
         rows:
           - {bill_id: 119-hr-1, title: An Act, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/1"}
@@ -483,6 +490,7 @@ unit_tests:
         - {bill_id: 119-s-2, presented_date: 2026-12-05, deadline_date: 2026-12-17, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-bill/2"}
         - {bill_id: 119-sjres-3, presented_date: 2026-12-06, deadline_date: 2026-12-17, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-joint-resolution/3"}
         - {bill_id: 119-hjres-4, presented_date: 2026-12-14, deadline_date: 2026-12-25, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-joint-resolution/4"}
+        - {bill_id: 119-hr-9, presented_date: 2026-11-16, deadline_date: 2026-11-27, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/9"}
 
   - name: cloture_events_parse_the_senate_status_lines
     model: int_senate_cloture_events

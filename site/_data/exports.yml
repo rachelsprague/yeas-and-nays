@@ -1061,7 +1061,7 @@ files:
       - name: awaiting
         type: list
         optional: true
-        about: "Bills and joint resolutions with a recorded vote on this site that Congress.gov lists as presented to the President, with no outcome yet, soonest deadline first. An entry moves to outcomes once Congress.gov records the outcome."
+        about: "Bills and joint resolutions with a recorded vote on this site that Congress.gov lists as presented to the President, with no outcome yet, soonest deadline first. An entry moves to outcomes once Congress.gov records the outcome. A measure presented more than 30 days before the latest roll call on this site is no longer listed here, outcome or not."
       - name: "awaiting[].bill_id"
         type: string
         about: Congress and measure, e.g. "119-hr-185".
