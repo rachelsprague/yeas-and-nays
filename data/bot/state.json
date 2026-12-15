@@ -1,6 +1,6 @@
 {
   "house": {
-    "last_vote_id": "h119-2-0355"
+    "last_vote_id": "h119-2-0357"
   },
   "laws": {
     "handled": [
@@ -78,6 +78,6 @@
     ]
   },
   "senate": {
-    "last_vote_id": "s119-2-0306"
+    "last_vote_id": "s119-2-0307"
   }
 }
