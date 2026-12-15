@@ -835,9 +835,21 @@ def session_days_document(rows: list[dict]) -> dict[str, list[dict]]:
 
 
 def load_session_days(path: Path) -> dict[str, list[dict]]:
-    """The last export's session_days.json, or an empty log if there is none."""
+    """The last export's session_days.json, or an empty log if there is none.
+
+    Read before anything is written, and checked here, so a malformed log fails the
+    run with nothing changed rather than partway through the writes."""
     logged = json.loads(path.read_text()) if path.exists() else {}
-    return {chamber: logged.get(chamber, []) for chamber in SESSION_CHAMBERS}
+    if not isinstance(logged, dict):
+        raise ValueError(f"{path}: must be an object")
+    log = {chamber: logged.get(chamber, []) for chamber in SESSION_CHAMBERS}
+    for chamber, sittings in log.items():
+        if not isinstance(sittings, list):
+            raise ValueError(f"{path}: {chamber} must be a list")
+        for n, s in enumerate(sittings):
+            if not (isinstance(s, dict) and isinstance(s.get("date"), str) and isinstance(s.get("convened_at"), str)):
+                raise ValueError(f"{path}: {chamber} entry {n} needs a date and convened_at")
+    return log
 
 
 def merge_session_days(logged: dict[str, list[dict]], current: dict[str, list[dict]]) -> dict[str, list[dict]]:

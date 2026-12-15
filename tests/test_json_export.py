@@ -957,6 +957,25 @@ def test_run_logs_session_days_and_keeps_them_after_the_floor_files_move_on(tmp_
     }
 
 
+@pytest.mark.parametrize("logged", [
+    [],
+    {"house": None},
+    {"senate": [{"date": "2026-12-01"}]},
+    {"senate": ["2026-12-01"]},
+])
+def test_run_with_a_malformed_session_days_log_writes_nothing(tmp_path, logged):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "session_days.json").write_text(json.dumps(logged))
+    with pytest.raises(ValueError):
+        run(warehouse, out)
+    assert [p.name for p in out.iterdir()] == ["session_days.json"]
+
+
 def test_session_days_with_nothing_logged_or_on_hand_is_empty():
     from yan.export.json_export import merge_session_days, session_days_document
 
