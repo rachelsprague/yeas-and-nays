@@ -8,8 +8,9 @@ past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
-with a malformed session-day log, lock in a date out of range, or drop a date from it. It uses only the
-standard library and runs from the commit job's fresh checkout of main:
+with a malformed session-day log, lock in a date out of range, or drop a
+date from it. It uses only the standard library and runs from the commit
+job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
 
