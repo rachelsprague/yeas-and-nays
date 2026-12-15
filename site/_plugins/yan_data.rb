@@ -887,10 +887,12 @@ module Yan
     a[0] <= b[2] && b[0] <= a[2] && a[1] <= b[3] && b[1] <= a[3]
   end
 
-  # Inside a shape of rings (even-odd, so holes count as outside).
+  # Inside a shape of rings (even-odd, so holes count as outside). The maps'
+  # rings end short of their first point ("z" closes them), so each ring's
+  # closing edge is added here.
   def self.point_in_rings?(x, y, rings)
     rings.count do |ring|
-      ring.each_cons(2).count do |(x1, y1), (x2, y2)|
+      (ring + [ring.first]).each_cons(2).count do |(x1, y1), (x2, y2)|
         (y1 > y) != (y2 > y) && x < x1 + (y - y1) * (x2 - x1) / (y2 - y1)
       end.odd?
     end.odd?

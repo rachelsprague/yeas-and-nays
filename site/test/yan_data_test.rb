@@ -1737,6 +1737,30 @@ class MemberMapTest < Minitest::Test
     refute Yan.point_in_rings?(11, 5, rings)
   end
 
+  # The triangle's hypotenuse is its closing edge ("z"), which a point's
+  # rightward ray crosses.
+  def test_point_in_rings_counts_the_closing_edge
+    rings = Yan.path_rings("M0 0l10 0 0 10z")
+    assert Yan.point_in_rings?(8, 2, rings)
+    refute Yan.point_in_rings?(2, 8, rings)
+  end
+
+  # On the committed maps, cities near a district's closing edge land in the right seat.
+  def test_committed_map_cities_are_in_their_districts
+    map = JSON.parse(File.read(File.expand_path("../_maps/119.json", __dir__)))
+    seats = Yan.member_map_index(map)["cities"].to_h { |c| [c["name"], c["seat"]] }
+    assert_equal({ "New Orleans" => "LA-2", "Pearland" => "TX-22" }, seats.slice("New Orleans", "Pearland"))
+  end
+
+  # A label that would run past the view's right edge is left out; one drawn
+  # left of its dot ("side": "left") is kept there.
+  def test_labels_that_would_run_off_the_map_are_left_out
+    map = MAP.merge("cities" => [{ "name" => "A long name for a place", "x" => 1180, "y" => 1050, "tier" => 1 },
+                                 { "name" => "A long name for a place", "x" => 1180, "y" => 1080, "tier" => 1, "side" => "left" }])
+    cities = Yan.member_map(member("house", "KY", 4), Yan.member_map_index(map))["cities"]
+    assert_equal [["A long name for a place", 1080]], cities.map { |c| [c["name"], c["y"]] }
+  end
+
   def test_cities_get_the_seat_they_are_in
     assert_equal ["KY-4", "KY-5", "OH"], index["cities"].values_at(0, 2, 3).map { |c| c["seat"] }
   end
