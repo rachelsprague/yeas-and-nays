@@ -165,7 +165,7 @@ module SiteBuild
   # supreme_court_arguments.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
-                 senate_actions: nil, laws: nil, court: nil)
+                 senate_actions: nil, laws: nil, awaiting: nil, court: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -190,7 +190,9 @@ module SiteBuild
       write.call("closed_meetings.json", { "meetings" => closed_meetings }) if closed_meetings
       write.call("hearings.json", { "hearings" => hearings }) if hearings
       write.call("senate_floor_actions.json", { "actions" => senate_actions }) if senate_actions
-      write.call("laws_and_vetoes.json", { "outcomes" => laws }) if laws
+      if laws || awaiting
+        write.call("laws_and_vetoes.json", { "outcomes" => laws || [], "awaiting" => awaiting || [] })
+      end
       write.call("supreme_court_arguments.json", { "arguments" => court }) if court
 
       config = {
@@ -4689,6 +4691,43 @@ class LawsAndVetoesTest < Minitest::Test
     refute_includes built.fetch("/activity/index.html"), 'id="laws"'
     refute_includes built.fetch("/votes/index.html"), 'href="/votes/laws/"'
     assert_includes built.fetch("/votes/laws/index.html"), "None listed yet."
+    refute_includes built.fetch("/votes/laws/index.html"), "Awaiting the President"
+  end
+
+  def awaiting(label, presented, deadline, vote_id: nil, title: "A title")
+    { "bill_id" => "119-hr-#{label[/\d+/]}", "congress" => 119, "bill_type" => "hr", "bill_number" => label[/\d+/],
+      "measure_label" => label, "presented_date" => presented, "deadline_date" => deadline, "title" => title,
+      "congress_gov_url" => "https://www.congress.gov/bill/119th-congress/house-bill/#{label[/\d+/]}",
+      "vote_id" => vote_id }
+  end
+
+  def test_awaiting_the_president_marks_ended_deadlines_and_links_vote_pages
+    votes = { "h119-1-0001" => { "url" => "/votes/119/house/1/1/" } }
+    view = Yan.awaiting_president([awaiting("H.R. 1", "2026-12-04", "2026-12-16", vote_id: "h119-1-0001"),
+                                   awaiting("H.R. 2", "2026-12-08", "2026-12-19", vote_id: "h119-1-0099")],
+                                  votes, Time.new(2026, 12, 17, 0, 30, 0, "-05:00"))
+    assert_equal [["H.R. 1", true, "/votes/119/house/1/1/"], ["H.R. 2", false, nil]],
+                 view.map { |a| [a["measure_label"], a["ended"], a["vote_url"]] }
+    # On the last day itself, the ten days haven't ended.
+    assert_equal [false], Yan.awaiting_president([awaiting("H.R. 1", "2026-12-04", "2026-12-16")], {},
+                                                 Time.new(2026, 12, 16, 23, 59, 0, "-05:00")).map { |a| a["ended"] }
+    assert_equal [], Yan.awaiting_president(nil, {}, Time.new(2026, 12, 17))
+  end
+
+  def test_page_lists_measures_awaiting_the_president_above_outcomes
+    pending = [awaiting("H.R. 7", "2026-12-04", "2026-12-16", vote_id: "h119-1-0001", title: SenateActionsTest::ODD),
+               awaiting("H.R. 8", "2026-12-10", "2026-12-22", title: nil)]
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], awaiting: pending,
+                       laws: [outcome("H.R. 9", "2026-12-01")], time: Time.new(2026, 12, 18, 9, 0, 0, "-05:00"))
+    page = without_footer(built.fetch("/votes/laws/index.html"))
+    assert_includes page, %(<h2 id="awaiting-h" class="section-h sm">Awaiting the President</h2>)
+    assert page.index("Awaiting the President") < page.index("Dec. 1, 2026")
+    assert_includes page, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co"
+    assert_includes page, "Presented Dec. 4, 2026 · Ten days ended Dec. 16, 2026; no outcome recorded yet · " +
+                          '<a class="link" href="/votes/119/house/1/1/">Latest roll call on H.R. 7</a>'
+    assert_includes page, "Presented Dec. 10, 2026 · Ten days end Dec. 22, 2026</span>"
+    # No title: the citation stands in, linked to Congress.gov.
+    assert_includes page, %(<a class="link" href="https://www.congress.gov/bill/119th-congress/house-bill/8">H.R. 8</a>)
   end
 end
 

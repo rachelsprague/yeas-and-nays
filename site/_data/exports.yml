@@ -1058,6 +1058,40 @@ files:
       - name: "outcomes[].vote_id"
         type: string or null
         about: The latest roll call on the measure on this site, in either chamber; null if none.
+      - name: awaiting
+        type: list
+        optional: true
+        about: "Bills and joint resolutions with a recorded vote on this site that Congress.gov lists as presented to the President, with no outcome yet, soonest deadline first. An entry moves to outcomes once Congress.gov records the outcome."
+      - name: "awaiting[].bill_id"
+        type: string
+        about: Congress and measure, e.g. "119-hr-185".
+      - name: "awaiting[].congress"
+        type: integer
+        about: The measure's Congress.
+      - name: "awaiting[].bill_type"
+        type: string
+        about: Congress.gov's measure type, e.g. hr, s, hjres.
+      - name: "awaiting[].bill_number"
+        type: string
+        about: The measure's number.
+      - name: "awaiting[].measure_label"
+        type: string
+        about: The measure's citation, e.g. "H.R. 185".
+      - name: "awaiting[].presented_date"
+        type: string
+        about: The date Congress.gov lists for the measure's presentment to the President (the latest, if more than one).
+      - name: "awaiting[].deadline_date"
+        type: string
+        about: "The last of the ten days, Sundays excepted, the Constitution gives the President to return the measure (Article I, Section 7): the tenth day after presented_date that isn't a Sunday."
+      - name: "awaiting[].title"
+        type: string or null
+        about: Congress.gov's title for the measure.
+      - name: "awaiting[].congress_gov_url"
+        type: string
+        about: The measure's page on Congress.gov.
+      - name: "awaiting[].vote_id"
+        type: string or null
+        about: The latest roll call on the measure on this site, in either chamber; null if none.
 
   - path: meta.json
     id: meta

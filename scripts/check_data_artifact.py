@@ -499,6 +499,13 @@ def outcome_problems(entry) -> list[str]:
     # The bot posts these, so an entry must be what its measure says it is, in one line.
     if not problems and entry["outcome_id"] != f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}:{entry['outcome']}":
         problems.append("outcome_id doesn't match its congress, bill_type, bill_number and outcome")
+    problems += measure_text_problems(entry)
+    return problems
+
+
+def measure_text_problems(entry) -> list[str]:
+    """A laws_and_vetoes.json entry's title, citation and Congress.gov link (both lists)."""
+    problems = []
     for field in ("title", "measure_label"):
         if entry[field] is not None and (not one_line(entry[field]) or len(entry[field]) > MAX_TITLE):
             problems.append(f"{field} must be one line of printable text, at most {MAX_TITLE} characters")
@@ -507,18 +514,56 @@ def outcome_problems(entry) -> list[str]:
     return problems
 
 
-def read_outcomes(path: Path) -> tuple[list | None, list[str]]:
-    """laws_and_vetoes.json's outcomes, or None and the problems if the file or any entry
-    isn't the shape export writes."""
+# A measure awaiting the President's action (yan.export.json_export.awaiting_document).
+AWAITING_FIELDS = {
+    "bill_id": str, "congress": int, "bill_type": str, "bill_number": str, "measure_label": str,
+    "presented_date": str, "deadline_date": str, "title": (str, type(None)),
+    "congress_gov_url": (str, type(None)), "vote_id": (str, type(None)),
+}
+# Only bills and joint resolutions go to the President.
+PRESENTED_TYPES = {"hr", "s", "hjres", "sjres"}
+
+
+def awaiting_problems(entry) -> list[str]:
+    """What's wrong with one "awaiting" entry, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(AWAITING_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(AWAITING_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in AWAITING_FIELDS.items()
+                if not isinstance(entry[k], kind) or isinstance(entry[k], bool)]
+    if problems:
+        return problems
+    if entry["bill_type"] not in PRESENTED_TYPES:
+        problems.append(f"bill_type must be one of {', '.join(sorted(PRESENTED_TYPES))}")
+    for field in ("presented_date", "deadline_date"):
+        if not _is_date(entry[field]):
+            problems.append(f"{field} isn't a date")
+    if not problems and not entry["presented_date"] < entry["deadline_date"]:
+        problems.append("deadline_date must be after presented_date")
+    if entry["vote_id"] is not None and not VOTE_ID.fullmatch(entry["vote_id"]):
+        problems.append("vote_id isn't a vote ID")
+    if entry["bill_id"] != f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}":
+        problems.append("bill_id doesn't match its congress, bill_type and bill_number")
+    problems += measure_text_problems(entry)
+    return problems
+
+
+def read_outcomes(path: Path) -> tuple[list | None, list | None, list[str]]:
+    """laws_and_vetoes.json's outcomes and measures awaiting the President, or None for each
+    and the problems if the file or any entry isn't the shape export writes."""
     try:
         doc = load_json(path)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError):
-        return None, []  # check_json reports it
-    if not isinstance(doc, dict) or set(doc) != {"outcomes"} or not isinstance(doc["outcomes"], list):
-        return None, [f'{path.name}: must be {{"outcomes": [...]}}']
+        return None, None, []  # check_json reports it
+    if (not isinstance(doc, dict) or set(doc) != {"outcomes", "awaiting"}
+            or not isinstance(doc["outcomes"], list) or not isinstance(doc["awaiting"], list)):
+        return None, None, [f'{path.name}: must be {{"outcomes": [...], "awaiting": [...]}}']
     problems = [f"{path.name}: entry {i}: {p}"
                 for i, entry in enumerate(doc["outcomes"]) for p in outcome_problems(entry)]
-    return (doc["outcomes"] if not problems else None), problems
+    problems += [f"{path.name}: awaiting {i}: {p}"
+                 for i, entry in enumerate(doc["awaiting"]) for p in awaiting_problems(entry)]
+    if problems:
+        return None, None, problems
+    return doc["outcomes"], doc["awaiting"], []
 
 
 def load_json_ok(path: Path) -> bool:
@@ -621,10 +666,12 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     outcomes_path = root / "out" / "laws_and_vetoes.json"
     outcomes = None
     if outcomes_path in files:
-        outcomes, outcome_problems_found = read_outcomes(outcomes_path)
+        outcomes, awaiting, outcome_problems_found = read_outcomes(outcomes_path)
         problems += outcome_problems_found
         if outcomes:
             problems += check_measure_votes(root, vote_files, outcomes, outcomes_path.name, vote_rows)
+        if awaiting:
+            problems += check_measure_votes(root, vote_files, awaiting, outcomes_path.name, vote_rows)
     if state in files:
         problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []})
     senate_actions = root / "out" / "senate_floor_actions.json"
