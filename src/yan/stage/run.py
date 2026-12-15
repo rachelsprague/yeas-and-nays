@@ -80,11 +80,12 @@ STRING_COLUMNS = {
         "sponsor_name", "document_title", "status_order", "status_text", "bill_type", "bill_number",
     ],
     "senate_session_days": [
-        "source_file", "legislative_day", "convene_time", "adjourn_time", "next_convene_time",
+        "source_file", "congress", "legislative_day", "convene_time", "adjourn_time", "next_convene_time",
         "next_convene_pro_forma",
     ],
     "house_floor_days": [
-        "source_file", "legislative_day", "convene_time", "finished", "next_convene_time",
+        "source_file", "congress", "legislative_day", "convene_time", "adjourn_time", "finished",
+        "next_convene_time",
     ],
     "house_floor_actions": [
         "source_file", "congress", "action_id", "action_code", "action_time", "measure_number",

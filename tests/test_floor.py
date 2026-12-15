@@ -120,6 +120,7 @@ SESSION_DAYS = b"""<?xml version="1.0" encoding="UTF-8"?><CongressSessionDayConv
 def test_session_days():
     rows = parse_session_days(SESSION_DAYS, "senate/session_days.xml")
     assert rows[-1]["legislative_day"] == "2026-11-12"
+    assert rows[-1]["congress"] == "119"
     assert rows[-1]["next_convene_time"] == "2026-11-16T15:00:00-05:00"
     assert ingest.session_days(SESSION_DAYS) == [dt.date(2026, 11, 11), dt.date(2026, 11, 12)]
 
@@ -135,9 +136,35 @@ def test_session_days_keep_the_pro_forma_flag_as_recorded():
 def test_house_day_gives_the_convening_and_once_finished_the_next():
     row = parse_house_day(HOUSE_DAY, "house_days/2026-11-13.xml")
     assert row == {
-        "source_file": "house_days/2026-11-13.xml", "legislative_day": "20261113",
-        "convene_time": "20261113T10:00:00", "finished": "Yes", "next_convene_time": "20261117T12:00",
+        "source_file": "house_days/2026-11-13.xml", "congress": "119", "legislative_day": "20261113",
+        "convene_time": "20261113T10:00:00", "adjourn_time": "20261113T10:02:58", "finished": "Yes",
+        "next_convene_time": "20261117T12:00",
     }
+
+
+HOUSE_DAY_WITH_RECESS = b"""<legislative_activity><legislative_day date="20250107"/>
+  <legislative_congress congress="119" session="1"/><floor_actions>
+  <legislative_day_finished next-legislative-day-convenes="20250109T09:30">Yes</legislative_day_finished>
+  <floor_action act-id="H61000"><action_time for-search="20250107T13:30:59"/>
+    <action_description>The House adjourned pursuant to a previous special order.</action_description></floor_action>
+  <floor_action act-id="H20100"><action_time for-search="20250107T13:00:33"/>
+    <action_description>The House convened, returning from a recess continuing the legislative day of January 7.</action_description></floor_action>
+  <floor_action act-id="H61000"><action_time for-search="20250107T12:24:30"/>
+    <action_description>The Speaker announced that the House do now recess.</action_description></floor_action>
+  <floor_action act-id="H20100"><action_time for-search="20250107T11:00:00"/>
+    <action_description>The House convened, starting a new legislative day.</action_description></floor_action>
+  </floor_actions></legislative_activity>"""
+
+
+def test_house_day_with_a_recess_convened_at_the_start_and_adjourned_at_the_end():
+    row = parse_house_day(HOUSE_DAY_WITH_RECESS, "house_days/2025-01-07.xml")
+    assert (row["convene_time"], row["adjourn_time"]) == ("20250107T11:00:00", "20250107T13:30:59")
+
+
+def test_house_day_in_recess_has_no_adjournment_yet():
+    content = HOUSE_DAY_WITH_RECESS.replace(b"Yes</legislative_day_finished>", b"</legislative_day_finished>")
+    row = parse_house_day(content, "house_days/2025-01-07.xml")
+    assert (row["convene_time"], row["adjourn_time"], row["finished"]) == ("20250107T11:00:00", None, None)
 
 
 def test_house_day_in_progress_has_no_next_convening():

@@ -13,6 +13,9 @@
                                   floor schedule and pending Senate cloture motions,
                                   plus when the Senate next convenes and each
                                   chamber's floor status (in session or next convening)
+    data/out/session_days.json    each time the House and Senate convened, by chamber,
+                                  oldest first, with when it adjourned and the Senate's
+                                  pro forma flag; kept once logged (merge_session_days)
     data/out/closed_meetings.json House and Senate committee meetings closed to the
                                   public, this Congress and later, earliest first
                                   (Congress.gov API); kept once logged
@@ -55,9 +58,9 @@ there, so add a line there for any new field.
 Output is a pure function of the warehouse and the corrections seen so far:
 keys are sorted, each list element sits on its own line, and nothing
 time-of-run is written except the date a new correction is first seen. A
-re-run with no new data produces no git diff. senate_floor_actions.json and
-closed_meetings.json and hearings.json, like corrections.json, also keep what
-earlier exports logged.
+re-run with no new data produces no git diff. senate_floor_actions.json,
+closed_meetings.json, hearings.json and session_days.json, like corrections.json,
+also keep what earlier exports logged.
 
 A past Congress's votes never leave the site: if a vote from before the
 current Congress is in the existing votes.json but not the warehouse (its raw
@@ -208,6 +211,11 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from house_floor_days
             order by legislative_day
         """)
+        session_days = _rows(con, """
+            select chamber, congress, session_date, convene_time_et, adjourn_time_et, pro_forma
+            from session_days
+            order by chamber, convene_time_et
+        """)
         milestones = defaultdict(dict)
         for row in _rows(con, """
             select congress, bill_type, bill_number, milestone, first_date, last_date
@@ -289,6 +297,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     # Read before anything is written, so a malformed file fails the run with nothing changed.
     logged_closed_meetings = load_logged_meetings(out_dir / "closed_meetings.json", "meetings")
     logged_hearings = load_logged_meetings(out_dir / "hearings.json", "hearings")
+    logged_session_days = load_session_days(out_dir / "session_days.json")
 
     by_vote = defaultdict(list)
     for p in positions:
@@ -395,6 +404,10 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
 
     changed += write_if_changed(
         out_dir / "floor_schedule.json", dumps(floor_schedule_document(floor_items, senate_sessions, house_days))
+    )
+    changed += write_if_changed(
+        out_dir / "session_days.json",
+        dumps(merge_session_days(logged_session_days, session_days_document(session_days))),
     )
 
     changed += write_if_changed(
@@ -798,6 +811,62 @@ def floor_status(convened: dt.datetime | None, next_convene: dt.datetime | None,
 
 def _eastern(value: dt.datetime | None) -> dt.datetime | None:
     return value.replace(tzinfo=EASTERN) if value else None
+
+
+SESSION_CHAMBERS = ("house", "senate")
+
+
+def session_days_document(rows: list[dict]) -> dict[str, list[dict]]:
+    """The session_days mart by chamber, oldest first: when each sitting convened and
+    adjourned (with the Eastern offset, as text) and the Senate's pro forma flag."""
+    doc = {chamber: [] for chamber in SESSION_CHAMBERS}
+    for row in rows:
+        adjourned = _eastern(row["adjourn_time_et"])
+        doc[row["chamber"]].append({
+            "date": row["session_date"].isoformat(),
+            "congress": row["congress"],
+            "convened_at": _eastern(row["convene_time_et"]).isoformat(),
+            "adjourned_at": adjourned.isoformat() if adjourned else None,
+            "pro_forma": row["pro_forma"],
+        })
+    for sittings in doc.values():
+        sittings.sort(key=lambda s: s["convened_at"])
+    return doc
+
+
+def load_session_days(path: Path) -> dict[str, list[dict]]:
+    """The last export's session_days.json, or an empty log if there is none.
+
+    Read before anything is written, and checked here, so a malformed log fails the
+    run with nothing changed rather than partway through the writes."""
+    logged = json.loads(path.read_text()) if path.exists() else {}
+    if not isinstance(logged, dict):
+        raise ValueError(f"{path}: must be an object")
+    log = {chamber: logged.get(chamber, []) for chamber in SESSION_CHAMBERS}
+    for chamber, sittings in log.items():
+        if not isinstance(sittings, list):
+            raise ValueError(f"{path}: {chamber} must be a list")
+        for n, s in enumerate(sittings):
+            if not (isinstance(s, dict) and isinstance(s.get("date"), str) and isinstance(s.get("convened_at"), str)):
+                raise ValueError(f"{path}: {chamber} entry {n} needs a date and convened_at")
+    return log
+
+
+def merge_session_days(logged: dict[str, list[dict]], current: dict[str, list[dict]]) -> dict[str, list[dict]]:
+    """Every sitting logged so far, plus the floor files' (`current`, from
+    session_days_document), oldest first.
+
+    The floor files hold only recent sittings (this session for the Senate, this week
+    for the House), so the log is what keeps the rest. On a date the files cover, they
+    replace what was logged, so a time the source has since corrected, or an
+    adjournment recorded after the last run, doesn't leave a stale entry."""
+    merged = {}
+    for chamber in SESSION_CHAMBERS:
+        sittings = current.get(chamber, [])
+        covered = {s["date"] for s in sittings}
+        kept = [s for s in logged.get(chamber, []) if s["date"] not in covered]
+        merged[chamber] = sorted(kept + sittings, key=lambda s: s["convened_at"])
+    return merged
 
 
 def meta_document(votes: list[dict], members: list[dict]) -> dict:
