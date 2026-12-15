@@ -61,6 +61,35 @@ layout: default
   </section>
   {%- endif %}
 
+  {%- if page.map %}
+  {%- assign mm = page.map -%}
+  {%- comment -%} Yan.member_map: the member's state from the /find/ map, their district (or, for a senator,
+  the whole state) filled. A picture of the where line above, so hidden from screen readers; the places
+  list is its text. member-map.js keeps the labels one size as the map resizes. {%- endcomment %}
+  <section aria-labelledby="map-h" class="facts mmap" data-pagefind-ignore>
+    <h2 id="map-h" class="kicker soft">{% if m.chamber == "house" %}District{% else %}State{% endif %} map</h2>
+    <svg viewBox="{{ mm.view_box }}" style="--u: {{ mm.u }}" aria-hidden="true" focusable="false" data-mmap>
+      <g class="districts">
+        {%- for d in mm.districts %}
+        <path class="{{ d.class }}" d="{{ d.d | escape }}"><title>{{ d.where | escape }}</title></path>
+        {%- endfor %}
+      </g>
+      <g class="cities">
+        {%- for c in mm.cities %}
+        <g class="city{% if c.side == "left" %} left{% endif %}{% if c.in %} in{% endif %}" transform="translate({{ c.x | escape }} {{ c.y | escape }})"><circle/><text>{{ c.name | escape }}</text></g>
+        {%- endfor %}
+      </g>
+    </svg>
+    {%- if mm.places.size > 0 %}
+    <dl>
+      <div><dt>Cities and towns, all or part</dt><dd>{{ mm.places | join: ", " | escape }}{% if mm.more_places > 0 %}, and {{ mm.more_places }} more{% endif %}</dd></div>
+    </dl>
+    {%- endif %}
+    <p class="small soft">District lines for the {{ mm.congress | ordinal }} Congress, from Census Bureau boundary files. <a class="link" href="/find/">See every district on the map</a>.</p>
+  </section>
+  <script src="/assets/js/member-map.js" defer></script>
+  {%- endif %}
+
   {%- if page.bio %}
   <section aria-labelledby="bio-h" class="facts">
     <h2 id="bio-h" class="kicker soft">Before Congress</h2>

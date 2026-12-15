@@ -758,6 +758,23 @@ table.roll { border-collapse: collapse; width: 100%; }
    solid halo keeps a label readable where it runs past the district's edge. */
 .dmap .city.in circle { fill: var(--on-accent); }
 .dmap .city.in text { fill: var(--on-accent); stroke: var(--accent); stroke-opacity: 1; }
+/* Member page map (_layouts/member.html): the member's state, their district or
+   the whole state filled; neighboring states faint around it. City labels as on
+   /find/ above, every one in view shown (member-map.js sets --u). */
+.mmap svg { display: block; width: 100%; max-width: 640px; height: auto; max-height: 480px; border: 1px solid var(--line); border-radius: var(--radius-sm); background: var(--surface); }
+.mmap .districts path { fill: var(--surface-alt); stroke: var(--ink-muted); stroke-opacity: 0.55; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
+.mmap .districts path.other { fill: var(--surface); stroke: var(--line); stroke-opacity: 1; }
+.mmap .districts path.on { fill: var(--accent); stroke: var(--on-accent); stroke-opacity: 0.35; }
+.mmap .city circle { r: calc(var(--u, 1) * 2px); fill: var(--ink); }
+.mmap .city text {
+  font-family: var(--font-sans); font-size: calc(var(--u, 1) * 12px); font-weight: 400; fill: var(--ink);
+  stroke: var(--surface); stroke-opacity: 0.6; stroke-width: calc(var(--u, 1) * 2px); stroke-linejoin: round; paint-order: stroke;
+  transform: translate(calc(var(--u, 1) * 4px), calc(var(--u, 1) * 4px));
+}
+.mmap .city.left text { text-anchor: end; transform: translate(calc(var(--u, 1) * -4px), calc(var(--u, 1) * 4px)); }
+.mmap .city.in circle { fill: var(--on-accent); }
+.mmap .city.in text { fill: var(--on-accent); stroke: var(--accent); stroke-opacity: 1; }
+.mmap .cities { pointer-events: none; }
 .dmap-zoom { gap: 8px; flex-wrap: wrap; align-items: center; }
 .dmap-zoom .button { min-width: 40px; }
 .dmap-card { flex-direction: column; gap: 12px; padding: 14px 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); }
