@@ -1,4 +1,7 @@
 {
+  "awaiting": [
+    {"bill_id":"119-hr-185","bill_number":"185","bill_type":"hr","congress":119,"congress_gov_url":"https://www.congress.gov/bill/119th-congress/house-bill/185","deadline_date":"2026-12-16","measure_label":"H.R. 185","presented_date":"2026-12-04","title":"Epstein Files Transparency Act II","vote_id":"h119-2-0333"}
+  ],
   "outcomes": [
     {"bill_number":"1520","bill_type":"hr","congress":119,"congress_gov_url":"https://www.congress.gov/bill/119th-congress/house-bill/1520","law_number":null,"law_type":null,"measure_label":"H.R. 1520","outcome":"became_law","outcome_date":"2026-12-12","outcome_id":"119-hr-1520:became_law","over_veto":false,"title":"Further Continuing Appropriations, Legislative Branch, Military Construction and Veterans Affairs, and Extensions Act, 2027","vote_id":"s119-2-0305"},
     {"bill_number":"973","bill_type":"hr","congress":119,"congress_gov_url":"https://www.congress.gov/bill/119th-congress/house-bill/973","law_number":null,"law_type":null,"measure_label":"H.R. 973","outcome":"became_law","outcome_date":"2026-12-09","outcome_id":"119-hr-973:became_law","over_veto":false,"title":"Setting Consumer Standards for Lithium-Ion Batteries Act","vote_id":"h119-1-0103"},
