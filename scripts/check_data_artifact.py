@@ -8,7 +8,7 @@ past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
-with a malformed session-day log, or drop a date from it. It uses only the
+with a malformed session-day log, lock in a date out of range, or drop a date from it. It uses only the
 standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
@@ -25,7 +25,7 @@ import os
 import re
 import stat
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -391,6 +391,9 @@ SESSION_DAY_FIELDS = {
     "date": str, "congress": (int, type(None)), "convened_at": str, "adjourned_at": (str, type(None)),
     "pro_forma": (bool, type(None)),
 }
+# The first day of the earliest Congress the pipeline ingests, the 119th
+# (yan.config.CONGRESSES): no logged sitting can be older.
+FIRST_SESSION_DAY = date(2025, 1, 3)
 
 
 def _is_datetime(value) -> bool:
@@ -435,18 +438,35 @@ def read_session_days(path: Path) -> tuple[dict | None, list[str]]:
     return (doc if not problems else None), problems
 
 
+def session_days_out_of_range(log: dict) -> list[str]:
+    """Sittings dated before FIRST_SESSION_DAY or after tomorrow (UTC, so any time zone's
+    today passes). A date once committed must be kept, so a bogus one let in would be
+    locked in; this stops it at the door."""
+    latest = datetime.now(timezone.utc).date() + timedelta(days=1)
+    problems = []
+    for chamber in CHAMBERS:
+        bad = sorted(e["date"] for e in log[chamber]
+                     if not FIRST_SESSION_DAY <= date.fromisoformat(e["date"]) <= latest)
+        if bad:
+            problems.append(f"session_days.json: {len(bad)} {chamber} "
+                            f"{'date' if len(bad) == 1 else 'dates'} out of range (e.g. {bad[0]})")
+    return problems
+
+
 def check_session_days(path: Path, committed_path: Path | None = None) -> list[str]:
-    """The session-day log is the shape export writes, and keeps every date already
-    committed: export replaces a sitting on a date the floor files cover but never drops
-    a date (merge_session_days), so a missing date means the log was rewritten."""
+    """The session-day log is the shape export writes, with dates in range, and keeps every
+    date already committed: export replaces a sitting on a date the floor files cover but
+    never drops a date (merge_session_days), so a missing date means the log was rewritten."""
     log, problems = read_session_days(path)
     if log is None:
         return problems
+    problems = session_days_out_of_range(log)
     if not committed_path or not committed_path.exists():
-        return []
+        return problems
     old, old_problems = read_session_days(committed_path)
     if old is None:
-        return [f"committed {p}" for p in old_problems] or [f"committed {committed_path.name}: can't be read"]
+        return problems + ([f"committed {p}" for p in old_problems]
+                           or [f"committed {committed_path.name}: can't be read"])
     for chamber in CHAMBERS:
         kept = {e["date"] for e in log[chamber]}
         dropped = sorted({e["date"] for e in old[chamber]} - kept)

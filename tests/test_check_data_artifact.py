@@ -1,3 +1,4 @@
+import datetime as dt
 import importlib.util
 import json
 from pathlib import Path
@@ -804,3 +805,17 @@ def test_an_empty_or_malformed_committed_session_days_log(artifact, committed, t
     _write_session_days(cda.COMMITTED_SESSION_DAYS, [{"extra": 1}], [])
     problems = cda.check(artifact, committed)
     assert len(problems) == 1 and problems[0].startswith("committed session_days.json: house entry 0")
+
+
+def test_session_days_out_of_range_fail(artifact, committed):
+    tomorrow = (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1)).isoformat()
+    later = (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=2)).isoformat()
+    path = artifact / "out" / "session_days.json"
+    # The 119th Congress's first day and tomorrow (UTC) are the bounds.
+    _write_session_days(path, [_sitting("2025-01-03")], [_sitting(tomorrow)])
+    assert cda.check(artifact, committed) == []
+    _write_session_days(path, [_sitting("2025-01-02"), _sitting("1789-03-04")], [_sitting(later)])
+    assert cda.check(artifact, committed) == [
+        "session_days.json: 2 house dates out of range (e.g. 1789-03-04)",
+        f"session_days.json: 1 senate date out of range (e.g. {later})",
+    ]
