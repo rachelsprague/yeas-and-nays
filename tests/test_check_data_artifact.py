@@ -25,6 +25,11 @@ SENATE_ACTION = {
 }
 
 
+# One sitting in session_days.json, as export writes it.
+SITTING = {"date": "2026-12-14", "congress": 119, "convened_at": "2026-12-14T12:00:00-05:00",
+           "adjourned_at": "2026-12-14T21:14:57-05:00", "pro_forma": None}
+
+
 # One entry of laws_and_vetoes.json, as export writes it.
 OUTCOME = {
     "outcome_id": "119-hr-185:became_law", "outcome": "became_law", "outcome_date": "2026-12-05", "congress": 119,
@@ -56,6 +61,7 @@ def no_committed_corrections(tmp_path, monkeypatch):
     """Keep the repo's own data/out/corrections.json, which hourly runs change, out of the tests."""
     monkeypatch.setattr(cda, "COMMITTED_CORRECTIONS", tmp_path / "no_committed_corrections.json")
     monkeypatch.setattr(cda, "COMMITTED_SENATE_ACTIONS", tmp_path / "no_committed_senate_actions.json")
+    monkeypatch.setattr(cda, "COMMITTED_SESSION_DAYS", tmp_path / "no_committed_session_days.json")
 
 
 @pytest.fixture
@@ -66,8 +72,9 @@ def artifact(tmp_path):
     (root / "out" / "members").mkdir()
     (root / "bot").mkdir()
     for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings",
-                 "supreme_court_arguments", "session_days"):
+                 "supreme_court_arguments"):
         (root / "out" / f"{name}.json").write_text("{}")
+    (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [SITTING]}))
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
     (root / "out" / "laws_and_vetoes.json").write_text(json.dumps({"outcomes": [OUTCOME]}))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
@@ -690,3 +697,79 @@ def test_a_malformed_committed_senate_actions_log_fails(artifact, committed, tmp
     _committed_senate_actions(tmp_path, monkeypatch, [{"extra": 1}])
     problems = cda.check(artifact, committed)
     assert len(problems) == 1 and problems[0].startswith("committed senate_floor_actions.json: entry 0")
+
+
+def _write_session_days(path, house, senate):
+    path.write_text(json.dumps({"house": house, "senate": senate}))
+
+
+def _sitting(day, **changes):
+    return {**SITTING, "date": day, "convened_at": f"{day}T12:00:00-05:00", "adjourned_at": None, **changes}
+
+
+def test_session_days_with_a_still_open_sitting_and_a_pro_forma_flag_pass(artifact, committed):
+    _write_session_days(artifact / "out" / "session_days.json", [_sitting("2026-12-15")],
+                        [_sitting("2026-12-14", pro_forma=True), _sitting("2026-12-15", pro_forma=False)])
+    assert cda.check(artifact, committed) == []
+
+
+def test_session_days_may_have_a_null_congress_and_two_sittings_on_a_date(artifact, committed):
+    # A floor file's unparseable Congress exports as null; the Senate can sit twice on a date.
+    _write_session_days(artifact / "out" / "session_days.json", [_sitting("2026-12-14", congress=None)],
+                        [_sitting("2026-01-08"), _sitting("2026-01-08", convened_at="2026-01-08T18:00:00-05:00")])
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ({}, "must be"),
+    ({"house": [], "senate": [], "extra": []}, "must be"),
+    ({"house": {}, "senate": []}, "must be"),
+    ([], "must be"),
+    ({"house": [{"date": "2026-12-14"}], "senate": []}, "house entry 0: keys must be exactly"),
+    ({"house": [], "senate": [{**SITTING, "date": "Dec. 14"}]}, "senate entry 0: date isn't a date"),
+    ({"house": [{**SITTING, "congress": True}], "senate": []}, "congress has the wrong type"),
+    ({"house": [{**SITTING, "pro_forma": "yes"}], "senate": []}, "pro_forma has the wrong type"),
+    ({"house": [{**SITTING, "convened_at": "2026-12-14T12:00:00"}], "senate": []},
+     "convened_at isn't a date and time with an offset"),
+    ({"house": [{**SITTING, "adjourned_at": "later"}], "senate": []},
+     "adjourned_at isn't a date and time with an offset"),
+    ({"house": [{**SITTING, "convened_at": "2026-12-14T12:00:00-05:00\n::error::x"}], "senate": []},
+     "convened_at isn't a date and time with an offset"),
+])
+def test_malformed_session_days_fail(artifact, committed, doc, problem):
+    (artifact / "out" / "session_days.json").write_text(json.dumps(doc))
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and problem in problems[0], problems
+
+
+def _committed_session_days(tmp_path, monkeypatch, house, senate):
+    (tmp_path / "committed").mkdir(exist_ok=True)
+    path = tmp_path / "committed" / "session_days.json"
+    _write_session_days(path, house, senate)
+    monkeypatch.setattr(cda, "COMMITTED_SESSION_DAYS", path)
+
+
+def test_session_days_keep_every_committed_date(artifact, committed, tmp_path, monkeypatch):
+    _committed_session_days(tmp_path, monkeypatch, [_sitting("2026-12-10"), _sitting("2026-12-14")],
+                            [_sitting("2026-12-14")])
+    new = artifact / "out" / "session_days.json"
+    # Later dates, and a sitting corrected on a date the files still cover, are fine.
+    _write_session_days(new, [_sitting("2026-12-10", adjourned_at="2026-12-10T18:00:00-05:00"),
+                              _sitting("2026-12-14"), _sitting("2026-12-15")], [_sitting("2026-12-14")])
+    assert cda.check(artifact, committed) == []
+    # A dropped date fails, per chamber.
+    _write_session_days(new, [_sitting("2026-12-14")], [])
+    assert cda.check(artifact, committed) == [
+        "session_days.json: 1 committed house date dropped (e.g. 2026-12-10)",
+        "session_days.json: 1 committed senate date dropped (e.g. 2026-12-14)",
+    ]
+
+
+def test_an_empty_or_malformed_committed_session_days_log(artifact, committed, tmp_path, monkeypatch):
+    _committed_session_days(tmp_path, monkeypatch, [], [])
+    assert cda.check(artifact, committed) == []
+    cda.COMMITTED_SESSION_DAYS.write_text("{")
+    assert cda.check(artifact, committed) == ["committed session_days.json: can't be read"]
+    _write_session_days(cda.COMMITTED_SESSION_DAYS, [{"extra": 1}], [])
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and problems[0].startswith("committed session_days.json: house entry 0")
