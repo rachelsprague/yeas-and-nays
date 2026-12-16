@@ -1,0 +1,96 @@
+---
+layout: default
+title: How far bills get
+description: How many bills and resolutions introduced in each Congress since 2003 were reported by a committee, passed one chamber, passed both and became law, compared at the same point in each term.
+---
+{%- comment -%}
+  The bill funnel from data/out/bill_funnel.json (Yan.bill_funnel): the newest
+  Congress's bills and joint resolutions, one bar per step, then a table per
+  measure group of every Congress at the same point in its term, with each
+  finished Congress's whole-term counts under it (_includes/funnel_table.html).
+  Until the pipeline first exports the file, the newest Congress's section
+  says the counts aren't available yet and the tables are left out. Section
+  IDs and headings are fixed text: the contents list reads them from this
+  source (_includes/toc.html).
+{%- endcomment -%}
+{%- assign f = site.data.bill_funnel %}
+{%- assign bills = f.groups[0] %}
+{%- assign concurrent = f.groups[1] %}
+{%- assign simple = f.groups[2] %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">Bills and resolutions</span>
+    <h1 class="vote-h">How far bills get</h1>
+    <p class="soft intro">Every bill and resolution introduced in each Congress since the 108th (2003–2005), and how many reached each step toward becoming law. A Congress in progress is compared with earlier ones at the same point in their terms. See <a class="link" href="/how/bills/">How a bill becomes law</a> for the steps themselves.</p>
+    {%- if f %}
+    <p class="small soft nums">{{ f.newest_congress | ordinal }} Congress through {{ f.as_of_date | ap_date }}, day {{ f.days_into_term | plus: 1 }} of its two-year term.</p>
+    {%- endif %}
+    {% include share.html %}
+  </section>
+
+  {% include toc.html %}
+
+  <div class="prose">
+    <section id="newest">
+      <h2>The newest Congress</h2>
+      {%- if f.lead %}
+      {%- if f.newest_congress < site.data.meta.congress %}
+      <p>The {{ site.data.meta.congress | ordinal }} Congress has no measures in the bill status data yet, so the newest Congress counted here is the {{ f.newest_congress | ordinal }}.</p>
+      {%- endif %}
+      <p>Bills and joint resolutions in the {{ f.newest_congress | ordinal }} Congress, the two kinds of measures that can become law. Each step counts the measures that reached it or a later one, so a bill that passed a chamber without a committee report is counted as past committee.</p>
+      <ol class="funnel nums">
+        {%- for s in f.lead %}
+        <li>
+          <span class="funnel-label">{{ s.label }}</span>
+          <span class="funnel-bar" aria-hidden="true"><span style="width: {{ s.width }}%"></span></span>
+          <span class="funnel-n">{{ s.count }}{% if s.share %} <span class="soft">({{ s.share }})</span>{% endif %}</span>
+        </li>
+        {%- endfor %}
+      </ol>
+      <p class="small soft">Percentages are of the bills and joint resolutions introduced.</p>
+      {%- else %}
+      <p class="empty">These counts aren't available yet.</p>
+      {%- endif %}
+    </section>
+
+    <section id="bills">
+      <h2>Bills and joint resolutions, Congress by Congress</h2>
+      <p>Each Congress through the same day of its term as the newest Congress is now. Percentages are of those introduced.</p>
+      {% include funnel_table.html g=bills %}
+    </section>
+
+    <section id="concurrent-resolutions">
+      <h2>Concurrent resolutions</h2>
+      <p>Concurrent resolutions (H.Con.Res., S.Con.Res.) are used for matters affecting the operations of both chambers. Both must agree to one; it is not presented to the President and does not become law.</p>
+      {% include funnel_table.html g=concurrent %}
+    </section>
+
+    <section id="simple-resolutions">
+      <h2>Simple resolutions</h2>
+      <p>Simple resolutions (H.Res., S.Res.) are used for a matter concerning one chamber alone. Only that chamber votes on one, and it does not become law. In the House, a "rule" setting the terms of debate for a bill is a simple resolution.</p>
+      {% include funnel_table.html g=simple %}
+    </section>
+
+    <section id="steps">
+      <h2>What each step counts</h2>
+      <dl>
+        <dt>Introduced</dt>
+        <dd>Every measure introduced in the Congress. Numbers reserved for the Speaker or a party leader, which have no actions, are left out.</dd>
+        <dt>Past committee</dt>
+        <dd>Reported by a committee (including a bill a Senate committee writes and reports itself), discharged from a committee, or passed a chamber.</dd>
+        <dt>Passed one chamber</dt>
+        <dd>Passed or agreed to by the House or the Senate, by a recorded vote or not.</dd>
+        <dt>Passed both chambers</dt>
+        <dd>Passed or agreed to by each chamber, in the same form or not: a bill is counted here once each chamber has passed a version of it, before any differences between the versions are resolved.</dd>
+        <dt>Became law</dt>
+        <dd>Became a public or private law: signed by the President, not returned within ten days (Sundays excepted), or passed over a veto.</dd>
+      </dl>
+      <p>A measure is counted on the date it first reached a step. "Counted through" is the date as many days into that Congress's term as the newest Congress is now, so each row covers the same share of a term. A term starts on Jan. 3 of its first year. A Congress's counts can only grow as its term goes on, so the whole-term counts of a finished Congress are not compared with a Congress in progress.</p>
+    </section>
+
+    <section id="sources">
+      <h2>Source</h2>
+      <p>The Library of Congress's actions for each measure, in the bill status bulk data the Government Publishing Office publishes on <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS">govinfo.gov</a>, the same data as Congress.gov. The data for a Congress in progress is downloaded again each week, so the newest counts can be several days behind Congress.gov. The counts are in <a href="/data/#bill-funnel"><code>bill_funnel.json</code></a>.</p>
+    </section>
+  </div>
+</main>

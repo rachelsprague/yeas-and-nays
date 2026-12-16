@@ -165,7 +165,7 @@ module SiteBuild
   # supreme_court_arguments.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
-                 senate_actions: nil, laws: nil, awaiting: nil, court: nil)
+                 senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -194,6 +194,7 @@ module SiteBuild
         write.call("laws_and_vetoes.json", { "outcomes" => laws || [], "awaiting" => awaiting || [] })
       end
       write.call("supreme_court_arguments.json", { "arguments" => court }) if court
+      write.call("bill_funnel.json", funnel) if funnel
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -987,7 +988,7 @@ class LayoutTest < Minitest::Test
     footer = build.fetch("/index.html")[%r{<footer.*</footer>}m]
     assert_equal %w[Browse Floor Learn About], footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
     browse = footer[%r{<ul aria-labelledby="foot-browse">.*?</ul>}m]
-    assert_equal %w[/votes/ /members/ /find/ /committees/ /supreme-court/], browse.scan(/href="([^"]+)"/).flatten
+    assert_equal %w[/votes/ /members/ /find/ /committees/ /bills/ /supreme-court/], browse.scan(/href="([^"]+)"/).flatten
   end
 
   # A new "How it works" page has to be added to the footer's list.
@@ -4732,6 +4733,114 @@ class LawsAndVetoesTest < Minitest::Test
 end
 
 # /supreme-court/ (Yan.court_arguments).
+class BillFunnelTest < Minitest::Test
+  include SiteBuild
+
+  STEPS = %w[introduced past_committee passed_one_chamber passed_both_chambers became_law].freeze
+
+  # bill_funnel.json as the export writes it: per Congress, rows for each group's steps,
+  # [measures, measures_at_same_point] per step.
+  def funnel(newest: 119, as_of: "2026-12-14", days: 710, congresses: {})
+    stages = congresses.flat_map do |congress, groups|
+      groups.flat_map do |group, counts|
+        counts.each_with_index.map do |(whole, at_point), i|
+          { "funnel_id" => "#{congress}-#{group}:#{STEPS[i]}", "congress" => congress, "measure_group" => group,
+            "stage" => STEPS[i], "stage_order" => i + 1, "measures" => whole, "measures_at_same_point" => at_point,
+            "term_start_date" => "#{1787 + 2 * congress}-01-03",
+            "same_point_date" => (Date.new(1787 + 2 * congress, 1, 3) + days).iso8601 }
+        end
+      end
+    end
+    { "newest_congress" => newest, "as_of_date" => as_of, "days_into_term" => days, "stages" => stages }
+  end
+
+  SAMPLE = {
+    119 => { "bills" => [[12_000, 12_000], [600, 600], [400, 400], [170, 170], [165, 165]],
+             "concurrent_resolutions" => [[60, 60], [5, 5], [20, 20], [8, 8]],
+             "simple_resolutions" => [[1_500, 1_500], [200, 200], [300, 300]] },
+    118 => { "bills" => [[14_000, 13_000], [900, 700], [700, 500], [300, 200], [274, 180]],
+             "concurrent_resolutions" => [[50, 48], [4, 4], [15, 14], [6, 5]],
+             "simple_resolutions" => [[1_600, 1_550], [250, 240], [350, 340]] }
+  }.freeze
+
+  def test_view_puts_the_newest_congress_first_with_shares_of_those_introduced
+    view = Yan.bill_funnel(funnel(congresses: SAMPLE))
+    bills = view["groups"].first
+    assert_equal "Bills and joint resolutions", bills["label"]
+    assert_equal [119, 118], bills["congresses"].map { |c| c["congress"] }
+    newest, past = bills["congresses"]
+    assert newest["is_newest"]
+    assert_nil newest["whole"]
+    assert_equal ["13,000", "700", "500", "200", "180"], past["at_point"].map { |c| c["count_label"] }
+    assert_equal [nil, "5.4%", "3.8%", "1.5%", "1.4%"], past["at_point"].map { |c| c["share_label"] }
+    assert_equal ["14,000", "900", "700", "300", "274"], past["whole"].map { |c| c["count_label"] }
+    assert_equal "2024-12-13", past["same_point_date"]
+    # Each group goes only as far as it can.
+    assert_equal [5, 4, 3], view["groups"].map { |g| g["steps"].size }
+  end
+
+  def test_lead_bars_are_the_newest_congress_bills_with_a_visible_minimum
+    lead = Yan.bill_funnel(funnel(congresses: { 119 => { "bills" => [[1000, 1000], [50, 50], [10, 10], [2, 2], [0, 0]] } }))["lead"]
+    assert_equal ["Introduced", "Past committee", "Passed one chamber", "Passed both chambers", "Became law"],
+                 lead.map { |s| s["label"] }
+    assert_equal [100.0, 5.0, 1.0, 0.5, 0], lead.map { |s| s["width"] }
+    assert_equal [nil, "5.0%", "1.0%", "0.2%", "0.0%"], lead.map { |s| s["share"] }
+  end
+
+  def test_view_leaves_out_a_congress_with_no_rows_in_a_group_and_fills_missing_steps_with_zero
+    view = Yan.bill_funnel(funnel(congresses: {
+      119 => { "bills" => [[10, 10], [2, 2]] },
+      118 => { "bills" => [[0, 0]], "simple_resolutions" => [[5, 5]] }
+    }))
+    bills, concurrent, simple = view["groups"]
+    assert_equal [[10, 2, 0, 0, 0], [0, 0, 0, 0, 0]], bills["congresses"].map { |c| c["at_point"].map { |x| x["count"] } }
+    # None introduced: no shares rather than a division by zero.
+    assert_equal [nil] * 5, bills["congresses"].last["at_point"].map { |x| x["share_label"] }
+    assert_empty concurrent["congresses"]
+    assert_equal [118], simple["congresses"].map { |c| c["congress"] }
+  end
+
+  def test_counts_are_grouped_by_thousands
+    assert_equal ["0", "999", "1,000", "1,234,567"], [0, 999, 1000, 1_234_567].map { |n| Yan.with_commas(n) }
+  end
+
+  def test_view_is_nil_before_the_first_download
+    assert_nil Yan.bill_funnel(nil)
+    assert_nil Yan.bill_funnel({ "newest_congress" => nil, "as_of_date" => nil, "days_into_term" => nil, "stages" => [] })
+  end
+
+  def test_page_shows_the_funnel_and_a_table_per_group
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], funnel: funnel(congresses: SAMPLE))
+    page = without_footer(built.fetch("/bills/index.html"))
+    assert_includes page, "119th Congress through Dec. 14, 2026, day 711 of its two-year term."
+    assert_includes page, %(<span style="width: 1.38%"></span>)
+    assert_includes page, %(165 <span class="soft">(1.4%)</span>)
+    %w[bills concurrent-resolutions simple-resolutions].each { |id| assert_includes page, %(<section id="#{id}">) }
+    assert_includes page, %(<tr class="is-current"><th scope="row">119th</th>)
+    assert_includes page, "<td>Dec. 13, 2024</td>"
+    refute_includes page, "has no measures in the bill status data yet"
+    refute_includes page, "aren't available yet"
+    assert_includes built.fetch("/how/bills/index.html"), '<a href="/bills/">How far bills get</a>'
+  end
+
+  def test_page_says_when_the_new_congress_has_no_measures_yet
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], congress: 120,
+                       funnel: funnel(congresses: SAMPLE))
+    assert_includes built.fetch("/bills/index.html"),
+                    "The 120th Congress has no measures in the bill status data yet, so the newest Congress counted here is the 119th."
+  end
+
+  def test_page_without_the_file_says_so
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    page = built.fetch("/bills/index.html")
+    assert_includes page, "These counts aren't available yet."
+    refute_includes page, "<table"
+    refute_includes page, %(class="funnel)
+    # The sections, and so the contents list, don't depend on the data.
+    assert_includes page, %(<li><a href="#simple-resolutions">Simple resolutions</a></li>)
+  end
+end
+
 class CourtArgumentsTest < Minitest::Test
   include SiteBuild
 

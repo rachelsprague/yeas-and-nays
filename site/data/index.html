@@ -43,6 +43,8 @@ description: The JSON files behind every page on Yeas & Nays, updated hourly, wi
         <dd>Office of the Clerk, U.S. House of Representatives (<a href="https://clerk.house.gov">clerk.house.gov</a>), and the United States Senate (<a href="https://www.senate.gov">senate.gov</a>). Each vote's <code>source_url</code> links its official record.</dd>
         <dt>Bills, sponsors, actions and summaries</dt>
         <dd>The Library of Congress, through the <a href="https://api.congress.gov">Congress.gov API</a>. Summaries are written by the Congressional Research Service and included as published.</dd>
+        <dt>Every bill and resolution's steps toward law, from the 108th Congress on</dt>
+        <dd>The Library of Congress's actions for each measure, in the bill status bulk data the Government Publishing Office publishes on <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS">govinfo.gov</a>.</dd>
         <dt>Floor schedules and sessions</dt>
         <dd>The House Majority Leader's weekly floor schedule (<a href="https://docs.house.gov/floor/">docs.house.gov</a>), the House Clerk's floor proceedings, and the Senate's floor activity and session days (senate.gov).</dd>
         <dt>Biographies</dt>
@@ -113,6 +115,11 @@ description: The JSON files behind every page on Yeas & Nays, updated hourly, wi
     <section id="laws-and-vetoes">
       <h2>Laws and vetoes</h2>
       {% include export_file.html id="laws-and-vetoes" %}
+    </section>
+
+    <section id="bill-funnel">
+      <h2>How far bills get</h2>
+      {% include export_file.html id="bill-funnel" %}
     </section>
 
     <section id="supreme-court-arguments">
