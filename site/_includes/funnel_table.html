@@ -1,0 +1,40 @@
+{%- comment -%} One measure group of the bill funnel (Yan.bill_funnel's "groups"), for /bills/:
+each Congress at the same point in its term as the newest, newest first, then each
+finished Congress's whole term in a details box. include.g: the group; nothing when it
+has no Congresses (or before the file is first exported). {%- endcomment -%}
+{%- assign g = include.g -%}
+{%- if g.congresses.size > 0 %}
+      <div class="scroll">
+        <table class="roll nums">
+          <thead><tr>
+            <th scope="col">Congress</th>
+            <th scope="col">Counted through</th>
+            {%- for step in g.steps %}<th scope="col" class="r">{{ step }}</th>{% endfor %}
+          </tr></thead>
+          <tbody>
+            {%- for c in g.congresses %}
+            <tr{% if c.is_newest %} class="is-current"{% endif %}><th scope="row">{{ c.congress | ordinal }}</th>
+              <td>{{ c.same_point_date | ap_date }}</td>
+              {%- for cell in c.at_point %}<td class="r">{{ cell.count_label }}{% if cell.share_label %}<br><span class="small soft">{{ cell.share_label }}</span>{% endif %}</td>{% endfor %}</tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      <details>
+        <summary class="small">Show each finished Congress's whole term</summary>
+        <div class="scroll">
+          <table class="roll nums">
+            <thead><tr>
+              <th scope="col">Congress</th>
+              {%- for step in g.steps %}<th scope="col" class="r">{{ step }}</th>{% endfor %}
+            </tr></thead>
+            <tbody>
+              {%- for c in g.congresses %}{% if c.whole %}
+              <tr><th scope="row">{{ c.congress | ordinal }}</th>
+                {%- for cell in c.whole %}<td class="r">{{ cell.count_label }}{% if cell.share_label %}<br><span class="small soft">{{ cell.share_label }}</span>{% endif %}</td>{% endfor %}</tr>
+              {%- endif %}{% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+{%- endif %}
