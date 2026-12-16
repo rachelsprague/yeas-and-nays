@@ -48,8 +48,8 @@ ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
 # Export writes these on every run; without them, replacing data/out would
 # empty the site, or drop the history of corrections (out/corrections.json) or
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).
-REQUIRED = ["out/closed_meetings.json", "out/committees.json", "out/corrections.json", "out/floor_schedule.json",
-            "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
+REQUIRED = ["out/bill_funnel.json", "out/closed_meetings.json", "out/committees.json", "out/corrections.json",
+            "out/floor_schedule.json", "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
             "out/senate_floor_actions.json", "out/session_days.json", "out/supreme_court_arguments.json",
             "out/votes.json", "bot/state.json"]
 
