@@ -1,9 +1,9 @@
 {#-
   The House's latest legislative day: when it convened and, once it has
   adjourned, when it next convenes. Staging can hold earlier days this week;
-  files are named by date, so the last is the latest. The day a Congress ends
-  and the next convenes, one file holds two legislative days; the later is the
-  latest. If its day didn't parse it's dropped, not replaced by an earlier day.
+  files are named by date, so the last is the latest. A file can hold two
+  legislative days (as on the day a Congress ends and the next convenes); the
+  later is the latest. If its day didn't parse it's dropped, not replaced by an earlier day.
 -#}
 
 with latest as (

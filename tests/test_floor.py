@@ -6,6 +6,7 @@ import pytest
 
 from yan.http import Client
 from yan.ingest import floor as ingest
+from yan.ingest import house_days_backfill as backfill
 from yan.stage.floor import (
     parse_house_actions,
     parse_house_day,
@@ -596,3 +597,43 @@ def test_house_days_look_back_at_most_two_weeks(house_days_dir):
 
     assert len(fetched) == ingest.HOUSE_LOOKBACK_DAYS + 1  # yesterday and today, then Nov. 14 back to Nov. 2
     assert fetched[-1] == ingest.HOUSE_DAY_URL.format(day=dt.date(2026, 11, 2))
+
+
+def _logged_house(*sittings: tuple[str, str]) -> dict[str, list[dict]]:
+    """A session-day log with these House (date, convened_at) sittings and no Senate ones."""
+    return {"house": [{"date": d, "congress": 119, "convened_at": c, "adjourned_at": None, "pro_forma": None}
+                      for d, c in sittings], "senate": []}
+
+
+def test_backfill_walks_back_to_the_first_day_adding_only_new_dates():
+    jan7 = HOUSE_DAY_WITH_RECESS.replace(
+        b'<legislative_day date="20250107"/>',
+        b'<legislative_day date="20250107" previous-legislative-day-convened="20250103T11:00:00"/>')
+    fetched = []
+
+    def handler(request):
+        fetched.append(str(request.url))
+        return {
+            ingest.HOUSE_DAY_URL.format(day=dt.date(2025, 1, 7)): httpx.Response(200, content=jan7),
+            ingest.HOUSE_DAY_URL.format(day=dt.date(2025, 1, 3)): httpx.Response(200, content=HOUSE_SESSION_CHANGE_DAY),
+        }[str(request.url)]
+
+    logged = _logged_house(("2025-01-07", "2025-01-07T11:00:00-05:00"))
+    merged = backfill.backfill(Client(delay=0, transport=httpx.MockTransport(handler)), logged)
+
+    # Jan. 3's file names Dec. 31, 2024 before it, before the first day: not fetched.
+    assert fetched == [ingest.HOUSE_DAY_URL.format(day=dt.date(2025, 1, d)) for d in (7, 3)]
+    assert merged["house"] == [
+        {"date": "2025-01-03", "congress": 118, "convened_at": "2025-01-03T11:00:00-05:00",
+         "adjourned_at": "2025-01-03T11:57:08-05:00", "pro_forma": None},
+        {"date": "2025-01-03", "congress": 119, "convened_at": "2025-01-03T12:00:00-05:00",
+         "adjourned_at": "2025-01-03T18:26:05-05:00", "pro_forma": None},
+        logged["house"][0],  # already logged: left as it was
+    ]
+    assert merged["senate"] == []
+
+
+def test_backfill_stops_on_a_missing_file_with_nothing_changed():
+    client = _client({})  # Every day answers "not found".
+    with pytest.raises(ValueError, match="2025-01-07: not published"):
+        backfill.backfill(client, _logged_house(("2025-01-07", "2025-01-07T11:00:00-05:00")))

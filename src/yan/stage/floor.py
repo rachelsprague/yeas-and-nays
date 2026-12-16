@@ -8,7 +8,8 @@ Senate daily floor activity: one row per status line on each bill, amendment
 or nomination ("Cloture motion presented in Senate."), in the order recorded.
 Senate session days: one row per time the Senate convened.
 House floor days: one row per legislative day in the floor proceedings files
-(one per file, except on a day a Congress ends and the next convenes: two).
+(usually one per file; two when the House adjourns and starts a new legislative
+day the same date, as when a Congress ends and the next convenes).
 House floor actions: one row per action on a measure in those files, in the
 order recorded.
 """
@@ -116,9 +117,11 @@ def _action_times(root, code: str) -> list[str]:
 
 def _day_starts(root) -> list[str | None]:
     """When each legislative day in the file began, oldest first: the convenings
-    "starting a new legislative day" (others return from a recess). A file holds
-    one, except on the day a Congress ends and the next convenes (Jan. 3, 2025:
-    the 118th sat 11:00 to 11:57 and adjourned sine die, the 119th convened at noon).
+    "starting a new legislative day" (others return from a recess). A file usually
+    holds one; two when the House adjourns and starts a new day the same date
+    (Mar. 27, 2026: 9:00 a.m. and 9:30 p.m.), as on the day a Congress ends and the
+    next convenes (Jan. 3, 2025: the 118th sat 11:00 to 11:57 and adjourned sine
+    die, the 119th convened at noon).
     If no convening says so, the first convening began the day; with none, [None]."""
     starts = []
     for action in root.iterfind("floor_actions/floor_action"):
@@ -154,8 +157,8 @@ def _day_index(starts: list[str | None], time: str | None) -> int:
 
 
 def parse_house_day(content: bytes, source_file: str) -> list[dict]:
-    """For each legislative day in the file (one, or two on the day a Congress ends
-    and the next convenes): when the House convened and, once that day has ended,
+    """For each legislative day in the file (usually one; see _day_starts): when the
+    House convened and, once that day has ended,
     when it adjourned. The last day also gives when the House next convenes, once
     it has adjourned. Times are Eastern ("20261113T10:00:00", "20261117T12:00").
 

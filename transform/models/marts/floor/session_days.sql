@@ -5,8 +5,8 @@
   outlasts these files.
 
   Each House legislative day counts once, from the convening that started it (a
-  recess doesn't start a new one); the day a Congress ends and the next convenes,
-  its file holds two, each a row (staging). The Senate lists each time it convened.
+  recess doesn't start a new one). A file holding two, as on the day a Congress
+  ends and the next convenes, gives a row for each (staging). The Senate lists each time it convened.
 
   pro_forma is the Senate's own flag, which it records on the session before
   (next_convene_pro_forma); null when that's blank or not on hand, and always for
