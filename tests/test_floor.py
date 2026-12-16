@@ -134,7 +134,7 @@ def test_session_days_keep_the_pro_forma_flag_as_recorded():
 
 
 def test_house_day_gives_the_convening_and_once_finished_the_next():
-    row = parse_house_day(HOUSE_DAY, "house_days/2026-11-13.xml")
+    [row] = parse_house_day(HOUSE_DAY, "house_days/2026-11-13.xml")
     assert row == {
         "source_file": "house_days/2026-11-13.xml", "congress": "119", "legislative_day": "20261113",
         "convene_time": "20261113T10:00:00", "adjourn_time": "20261113T10:02:58", "finished": "Yes",
@@ -157,13 +157,13 @@ HOUSE_DAY_WITH_RECESS = b"""<legislative_activity><legislative_day date="2025010
 
 
 def test_house_day_with_a_recess_convened_at_the_start_and_adjourned_at_the_end():
-    row = parse_house_day(HOUSE_DAY_WITH_RECESS, "house_days/2025-01-07.xml")
+    [row] = parse_house_day(HOUSE_DAY_WITH_RECESS, "house_days/2025-01-07.xml")
     assert (row["convene_time"], row["adjourn_time"]) == ("20250107T11:00:00", "20250107T13:30:59")
 
 
 def test_house_day_in_recess_has_no_adjournment_yet():
     content = HOUSE_DAY_WITH_RECESS.replace(b"Yes</legislative_day_finished>", b"</legislative_day_finished>")
-    row = parse_house_day(content, "house_days/2025-01-07.xml")
+    [row] = parse_house_day(content, "house_days/2025-01-07.xml")
     assert (row["convene_time"], row["adjourn_time"], row["finished"]) == ("20250107T11:00:00", None, None)
 
 
@@ -171,8 +171,65 @@ def test_house_day_in_progress_has_no_next_convening():
     content = HOUSE_DAY.replace(
         b'<legislative_day_finished next-legislative-day-convenes="20261117T12:00">Yes</legislative_day_finished>\n', b""
     )
-    row = parse_house_day(content, "house_days/2026-11-13.xml")
+    [row] = parse_house_day(content, "house_days/2026-11-13.xml")
     assert (row["convene_time"], row["finished"], row["next_convene_time"]) == ("20261113T10:00:00", None, None)
+
+
+# Trimmed from the Clerk's file for Jan. 3, 2025: the 118th Congress met, recessed,
+# returned and adjourned sine die; the 119th convened at noon, in the same file.
+HOUSE_SESSION_CHANGE_DAY = b"""<legislative_activity>
+  <legislative_day date="20250103" previous-legislative-day-convened="20241231T10:00:00"/>
+  <legislative_congress congress="119:118" session="2:1"/><floor_actions>
+  <legislative_day_finished next-legislative-day-convenes="20250106T12:00">Yes</legislative_day_finished>
+  <floor_action act-id="H61000" unique-id="92"><action_time for-search="20250103T18:26:05"/>
+    <action_description>The House adjourned pursuant to a previous special order.</action_description></floor_action>
+  <floor_action act-id="H38310" unique-id="40"><action_time for-search="20250103T16:00:00"/>
+    <action_item>H. Res. 5</action_item><action_description>On agreeing to the resolution Agreed to by voice vote.</action_description></floor_action>
+  <floor_action act-id="H20100" unique-id="4"><action_time for-search="20250103T12:00:00"/>
+    <action_description>House convened, starting a new legislative day, pursuant to the 20th amendment to the
+    Constitution, for the meeting of the One Hundred Nineteenth Congress of the United States.</action_description></floor_action>
+  <floor_action act-id="H61000" unique-id="51338"><action_time for-search="20250103T11:57:08"/>
+    <action_description>The Speaker announced that the House do now adjourn Sine Die.</action_description></floor_action>
+  <floor_action act-id="H20100" unique-id="51337"><action_time for-search="20250103T11:56:41"/>
+    <action_description>The House convened, returning from a recess continuing the legislative day of January 3.</action_description></floor_action>
+  <floor_action act-id="H37100" unique-id="51320"><action_time for-search="20250103T11:30:00"/>
+    <action_item>H.R. 1</action_item><action_description>On passage Passed by voice vote.</action_description></floor_action>
+  <floor_action act-id="H61000" unique-id="51336"><action_time for-search="20250103T11:03:33"/>
+    <action_description>The Speaker announced that the House do now recess.</action_description></floor_action>
+  <floor_action act-id="H20100" unique-id="51304"><action_time for-search="20250103T11:00:00"/>
+    <action_description>The House convened, starting a new legislative day.</action_description></floor_action>
+  </floor_actions></legislative_activity>"""
+
+
+def test_house_session_change_day_gives_each_congresss_legislative_day():
+    rows = parse_house_day(HOUSE_SESSION_CHANGE_DAY, "house_days/2025-01-03.xml")
+    assert rows == [
+        {"source_file": "house_days/2025-01-03.xml", "congress": "118", "legislative_day": "20250103",
+         "convene_time": "20250103T11:00:00", "adjourn_time": "20250103T11:57:08", "finished": "Yes",
+         "next_convene_time": None},
+        {"source_file": "house_days/2025-01-03.xml", "congress": "119", "legislative_day": "20250103",
+         "convene_time": "20250103T12:00:00", "adjourn_time": "20250103T18:26:05", "finished": "Yes",
+         "next_convene_time": "20250106T12:00"},
+    ]
+
+
+def test_house_session_change_day_in_progress_has_ended_the_old_congresss_day():
+    content = HOUSE_SESSION_CHANGE_DAY.replace(b"Yes</legislative_day_finished>", b"</legislative_day_finished>")
+    rows = parse_house_day(content, "house_days/2025-01-03.xml")
+    assert [(r["congress"], r["adjourn_time"], r["finished"]) for r in rows] == [
+        ("118", "20250103T11:57:08", "Yes"), ("119", None, None),
+    ]
+
+
+def test_house_session_change_day_actions_take_their_own_congress():
+    rows = parse_house_actions(HOUSE_SESSION_CHANGE_DAY, "house_days/2025-01-03.xml")
+    assert [(r["measure_number"], r["congress"]) for r in rows] == [("H. Res. 5", "119"), ("H.R. 1", "118")]
+
+
+def test_house_day_with_no_new_day_convening_starts_at_its_first_convening():
+    content = HOUSE_DAY_WITH_RECESS.replace(b", starting a new legislative day", b"")
+    [row] = parse_house_day(content, "house_days/2025-01-07.xml")
+    assert (row["convene_time"], row["adjourn_time"]) == ("20250107T11:00:00", "20250107T13:30:59")
 
 
 def test_house_actions_are_the_actions_on_a_measure():
@@ -471,6 +528,18 @@ def test_house_day_from_another_congress_is_not_saved(house_days_dir, caplog):
 
     assert not house_days_dir.exists() or not list(house_days_dir.iterdir())
     assert "House floor proceedings for 2026-11-13 are not from the 119th or 120th Congress" in caplog.text
+
+
+def test_house_session_change_day_naming_both_congresses_is_saved(house_days_dir, caplog):
+    """On Jan. 3, 2027 the Clerk's file will name the 120th and 119th ("120:119")."""
+    client = _client({
+        ingest.HOUSE_DAY_URL.format(day=dt.date(2027, 1, 3)): httpx.Response(
+            200, content=HOUSE_SESSION_CHANGE_DAY.replace(b'congress="119:118"', b'congress="120:119"')),
+    })
+
+    ingest.ingest_house_day(client, dt.date(2027, 1, 3))
+
+    assert [p.name for p in house_days_dir.iterdir()] == ["2027-01-03.xml"]
 
 
 def test_with_nothing_saved_house_days_look_back_for_the_last_day_met(house_days_dir):

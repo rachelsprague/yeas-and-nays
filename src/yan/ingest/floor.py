@@ -197,7 +197,8 @@ def ingest_house_day(client: Client, day: dt.date) -> None:
     resp.raise_for_status()
     root = ET.fromstring(resp.content)
     congress = root.find("legislative_congress")
-    if congress is None or congress.get("congress") not in FLOOR_CONGRESSES:
+    # On the day a Congress ends and the next convenes, the file names both ("120:119").
+    if congress is None or not set((congress.get("congress") or "").split(":")) & set(FLOOR_CONGRESSES):
         raise ValueError(f"House floor proceedings for {day} are not from the {FLOOR_CONGRESSES_TEXT}")
     write_atomic(house_days_dir() / f"{day:%Y-%m-%d}.xml", resp.content)
     log.info("house floor proceedings for %s: saved", day)

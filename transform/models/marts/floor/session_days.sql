@@ -4,8 +4,9 @@
   and the newest however old). Export keeps every row it has logged, so the log
   outlasts these files.
 
-  The House file is one legislative day; a day with a recess counts once, from
-  its first convening (staging). The Senate lists each time it convened.
+  Each House legislative day counts once, from the convening that started it (a
+  recess doesn't start a new one); the day a Congress ends and the next convenes,
+  its file holds two, each a row (staging). The Senate lists each time it convened.
 
   pro_forma is the Senate's own flag, which it records on the session before
   (next_convene_pro_forma); null when that's blank or not on hand, and always for
