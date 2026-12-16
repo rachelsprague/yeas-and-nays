@@ -22,6 +22,8 @@
 #   site.data["laws"]      data/out/laws_and_vetoes.json by day, with the latest few (Yan.laws_and_vetoes)
 #   site.data["awaiting_president"]  its measures presented to the President with no outcome yet
 #                          (Yan.awaiting_president)
+#   site.data["bill_funnel"]  data/out/bill_funnel.json for /bills/: the newest Congress's steps and a table
+#                          per measure group (Yan.bill_funnel); nil until first exported
 #   site.data["court"]     data/out/supreme_court_arguments.json: upcoming and this term's argued, by day
 #                          (Yan.court_arguments)
 #
@@ -370,6 +372,74 @@ module Yan
         "ended" => Date.parse(a["deadline_date"]) < today
       )
     end
+  end
+
+  # The steps of the bill funnel, in order, and the measure groups, each with the last
+  # step it can reach (bill_funnel mart): only bills and joint resolutions go to the
+  # President; a simple resolution goes through one chamber.
+  FUNNEL_STEPS = [
+    ["introduced", "Introduced"], ["past_committee", "Past committee"],
+    ["passed_one_chamber", "Passed one chamber"], ["passed_both_chambers", "Passed both chambers"],
+    ["became_law", "Became law"]
+  ].freeze
+  FUNNEL_GROUPS = [
+    ["bills", "Bills and joint resolutions", 5],
+    ["concurrent_resolutions", "Concurrent resolutions", 4],
+    ["simple_resolutions", "Simple resolutions", 3]
+  ].freeze
+
+  # bill_funnel.json for /bills/: nil before the first download (no stages). "lead" is the
+  # newest Congress's bills and joint resolutions, one bar per step, each with its share of
+  # those introduced ("width" is that share, at least 0.5 when nonzero so a bar shows).
+  # "groups" has a table per measure group: each Congress, newest first, with its counts at
+  # the same point in its term as the newest Congress ("at_point") and, for a finished
+  # Congress, in its whole term ("whole"; nil for the newest, whose counts are the same).
+  def self.bill_funnel(doc)
+    stages = (doc || {})["stages"] || []
+    return nil if stages.empty?
+
+    newest = doc["newest_congress"]
+    by_key = stages.to_h { |s| [[s["congress"], s["measure_group"], s["stage"]], s] }
+    congresses = stages.map { |s| s["congress"] }.uniq.sort.reverse
+    groups = FUNNEL_GROUPS.map do |key, label, last|
+      steps = FUNNEL_STEPS.first(last)
+      rows = congresses.map do |c|
+        found = steps.map { |step, _| by_key[[c, key, step]] }
+        next if found.all?(&:nil?)
+
+        at_point = found.map { |s| s ? s["measures_at_same_point"] : 0 }
+        whole = found.map { |s| s ? s["measures"] : 0 }
+        { "congress" => c, "is_newest" => c == newest,
+          "same_point_date" => found.compact.first["same_point_date"],
+          "at_point" => funnel_cells(at_point), "whole" => c == newest ? nil : funnel_cells(whole) }
+      end.compact
+      { "key" => key, "label" => label, "steps" => steps.map(&:last), "congresses" => rows }
+    end
+    lead_row = groups.first["congresses"].find { |r| r["is_newest"] }
+    lead = lead_row && FUNNEL_STEPS.each_with_index.map do |(_, label), i|
+      cell = lead_row["at_point"][i]
+      share = cell["share"] || 100.0
+      { "label" => label, "count" => cell["count_label"], "share" => cell["share_label"],
+        "width" => cell["count"].positive? ? [share, 0.5].max.round(2) : 0 }
+    end
+    { "newest_congress" => newest, "as_of_date" => doc["as_of_date"], "days_into_term" => doc["days_into_term"],
+      "lead" => lead, "groups" => groups }
+  end
+
+  # Counts for one Congress and group, each after the first with its share of those
+  # introduced (one decimal; nil when none were introduced).
+  def self.funnel_cells(counts)
+    introduced = counts.first
+    counts.each_with_index.map do |n, i|
+      share = i.positive? && introduced.positive? ? n * 100.0 / introduced : nil
+      { "count" => n, "count_label" => with_commas(n), "share" => share,
+        "share_label" => share && format("%.1f%%", share) }
+    end
+  end
+
+  # 12345 -> "12,345"
+  def self.with_commas(n)
+    n.to_s.reverse.scan(/\d{1,3}/).join(",").reverse
   end
 
   def self.outcome_label(outcome)
@@ -2024,6 +2094,8 @@ module Yan
       site.data["laws"] = Yan.laws_and_vetoes(laws_doc["outcomes"], votes_by_id)
       # site.time is Eastern (timezone in _config.yml).
       site.data["awaiting_president"] = Yan.awaiting_president(laws_doc["awaiting"], votes_by_id, site.time)
+      # Absent until the pipeline first exports it; /bills/ then says the counts aren't available yet.
+      site.data["bill_funnel"] = Yan.bill_funnel(read_optional.call("bill_funnel.json"))
       chamber_months = Yan.chamber_months(votes)
       map_file = File.join(site.source, "_maps", "#{meta["congress"]}.json")
       district_map = File.exist?(map_file) && JSON.parse(File.read(map_file))

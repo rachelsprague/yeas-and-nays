@@ -52,6 +52,10 @@
                                   calendars, earliest first: argument date and links
                                   to the docket, question presented, transcript and
                                   audio (supremecourt.gov)
+    data/out/bill_funnel.json     per Congress from the 108th, measure group and step
+                                  toward law, how many measures reached it, in all and
+                                  by the same point in the term as the newest Congress
+                                  (bill_funnel mart, from GovInfo BILLSTATUS)
 
 Each file and field is described on the site's /data/ page, from
 site/_data/exports.yml; `make datatest` fails when a field here isn't listed
@@ -290,6 +294,13 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from committee_meeting_witnesses
             order by meeting_id, ordinal
         """)
+        funnel = _rows(con, """
+            select funnel_id, congress, measure_group, stage, stage_order, measures,
+                   measures_at_same_point, is_newest_congress, term_start_date, days_into_term,
+                   same_point_date, as_of_date
+            from bill_funnel
+            order by congress desc, measure_group, stage_order
+        """)
         court_arguments = _rows(con, """
             select docket, case_name, case_name_source, argument_date, is_argued, term, lower_court,
                    docket_url, question_presented_url, transcript_url, audio_url, argued_with
@@ -335,6 +346,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
                                 dumps({"outcomes": laws_document(outcomes, latest_votes),
                                        "awaiting": awaiting_document(awaiting, latest_votes)}))
     changed += write_if_changed(out_dir / "supreme_court_arguments.json", dumps({"arguments": court_arguments}))
+    changed += write_if_changed(out_dir / "bill_funnel.json", dumps(bill_funnel_document(funnel)))
     passages = senate_passages(senate_actions, senate_log)
 
     vote_dir = out_dir / "votes"
@@ -659,6 +671,22 @@ def awaiting_document(rows: list[dict], latest_votes: dict) -> list[dict]:
         rank = BILL_TYPE_ORDER.index(d["bill_type"]) if d["bill_type"] in BILL_TYPE_ORDER else len(BILL_TYPE_ORDER)
         return (d["deadline_date"], rank, int(d["bill_number"]) if d["bill_number"].isdigit() else 0, d["bill_id"])
     return sorted(docs, key=order)
+
+
+def bill_funnel_document(rows: list[dict]) -> dict:
+    """The bill funnel (bill_funnel mart): how many measures each Congress reached each step,
+    in all and by the same point in its term as the newest Congress. What every row shares
+    (the newest Congress, its as-of date and how far into its term that is) is said once at
+    the top; each row keeps its own term start and same-point date. All null, with no
+    stages, before the first BILLSTATUS download."""
+    newest = next((r for r in rows if r["is_newest_congress"]), None)
+    shared = ("is_newest_congress", "days_into_term", "as_of_date")
+    return {
+        "newest_congress": newest and newest["congress"],
+        "as_of_date": newest and newest["as_of_date"],
+        "days_into_term": newest and newest["days_into_term"],
+        "stages": [{k: v for k, v in r.items() if k not in shared} for r in rows],
+    }
 
 
 def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict]:

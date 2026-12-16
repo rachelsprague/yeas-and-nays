@@ -1060,7 +1060,6 @@ files:
         about: The latest roll call on the measure on this site, in either chamber; null if none.
       - name: awaiting
         type: list
-        optional: true
         about: "Bills and joint resolutions with a recorded vote on this site that Congress.gov lists as presented to the President, with no outcome yet, soonest deadline first. An entry moves to outcomes once Congress.gov records the outcome. A measure presented more than 30 days before the latest roll call on this site is no longer listed here, outcome or not."
       - name: "awaiting[].bill_id"
         type: string
@@ -1092,6 +1091,52 @@ files:
       - name: "awaiting[].vote_id"
         type: string or null
         about: The latest roll call on the measure on this site, in either chamber; null if none.
+
+  - path: bill_funnel.json
+    id: bill-funnel
+    title: How far bills get
+    pending: true
+    about: "For each Congress from the 108th (2003) on, how many bills and resolutions were introduced and how many reached each later step toward law: past committee, passed one chamber, passed both chambers, became law. Each count includes measures that went on to a later step. Counted in all, and by the same point in the term as the newest Congress, so a Congress in progress can be compared with earlier ones. From the Library of Congress actions in GovInfo's bill status bulk data."
+    fields:
+      - name: newest_congress
+        type: integer or null
+        about: The newest Congress counted, the one the others are compared with; null before the data is first downloaded.
+      - name: as_of_date
+        type: string or null
+        about: The newest date any measure of the newest Congress reached a step; the counts for the newest Congress are as of this date.
+      - name: days_into_term
+        type: integer or null
+        about: Days from the start of the newest Congress's term (Jan. 3 of its first year) to as_of_date.
+      - name: stages
+        type: list
+        about: One entry per Congress, measure group and step, newest Congress first, then by group and step. Every step a group can reach has an entry, zero or not.
+      - name: "stages[].funnel_id"
+        type: string
+        about: Congress, group and step, e.g. "119-bills:became_law".
+      - name: "stages[].congress"
+        type: integer
+        about: The Congress.
+      - name: "stages[].measure_group"
+        type: string
+        about: "bills (bills and joint resolutions, which can become law), concurrent_resolutions (which go through both chambers but not to the President) or simple_resolutions (one chamber only)."
+      - name: "stages[].stage"
+        type: string
+        about: "introduced, past_committee (reported or discharged by a committee, or passed a chamber), passed_one_chamber, passed_both_chambers (not for simple resolutions) or became_law (bills only)."
+      - name: "stages[].stage_order"
+        type: integer
+        about: The step's place, 1 (introduced) to 5 (became law).
+      - name: "stages[].measures"
+        type: integer
+        about: Measures of the group that reached this step or a later one, in the whole Congress so far.
+      - name: "stages[].measures_at_same_point"
+        type: integer
+        about: The same, counting only steps reached by same_point_date. For the newest Congress, the same as measures.
+      - name: "stages[].term_start_date"
+        type: string
+        about: Jan. 3 of the Congress's first year.
+      - name: "stages[].same_point_date"
+        type: string
+        about: The date as many days into this Congress's term as as_of_date is into the newest Congress's.
 
   - path: meta.json
     id: meta

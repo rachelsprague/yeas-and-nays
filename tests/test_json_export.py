@@ -195,6 +195,16 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                     'https://www.supremecourt.gov/d/25-3', null, null, null, []::varchar[]))
                    t(docket, case_name, case_name_source, argument_date, is_argued, term, lower_court,
                      docket_url, question_presented_url, transcript_url, audio_url, argued_with)""")
+    con.execute("""create table bill_funnel as select * from (values
+                   ('118-bills:introduced', 118, 'bills', 'introduced', 1, 100, 60, false,
+                    date '2023-01-03', 700, date '2024-12-03', date '2026-12-03'),
+                   ('119-bills:became_law', 119, 'bills', 'became_law', 5, 2, 2, true,
+                    date '2025-01-03', 700, date '2026-12-03', date '2026-12-03'),
+                   ('119-bills:introduced', 119, 'bills', 'introduced', 1, 50, 50, true,
+                    date '2025-01-03', 700, date '2026-12-03', date '2026-12-03'))
+                   t(funnel_id, congress, measure_group, stage, stage_order, measures,
+                     measures_at_same_point, is_newest_congress, term_start_date, days_into_term,
+                     same_point_date, as_of_date)""")
     con.execute("""create table member_bios as select 'A000001' as bioguide_id, 'CDIR-2026-02-20' as edition,
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
@@ -493,6 +503,32 @@ def test_run_writes_measures_awaiting_the_president_with_their_deadline(tmp_path
         "presented_date": "2025-02-03", "deadline_date": "2025-02-14", "title": "An Act",
         "congress_gov_url": "https://www.congress.gov/bill/119th-congress/house-bill/1", "vote_id": "h119-1-0001",
     }]
+
+
+def test_run_writes_the_bill_funnel_newest_congress_first(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    doc = json.loads((out / "bill_funnel.json").read_text())
+    assert (doc["newest_congress"], doc["as_of_date"], doc["days_into_term"]) == (119, "2026-12-03", 700)
+    assert [s["funnel_id"] for s in doc["stages"]] == [
+        "119-bills:introduced", "119-bills:became_law", "118-bills:introduced"]
+    assert doc["stages"][2] == {
+        "funnel_id": "118-bills:introduced", "congress": 118, "measure_group": "bills", "stage": "introduced",
+        "stage_order": 1, "measures": 100, "measures_at_same_point": 60, "term_start_date": "2023-01-03",
+        "same_point_date": "2024-12-03",
+    }
+
+
+def test_bill_funnel_document_is_null_with_no_stages_before_the_first_download():
+    from yan.export.json_export import bill_funnel_document
+
+    assert bill_funnel_document([]) == {
+        "newest_congress": None, "as_of_date": None, "days_into_term": None, "stages": []}
 
 
 def _awaiting(bill_type, bill_number, deadline, title=None):
