@@ -47,16 +47,24 @@ models:
         data_tests: [not_null]
       - name: measure_group
         data_tests:
+          - not_null
           - accepted_values:
               arguments:
                 values: [bills, concurrent_resolutions, simple_resolutions]
       - name: stage
         data_tests:
+          - not_null
           - accepted_values:
               arguments:
                 values: [introduced, past_committee, passed_one_chamber, passed_both_chambers, became_law]
       - name: stage_order
         description: 1 (introduced) to 5 (became law).
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
       - name: measures
         data_tests: [not_null]
       - name: measures_at_same_point
@@ -65,9 +73,14 @@ models:
           Congress's term as the newest Congress is at as_of_date.
         data_tests: [not_null]
       - name: is_newest_congress
+        data_tests: [not_null]
       - name: term_start_date
         description: Jan. 3 of the Congress's first year.
+        data_tests: [not_null]
       - name: days_into_term
+        data_tests: [not_null]
       - name: same_point_date
+        data_tests: [not_null]
       - name: as_of_date
         description: The newest date any measure of the newest Congress reached a step of the funnel.
+        data_tests: [not_null]

@@ -8,8 +8,8 @@ past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
-with a malformed session-day log, lock in a date out of range, or drop a
-date from it. It uses only the standard library and runs from the commit
+with a malformed session-day log or bill funnel, or lock in a session date out of
+range, or drop one. It uses only the standard library and runs from the commit
 job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
@@ -587,6 +587,71 @@ def read_outcomes(path: Path) -> tuple[list | None, list | None, list[str]]:
     return doc["outcomes"], doc["awaiting"], []
 
 
+# bill_funnel.json (yan.export.json_export.bill_funnel_document). The first three top-level
+# values are null, with no stages, before the first BILLSTATUS download.
+FUNNEL_NEWEST = {"newest_congress": int, "as_of_date": str, "days_into_term": int}
+FUNNEL_FIELDS = {
+    "funnel_id": str, "congress": int, "measure_group": str, "stage": str, "stage_order": int,
+    "measures": int, "measures_at_same_point": int, "term_start_date": str, "same_point_date": str,
+}
+# The steps in order, and the last one each measure group can reach (bill_funnel mart).
+FUNNEL_STAGES = ("introduced", "past_committee", "passed_one_chamber", "passed_both_chambers", "became_law")
+FUNNEL_GROUPS = {"bills": 5, "concurrent_resolutions": 4, "simple_resolutions": 3}
+# Far above any Congress's measures (under 20,000 bills); a huge count breaks the site's percentages.
+MAX_FUNNEL_COUNT = 1_000_000
+
+
+def funnel_stage_problems(entry) -> list[str]:
+    """What's wrong with one step's counts, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(FUNNEL_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(FUNNEL_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in FUNNEL_FIELDS.items()
+                if not isinstance(entry[k], kind) or isinstance(entry[k], bool)]
+    if problems:
+        return problems
+    group, stage, order = entry["measure_group"], entry["stage"], entry["stage_order"]
+    if group not in FUNNEL_GROUPS:
+        problems.append(f"measure_group must be one of {', '.join(FUNNEL_GROUPS)}")
+    if stage not in FUNNEL_STAGES:
+        problems.append(f"stage must be one of {', '.join(FUNNEL_STAGES)}")
+    elif order != FUNNEL_STAGES.index(stage) + 1:
+        problems.append("stage_order doesn't match stage")
+    elif order > FUNNEL_GROUPS.get(group, order):
+        problems.append("stage isn't one its measure_group can reach")
+    for field in ("measures", "measures_at_same_point"):
+        if not 0 <= entry[field] <= MAX_FUNNEL_COUNT:
+            problems.append(f"{field} is out of range")
+    for field in ("term_start_date", "same_point_date"):
+        if not _is_date(entry[field]):
+            problems.append(f"{field} isn't a date")
+    if not problems and entry["funnel_id"] != f"{entry['congress']}-{group}:{stage}":
+        problems.append("funnel_id doesn't match its congress, measure_group and stage")
+    return problems
+
+
+def check_bill_funnel(path: Path) -> list[str]:
+    """The bill funnel is the shape export writes, so the site build can use it."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return []  # check_json reports it
+    keys = {*FUNNEL_NEWEST, "stages"}
+    if not isinstance(doc, dict) or set(doc) != keys or not isinstance(doc["stages"], list):
+        return [f"{path.name}: keys must be exactly {', '.join(sorted(keys))}, with stages a list"]
+    problems = [f"{path.name}: stage {i}: {p}"
+                for i, entry in enumerate(doc["stages"]) for p in funnel_stage_problems(entry)]
+    if not doc["stages"]:
+        return problems + [f"{path.name}: {k} must be null with no stages"
+                           for k in FUNNEL_NEWEST if doc[k] is not None]
+    wrong = [k for k, kind in FUNNEL_NEWEST.items() if not isinstance(doc[k], kind) or isinstance(doc[k], bool)]
+    problems += [f"{path.name}: {k} has the wrong type" for k in wrong]
+    if "as_of_date" not in wrong and not _is_date(doc["as_of_date"]):
+        problems.append(f"{path.name}: as_of_date isn't a date")
+    if not problems and doc["newest_congress"] not in {e["congress"] for e in doc["stages"]}:
+        problems.append(f"{path.name}: newest_congress has no stages")
+    return problems
+
+
 def load_json_ok(path: Path) -> bool:
     """Whether the file parses as JSON (check_json reports one that doesn't)."""
     try:
@@ -704,6 +769,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     session_days = root / "out" / "session_days.json"
     if session_days in files:
         problems += check_session_days(session_days, committed_session_days)
+    funnel = root / "out" / "bill_funnel.json"
+    if funnel in files:
+        problems += check_bill_funnel(funnel)
     return problems
 
 
