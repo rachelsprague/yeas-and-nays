@@ -207,7 +207,7 @@ def test_house_session_change_day_gives_each_congresss_legislative_day():
     assert rows == [
         {"source_file": "house_days/2025-01-03.xml", "congress": "118", "legislative_day": "20250103",
          "convene_time": "20250103T11:00:00", "adjourn_time": "20250103T11:57:08", "finished": "Yes",
-         "next_convene_time": None},
+         "next_convene_time": "20250103T12:00"},  # when the 119th's day began, as staging's not-null test expects
         {"source_file": "house_days/2025-01-03.xml", "congress": "119", "legislative_day": "20250103",
          "convene_time": "20250103T12:00:00", "adjourn_time": "20250103T18:26:05", "finished": "Yes",
          "next_convene_time": "20250106T12:00"},
@@ -241,7 +241,7 @@ def test_house_day_adjourned_and_started_again_the_same_date_is_two_days_of_one_
       </floor_actions></legislative_activity>"""
     rows = parse_house_day(content, "house_days/2026-03-27.xml")
     assert [(r["congress"], r["convene_time"], r["adjourn_time"], r["next_convene_time"]) for r in rows] == [
-        ("119", "20260327T09:00:00", "20260327T20:26:52", None),
+        ("119", "20260327T09:00:00", "20260327T20:26:52", "20260327T21:30"),
         ("119", "20260327T21:30:00", "20260327T23:27:44", "20260330T12:00"),
     ]
 

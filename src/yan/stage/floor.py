@@ -166,9 +166,10 @@ def _day_index(starts: list[str | None], time: str | None) -> int:
 
 def parse_house_day(content: bytes, source_file: str) -> list[dict]:
     """For each legislative day in the file (usually one; see _day_starts): when the
-    House convened and, once that day has ended,
-    when it adjourned. The last day also gives when the House next convenes, once
-    it has adjourned. Times are Eastern ("20261113T10:00:00", "20261117T12:00").
+    House convened and, once that day has ended, when it adjourned and when the House
+    next convened or convenes: for the last day, the Clerk's time once it has
+    adjourned; for an earlier one, when the next day in the file began, cut to the
+    Clerk's minutes. Times are Eastern ("20261113T10:00:00", "20261117T12:00").
 
     A day with a recess has a convening for each part; the one starting the day is
     when it began. Recesses and the adjournment share an action code, so the last
@@ -187,6 +188,11 @@ def parse_house_day(content: bytes, source_file: str) -> list[dict]:
     for n, start in enumerate(starts):
         last = n == len(starts) - 1
         adjourned = adjourned_by_day[n] if not last or finished_text == "Yes" else []
+        if last:
+            next_convene = finished.get("next-legislative-day-convenes") if finished is not None else None
+        else:
+            # "20250103T12:00:00" -> "20250103T12:00", the form the Clerk's next-convene time takes.
+            next_convene = starts[n + 1][:len("YYYYMMDDTHH:MM")]
         rows.append({
             "source_file": source_file,
             "congress": congresses[n],
@@ -194,8 +200,7 @@ def parse_house_day(content: bytes, source_file: str) -> list[dict]:
             "convene_time": start,
             "adjourn_time": adjourned[-1] if adjourned else None,
             "finished": finished_text if last else "Yes",
-            "next_convene_time": (finished.get("next-legislative-day-convenes")
-                                  if last and finished is not None else None),
+            "next_convene_time": next_convene,
         })
     return rows
 
