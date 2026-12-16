@@ -1,5 +1,7 @@
 import datetime as dt
+import importlib.util
 import json
+from pathlib import Path
 
 import pytest
 
@@ -522,6 +524,22 @@ def test_run_writes_the_bill_funnel_newest_congress_first(tmp_path):
         "stage_order": 1, "measures": 100, "measures_at_same_point": 60, "term_start_date": "2023-01-03",
         "same_point_date": "2024-12-03",
     }
+
+
+def test_the_exported_bill_funnel_passes_the_data_artifact_check(tmp_path):
+    from yan.export.json_export import run
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "check_data_artifact.py"
+    spec = importlib.util.spec_from_file_location("check_data_artifact", script)
+    cda = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cda)
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    assert cda.check_bill_funnel(out / "bill_funnel.json") == []
 
 
 def test_bill_funnel_document_is_null_with_no_stages_before_the_first_download():

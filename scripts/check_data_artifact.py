@@ -8,8 +8,8 @@ past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
-with a malformed session-day log, lock in a date out of range, or drop a
-date from it, or with a malformed bill funnel. It uses only the standard library and runs from the commit
+with a malformed session-day log or bill funnel, or lock in a session date out of
+range, or drop one. It uses only the standard library and runs from the commit
 job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
@@ -597,6 +597,8 @@ FUNNEL_FIELDS = {
 # The steps in order, and the last one each measure group can reach (bill_funnel mart).
 FUNNEL_STAGES = ("introduced", "past_committee", "passed_one_chamber", "passed_both_chambers", "became_law")
 FUNNEL_GROUPS = {"bills": 5, "concurrent_resolutions": 4, "simple_resolutions": 3}
+# Far above any Congress's measures (under 20,000 bills); a huge count breaks the site's percentages.
+MAX_FUNNEL_COUNT = 1_000_000
 
 
 def funnel_stage_problems(entry) -> list[str]:
@@ -617,8 +619,8 @@ def funnel_stage_problems(entry) -> list[str]:
     elif order > FUNNEL_GROUPS.get(group, order):
         problems.append("stage isn't one its measure_group can reach")
     for field in ("measures", "measures_at_same_point"):
-        if entry[field] < 0:
-            problems.append(f"{field} is negative")
+        if not 0 <= entry[field] <= MAX_FUNNEL_COUNT:
+            problems.append(f"{field} is out of range")
     for field in ("term_start_date", "same_point_date"):
         if not _is_date(entry[field]):
             problems.append(f"{field} isn't a date")

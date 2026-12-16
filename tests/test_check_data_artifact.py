@@ -858,7 +858,8 @@ def test_a_bill_funnel_from_before_the_first_download_passes(artifact, committed
     (stage(stage_order=2), "stage_order doesn't match stage"),
     (stage(measure_group="simple_resolutions", stage="became_law", stage_order=5),
      "stage isn't one its measure_group can reach"),
-    (stage(measures_at_same_point=-1), "measures_at_same_point is negative"),
+    (stage(measures_at_same_point=-1), "measures_at_same_point is out of range"),
+    (stage(measures=10**400), "measures is out of range"),
     (stage(same_point_date="2026-13-01"), "same_point_date isn't a date"),
     (stage(funnel_id="118-bills:introduced"), "funnel_id doesn't match"),
 ])
