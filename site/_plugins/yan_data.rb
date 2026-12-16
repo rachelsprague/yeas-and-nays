@@ -1613,14 +1613,47 @@ module Yan
     top = [counts.values.map { |c| c["cast"] + c["missed"] }.max.to_i, 1].max
     rows = months.each_with_index.map do |ym, i|
       c = counts.fetch(ym, { "cast" => 0, "missed" => 0 })
-      year, month = ym.split("-").map(&:to_i)
-      name = Filters::AP_MONTHS[month - 1]
-      { "month" => ym, "name" => "#{name} #{year}", "cast" => c["cast"], "missed" => c["missed"],
-        "total" => c["cast"] + c["missed"],
-        "cast_pct" => (100.0 * c["cast"] / top).round(1), "missed_pct" => (100.0 * c["missed"] / top).round(1),
-        "initial" => name[0], "year" => (month == 1 || i.zero?) ? year : nil }
+      month_label(ym, i).merge("cast" => c["cast"], "missed" => c["missed"], "total" => c["cast"] + c["missed"],
+                               "cast_pct" => (100.0 * c["cast"] / top).round(1),
+                               "missed_pct" => (100.0 * c["missed"] / top).round(1))
     end
     { "months" => rows, "max" => top, "first" => rows.first["name"], "last" => rows.last["name"] }
+  end
+
+  # A member's Yea or Nay votes per month in one Congress where their caucus had a
+  # majority (the basis of with_party_majority_pct): with that majority and against it,
+  # over all of the chamber's months. Each month is shown in full (percent of its own
+  # votes), so months compare by rate; the counts go in the table. nil when no month
+  # has such a vote.
+  def self.member_majority_months(list, months)
+    return nil if months.nil?
+
+    counts = Hash.new { |h, k| h[k] = { "with" => 0, "against" => 0 } }
+    list.each do |p|
+      next unless p["majority"] && %w[yes no].include?(position_kind(p["position"]))
+
+      counts[month_of(p["vote"])][p["against"] ? "against" : "with"] += 1
+    end
+    return nil if counts.empty?
+
+    rows = months.each_with_index.map do |ym, i|
+      c = counts.fetch(ym, { "with" => 0, "against" => 0 })
+      total = c["with"] + c["against"]
+      with_pct = total.zero? ? 0.0 : (100.0 * c["with"] / total).round(1)
+      # Any vote against keeps a sliver for it, so the column doesn't round to 100% and overflow.
+      with_pct = [with_pct, 99.9].min if c["against"].positive?
+      month_label(ym, i).merge("with" => c["with"], "against" => c["against"], "total" => total,
+                               "with_pct" => with_pct, "against_pct" => total.zero? ? 0.0 : (100 - with_pct).round(1))
+    end
+    { "months" => rows, "first" => rows.first["name"], "last" => rows.last["name"] }
+  end
+
+  # A month chart column's labels for "YYYY-MM", the i-th month shown: its name
+  # ("Oct. 2025"), initial, and year on January and the first month.
+  def self.month_label(ym, i)
+    year, month = ym.split("-").map(&:to_i)
+    name = Filters::AP_MONTHS[month - 1]
+    { "month" => ym, "name" => "#{name} #{year}", "initial" => name[0], "year" => (month == 1 || i.zero?) ? year : nil }
   end
 
   # The median of a list of numbers, to one decimal; nil for none.
@@ -2136,8 +2169,9 @@ module Yan
         lists["map"] = Yan.member_map(m, map_index)
         lists["map"]["congress"] = meta["congress"] if lists["map"]
         congress = m["last_congress"].to_i
-        lists["months"] = Yan.member_months(list.select { |p| p["vote"]["congress"].to_i == congress && p["vote"]["chamber"] == m["chamber"] },
-                                            chamber_months[[m["chamber"], congress]])
+        this_congress = list.select { |p| p["vote"]["congress"].to_i == congress && p["vote"]["chamber"] == m["chamber"] }
+        lists["months"] = Yan.member_months(this_congress, chamber_months[[m["chamber"], congress]])
+        lists["majority_months"] = Yan.member_majority_months(this_congress, chamber_months[[m["chamber"], congress]])
         m["has_page"] = true
         site.pages << MemberPage.new(site, m, recent, lists)
       end

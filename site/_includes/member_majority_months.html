@@ -1,0 +1,40 @@
+{%- comment -%}
+  A member's Yea or Nay votes per month where their party (or, for an independent,
+  their caucus) had a majority (Yan.member_majority_months): each month's column is
+  full height, votes with the majority solid and against it an open box on top, so
+  months compare by share. A month with no such vote is left empty. The table under
+  the chart is its text version, with the counts.
+{%- endcomment -%}
+{%- assign mo = include.months -%}
+<figure class="m-months">
+  <div class="m-months-plot" role="img"
+       aria-label="Share of Yea or Nay votes with the member's party or caucus majority, per month, {{ mo.first }} through {{ mo.last }}. The table below lists each month.">
+    {%- for r in mo.months %}
+    <span class="m-month" title="{{ r.name }}: {% if r.total > 0 %}{{ r.with }} with, {{ r.against }} against ({{ r.with_pct }}% with){% else %}no such votes{% endif %}">
+      {%- if r.against > 0 %}<span class="against" style="height: {{ r.against_pct }}%"></span>{% endif %}
+      {%- if r.with > 0 %}<span class="with" style="height: {{ r.with_pct }}%"></span>{% endif %}
+    </span>
+    {%- endfor %}
+  </div>
+  <div class="m-months-x small muted nums" aria-hidden="true">
+    {%- for r in mo.months %}<span>{% if r.year %}<b>{{ r.year }}</b>{% else %}<span class="ini">{{ r.initial }}</span>{% endif %}</span>{% endfor %}
+  </div>
+  <figcaption class="m-months-key small soft">
+    <span><i class="sw with" aria-hidden="true"></i>With the majority</span>
+    <span><i class="sw against" aria-hidden="true"></i>Against the majority</span>
+  </figcaption>
+</figure>
+<p class="small soft">Each column is that month's share, however many votes it had, so a month with few such votes can look very different from the rest. The table gives the counts.</p>
+<details class="crs">
+  <summary class="small">Show the table by month</summary>
+  <div class="scroll">
+    <table class="roll nums">
+      <thead><tr><th scope="col">Month</th><th scope="col" class="r">Yea or Nay votes</th><th scope="col" class="r">With majority</th><th scope="col" class="r">Against</th><th scope="col" class="r">With, %</th></tr></thead>
+      <tbody>
+        {%- for r in mo.months reversed %}
+        <tr><th scope="row">{{ r.name }}</th><td class="r">{{ r.total }}</td><td class="r">{{ r.with }}</td><td class="r">{{ r.against }}</td><td class="r">{% if r.total > 0 %}{{ r.with_pct }}%{% else %}—{% endif %}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
