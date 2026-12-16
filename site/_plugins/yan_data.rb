@@ -1640,6 +1640,8 @@ module Yan
       c = counts.fetch(ym, { "with" => 0, "against" => 0 })
       total = c["with"] + c["against"]
       with_pct = total.zero? ? 0.0 : (100.0 * c["with"] / total).round(1)
+      # Any vote against keeps a sliver for it, so the column doesn't round to 100% and overflow.
+      with_pct = [with_pct, 99.9].min if c["against"].positive?
       month_label(ym, i).merge("with" => c["with"], "against" => c["against"], "total" => total,
                                "with_pct" => with_pct, "against_pct" => total.zero? ? 0.0 : (100 - with_pct).round(1))
     end

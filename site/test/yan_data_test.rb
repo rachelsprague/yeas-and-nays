@@ -3549,6 +3549,14 @@ class MemberChartsTest < Minitest::Test
     assert_equal %w[J A S], mo["months"].map { |r| r["initial"] }
   end
 
+  def test_majority_months_keep_a_sliver_for_one_vote_against_many
+    vote = { "chamber" => "house", "congress" => 119, "vote_date" => "2025-07-30" }
+    list = Array.new(2000) { { "vote" => vote, "position" => "Yea", "against" => false, "majority" => "Yea" } }
+    list << { "vote" => vote, "position" => "Nay", "against" => true, "majority" => "Yea" }
+    row = Yan.member_majority_months(list, %w[2025-07])["months"].first
+    assert_equal [99.9, 0.1], row.values_at("with_pct", "against_pct")
+  end
+
   def test_majority_months_nil_without_any_counted_vote
     vote = { "chamber" => "senate", "congress" => 119, "vote_date" => "2025-07-30" }
     only_missed = [{ "vote" => vote, "position" => "Not Voting", "against" => false, "majority" => "Yea" }]
