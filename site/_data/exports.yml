@@ -869,7 +869,6 @@ files:
   - path: session_days.json
     id: session-days
     title: Session days
-    pending: true
     about: "Each time the House and Senate convened, by chamber, oldest first, from the House Clerk's floor proceedings and the Senate's session days (senate.gov). An entry stays once logged and is updated while the source still lists its date. The Senate's log starts with its current session (from Jan. 3, 2026); the House's starts Jan. 3, 2025, the first day of the 119th Congress. For the House, each legislative day is one entry, from when it began: a day with a recess is one entry, and a date on which the House adjourned and started a new legislative day (as when one Congress ends and the next convenes) has one for each. Times carry their Eastern offset."
     fields:
       - name: "{chamber}"
@@ -1095,7 +1094,6 @@ files:
   - path: bill_funnel.json
     id: bill-funnel
     title: How far bills get
-    pending: true
     about: "For each Congress from the 108th (2003) on, how many bills and resolutions were introduced and how many reached each later step toward law: past committee, passed one chamber, passed both chambers, became law. Each count includes measures that went on to a later step. Counted in all, and by the same point in the term as the newest Congress, so a Congress in progress can be compared with earlier ones. From the Library of Congress actions in GovInfo's bill status bulk data."
     fields:
       - name: newest_congress

@@ -46,6 +46,15 @@ AWAITING = {
 }
 
 
+# One step in bill_funnel.json, and the file, as export writes them.
+FUNNEL_STAGE = {
+    "funnel_id": "119-bills:introduced", "congress": 119, "measure_group": "bills", "stage": "introduced",
+    "stage_order": 1, "measures": 10, "measures_at_same_point": 10, "term_start_date": "2025-01-03",
+    "same_point_date": "2026-12-14",
+}
+FUNNEL = {"newest_congress": 119, "as_of_date": "2026-12-14", "days_into_term": 710, "stages": [FUNNEL_STAGE]}
+
+
 def laws_doc(outcomes=(), awaiting=()):
     """laws_and_vetoes.json's document, as export writes it."""
     return {"outcomes": list(outcomes), "awaiting": list(awaiting)}
@@ -87,6 +96,7 @@ def artifact(tmp_path):
                  "supreme_court_arguments"):
         (root / "out" / f"{name}.json").write_text("{}")
     (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [SITTING]}))
+    (root / "out" / "bill_funnel.json").write_text(json.dumps(FUNNEL))
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
     (root / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([OUTCOME])))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
@@ -819,3 +829,39 @@ def test_session_days_out_of_range_fail(artifact, committed):
         "session_days.json: 2 house dates out of range (e.g. 1789-03-04)",
         f"session_days.json: 1 senate date out of range (e.g. {later})",
     ]
+
+
+def stage(**changes):
+    return {**FUNNEL, "stages": [{**FUNNEL_STAGE, **changes}]}
+
+
+def test_a_bill_funnel_from_before_the_first_download_passes(artifact, committed):
+    doc = {"newest_congress": None, "as_of_date": None, "days_into_term": None, "stages": []}
+    (artifact / "out" / "bill_funnel.json").write_text(json.dumps(doc))
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ([], "keys must be exactly"),
+    ({**FUNNEL, "extra": 1}, "keys must be exactly"),
+    ({**FUNNEL, "stages": {}}, "stages a list"),
+    ({**FUNNEL, "stages": []}, "newest_congress must be null with no stages"),
+    ({**FUNNEL, "newest_congress": None}, "newest_congress has the wrong type"),
+    ({**FUNNEL, "days_into_term": True}, "days_into_term has the wrong type"),
+    ({**FUNNEL, "as_of_date": "soon"}, "as_of_date isn't a date"),
+    ({**FUNNEL, "newest_congress": 120}, "newest_congress has no stages"),
+    ({**FUNNEL, "stages": [None]}, "stage 0: keys must be exactly"),
+    (stage(measures="10"), "measures has the wrong type"),
+    (stage(congress=True), "congress has the wrong type"),
+    (stage(measure_group="others"), "measure_group must be one of"),
+    (stage(stage="signed"), "stage must be one of"),
+    (stage(stage_order=2), "stage_order doesn't match stage"),
+    (stage(measure_group="simple_resolutions", stage="became_law", stage_order=5),
+     "stage isn't one its measure_group can reach"),
+    (stage(measures_at_same_point=-1), "measures_at_same_point is negative"),
+    (stage(same_point_date="2026-13-01"), "same_point_date isn't a date"),
+    (stage(funnel_id="118-bills:introduced"), "funnel_id doesn't match"),
+])
+def test_a_malformed_bill_funnel_fails(artifact, committed, doc, problem):
+    (artifact / "out" / "bill_funnel.json").write_text(json.dumps(doc))
+    assert any(problem in p for p in cda.check(artifact, committed))
