@@ -3526,6 +3526,37 @@ class MemberChartsTest < Minitest::Test
     assert_equal ["Dec. 2025", "Feb. 2026"], mo.values_at("first", "last")
   end
 
+  def test_majority_months_count_yea_or_nay_votes_where_the_caucus_had_a_majority
+    votes = [{ "chamber" => "house", "congress" => 119, "vote_date" => "2025-07-30" },
+             { "chamber" => "house", "congress" => 119, "vote_date" => "2025-09-10" }]
+    months = %w[2025-07 2025-08 2025-09]
+    list = [
+      { "vote" => votes[0], "position" => "Yea", "against" => false, "majority" => "Yea" },
+      { "vote" => votes[0], "position" => "Nay", "against" => false, "majority" => "Nay" },
+      { "vote" => votes[0], "position" => "No", "against" => true, "majority" => "Aye" },
+      # Not counted: no Yea or Nay, or no caucus majority (a tie).
+      { "vote" => votes[0], "position" => "Not Voting", "against" => false, "majority" => "Yea" },
+      { "vote" => votes[0], "position" => "Present", "against" => false, "majority" => "Yea" },
+      { "vote" => votes[0], "position" => "Yea", "against" => false, "majority" => nil },
+      { "vote" => votes[1], "position" => "Guilty", "against" => true, "majority" => "Not Guilty" }
+    ]
+    mo = Yan.member_majority_months(list, months)
+    assert_equal [[2, 1, 3], [0, 0, 0], [0, 1, 1]], mo["months"].map { |r| r.values_at("with", "against", "total") }
+    # Each month is shown in full; an empty month is 0 and 0.
+    assert_equal [[66.7, 33.3], [0.0, 0.0], [0.0, 100.0]], mo["months"].map { |r| r.values_at("with_pct", "against_pct") }
+    assert_equal ["July 2025", "Sept. 2025"], mo.values_at("first", "last")
+    assert_equal [2025, nil, nil], mo["months"].map { |r| r["year"] }
+    assert_equal %w[J A S], mo["months"].map { |r| r["initial"] }
+  end
+
+  def test_majority_months_nil_without_any_counted_vote
+    vote = { "chamber" => "senate", "congress" => 119, "vote_date" => "2025-07-30" }
+    only_missed = [{ "vote" => vote, "position" => "Not Voting", "against" => false, "majority" => "Yea" }]
+    assert_nil Yan.member_majority_months(only_missed, %w[2025-07])
+    assert_nil Yan.member_majority_months([], %w[2025-07])
+    assert_nil Yan.member_majority_months([{ "vote" => vote, "position" => "Yea", "majority" => "Yea" }], nil)
+  end
+
   def test_medians_count_only_members_with_roll_calls_in_that_congress
     members = [
       { "chamber" => "house", "last_congress" => 119, "roll_calls" => 10, "missed_votes_pct" => 1.0, "with_party_majority_pct" => 90.0 },
