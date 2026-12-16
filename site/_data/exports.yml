@@ -870,7 +870,7 @@ files:
     id: session-days
     title: Session days
     pending: true
-    about: "Each time the House and Senate convened, by chamber, oldest first, from the House Clerk's floor proceedings and the Senate's session days (senate.gov). An entry stays once logged and is updated while the source still lists its date. The log starts with what the sources listed when it began: the Senate's current session (from Jan. 3, 2026) and the House's days from Dec. 2026 on. For the House, a day with a recess is one entry, from when the day began. Times carry their Eastern offset."
+    about: "Each time the House and Senate convened, by chamber, oldest first, from the House Clerk's floor proceedings and the Senate's session days (senate.gov). An entry stays once logged and is updated while the source still lists its date. The Senate's log starts with its current session (from Jan. 3, 2026); the House's starts Jan. 3, 2025, the first day of the 119th Congress. For the House, each legislative day is one entry, from when it began: a day with a recess is one entry, and a date on which the House adjourned and started a new legislative day (as when one Congress ends and the next convenes) has one for each. Times carry their Eastern offset."
     fields:
       - name: "{chamber}"
         type: list
@@ -880,7 +880,7 @@ files:
         about: The date the chamber convened, Eastern time.
       - name: "{chamber}[].congress"
         type: integer or null
-        about: The Congress, as the source file gives it.
+        about: The Congress, as the source file gives it; on the day one Congress ends and the next convenes, each entry's own.
       - name: "{chamber}[].convened_at"
         type: string
         about: When the chamber convened, with its Eastern offset, e.g. "2026-12-14T15:00:00-05:00".

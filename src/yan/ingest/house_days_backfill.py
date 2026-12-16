@@ -41,7 +41,8 @@ def _time(value: str | None) -> dt.datetime | None:
 
 
 def _congress(value: str | None) -> int | None:
-    return int(value) if value and value.isdigit() else None
+    # isdecimal, not isdigit: "²" is a digit int() refuses.
+    return int(value) if value and value.isdecimal() else None
 
 
 def sittings(content: bytes, source_file: str) -> list[dict]:
@@ -69,7 +70,8 @@ def previous_day(content: bytes) -> dt.date | None:
 
 def backfill(client: Client, logged: dict[str, list[dict]], first_day: dt.date = FIRST_DAY) -> dict[str, list[dict]]:
     """`logged` with the House sittings of every legislative day from first_day up to its
-    oldest House date added, walking back from that date's floor file."""
+    oldest House date added, walking back from that date's floor file. A date already
+    logged is skipped whole, even if only one of its two legislative days was logged."""
     house_dates = sorted(s["date"] for s in logged["house"])
     if not house_dates:
         raise ValueError("no House sitting logged to walk back from")
@@ -78,9 +80,10 @@ def backfill(client: Client, logged: dict[str, list[dict]], first_day: dt.date =
     rows = []
     while day is not None and day >= first_day:
         resp = client.get(HOUSE_DAY_URL.format(day=day))
-        resp.raise_for_status()
-        if b"<legislative_activity" not in resp.content:
+        # As ingest_house_day: a day with no file answers 200 or 404 without one.
+        if resp.status_code in (200, 404) and b"<legislative_activity" not in resp.content:
             raise ValueError(f"House floor proceedings for {day}: not published")
+        resp.raise_for_status()
         found = sittings(resp.content, f"house_days/{day:%Y-%m-%d}.xml")
         new = [r for r in found if r["session_date"].isoformat() not in known]
         rows.extend(new)

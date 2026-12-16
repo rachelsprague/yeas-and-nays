@@ -332,6 +332,23 @@ unit_tests:
         - {chamber: house, congress: 119, session_date: 2026-11-17, convene_time_et: "2026-11-17 12:00:00", adjourn_time_et: "2026-11-17 19:30:00", pro_forma: null}
         - {chamber: house, congress: 119, session_date: 2026-11-18, convene_time_et: "2026-11-18 10:00:00", adjourn_time_et: null, pro_forma: null}
 
+  - name: session_days_two_house_days_on_one_date
+    description: >
+      The day one Congress ends and the next convenes, the House file's two legislative days
+      (staged as two rows) are two sittings on one date, each with its own Congress.
+    model: session_days
+    given:
+      - input: ref('stg_floor__senate_session_days')
+        rows: []
+      - input: ref('stg_floor__house_floor_days')
+        rows:
+          - {congress: 118, convene_time_et: "2025-01-03 11:00:00", adjourn_time_et: "2025-01-03 11:57:08"}
+          - {congress: 119, convene_time_et: "2025-01-03 12:00:00", adjourn_time_et: "2025-01-03 18:26:05"}
+    expect:
+      rows:
+        - {chamber: house, congress: 118, session_date: 2025-01-03, convene_time_et: "2025-01-03 11:00:00", adjourn_time_et: "2025-01-03 11:57:08", pro_forma: null}
+        - {chamber: house, congress: 119, session_date: 2025-01-03, convene_time_et: "2025-01-03 12:00:00", adjourn_time_et: "2025-01-03 18:26:05", pro_forma: null}
+
   - name: house_floor_days_malformed_latest_gives_no_row
     model: house_floor_days
     given:

@@ -125,8 +125,9 @@ models:
     description: >
       Each time a chamber convened, from the floor files on hand: the Senate's session days
       file (this session) and the House's floor proceedings (this week's days, and the newest
-      however old). Export logs the rows to session_days.json and keeps them after these files
-      have moved on. Eastern wall-clock times.
+      however old), one row per House legislative day. Export logs the rows to session_days.json
+      and keeps them after these files have moved on (the House's were backfilled to Jan. 3,
+      2025 by yan.ingest.house_days_backfill). Eastern wall-clock times.
     data_tests:
       - unique:
           arguments:

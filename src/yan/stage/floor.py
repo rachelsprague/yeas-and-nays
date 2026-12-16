@@ -14,10 +14,13 @@ House floor actions: one row per action on a measure in those files, in the
 order recorded.
 """
 
+import logging
 import re
 from pathlib import Path
 
 import defusedxml.ElementTree as ET
+
+log = logging.getLogger(__name__)
 
 
 def _text(el, path: str) -> str | None:
@@ -139,13 +142,18 @@ def _day_starts(root) -> list[str | None]:
 def _day_congresses(root, count: int) -> list[str | None]:
     """The Congress of each of the file's `count` legislative days, oldest first.
     A file spanning two Congresses names both ("119:118"): the last day is the
-    newer Congress's, any before it the older's."""
+    newer Congress's, any before it the older's. Finding only one day in such a
+    file means the convening that ended the older Congress's day wasn't recognized
+    (its wording changed?): that is logged, and the day goes to the newer Congress."""
     element = root.find("legislative_congress")
     value = element.get("congress") if element is not None else None
     if not value or ":" not in value:
         return [value] * count
     parts = value.split(":")
-    ordered = sorted(parts, key=int) if all(p.isdigit() for p in parts) else parts[::-1]
+    if count < len(parts):
+        log.warning("House floor file names Congresses %s but holds %d legislative day(s)", value, count)
+    # isdecimal, not isdigit: "²" is a digit int() refuses.
+    ordered = sorted(parts, key=int) if all(p.isdecimal() for p in parts) else parts[::-1]
     return [ordered[0]] * (count - 1) + [ordered[-1]]
 
 

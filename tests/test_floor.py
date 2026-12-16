@@ -227,6 +227,32 @@ def test_house_session_change_day_actions_take_their_own_congress():
     assert [(r["measure_number"], r["congress"]) for r in rows] == [("H. Res. 5", "119"), ("H.R. 1", "118")]
 
 
+def test_house_day_adjourned_and_started_again_the_same_date_is_two_days_of_one_congress():
+    """Mar. 27, 2026: the House adjourned at 8:26 p.m. and started a new legislative day at 9:30."""
+    content = b"""<legislative_activity><legislative_day date="20260327"/>
+      <legislative_congress congress="119" session="2"/><floor_actions>
+      <legislative_day_finished next-legislative-day-convenes="20260330T12:00">Yes</legislative_day_finished>
+      <floor_action act-id="H61000"><action_time for-search="20260327T23:27:44"/></floor_action>
+      <floor_action act-id="H20100"><action_time for-search="20260327T21:30:00"/>
+        <action_description>The House convened, starting a new legislative day.</action_description></floor_action>
+      <floor_action act-id="H61000"><action_time for-search="20260327T20:26:52"/></floor_action>
+      <floor_action act-id="H20100"><action_time for-search="20260327T09:00:00"/>
+        <action_description>The House convened, starting a new legislative day.</action_description></floor_action>
+      </floor_actions></legislative_activity>"""
+    rows = parse_house_day(content, "house_days/2026-03-27.xml")
+    assert [(r["congress"], r["convene_time"], r["adjourn_time"], r["next_convene_time"]) for r in rows] == [
+        ("119", "20260327T09:00:00", "20260327T20:26:52", None),
+        ("119", "20260327T21:30:00", "20260327T23:27:44", "20260330T12:00"),
+    ]
+
+
+def test_house_two_congress_file_with_one_day_start_warns_and_takes_the_newer(caplog):
+    content = HOUSE_SESSION_CHANGE_DAY.replace(b"House convened, starting a new legislative day, pursuant", b"House convened pursuant")
+    [row] = parse_house_day(content, "house_days/2025-01-03.xml")
+    assert (row["congress"], row["convene_time"]) == ("119", "20250103T11:00:00")
+    assert "names Congresses 119:118 but holds 1 legislative day" in caplog.text
+
+
 def test_house_day_with_no_new_day_convening_starts_at_its_first_convening():
     content = HOUSE_DAY_WITH_RECESS.replace(b", starting a new legislative day", b"")
     [row] = parse_house_day(content, "house_days/2025-01-07.xml")
@@ -637,3 +663,30 @@ def test_backfill_stops_on_a_missing_file_with_nothing_changed():
     client = _client({})  # Every day answers "not found".
     with pytest.raises(ValueError, match="2025-01-07: not published"):
         backfill.backfill(client, _logged_house(("2025-01-07", "2025-01-07T11:00:00-05:00")))
+
+
+def test_backfill_stops_on_a_404_with_nothing_changed():
+    client = _client({ingest.HOUSE_DAY_URL.format(day=dt.date(2025, 1, 7)): httpx.Response(404, text="")})
+    with pytest.raises(ValueError, match="2025-01-07: not published"):
+        backfill.backfill(client, _logged_house(("2025-01-07", "2025-01-07T11:00:00-05:00")))
+
+
+def test_backfill_ends_where_a_file_names_no_previous_day():
+    client = _client({ingest.HOUSE_DAY_URL.format(day=dt.date(2025, 1, 7)): httpx.Response(200, content=HOUSE_DAY_WITH_RECESS)})
+    logged = _logged_house(("2025-01-07", "2025-01-07T11:00:00-05:00"))
+    assert backfill.backfill(client, logged) == logged
+
+
+def test_backfill_refuses_a_previous_day_that_isnt_earlier():
+    jan7 = HOUSE_DAY_WITH_RECESS.replace(
+        b'<legislative_day date="20250107"/>',
+        b'<legislative_day date="20250107" previous-legislative-day-convened="20250107T11:00:00"/>')
+    client = _client({ingest.HOUSE_DAY_URL.format(day=dt.date(2025, 1, 7)): httpx.Response(200, content=jan7)})
+    with pytest.raises(ValueError, match="previous day 2025-01-07 isn't earlier"):
+        backfill.backfill(client, _logged_house(("2025-01-07", "2025-01-07T11:00:00-05:00")))
+
+
+def test_backfill_congress_that_isnt_a_number_is_null():
+    content = HOUSE_DAY_WITH_RECESS.replace(b'congress="119"', "congress=\"11²\"".encode())
+    [row] = backfill.sittings(content, "house_days/2025-01-07.xml")
+    assert row["congress"] is None
