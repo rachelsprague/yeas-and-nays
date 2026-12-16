@@ -4787,6 +4787,23 @@ class BillFunnelTest < Minitest::Test
     assert_equal [nil, "5.0%", "1.0%", "0.2%", "0.0%"], lead.map { |s| s["share"] }
   end
 
+  def test_view_leaves_out_a_congress_with_no_rows_in_a_group_and_fills_missing_steps_with_zero
+    view = Yan.bill_funnel(funnel(congresses: {
+      119 => { "bills" => [[10, 10], [2, 2]] },
+      118 => { "bills" => [[0, 0]], "simple_resolutions" => [[5, 5]] }
+    }))
+    bills, concurrent, simple = view["groups"]
+    assert_equal [[10, 2, 0, 0, 0], [0, 0, 0, 0, 0]], bills["congresses"].map { |c| c["at_point"].map { |x| x["count"] } }
+    # None introduced: no shares rather than a division by zero.
+    assert_equal [nil] * 5, bills["congresses"].last["at_point"].map { |x| x["share_label"] }
+    assert_empty concurrent["congresses"]
+    assert_equal [118], simple["congresses"].map { |c| c["congress"] }
+  end
+
+  def test_counts_are_grouped_by_thousands
+    assert_equal ["0", "999", "1,000", "1,234,567"], [0, 999, 1000, 1_234_567].map { |n| Yan.with_commas(n) }
+  end
+
   def test_view_is_nil_before_the_first_download
     assert_nil Yan.bill_funnel(nil)
     assert_nil Yan.bill_funnel({ "newest_congress" => nil, "as_of_date" => nil, "days_into_term" => nil, "stages" => [] })
