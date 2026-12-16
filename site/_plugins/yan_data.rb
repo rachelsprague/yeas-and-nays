@@ -38,6 +38,8 @@ module Yan
   PARTY_NAMES = { "D" => "Democrat", "I" => "Independent", "R" => "Republican" }.freeze
   PARTIES = PARTY_NAMES.keys.freeze # alphabetical: the one ordering rule
   CHAMBER_NAMES = { "house" => "House", "senate" => "Senate" }.freeze
+  # The caucus an independent's profile names ("the Democratic caucus").
+  CAUCUS_NAMES = { "D" => "Democratic", "R" => "Republican" }.freeze
   STATE_NAMES = {
     "AK" => "Alaska", "AL" => "Alabama", "AR" => "Arkansas", "AS" => "American Samoa", "AZ" => "Arizona",
     "CA" => "California", "CO" => "Colorado", "CT" => "Connecticut", "DC" => "District of Columbia",
@@ -1591,20 +1593,33 @@ module Yan
   # including months with none (an August recess).
   def self.chamber_months(votes)
     votes.group_by { |v| [v["chamber"], v["congress"].to_i] }.transform_values do |vs|
-      first, last = vs.map { |v| Date.parse("#{month_of(v)}-01") }.minmax
-      months = []
-      while first <= last
-        months << first.strftime("%Y-%m")
-        first = first.next_month
-      end
-      months
+      month_span(vs.map { |v| month_of(v) })
     end
   end
 
+  # Every "YYYY-MM" from the earliest of these to the latest.
+  def self.month_span(months)
+    first, last = months.map { |ym| Date.parse("#{ym}-01") }.minmax
+    span = []
+    while first <= last
+      span << first.strftime("%Y-%m")
+      first = first.next_month
+    end
+    span
+  end
+
+  # The months of every chamber a member has roll calls from in one Congress (two
+  # for a member who moved between them), so their month charts count what their
+  # Congress totals count. nil when none of those chambers has months.
+  def self.member_chamber_months(list, months, congress)
+    spans = list.map { |p| p["vote"]["chamber"] }.uniq.flat_map { |c| months[[c, congress]] || [] }
+    spans.empty? ? nil : month_span(spans)
+  end
+
   # A member's roll calls per month in one Congress: cast (any response but Not
-  # Voting) and missed, over all of the chamber's months, so a month before they took
-  # office or with no roll calls shows none. Heights are percent of the chamber's
-  # busiest month for this member; labels name January and the first month's year.
+  # Voting) and missed, over all of the given months, so a month before they took
+  # office or with no roll calls shows none. Heights are percent of this member's
+  # busiest month; labels name January and the first month's year.
   def self.member_months(list, months)
     return nil if months.nil? || list.empty?
 
@@ -1622,7 +1637,7 @@ module Yan
 
   # A member's Yea or Nay votes per month in one Congress where their caucus had a
   # majority (the basis of with_party_majority_pct): with that majority and against it,
-  # over all of the chamber's months. Each month is shown in full (percent of its own
+  # over all of the given months. Each month is shown in full (percent of its own
   # votes), so months compare by rate; the counts go in the table. nil when no month
   # has such a vote.
   def self.member_majority_months(list, months)
@@ -2042,6 +2057,7 @@ module Yan
         m["name"] = Yan.member_name(m)
         m["seat"] = Yan.seat(m)
         m["party_name"] = PARTY_NAMES[m["party"]]
+        m["caucus_name"] = CAUCUS_NAMES.fetch(m["caucus_party"], m["caucus_party"])
         m["state_name"] = STATE_NAMES.fetch(m["state"], m["state"])
         m["initials"] = Yan.initials(m)
         m["chamber_name"] = m["chamber"] == "senate" ? "U.S. Senate" : "U.S. House"
@@ -2169,9 +2185,10 @@ module Yan
         lists["map"] = Yan.member_map(m, map_index)
         lists["map"]["congress"] = meta["congress"] if lists["map"]
         congress = m["last_congress"].to_i
-        this_congress = list.select { |p| p["vote"]["congress"].to_i == congress && p["vote"]["chamber"] == m["chamber"] }
-        lists["months"] = Yan.member_months(this_congress, chamber_months[[m["chamber"], congress]])
-        lists["majority_months"] = Yan.member_majority_months(this_congress, chamber_months[[m["chamber"], congress]])
+        this_congress = list.select { |p| p["vote"]["congress"].to_i == congress }
+        months = Yan.member_chamber_months(this_congress, chamber_months, congress)
+        lists["months"] = Yan.member_months(this_congress, months)
+        lists["majority_months"] = Yan.member_majority_months(this_congress, months)
         m["has_page"] = true
         site.pages << MemberPage.new(site, m, recent, lists)
       end

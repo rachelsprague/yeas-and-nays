@@ -3626,6 +3626,76 @@ class MemberChartsTest < Minitest::Test
   end
 end
 
+# The party-majority basis and month charts on a member page, from vote files to
+# the built page: an independent, a mid-Congress caucus change and a chamber switch.
+class MemberMajorityTest < Minitest::Test
+  include SiteBuild
+
+  STATS = { "roll_calls" => 3, "votes_cast" => 3, "missed_votes" => 0, "missed_votes_pct" => 0.0,
+            "party_majority_votes" => 3, "with_party_majority_pct" => 66.7 }.freeze
+
+  def vote(roll, date, chamber = "house")
+    EscapingTest::VOTE.merge("vote_id" => "#{chamber[0]}119-1-#{format("%04d", roll)}", "chamber" => chamber,
+                             "roll_number" => roll, "vote_date" => date)
+  end
+
+  # A vote file where the D majority voted yes and the R majority no. As the
+  # export does, "against" follows the caucus the member was in on the date.
+  def doc(position, caucus, as_of: nil)
+    against = position != { "D" => "Yea", "R" => "Nay" }.fetch(caucus)
+    d = EscapingTest::DOC.merge(
+      "positions" => { "Z000001" => position }, "caucus_majority_position" => { "D" => "yes", "R" => "no" },
+      "against_party_majority" => against ? [{ "bioguide_id" => "Z000001", "position" => position }] : []
+    )
+    as_of ? d.merge("members_as_of_vote" => { "Z000001" => as_of }) : d
+  end
+
+  def page(member, votes)
+    build_site([EscapingTest::MEMBER.merge(STATS).merge(member)], votes).fetch("/members/Z000001/index.html")
+  end
+
+  # "title" text of each column in the party-majority chart, oldest first.
+  def majority_titles(html)
+    html.scan(/<span class="m-month" title="([^"]*(?:with,|no such votes)[^"]*)">/).flatten
+  end
+
+  def test_an_independent_is_counted_and_named_by_caucus
+    html = page({ "party" => "I", "caucus_party" => "D" },
+                [[vote(1, "2025-01-03"), doc("Yea", "D")], [vote(2, "2025-03-04"), doc("Nay", "D")]])
+    assert_includes html, "Yea or Nay votes where the Democratic caucus had a majority"
+    assert_includes html, ">Voted with caucus majority by month</h3>"
+    assert_equal ["Jan. 2025: 1 with, 0 against (100.0% with)", "Feb. 2025: no such votes",
+                  "March 2025: 0 with, 1 against (0.0% with)"], majority_titles(html)
+    assert_match(%r{<th scope="row">Feb. 2025</th><td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">—</td>}, html)
+    assert_includes html, "D majority voted Yea"
+  end
+
+  def test_a_party_member_reads_as_the_party
+    html = page({}, [[vote(1, "2025-01-03"), doc("Nay", "R")]])
+    assert_includes html, "Yea or Nay votes where the party had a majority"
+    assert_includes html, ">Voted with party majority by month</h3>"
+  end
+
+  def test_each_vote_counts_by_the_caucus_held_on_its_date
+    earlier = { "chamber" => "house", "state" => "AL", "district" => 4, "party" => "R", "caucus_party" => "R" }
+    html = page({ "party" => "I", "caucus_party" => "D" },
+                [[vote(2, "2025-02-04"), doc("Yea", "D")], [vote(1, "2025-01-03"), doc("Nay", "R", as_of: earlier)]])
+    assert_equal ["Jan. 2025: 1 with, 0 against (100.0% with)", "Feb. 2025: 1 with, 0 against (100.0% with)"],
+                 majority_titles(html)
+    assert_includes html, "R majority voted Nay"
+    assert_includes html, "D majority voted Yea"
+  end
+
+  def test_month_charts_count_both_chambers_after_a_switch
+    html = page({ "chamber" => "senate", "district" => nil },
+                [[vote(1, "2025-03-04", "senate"), doc("Nay", "R")], [vote(1, "2025-01-03"), doc("Nay", "R")]])
+    assert_equal ["Jan. 2025: 1 with, 0 against (100.0% with)", "Feb. 2025: no such votes",
+                  "March 2025: 1 with, 0 against (100.0% with)"], majority_titles(html)
+    assert_includes html, %(title="Jan. 2025: 1 cast, 0 missed")
+    assert_includes html, %(title="March 2025: 1 cast, 0 missed")
+  end
+end
+
 # The service line and Congressional Directory biography on member pages.
 class MemberBioTest < Minitest::Test
   include SiteBuild
