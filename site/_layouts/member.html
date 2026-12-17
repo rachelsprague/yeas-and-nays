@@ -148,7 +148,7 @@ layout: default
       <div>
         <span class="fig">{% if m.with_party_majority_pct %}{{ m.with_party_majority_pct }}%{% else %}—{% endif %}</span>
         <span class="what">Voted with party majority</span>
-        <span class="of">of {{ m.party_majority_votes }} Yea or Nay votes where {% if m.party == "I" %}the {{ m.caucus_party | escape }} caucus{% else %}the party{% endif %} had a majority</span>
+        <span class="of">of {{ m.party_majority_votes }} Yea or Nay votes where {% if m.party == "I" %}the {{ m.caucus_name | escape }} caucus{% else %}the party{% endif %} had a majority</span>
         {%- if m.median.with_party_majority_pct %}<span class="med">{{ m.median.name }} median: {{ m.median.with_party_majority_pct }}%</span>{% endif %}
       </div>
     </div>
