@@ -63,6 +63,12 @@ class ProcedureTest < Minitest::Test
     assert_equal "previous_question", key("ON ORDERING THE PREVIOUS QUESTION")
   end
 
+  def test_veto_override_questions_in_both_chambers
+    assert_equal "veto_override", key("Passage, Objections of the President To The Contrary Notwithstanding")
+    assert_equal "veto_override", key("On Overriding the Veto")
+    assert_equal "veto_override", key("On the Veto Message")
+  end
+
   def test_quorum_calls
     assert_equal "quorum", key("Call of the House")
     assert_equal "quorum_states", key("Call by States")
