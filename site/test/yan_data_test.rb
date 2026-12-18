@@ -2161,6 +2161,8 @@ class VotePageTest < Minitest::Test
     page[%r{<dl>.*</dl>}m].scan(/href="#([^"]*)"/).flatten.each { |id| assert_includes ids, id }
     assert_includes built.fetch("/about/index.html"), '<a href="/how/dictionary/">dictionary of floor terms</a>'
     assert_includes without_footer(built.fetch("/404.html")), 'href="/how/dictionary/"'
+    # The 404 page lists the explainers, not the /how/ hub itself.
+    refute_includes built.fetch("/404.html")[%r{<h2>How things work</h2>.*?</ul>}m], 'href="/how/"'
   end
 
   def path_doc
@@ -3075,6 +3077,7 @@ class PolicyAreasTest < Minitest::Test
                                  "bill_number" => "1")
     built = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC]])
     page = without_footer(built.fetch("/policy-areas/arts-culture-x/index.html"))
+    assert_includes page, '<a href="/explore/" aria-current="page">Explore</a>'
     assert_includes page, %(<h1 class="vote-h">Arts &amp; &quot;Culture&quot; &lt;x&gt;</h1>)
     assert_includes page, "1 measure · 1 roll call in the House"
     assert_includes page, %(<h2 id="c-119" class="section-h sm">119th Congress</h2>)

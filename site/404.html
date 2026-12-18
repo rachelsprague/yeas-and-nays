@@ -42,6 +42,8 @@ noindex: true
       <h2>How things work</h2>
       <ul>
         {%- for p in how_pages %}
+        {%- comment %} The explainers only, not the /how/ hub that lists them. {% endcomment %}
+        {%- if p.url == "/how/" %}{% continue %}{% endif %}
         <li><a class="link" href="{{ p.url }}">{{ p.title | escape }}</a></li>
         {%- endfor %}
         <li><a class="link" href="/about/#procedural-votes">How votes work</a></li>

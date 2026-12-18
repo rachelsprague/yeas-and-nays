@@ -24,8 +24,8 @@ description: Counts and lists across the whole Congress, such as roll calls by w
       <ul class="hub-list">
         {%- for url in congress %}
         {%- assign p = site.pages | where: "url", url | first %}
-        <li><a href="{{ p.url }}">{{ p.title }}</a>
-          <p>{{ p.description }}</p></li>
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
         {%- endfor %}
       </ul>
     </section>
@@ -35,8 +35,8 @@ description: Counts and lists across the whole Congress, such as roll calls by w
       <ul class="hub-list">
         {%- for url in more %}
         {%- assign p = site.pages | where: "url", url | first %}
-        <li><a href="{{ p.url }}">{{ p.title }}</a>
-          <p>{{ p.description }}</p></li>
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
         {%- endfor %}
       </ul>
     </section>
