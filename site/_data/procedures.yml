@@ -127,7 +127,7 @@ questions:
 
   - key: veto_override
     term: Veto override
-    match: 'Objections of the President'
+    match: 'Objections of the President|^On (Overriding the Veto|the Veto Message)'
     definition: >-
       A vote on passing the measure despite the President's veto. It requires
       a two-thirds majority of those voting in each chamber. If both chambers
