@@ -1,5 +1,6 @@
 # Checks of built pages that depend on hand-kept data files: /corrections/
-# (_data/corrections.yml) and /keep-up/ (_data/board_screenshots.yml, and the
+# (_data/corrections.yml), /whats-new/ and the /how/ hub's "New explainers"
+# (_data/whats_new.yml), and /keep-up/ (_data/board_screenshots.yml, and the
 # Senate card that shows when the export has a Senate breakdown). Run with
 # `make pagetest`. Builds a temporary copy of the site, so each case's data
 # files can differ from the committed ones: one build without the screenshot
@@ -25,6 +26,36 @@ class PagesTest < Minitest::Test
       change: A date was off by one day. It is fixed.
   YAML
 
+  # Entries as _data/whats_new.yml holds them, out of order: four explainers
+  # (the /how/ hub shows the newest three) and one other page.
+  WHATS_NEW = <<~YAML.freeze
+    - date: 2026-11-01
+      title: Oldest explainer
+      text: The oldest one.
+      href: /how/voting/
+      cta: Read it
+    - date: 2026-11-20
+      title: A list page
+      text: Not an explainer.
+      href: /votes/laws/
+      cta: See the list
+    - date: 2026-11-10
+      title: Second explainer
+      text: The second one.
+      href: /how/bills/
+      cta: Read it
+    - date: 2026-11-15
+      title: Third explainer
+      text: The third one.
+      href: /how/leaders/
+      cta: Read it
+    - date: 2026-11-18
+      title: Newest explainer
+      text: The newest one.
+      href: /how/caucuses/
+      cta: Read the explainer
+  YAML
+
   # The date file as scripts/board_screenshots.py writes it.
   SHOTS_DATE = "taken: 2026-12-07\n".freeze
 
@@ -43,6 +74,7 @@ class PagesTest < Minitest::Test
       # assets/brand is a relative symlink to the repo's brand/, dangling in the copy.
       FileUtils.rm_f(File.join(source, "assets", "brand"))
       File.write(File.join(source, "_data", "corrections.yml"), CORRECTIONS)
+      File.write(File.join(source, "_data", "whats_new.yml"), WHATS_NEW)
       shots_file = File.join(source, "_data", "board_screenshots.yml")
       shots_date ? File.write(shots_file, shots_date) : FileUtils.rm_f(shots_file)
       Jekyll.logger.log_level = :error
@@ -76,6 +108,27 @@ class PagesTest < Minitest::Test
     assert_includes items[1], %(<a href="/how/missed-votes/">How missed votes work</a>)
     refute_includes items[0], "<a "
     assert_includes items[0], "The voting page. A date was off by one day."
+  end
+
+  def test_whats_new_lists_every_entry_newest_first
+    items = built_page("whats-new")[%r{<ul class="hub-list news-list">.*?</ul>}m].scan(%r{<li>(.*?)</li>}m).flatten
+    assert_equal ["A list page", "Newest explainer", "Third explainer", "Second explainer", "Oldest explainer"],
+                 items.map { |i| i[%r{<strong>(.*?)</strong>}, 1] }
+    assert_includes items[1], "Nov. 18, 2026"
+    assert_includes items[1], "<p>The newest one.</p>"
+    assert_includes items[1], %(<a href="/how/caucuses/">Read the explainer</a>)
+  end
+
+  def test_how_hub_shows_the_three_newest_explainer_entries
+    section = built_page("how")[%r{<section id="new">.*?</section>}m]
+    refute_nil section
+    titles = section.scan(%r{<strong>(.*?)</strong>}).flatten
+    assert_equal ["Newest explainer", "Third explainer", "Second explainer"], titles
+    assert_includes section, %(<a href="/whats-new/">)
+  end
+
+  def test_footer_links_whats_new
+    assert_includes built_page("corrections")[%r{<footer.*</footer>}m], %(<a href="/whats-new/">What's new</a>)
   end
 
   def test_keep_up_without_a_screenshot_date_has_cards_and_no_images

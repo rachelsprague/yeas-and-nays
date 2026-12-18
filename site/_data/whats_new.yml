@@ -1,0 +1,46 @@
+# New pages and features, listed on /whats-new/ newest first (the page
+# sorts them, so order here doesn't matter). The /how/ hub also shows the
+# newest entries whose link is an explainer under /how/.
+#
+# Only things worth announcing get an entry: a new page, list, chart or
+# feature readers can use or notice, not fixes or refactors. A feature PR
+# drafts its entry for Rachel to edit (CLAUDE.md, "What's new entries").
+#
+#   - date: 2026-12-15            # the day it went live (YYYY-MM-DD)
+#     title: How far bills get    # short, sentence case
+#     text: One or two sentences on what readers can now see or do.
+#     href: /bills/               # a path on this site
+#     cta: See the counts         # the link's short action label
+#
+# Wording (STYLE.md): facts only, neutral, no naming the news event that
+# prompted a feature.
+
+- date: 2026-12-15
+  title: How far bills get
+  text: How many bills and resolutions introduced in each Congress since 2003 were reported by a committee, passed one chamber, passed both and became law, compared at the same point in each term.
+  href: /bills/
+  cta: See the counts
+
+- date: 2026-12-15
+  title: Awaiting the President
+  text: The laws and vetoes page now lists measures sent to the President with no action yet, and the date each one's ten-day deadline falls on.
+  href: /votes/laws/
+  cta: See the list
+
+- date: 2026-12-14
+  title: District and state maps
+  text: Each representative's page now has a map of the district, and each senator's page a map of the state, with major cities labeled.
+  href: /find/
+  cta: Find your members
+
+- date: 2026-12-12
+  title: How congressional leaders are chosen
+  text: How the House elects its Speaker in a recorded vote, how the Senate chooses a President pro tempore, and how each party chooses its leaders and whips.
+  href: /how/leaders/
+  cta: Read the explainer
+
+- date: 2026-12-11
+  title: Votes by policy area
+  text: Browse recorded votes by policy area, the subject the Congressional Research Service assigns each bill and resolution. Each area has its own page.
+  href: /policy-areas/
+  cta: Browse policy areas
