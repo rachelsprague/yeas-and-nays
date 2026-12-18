@@ -920,11 +920,19 @@ class LayoutTest < Minitest::Test
   CURRENT = {
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
-    "/committees/index.html" => "/committees/", "/schedule/index.html" => "/schedule/", "/about/index.html" => "/about/", "/privacy/index.html" => nil,
-    "/activity/index.html" => "/activity/", "/keep-up/index.html" => "/board/",
+    "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/about/index.html" => nil, "/privacy/index.html" => nil,
+    "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
-    "/policy-areas/index.html" => "/votes/"
+    "/policy-areas/index.html" => "/explore/", "/explore/index.html" => "/explore/", "/bills/index.html" => "/explore/",
+    "/supreme-court/index.html" => "/explore/", "/how/index.html" => "/how/", "/how/bills/index.html" => "/how/",
+    "/how/dictionary/index.html" => "/how/"
   }.freeze
+  # Whole sections that mark one nav item, for pages CURRENT doesn't name.
+  SECTIONS = { "/how/" => "/how/", "/committees/" => "/members/", "/policy-areas/" => "/explore/" }.freeze
+
+  def current_nav(path)
+    CURRENT.fetch(path) { SECTIONS.find { |prefix, _| path.start_with?(prefix) }&.last }
+  end
 
   def test_masthead_and_footer_link_to_the_schedule_and_activity_and_mark_the_current_page
     pages = build
@@ -932,8 +940,8 @@ class LayoutTest < Minitest::Test
     pages.except(*BARE).each do |path, html|
       nav = html[%r{<nav class="mainnav" aria-label="Main">(.*?)</nav>}m, 1]
       refute_nil nav, "#{path}: no main nav"
-      assert_equal %w[/votes/ /members/ /committees/ /schedule/ /activity/ /board/ /about/], nav.scan(/<a href="([^"]+)"/).flatten, path
-      assert_equal [CURRENT[path]].compact, nav.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
+      assert_equal %w[/votes/ /members/ /schedule/ /how/ /explore/ /board/], nav.scan(/<a href="([^"]+)"/).flatten, path
+      assert_equal [current_nav(path)].compact, nav.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/schedule/">Floor schedule</a>', path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/activity/">Floor activity</a>', path
     end
@@ -983,12 +991,33 @@ class LayoutTest < Minitest::Test
     assert_includes top, '<a class="kicker board-site" href="/keep-up/" aria-label="yeasandnaysdata.com: about this board">yeasandnaysdata.com</a>'
   end
 
-  # The footer's groups, in the nav's order: Browse, Floor, Learn, About.
+  # The footer's groups follow the main nav's sections, then About.
   def test_footer_groups
     footer = build.fetch("/index.html")[%r{<footer.*</footer>}m]
-    assert_equal %w[Browse Floor Learn About], footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
-    browse = footer[%r{<ul aria-labelledby="foot-browse">.*?</ul>}m]
-    assert_equal %w[/votes/ /members/ /find/ /committees/ /bills/ /supreme-court/], browse.scan(/href="([^"]+)"/).flatten
+    assert_equal ["What's happening", "Your members", "How it works", "Explore", "About"],
+                 footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
+    links = ->(id) { footer[%r{<ul aria-labelledby="foot-#{id}">.*?</ul>}m].scan(/href="([^"]+)"/).flatten }
+    assert_equal %w[/votes/ /votes/laws/ /schedule/ /schedule/#live /board/ /keep-up/], links.("happening")
+    assert_equal %w[/find/ /members/ /committees/], links.("members")
+    assert_equal %w[/explore/ /activity/ /policy-areas/ /bills/ /supreme-court/ /data/], links.("explore")
+    assert_equal "/about/", links.("about").first
+  end
+
+  # The /how/ and /explore/ hubs link each page under them with that page's
+  # own title and description; every explainer is on /how/.
+  def test_hubs_list_their_pages
+    pages = build
+    hub = ->(path) { pages.fetch(path)[%r{<div class="prose">.*</div>}m].scan(%r{<li><a href="([^"]+)">([^<]+)</a>\s*<p>([^<]*)</p></li>}) }
+    how = hub.("/how/index.html")
+    assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], how.first(4).map(&:first)
+    explainers = pages.keys.grep(%r{\A/how/.+/index\.html\z}).map { |path| path.delete_suffix("index.html") }
+    assert_equal explainers.sort, how.map(&:first).sort
+    assert_equal %w[/activity/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
+    (how + hub.("/explore/index.html")).each do |url, title, description|
+      page = pages.fetch("#{url}index.html")
+      assert_includes page, "<title>#{title}", url
+      refute_empty description.strip, url
+    end
   end
 
   # A new "How it works" page has to be added to the footer's list.
@@ -1547,7 +1576,7 @@ class LayoutTest < Minitest::Test
     assert_includes html, %(<a href="#{yt}">Yeas &amp; Nays YouTube channel</a>)
     assert_includes pages.fetch("/about/index.html"), %(<a href="#{yt}">Yeas &amp; Nays YouTube channel</a>)
     assert_includes pages.fetch("/index.html"), %(<a class="social" href="#{yt}" aria-label="Yeas &amp; Nays on YouTube">)
-    floor = pages.fetch("/index.html")[%r{<ul aria-labelledby="foot-floor">.*?</ul>}m]
+    floor = pages.fetch("/index.html")[%r{<ul aria-labelledby="foot-happening">.*?</ul>}m]
     assert_includes floor, '<a href="/keep-up/">Keep up with votes</a>'
     # About's own text links Keep up, not the board (the masthead's nav does).
     about = pages.fetch("/about/index.html")[%r{<main.*</main>}m]
@@ -3072,7 +3101,7 @@ class PolicyAreasTest < Minitest::Test
   def test_no_area_yet_leaves_the_links_out
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
     assert_includes built.fetch("/policy-areas/index.html"), "None listed yet."
-    refute_includes built.fetch("/votes/index.html"), 'href="/policy-areas/"'
+    refute_includes without_footer(built.fetch("/votes/index.html")), 'href="/policy-areas/"'
     refute_includes built.fetch("/votes/119/house/1/1/index.html"), "Policy area:"
     assert_equal ["/policy-areas/index.html"], built.keys.grep(%r{\A/policy-areas/})
   end
@@ -4212,7 +4241,7 @@ class CommitteesTest < Minitest::Test
     ["/committees/HSZZ/index.html", "/committees/index.html"].each do |path|
       assert_includes built.fetch(path), %(<span hidden data-pagefind-filter="Show:Committees"></span>), path
       refute_includes built.fetch(path), 'data-pagefind-weight="4"', path
-      assert_includes built.fetch(path), '<a href="/committees/" aria-current="page">Committees</a>', path
+      assert_includes built.fetch(path), '<a href="/members/" aria-current="page">Members</a>', path
     end
   end
 
@@ -4799,7 +4828,7 @@ class LawsAndVetoesTest < Minitest::Test
   def test_no_file_yet_leaves_the_links_out
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
     refute_includes built.fetch("/activity/index.html"), 'id="laws"'
-    refute_includes built.fetch("/votes/index.html"), 'href="/votes/laws/"'
+    refute_includes without_footer(built.fetch("/votes/index.html")), 'href="/votes/laws/"'
     assert_includes built.fetch("/votes/laws/index.html"), "None listed yet."
     refute_includes built.fetch("/votes/laws/index.html"), "Awaiting the President"
   end

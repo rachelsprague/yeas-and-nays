@@ -13,6 +13,14 @@ bluesky: https://bsky.app/profile/yeasandnaysdata.com
 youtube: https://www.youtube.com/@yeasandnaysdata
 github: https://github.com/rachelsprague/yeas-and-nays
 
+# Every page under /how/ (the hub and each explainer) marks "How it works"
+# as current in the main nav.
+defaults:
+  - scope:
+      path: how
+    values:
+      nav: how
+
 exclude:
   - Gemfile
   - Gemfile.lock
