@@ -79,9 +79,9 @@ h1, h2, h3, p, ul, ol { margin: 0; }
   text-decoration: none; border-bottom: 2px solid transparent;
 }
 .mainnav a[aria-current="page"] { border-bottom-color: var(--accent); }
-/* Up to 559px, where the seven links don't fit on one row: two rows of four
-   and three, so none is left alone on a second line. */
-@media (max-width: 559.98px) { .mainnav { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; justify-items: start; } }
+/* Up to 559px, where the six links don't fit on one row: two rows of
+   three, so none is left alone on a second line. */
+@media (max-width: 559.98px) { .mainnav { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; justify-items: start; } }
 @media (max-width: 420px) { .mainnav { gap: 0 12px; font-size: 13px; } }
 /* Masthead search: its own full-width row on phones, beside the nav on desktop. */
 .sitesearch { display: flex; gap: 8px; flex: 1 1 100%; padding-bottom: 12px; }
@@ -806,6 +806,13 @@ table.roll { border-collapse: collapse; width: 100%; }
 .prose dl { margin: 0; border-top: 1px solid var(--line); }
 .prose dt { font-weight: 600; padding-top: 12px; }
 .prose dd { margin: 4px 0 0; padding-bottom: 12px; border-bottom: 1px solid var(--line); color: var(--ink-soft); }
+/* /how/ and /explore/: each linked page's title, then its description,
+   between rules. "Start here" (an ol) keeps its numbers. */
+.prose .hub-list { display: block; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.prose ol.hub-list { list-style: decimal inside; }
+.prose .hub-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
+.prose .hub-list a { font-weight: 600; }
+.prose .hub-list p { margin: 4px 0 0; font-size: 0.95em; color: var(--ink-soft); }
 /* /keep-up/: the status board's screens as a gallery of cards, one per
    screen: its picture on top, then its name and description. The picture
    is framed like a small display (a dark bezel, rounded corners, a soft
@@ -899,9 +906,10 @@ table.roll { border-collapse: collapse; width: 100%; }
 /* Room below the last line for the back-to-top link (16px + 44px + 16px), so
    it never covers a footer link at the end of the page. */
 footer.wrap { padding-bottom: 76px; }
-/* Browse, Floor, Learn, About. On phones the two short groups share a row
-   and Learn, whose titles are long, takes a row of its own; from 760px two
-   by two; from 960px one row, Learn's list in two columns. */
+/* What's happening, Your members, How it works, Explore, About. Up to
+   960px the short groups share rows two by two and How it works, whose
+   titles are long, takes a row of its own; from 960px one row, How it
+   works twice as wide with its list in two columns. */
 .footnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; padding: 20px 0; font-size: 14px; line-height: 20px; }
 .footnav > :nth-child(3) { grid-column: 1 / -1; }
 .footnav .kicker { margin-bottom: 4px; color: var(--ink-muted); }
@@ -916,7 +924,6 @@ footer.wrap { padding-bottom: 76px; }
 @media (min-width: 760px) {
   .wrap { padding-left: 40px; padding-right: 40px; }
   .mast img { height: 48px; }
-  .footnav > :nth-child(3) { grid-column: auto; }
   .footnav li { break-inside: avoid; }
   .footline { justify-content: space-between; }
   .mast.large img { height: 88px; }
@@ -1029,9 +1036,10 @@ footer.wrap { padding-bottom: 76px; }
   .dmap-card { position: sticky; top: 16px; }
 }
 
-/* Footer: the four groups in one row, Learn twice as wide with its list in
-   two columns. */
+/* Footer: the five groups in one row, How it works twice as wide with its
+   list in two columns. */
 @media (min-width: 960px) {
-  .footnav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr); }
+  .footnav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .footnav > :nth-child(3) { grid-column: auto; }
   .footnav > :nth-child(3) ul { columns: 2; column-gap: 24px; }
 }

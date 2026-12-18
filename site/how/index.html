@@ -1,0 +1,48 @@
+---
+search_type: How it works
+layout: default
+title: How it works
+description: Plain-language explainers on how the House and Senate work, from how a bill becomes law to how members vote, with a dictionary of floor terms.
+---
+{%- comment -%}
+  The "How it works" hub: every explainer under /how/, each shown with its
+  own title and description (read from the page itself, so they stay in
+  step). "Start here" is a reading order for newcomers; "Topics" is the
+  rest, in the order below. A new explainer goes in one of the two lists
+  (a test checks each /how/ page is listed here), and in the footer.
+{%- endcomment -%}
+{%- assign start = "/how/bills/,/how/voting/,/how/house-and-senate/,/how/dictionary/" | split: "," %}
+{%- assign topics = "/how/when-congress-meets/,/how/leaders/,/how/amendments-between-chambers/,/how/missed-votes/,/how/expulsion/,/how/caucuses/,/how/opening-prayers/" | split: "," %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">How things work</span>
+    <h1 class="vote-h">How it works</h1>
+    <p class="soft intro">Explainers on how the House and Senate work, drawn from the chambers' own rules and publications. New to recorded votes? Start with the four pages below, in order.</p>
+  </section>
+
+  {% include toc.html %}
+
+  <div class="prose">
+    <section id="start">
+      <h2>Start here</h2>
+      <ol class="hub-list">
+        {%- for url in start %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ol>
+    </section>
+
+    <section id="topics">
+      <h2>Topics</h2>
+      <ul class="hub-list">
+        {%- for url in topics %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+  </div>
+</main>

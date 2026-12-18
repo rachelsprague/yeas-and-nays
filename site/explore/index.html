@@ -1,0 +1,46 @@
+---
+layout: default
+title: Explore
+nav: explore
+description: Counts and lists across the whole Congress, such as roll calls by week and kind of vote, votes by policy area, how far bills get, laws and vetoes, and Supreme Court arguments.
+---
+{%- comment -%}
+  The Explore hub: pages that look across a whole Congress rather than at
+  one vote or member, each shown with its own title and description (read
+  from the page itself, so they stay in step), then the data downloads.
+{%- endcomment -%}
+{%- assign congress = "/activity/,/policy-areas/,/bills/,/votes/laws/" | split: "," %}
+{%- assign more = "/supreme-court/,/data/" | split: "," %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">Explore</span>
+    <h1 class="vote-h">Explore</h1>
+    <p class="soft intro">Counts and lists across the whole Congress, from the same official records as the rest of this site.</p>
+  </section>
+
+  {% include toc.html %}
+
+  <div class="prose">
+    <section id="congress">
+      <h2>Congress so far</h2>
+      <ul class="hub-list">
+        {%- for url in congress %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    <section id="more">
+      <h2>More</h2>
+      <ul class="hub-list">
+        {%- for url in more %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+  </div>
+</main>

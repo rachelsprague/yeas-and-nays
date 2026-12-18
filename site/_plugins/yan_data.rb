@@ -2006,7 +2006,7 @@ module Yan
       data["title"] = committee["name"]
       what = committee["subcommittees"].empty? ? "Members" : "Members and subcommittees"
       data["description"] = "#{what} of the #{committee["name"]}, as published by congress-legislators."
-      data["nav"] = "committees"
+      data["nav"] = "members"
       data["committee"] = committee
     end
   end
@@ -2019,7 +2019,7 @@ module Yan
       data["title"] = area["area"]
       data["description"] = "Measures in the policy area #{area["area"]}, as assigned by the Congressional Research Service, " \
                             "with their recorded votes in the House and Senate."
-      data["nav"] = "votes"
+      data["nav"] = "explore"
       data["area"] = area
     end
   end
