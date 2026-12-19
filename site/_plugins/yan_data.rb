@@ -12,7 +12,7 @@
 #   site.data["policy_area_urls"]  each policy area's page, by area name
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
-#   site.data["home"]      the home page's modules: week, closest, against, areas, leaders
+#   site.data["home"]      the home page's modules: week, closest, against; leaders (shown on /members/)
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
 #   site.data["closed_meetings"]  data/out/closed_meetings.json: upcoming, recent and today's (Yan.closed_meetings)
@@ -1356,10 +1356,9 @@ module Yan
   # Each list holds its first rows from each chamber, so the chamber tabs
   # still fill it; the page shows HOME_ROWS[key] at a time (data-limit).
 
-  HOME_ROWS = { "closest" => 3, "against" => 5 }.freeze
+  HOME_ROWS = { "closest" => 3, "against" => 3 }.freeze
   HOME_DAYS = 30 # closest votes: the days ending on the newest vote's date
   HOME_WEEKS = 26 # this week's chart: weeks shown, ending with the newest
-  HOME_AREAS = 6
   SHARE_WORDS = { "1/2" => "a majority of those voting", "2/3" => "two-thirds of those voting",
                   "3/5" => "three-fifths of senators" }.freeze
 
@@ -1486,15 +1485,6 @@ module Yan
           "bars" => w.map { |x| { "pct" => (100.0 * x["total"] / top).round(1) } } }
       end
     }
-  end
-
-  # The policy areas with the most roll calls this Congress, from policy_volume.
-  def self.home_areas(pv, n = HOME_AREAS)
-    return nil unless pv
-
-    rows = pv["table"].first([n, pv["area_count"]].min)
-    top = rows.first["total"]
-    rows.map { |r| r.merge("pct" => (100.0 * r["total"] / top).round(1)) }
   end
 
   MEMBER_AREAS = 8
@@ -2241,7 +2231,6 @@ module Yan
         "week" => Yan.home_week(site.data["vote_volume"]),
         "closest" => Yan.closest_votes(votes, views),
         "against" => Yan.against_votes(votes, views),
-        "areas" => Yan.home_areas(site.data["policy_volume"]),
         "leaders" => Yan.chamber_leaders(members)
       }
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }

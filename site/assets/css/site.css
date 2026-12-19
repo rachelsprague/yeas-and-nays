@@ -259,7 +259,6 @@ select.field { padding: 0 8px; }
 .findlinks { flex-wrap: wrap; }
 .findlinks .button { flex: 1 1 auto; }
 /* Home page: the status board callout, one line under the find row. */
-.boardrow { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 4px 14px; padding-top: 10px; padding-bottom: 10px; text-align: center; }
 /* Home page: the chamber tabs in a bar of their own above every module, so
    they read as filtering the whole page. .js-only supplies display: flex. */
 .page-filter { flex-wrap: wrap; align-items: center; gap: 8px 12px; padding-bottom: 16px; border-bottom: 1px solid var(--line); }
@@ -634,9 +633,6 @@ table.roll { border-collapse: collapse; width: 100%; }
 .against-n, .against-v { display: flex; flex-direction: column; gap: 4px; }
 .against-n { align-items: flex-end; }
 
-.area-top { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
-.area-top li { display: flex; flex-direction: column; gap: 4px; }
-.area-top li > .small { display: flex; justify-content: space-between; gap: 12px; }
 .area-top-bar { display: block; height: 8px; background: var(--surface-alt); }
 .area-top-bar > span { display: block; height: 100%; background: var(--accent); }
 
