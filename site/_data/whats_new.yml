@@ -1,5 +1,8 @@
 # New pages and features, listed on /whats-new/ newest first (the page
-# sorts them, so order here doesn't matter). The /how/ hub also shows the
+# sorts them by date, so order here doesn't matter; entries with the same
+# date come out in no set order, so give one a different date to place
+# it). Every href must start with / and lead to a page on this site (a test
+# checks). The /how/ hub also shows the
 # newest entries whose link is an explainer under /how/.
 #
 # Only things worth announcing get an entry: a new page, list, chart or
@@ -23,13 +26,13 @@
 
 - date: 2026-12-15
   title: Awaiting the President
-  text: The laws and vetoes page now lists measures sent to the President with no action yet, and the date each one's ten-day deadline falls on.
+  text: The laws and vetoes page now lists any measures sent to the President with no action yet, and the date each one's ten-day deadline falls on.
   href: /votes/laws/
   cta: See the list
 
 - date: 2026-12-14
   title: District and state maps
-  text: Each representative's page now has a map of the district, and each senator's page a map of the state, with major cities labeled.
+  text: Each current member's page now has a map of their district or state, with major cities labeled.
   href: /find/
   cta: Find your members
 

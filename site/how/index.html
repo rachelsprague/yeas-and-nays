@@ -18,7 +18,7 @@ description: Plain-language explainers on how the House and Senate work, from ho
 {%- assign shown = 0 %}
 {%- for e in news %}
   {%- assign prefix = e.href | slice: 0, 5 %}
-  {%- if prefix != "/how/" or shown >= 3 %}{% continue %}{% endif %}
+  {%- if prefix != "/how/" or e.href == "/how/" or shown >= 3 %}{% continue %}{% endif %}
   {%- assign shown = shown | plus: 1 %}
         <li><span class="kicker soft nums">{{ e.date | ap_date }}</span>
           <strong>{{ e.title | escape }}</strong>
