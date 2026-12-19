@@ -27,6 +27,10 @@ Nonpartisan data project that tracks recorded (roll call) votes in the U.S. Hous
 - Brand assets live in `brand/` (svg, social, favicon). Palette: aubergine #5A3463, paper #F2EFE6, ink #1C1C1C, dark-mode accent #A887B5. Type: Newsreader (display), IBM Plex Sans (UI/body).
 - When Rachel asks how something in Congress works (a procedure, a rule, how a kind of vote is decided), answer it, then offer to turn the answer into a page on the site so other readers learn it too. Pages explain how procedures work, not why a particular vote turned out as it did. A definition of a kind of vote (the question voted on) goes in `site/_data/procedures.yml`, with a `match` pattern for that question; anything else becomes its own page. Either way, follow STYLE.md: neutral wording, cite official sources.
 
+### What's new entries
+
+`/whats-new/` is a hand-curated list of new pages and features (`site/_data/whats_new.yml`); the `/how/` hub shows the newest entries that link to an explainer. When a PR ships something readers can use or notice (a new page, list, chart or feature, not a fix or refactor), include an entry in that PR for Rachel to edit: date, title, a sentence or two, link and a short action label. Only things worth announcing get one, not every merge. If a feature PR has no entry, say so in the PR description. Copy follows STYLE.md: facts only, neutral, and never names the news event that prompted the feature.
+
 ## Backlog
 
 Tracked locally, not in GitHub Issues: `BOARD.md` (one line per item, 150 characters or fewer as filed, before any claim or PR note) and `backlog/<slug>.md` for details. Both are gitignored because this repo is public. Don't create GitHub issues for this project.

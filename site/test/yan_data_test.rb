@@ -1026,6 +1026,21 @@ class LayoutTest < Minitest::Test
     end
   end
 
+  # Each What's new entry (_data/whats_new.yml, hand-kept) links a page this
+  # site builds, by a path on this site.
+  def test_whats_new_links_resolve
+    pages = build
+    entries = YAML.safe_load_file(File.join(SOURCE, "_data", "whats_new.yml"), permitted_classes: [Date])
+    refute_empty entries
+    entries.each do |e|
+      assert_match %r{\A/}, e["href"], e["title"]
+      path, id = e["href"].split("#")
+      html = pages["#{path}index.html"]
+      refute_nil html, e["href"]
+      assert_includes html, %(id="#{id}"), e["href"] if id
+    end
+  end
+
   # A new "How it works" page has to be added to the footer's list.
   def test_footer_links_every_how_it_works_page_and_its_links_resolve
     pages = build

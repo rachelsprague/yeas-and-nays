@@ -10,7 +10,22 @@ description: Plain-language explainers on how the House and Senate work, from ho
   step). "Start here" is a reading order for newcomers; "Topics" is the
   rest, in the order below. A new explainer goes in one of the two lists
   (a test checks each /how/ page is listed here), and in the footer.
+  "New explainers" shows the three newest What's new entries
+  (_data/whats_new.yml) that link under /how/, if any.
 {%- endcomment -%}
+{%- assign news = site.data.whats_new | sort: "date" | reverse %}
+{%- capture new_items %}
+{%- assign shown = 0 %}
+{%- for e in news %}
+  {%- assign prefix = e.href | slice: 0, 5 %}
+  {%- if prefix != "/how/" or e.href == "/how/" or shown >= 3 %}{% continue %}{% endif %}
+  {%- assign shown = shown | plus: 1 %}
+        <li><span class="kicker soft nums">{{ e.date | ap_date }}</span>
+          <strong>{{ e.title | escape }}</strong>
+          <p>{{ e.text | escape }}</p>
+          <a href="{{ e.href | escape }}">{{ e.cta | escape }}</a></li>
+{%- endfor %}
+{%- endcapture %}
 {%- assign start = "/how/bills/,/how/voting/,/how/house-and-senate/,/how/dictionary/" | split: "," %}
 {%- assign topics = "/how/when-congress-meets/,/how/leaders/,/how/amendments-between-chambers/,/how/missed-votes/,/how/expulsion/,/how/caucuses/,/how/opening-prayers/" | split: "," %}
 <main id="main" class="wrap">
@@ -44,5 +59,14 @@ description: Plain-language explainers on how the House and Senate work, from ho
         {%- endfor %}
       </ul>
     </section>
+    {%- if shown > 0 %}
+
+    <section id="new">
+      <h2>New explainers</h2>
+      <ul class="hub-list news-list">{{ new_items }}
+      </ul>
+      <p><a href="/whats-new/">Everything new on this site</a></p>
+    </section>
+    {%- endif %}
   </div>
 </main>

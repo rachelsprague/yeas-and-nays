@@ -813,6 +813,10 @@ table.roll { border-collapse: collapse; width: 100%; }
 .prose .hub-list li { padding: 12px 0; border-bottom: 1px solid var(--line); }
 .prose .hub-list a { font-weight: 600; }
 .prose .hub-list p { margin: 4px 0 0; font-size: 0.95em; color: var(--ink-soft); }
+/* /whats-new/ and the hub's "New" list: the date above each entry's title,
+   the action link on its own line below the text. */
+.prose .news-list .kicker { display: block; }
+.prose .news-list li > a { display: inline-block; margin-top: 4px; font-size: 0.95em; }
 /* /keep-up/: the status board's screens as a gallery of cards, one per
    screen: its picture on top, then its name and description. The picture
    is framed like a small display (a dark bezel, rounded corners, a soft

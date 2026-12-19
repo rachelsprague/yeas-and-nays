@@ -1,0 +1,34 @@
+---
+search_type: About this site
+layout: default
+title: What's new
+description: New pages and features on Yeas & Nays, newest first, each with the date it went live and a link to it.
+---
+{%- comment -%}
+  New pages and features, kept by hand in _data/whats_new.yml (newest
+  first here, whatever the file's order). Fixes aren't listed; errors on
+  this site's pages go on /corrections/ instead.
+{%- endcomment -%}
+{%- assign entries = site.data.whats_new | sort: "date" | reverse %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">About this site</span>
+    <h1 class="vote-h">What's new</h1>
+    <p class="soft intro">New pages and features on this site, newest first. Fixes to this site's pages are listed on the <a href="/corrections/">corrections page</a>.</p>
+  </section>
+
+  <div class="prose">
+    {%- if entries.size > 0 %}
+    <ul class="hub-list news-list">
+      {%- for e in entries %}
+      <li><span class="kicker soft nums">{{ e.date | ap_date }}</span>
+        <strong>{{ e.title | escape }}</strong>
+        <p>{{ e.text | escape }}</p>
+        <a href="{{ e.href | escape }}">{{ e.cta | escape }}</a></li>
+      {%- endfor %}
+    </ul>
+    {%- else %}
+    <p class="empty">Nothing has been listed yet.</p>
+    {%- endif %}
+  </div>
+</main>
