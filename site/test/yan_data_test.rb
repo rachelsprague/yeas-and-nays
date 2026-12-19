@@ -976,17 +976,43 @@ class LayoutTest < Minitest::Test
     assert_includes html, "Pictures of each screen, taken #{Yan::Filters.ap_date(taken)}."
   end
 
-  # The home page's week module links /keep-up/, and a line under the find
-  # row links the board itself.
+  # The home page's last block links the board and /keep-up/. It's not a
+  # data-row, so the chamber tabs never hide it.
   def test_home_links_keep_up_and_the_board
     html = build.fetch("/index.html")
-    assert_includes html, '<a class="more" href="/keep-up/">Keep up with votes →</a>'
-    callout = html[%r{<p class="wrap boardrow small">.*?</p>}m]
-    refute_nil callout
-    assert_includes callout, '<a class="link" href="/board/">Open the board</a>'
-    refute_includes callout.downcase, "live"
-    # Ahead of <main>, so the chamber tabs never hide it.
-    assert_operator html.index(callout), :<, html.index('<main id="main"')
+    block = html[%r{<section class="board-block".*?</section>}m]
+    refute_nil block
+    assert_includes block, '<a class="more" href="/board/">Open the board →</a>'
+    assert_includes block, '<a class="more" href="/keep-up/">Keep up with votes →</a>'
+    refute_includes block.downcase, "live"
+    refute_includes block, "data-row"
+  end
+
+  # The find row comes first, ahead of <main>, so the chamber tabs never hide
+  # it; "New to roll calls?" lists the /how/ hub's Start here pages in order,
+  # and Explore lists its Congress so far pages, each by its own title.
+  def test_home_blocks_link_find_start_here_and_explore
+    html = build.fetch("/index.html")
+    assert_operator html.index('<div class="wrap findrow">'), :<, html.index('<main id="main"')
+    start = html[%r{<section class="new-here".*?</section>}m]
+    hrefs = start.scan(%r{<li><a href="([^"]+)">}).flatten
+    assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], hrefs
+    refute_match %r{<li><a href="[^"]*"></a>}, start
+    # The same pages, in the same order, as the /how/ hub's Start here list.
+    hub = build.fetch("/how/index.html")[%r{<section id="start">.*?</section>}m]
+    refute_nil hub
+    assert_equal hrefs, hub.scan(%r{<li><a href="([^"]+)">}).flatten
+    assert_includes start, '<a class="more" href="/how/">How it works →</a>'
+    # More recent votes shows five rows; the closest and against-majority
+    # lists three each.
+    assert_includes html[%r{<section aria-labelledby="more-h">.*?</section>}m], '<ul class="ruled" data-limit="5">'
+    assert_includes html[%r{<section aria-labelledby="close-h".*?</section>}m], '<ul class="ruled" data-limit="3">'
+    assert_includes html[%r{<section aria-labelledby="against-h".*?</section>}m], '<ul class="ruled" data-limit="3">'
+    explore = html[%r{<section aria-labelledby="explore-h">.*?</section>}m]
+    assert_equal %w[/activity/ /policy-areas/ /bills/ /votes/laws/], explore.scan(%r{<li><a href="([^"]+)">}).flatten
+    refute_match %r{<li><a href="[^"]+"></a>}, explore
+    refute_includes html, "Roll calls by policy area"
+    refute_includes html, "Who leads each chamber"
   end
 
   # The bare board has no masthead or footer: its name links home and its
@@ -3109,7 +3135,7 @@ class PolicyAreasTest < Minitest::Test
     index = built.fetch("/policy-areas/index.html")
     assert_includes index, %(<a class="link" href="/policy-areas/arts-culture-x/">Arts &amp; &quot;Culture&quot; &lt;x&gt;</a>)
     assert_includes built.fetch("/activity/index.html"), %(href="/policy-areas/arts-culture-x/")
-    assert_includes built.fetch("/index.html"), %(<a class="link" href="/policy-areas/arts-culture-x/">)
+    assert_includes built.fetch("/index.html"), '<li><a href="/policy-areas/">'
     assert_includes built.fetch("/votes/index.html"), 'href="/policy-areas/"'
     assert_includes built.fetch("/votes/119/house/1/1/index.html"),
                     %(Policy area: <a class="link" href="/policy-areas/arts-culture-x/">Arts &amp; &quot;Culture&quot; &lt;x&gt;</a>)
@@ -3319,7 +3345,6 @@ class HomeModulesTest < Minitest::Test
     assert_nil Yan.against_votes([old], {})
     assert_nil Yan.home_week(nil)
     assert_nil Yan.home_week({ "chambers" => [], "last_week" => "2026-11-09" })
-    assert_nil Yan.home_areas(nil)
   end
 
   def test_week_shows_the_newest_week_and_bars_on_one_scale
@@ -3419,14 +3444,6 @@ class HomeModulesTest < Minitest::Test
     against = html[%r{<section aria-labelledby="against-h".*?</section>}m]
     assert_includes against, "(R-&quot;&lt;x&gt;&amp;&#39;-4)"
     refute_includes against, "<x>"
-  end
-
-  def test_areas_take_the_top_areas_and_leave_out_rows_with_no_area
-    pv = { "area_count" => 2, "table" => [
-      { "area" => "Energy", "total" => 4 }, { "area" => "Taxation", "total" => 1 },
-      { "area" => "Nominations", "total" => 9 }
-    ] }
-    assert_equal [["Energy", 100.0], ["Taxation", 25.0]], Yan.home_areas(pv, 6).map { |r| [r["area"], r["pct"]] }
   end
 end
 
@@ -3810,7 +3827,7 @@ class MemberBioTest < Minitest::Test
   end
 end
 
-# Who leads each chamber: the home page's module and the line on member pages.
+# Who leads each chamber: the block on /members/ and the line on member pages.
 class LeadershipTest < Minitest::Test
   include SiteBuild
 
@@ -3841,33 +3858,40 @@ class LeadershipTest < Minitest::Test
     assert_nil Yan.chamber_leaders([leader("H1", "house", "House Democratic Caucus Chair"), { "bioguide_id" => "N1" }])
   end
 
-  def test_home_page_lists_leaders_and_member_page_shows_roles
+  def leaders_block(html) = html[%r{<section class="leaders".*?</section>}m]
+
+  # On /members/, ahead of the filters, with no data-rows: the list's
+  # filters (status "current" by default) would hide them.
+  def test_members_page_lists_leaders_and_member_page_shows_roles
     member = EscapingTest::MEMBER.merge(
       "leadership_roles" => [{ "title" => "Speaker of the House", "chamber" => "house", "start" => "2025-01-03" },
                              { "title" => "House Example Caucus Chair", "chamber" => "house", "start" => "2025-06-02" }]
     )
     pages = build_site([member], [[EscapingTest::VOTE, EscapingTest::DOC]])
-    home = pages.fetch("/index.html")
-    assert_includes home, %(<h2 id="leaders-h" class="module-h">Who leads each chamber</h2>)
-    assert_includes home, %(<div><dt>Speaker</dt><dd><a class="link" href="/members/Z000001/">Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe</a> <span class="small soft nums">(R-AL-4)</span></dd></div>)
-    refute_includes home, "House Example Caucus Chair"
+    list = pages.fetch("/members/index.html")
+    block = leaders_block(list)
+    assert_includes block, %(<h2 id="leaders-h" class="module-h">Who leads each chamber</h2>)
+    assert_includes block, %(<div><dt>Speaker</dt><dd><a class="link" href="/members/Z000001/">Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe</a> <span class="small soft nums">(R-AL-4)</span></dd></div>)
+    refute_includes block, "House Example Caucus Chair"
+    refute_includes block, "data-row"
+    assert_operator list.index(block), :<, list.index('<section class="filters"')
     profile = pages.fetch("/members/Z000001/index.html")
     assert_includes profile, %(<p class="term nums leader-role">Speaker of the House since Jan. 3, 2025</p>)
     assert_includes profile, %(<p class="term nums leader-role">House Example Caucus Chair since June 2, 2025</p>)
   end
 
-  def test_home_page_names_a_leader_with_no_member_page_without_a_link
+  def test_members_page_names_a_leader_with_no_member_page_without_a_link
     speaker = { "title" => "Speaker of the House", "chamber" => "house", "start" => "2025-01-03" }
     leader = EscapingTest::MEMBER.merge("bioguide_id" => "Z000009", "official_full_name" => "New Leader",
                                         "leadership_roles" => [speaker])
-    home = build_site([EscapingTest::MEMBER, leader], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/index.html")
-    assert_includes home, %(<div><dt>Speaker</dt><dd>New Leader <span class="small soft nums">(R-AL-4)</span></dd></div>)
-    refute_includes home, %(href="/members/Z000009/")
+    block = leaders_block(build_site([EscapingTest::MEMBER, leader], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/members/index.html"))
+    assert_includes block, %(<div><dt>Speaker</dt><dd>New Leader <span class="small soft nums">(R-AL-4)</span></dd></div>)
+    refute_includes block, %(href="/members/Z000009/")
   end
 
   def test_no_module_or_line_without_roles
     pages = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
-    refute_includes pages.fetch("/index.html"), "Who leads each chamber"
+    refute_includes pages.fetch("/members/index.html"), "Who leads each chamber"
     refute_includes pages.fetch("/members/Z000001/index.html"), "leader-role"
   end
 end
