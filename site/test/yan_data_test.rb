@@ -997,7 +997,17 @@ class LayoutTest < Minitest::Test
     start = html[%r{<section class="new-here".*?</section>}m]
     hrefs = start.scan(%r{<li><a href="([^"]+)">}).flatten
     assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], hrefs
+    refute_match %r{<li><a href="[^"]*"></a>}, start
+    # The same pages, in the same order, as the /how/ hub's Start here list.
+    hub = build.fetch("/how/index.html")[%r{<section id="start">.*?</section>}m]
+    refute_nil hub
+    assert_equal hrefs, hub.scan(%r{<li><a href="([^"]+)">}).flatten
     assert_includes start, '<a class="more" href="/how/">How it works →</a>'
+    # More recent votes shows five rows; the closest and against-majority
+    # lists three each.
+    assert_includes html[%r{<section aria-labelledby="more-h">.*?</section>}m], '<ul class="ruled" data-limit="5">'
+    assert_includes html[%r{<section aria-labelledby="close-h".*?</section>}m], '<ul class="ruled" data-limit="3">'
+    assert_includes html[%r{<section aria-labelledby="against-h".*?</section>}m], '<ul class="ruled" data-limit="3">'
     explore = html[%r{<section aria-labelledby="explore-h">.*?</section>}m]
     assert_equal %w[/activity/ /policy-areas/ /bills/ /votes/laws/], explore.scan(%r{<li><a href="([^"]+)">}).flatten
     refute_match %r{<li><a href="[^"]+"></a>}, explore
