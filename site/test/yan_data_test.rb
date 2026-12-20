@@ -51,6 +51,15 @@ class ProcedureTest < Minitest::Test
     end
   end
 
+  # Override votes, in either chamber's wording, link the veto explainer.
+  def test_veto_override_votes_link_the_vetoes_explainer
+    link = { "url" => "/how/vetoes/", "label" => "How vetoes work" }
+    ["Passage, Objections of the President To The Contrary Notwithstanding",
+     "On Overriding the Veto H.R. 185"].each do |q|
+      assert_equal link, Yan.procedure({ "question" => q }, PROCEDURES)["more"], q
+    end
+  end
+
   def test_specific_patterns_win_over_general_ones
     assert_equal "concur_amendment", key("On Motion to Concur in the Senate Amendment with an Amendment")
     assert_equal "concur", key("On Motion to Concur in the Senate Amendment")
@@ -3456,7 +3465,7 @@ class HouseAdTest < Minitest::Test
                 "/how/house-and-senate/index.html", "/how/missed-votes/index.html",
                 "/how/opening-prayers/index.html", "/how/voting/index.html",
                 "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html",
-                "/how/caucuses/index.html", "/how/leaders/index.html"].freeze
+                "/how/caucuses/index.html", "/how/leaders/index.html", "/how/vetoes/index.html"].freeze
 
   def pages
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])

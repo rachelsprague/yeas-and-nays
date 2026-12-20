@@ -16,7 +16,7 @@ description: Bills and joint resolutions with a recorded vote on this site that 
   <section class="vote-head">
     <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
     <h1 class="vote-h">Laws and vetoes</h1>
-    <p class="soft intro">Bills and joint resolutions with a recorded vote on this site that became law or that the President vetoed. A measure Congress sends to the President becomes law when signed, or when not returned within ten days (Sundays excepted); one not returned because Congress's adjournment prevents it does not (a pocket veto). A vetoed measure becomes law if two-thirds of each chamber vote to override the veto. See <a class="link" href="/how/bills/#president">How a bill becomes law</a>.</p>
+    <p class="soft intro">Bills and joint resolutions with a recorded vote on this site that became law or that the President vetoed. A measure Congress sends to the President becomes law when signed, or when not returned within ten days (Sundays excepted); one not returned because Congress's adjournment prevents it does not (a pocket veto). A vetoed measure becomes law if two-thirds of each chamber vote to override the veto. See <a class="link" href="/how/bills/#president">How a bill becomes law</a> and <a class="link" href="/how/vetoes/">How vetoes work</a>.</p>
     {%- if lv.count > 0 %}
     <p class="small soft nums">{{ lv.laws }} {% if lv.laws == 1 %}law{% else %}laws{% endif %} · {{ lv.vetoes }} {% if lv.vetoes == 1 %}veto{% else %}vetoes{% endif %}</p>
     {%- endif %}

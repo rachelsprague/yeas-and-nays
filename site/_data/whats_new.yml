@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-19
+  title: How vetoes work
+  text: How the President vetoes a bill, how Congress votes to override, what a pocket veto is and how often overrides have succeeded since 1789.
+  href: /how/vetoes/
+  cta: Read the explainer
+
 - date: 2026-12-15
   title: How far bills get
   text: How many bills and resolutions introduced in each Congress since 2003 were reported by a committee, passed one chamber, passed both and became law, compared at the same point in each term.
