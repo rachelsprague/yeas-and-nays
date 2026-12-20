@@ -132,6 +132,9 @@ questions:
       A vote on passing the measure despite the President's veto. It requires
       a two-thirds majority of those voting in each chamber. If both chambers
       override, the measure becomes law without the President's signature.
+    more:
+      url: /how/vetoes/
+      label: How vetoes work
 
   - key: reconsider
     term: Motion to reconsider
