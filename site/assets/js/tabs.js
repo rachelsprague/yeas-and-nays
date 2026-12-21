@@ -7,7 +7,7 @@
 //                                   comes back to the same tab
 //
 // The address picks the panel: #id of a panel shows it, and #id of anything
-// inside one (an older link such as /activity/#hearings) shows the panel that
+// inside one (a section link such as /schedule/#hearings) shows the panel that
 // holds it and scrolls to it. Other hashes (#main from the skip link) are left
 // alone.
 (function () {

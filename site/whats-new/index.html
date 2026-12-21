@@ -7,9 +7,10 @@ description: New pages and features on Yeas & Nays, newest first, each with the 
 {%- comment -%}
   New pages and features, kept by hand in _data/whats_new.yml (newest
   first here, whatever the file's order). Fixes aren't listed; errors on
-  this site's pages go on /corrections/ instead.
+  this site's pages go on /corrections/ instead. A file with only comments
+  left reads as false, which sort can't take, so it's checked first.
 {%- endcomment -%}
-{%- assign entries = site.data.whats_new | sort: "date" | reverse %}
+{%- if site.data.whats_new %}{% assign entries = site.data.whats_new | sort: "date" | reverse %}{% endif %}
 <main id="main" class="wrap">
   <section class="vote-head">
     <span class="kicker muted">About this site</span>

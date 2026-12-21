@@ -312,12 +312,12 @@ module Yan
   end
 
   SENATE_METHODS = { "unanimous_consent" => "Unanimous consent", "voice_vote" => "Voice vote" }.freeze
-  # Activity shows the actions of the latest few days in the log, not those since the build
+  # /activity/ shows the actions of the latest few days in the log, not those since the build
   # date: the site rebuilds only when data changes, so a date-relative list could go stale.
   SENATE_ACTIONS_RECENT_DAYS = 3
 
   # senate_floor_actions.json's actions (newest first), for /votes/senate-no-roll-call/ and
-  # Activity: grouped by day, each with its method's label and, when the measure has a roll
+  # /activity/: grouped by day, each with its method's label and, when the measure has a roll
   # call on this site, that vote's page. "recent" is the latest SENATE_ACTIONS_RECENT_DAYS
   # days; "since", the earliest day logged.
   def self.senate_actions(actions, votes_by_id)
@@ -336,10 +336,10 @@ module Yan
       "since" => days.last && days.last["date"] }
   end
 
-  # Activity lists this many of the latest laws and vetoes; /votes/laws/ lists them all.
+  # /activity/ lists this many of the latest laws and vetoes; /votes/laws/ lists them all.
   LAWS_RECENT = 5
 
-  # laws_and_vetoes.json's outcomes (newest first), for /votes/laws/ and Activity: grouped
+  # laws_and_vetoes.json's outcomes (newest first), for /votes/laws/ and /activity/: grouped
   # by day, each with what happened in Congress.gov's terms ("Became Public Law 119-45",
   # "Vetoed by the President") and, when the measure has a roll call on this site, that
   # vote's page. "recent" is the latest LAWS_RECENT; "laws" and "vetoes" count each kind.
@@ -457,8 +457,8 @@ module Yan
 
   CLOSED_DAYS_BACK = 7
 
-  # closed_meetings.json's meetings (earliest first), for Activity, the home
-  # page and /board/: "upcoming" from the build date (`now`, in ET) on,
+  # closed_meetings.json's meetings (earliest first), for /schedule/ and
+  # /board/: "upcoming" from the build date (`now`, in ET) on,
   # "recent" from the CLOSED_DAYS_BACK days before it (latest first), and
   # "today" by chamber, less canceled meetings. Each line keeps the meeting
   # type, title and room as recorded (a blank one as nil); "status" is set only
@@ -467,7 +467,7 @@ module Yan
   def self.closed_meetings(meetings, committees_by_id, now)
     today = now.to_date
     lines = (meetings || []).map { |m| meeting_line(m, committees_by_id) }
-    # A canceled meeting isn't happening that day, so only Activity lists it.
+    # A canceled meeting isn't happening that day, so only /schedule/ lists it.
     by_chamber = %w[house senate].to_h do |chamber|
       [chamber, lines.select { |l| l["chamber"] == chamber && l["date"] == today.to_s && !l["canceled"] }]
     end
@@ -491,9 +491,7 @@ module Yan
       "status" => (status.nil? || status == "scheduled" ? nil : status.capitalize),
       "canceled" => status == "canceled",
       "url" => web_url(m["url"]),
-      "committees" => committees,
-      # The committees' names, or with none listed, the meeting's title.
-      "names" => committees.empty? ? text_or_nil(m["title"]) : committees.map { |c| c["name"] }.join(" · ") }
+      "committees" => committees }
   end
 
   HEARINGS_DAYS_AHEAD = 6
@@ -1176,7 +1174,7 @@ module Yan
     }
   end
 
-  # Kinds of vote on the floor activity chart, bottom of each stack first.
+  # Kinds of vote on the /activity/ charts, bottom of each stack first.
   # Questions group by their procedures.yml key; a key not listed here, or a
   # question with no definition, counts as procedural and other.
   VOTE_KINDS = [
@@ -1195,7 +1193,7 @@ module Yan
   VOLUME_HEIGHT = 200 # px; the chart stretches to the page width, not its height
 
   # Roll calls per week (Monday to Sunday), by chamber and kind of vote, for
-  # the floor activity page. Both chambers share the same weeks and scale, so
+  # /activity/. Both chambers share the same weeks and scale, so
   # their bars compare. Weeks with no roll calls are kept, as gaps. Each week
   # carries its stacked segments (y from the top, in chart units) and a
   # one-line summary for the hover caption and the table.
@@ -1272,7 +1270,7 @@ module Yan
     }
   end
 
-  # Every roll call, newest first, in the short form the floor activity page
+  # Every roll call, newest first, in the short form /activity/
   # fetches (/activity/rollcalls.json) to list a clicked bar's roll calls:
   # week ("w", a Monday), chamber, policy area row ("a", nil before the export
   # carries policy_area) and kind to filter by, plus what each line shows.
@@ -1305,7 +1303,7 @@ module Yan
   end
 
   # Roll calls by policy area and chamber, stacked by kind of vote, for the
-  # floor activity page. Areas run from most roll calls in both chambers to
+  # /activity/. Areas run from most roll calls in both chambers to
   # fewest; both chambers share one scale (width in percent of the largest
   # chamber's area). The NO_AREA rows have no subject to compare, so they're
   # counted ("other") rather than drawn, where a long Nominations row would
@@ -2078,7 +2076,7 @@ module Yan
         v["congress_gov_text_url"] = Yan.text_url(v["congress_gov_url"])
         v["chamber_name"] = CHAMBER_NAMES[v["chamber"]]
         v["procedure"] = Yan.procedure(v, site.data["procedures"] || {})
-        # What /votes/ filters by (the groupings of the Activity charts).
+        # What /votes/ filters by (the groupings of the /activity/ charts).
         v["kind"] = Yan.vote_kind(v.dig("procedure", "key"))
         v["area_row"] = Yan.policy_row(v)
         # Its measure's policy area and that area's page (Yan.measure_areas), when it has one.
@@ -2218,7 +2216,7 @@ module Yan
       site.data["policy_volume"] = Yan.policy_volume(votes)
       site.data["policy_areas"] = Yan.policy_areas(measure_areas)
       site.data["policy_areas"].each { |a| site.pages << PolicyAreaPage.new(site, a) }
-      # Each area's page, by name, for the Activity table and the home page's list:
+      # Each area's page, by name, for the /activity/ table and the home page's list:
       # only names a page is under, so every link has a page.
       site.data["policy_area_urls"] = site.data["policy_areas"].to_h { |a| [a["area"], a["url"]] }
       site.pages << ActivityVotesFile.new(site, Yan.activity_votes(votes))

@@ -1,25 +1,23 @@
 ---
 layout: default
-title: Floor activity
+title: Congress so far
 nav: explore
-description: Roll call votes taken each week in the House and Senate, by kind of vote.
+description: Roll call votes in the House and Senate this Congress, by week, kind of vote and policy area, with the latest laws and vetoes.
 ---
 {%- assign vol = site.data.vote_volume -%}
 {%- assign pv = site.data.policy_volume -%}
 {%- assign sa = site.data.senate_actions -%}
-{%- assign week = site.data.hearings.week -%}
-{%- assign closed = site.data.closed_meetings -%}
 {%- if vol or pv or sa.recent.size > 0 %}{% assign has_votes = true %}{% endif -%}
-{%- if week.size > 0 or closed.upcoming.size > 0 or closed.recent.size > 0 %}{% assign has_committees = true %}{% endif -%}
 <main id="main" class="wrap" data-activity>
   <section class="vote-head">
     <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
-    <h1 class="vote-h">Floor activity</h1>
+    <h1 class="vote-h">Congress so far</h1>
     <p class="soft">Roll call votes taken each week in the House and Senate, by kind of vote. Many recorded votes are not on whether to pass a measure but on how the chamber handles it: whether to take it up, end debate, change it or send it to a committee. <a href="/about/#procedural-votes">How votes work</a></p>
+    {%- comment -%} These sections were on this page: the IDs keep older links to them landing here. {%- endcomment %}
+    <p id="committees" class="small soft" data-pagefind-ignore><span id="hearings">Committee hearings</span> and <span id="closed">closed committee meetings</span>, when there are any to list, are on the <a class="link" href="/schedule/#committees">Schedule</a>.</p>
     <div class="tabs sheet act-tabs js-only" role="group" aria-label="Sections" data-pagefind-ignore>
       {%- if vol %}<button type="button" data-panel-tab="overview" aria-controls="overview" aria-pressed="false">Overview</button>{% endif %}
       {%- if has_votes %}<button type="button" data-panel-tab="votes" aria-controls="votes" aria-pressed="false">Votes</button>{% endif %}
-      {%- if has_committees %}<button type="button" data-panel-tab="committees" aria-controls="committees" aria-pressed="false">Committees</button>{% endif %}
     </div>
   </section>
 
@@ -27,7 +25,7 @@ description: Roll call votes taken each week in the House and Senate, by kind of
   {%- if vol %}
   <div id="overview" data-panel>
   <section class="section" aria-labelledby="totals-h">
-    <h2 id="totals-h" class="section-h sm">So far this Congress</h2>
+    <h2 id="totals-h" class="section-h sm">Totals by kind of vote</h2>
     <div class="scroll">
       <table class="roll nums">
         <thead><tr>
@@ -157,50 +155,6 @@ description: Roll call votes taken each week in the House and Senate, by kind of
       {%- for o in lv.recent %}{% include law_outcome.html outcome=o dated=true %}{% endfor %}
     </ul>
     <p class="small soft"><a class="link" href="/votes/laws/">All {{ lv.laws }} {% if lv.laws == 1 %}law{% else %}laws{% endif %} and {{ lv.vetoes }} {% if lv.vetoes == 1 %}veto{% else %}vetoes{% endif %}</a> of measures with a recorded vote on this site.</p>
-  </section>
-  {%- endif %}
-  </div>
-  {%- endif %}
-
-  {%- if has_committees %}
-  <div id="committees" data-panel>
-  {%- comment -%} Off the floor: this week's open committee hearings, by day, from Yan.hearings. {%- endcomment %}
-  {%- if week.size > 0 %}
-  <section class="section" id="hearings" aria-labelledby="hearings-h">
-    <h2 id="hearings-h" class="section-h sm">Committee hearings this week</h2>
-    <p class="soft">House and Senate committee hearings open to the public, today and the next six days, as listed on Congress.gov. Each title links to the hearing's page there, with its documents and, once posted, its video.</p>
-    {%- for d in week %}
-    <h3 class="small soft">{{ d.day }}</h3>
-    <ul class="ruled">
-      {%- for h in d.hearings %}{% include hearing.html hearing=h short=true %}{% endfor %}
-    </ul>
-    {%- endfor %}
-    <p class="small muted">From the Congress.gov API. Witnesses are as listed there; the API lists them for House hearings only, not Senate hearings. Markups and business meetings aren't listed here. Times are Eastern.</p>
-    {%- comment -%} The board's screen leaves out canceled hearings, so it's missing when they're all canceled. {%- endcomment %}
-    {%- if site.data.board.hearings %}
-    <p class="small soft" data-pagefind-ignore>The first few of these also appear on the <a class="link" href="/board/?screen=hearings">status board</a>, a large-type view for a wall display.</p>
-    {%- endif %}
-  </section>
-  {%- endif %}
-
-  {%- comment -%} Off the floor: closed committee meetings, from Yan.closed_meetings. The home page and /board/ link here. {%- endcomment %}
-  {%- if closed.upcoming.size > 0 or closed.recent.size > 0 %}
-  <section class="section" id="closed" aria-labelledby="closed-h">
-    <h2 id="closed-h" class="section-h sm">Closed committee meetings</h2>
-    <p class="soft">House and Senate committee meetings that are not open to the public, as listed on Congress.gov.</p>
-    {%- if closed.upcoming.size > 0 %}
-    <h3 class="small soft">Coming up</h3>
-    <ul class="ruled">
-      {%- for m in closed.upcoming %}{% include closed_meeting.html meeting=m %}{% endfor %}
-    </ul>
-    {%- endif %}
-    {%- if closed.recent.size > 0 %}
-    <h3 class="small soft">Earlier</h3>
-    <ul class="ruled">
-      {%- for m in closed.recent %}{% include closed_meeting.html meeting=m %}{% endfor %}
-    </ul>
-    {%- endif %}
-    <p class="small muted">From the Congress.gov API. The Senate records whether a meeting is closed. The House doesn't, so a House meeting is listed only when its official title says it's closed, and a closed House meeting whose title doesn't say so isn't listed. Times are Eastern.</p>
   </section>
   {%- endif %}
   </div>

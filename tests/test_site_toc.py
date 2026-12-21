@@ -7,6 +7,8 @@ import pytest
 
 SITE = Path(__file__).resolve().parent.parent / "site"
 SECTION_WITH_H2 = re.compile(r'<section id="[^"]+">\s*<h2')
+# With or without parameters, such as skip=.
+INCLUDE = re.compile(r"\{% include toc\.html [^%]*%\}")
 
 
 def prose_pages():
@@ -31,6 +33,6 @@ def test_prose_page_has_contents_before_its_text(path):
     text = path.read_text()
     if "wide" in re.search(r'<div class="(prose[^"]*)"', text).group(1):
         pytest.skip("full-width figures; no side column")
-    toc = text.find("{% include toc.html %}")
-    assert toc != -1, "add {% include toc.html %} just before <div class=\"prose\">"
-    assert toc < text.find('<div class="prose')
+    toc = INCLUDE.search(text)
+    assert toc, "add {% include toc.html %} just before <div class=\"prose\">"
+    assert toc.start() < text.find('<div class="prose')

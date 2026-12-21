@@ -5,7 +5,7 @@ nav: votes
 ---
 {%- comment -%}
   Filter options come from the votes themselves: months (newest first, as the
-  list is) and policy areas as on the Activity chart. The list starts at its
+  list is) and policy areas as on the /activity/ chart. The list starts at its
   newest 50 and "Show more" adds 50 (filters.js); without JS every row shows.
 {%- endcomment %}
 {%- assign dates = site.data.votes | map: "vote_date" -%}

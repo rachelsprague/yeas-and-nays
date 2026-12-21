@@ -4,7 +4,8 @@
 # Senate card that shows when the export has a Senate breakdown). Run with
 # `make pagetest`. Builds a temporary copy of the site, so each case's data
 # files can differ from the committed ones: one build without the screenshot
-# date file and one with it, once per run (about a minute).
+# date file, one with it, one with no What's new entries and one whose entries
+# link no explainer, once per run (about two minutes).
 
 require "minitest/autorun"
 require "jekyll"
@@ -56,16 +57,33 @@ class PagesTest < Minitest::Test
       cta: Read the explainer
   YAML
 
+  # The file with every entry removed: only its comments are left.
+  WHATS_NEW_EMPTY = "# New pages and features.\n".freeze
+
+  # Entries, but none under /how/ (the hub itself isn't an explainer).
+  WHATS_NEW_NO_EXPLAINERS = <<~YAML.freeze
+    - date: 2026-11-20
+      title: A list page
+      text: Not an explainer.
+      href: /votes/laws/
+      cta: See the list
+    - date: 2026-11-21
+      title: The hub
+      text: Not an explainer either.
+      href: /how/
+      cta: See the hub
+  YAML
+
   # The date file as scripts/board_screenshots.py writes it.
   SHOTS_DATE = "taken: 2026-12-07\n".freeze
 
   class << self
-    attr_reader :built, :built_with_shots
+    attr_reader :built, :built_with_shots, :built_with_no_news, :built_with_no_explainers
 
     # Builds a temporary copy of the site. With a screenshots date, the copy
     # has _data/board_screenshots.yml; without, it has none (the screenshots
     # haven't been taken).
-    def build(shots_date: nil)
+    def build(shots_date: nil, whats_new: WHATS_NEW)
       source = Dir.mktmpdir("yan-pages-source")
       built = Dir.mktmpdir("yan-pages-built")
       Minitest.after_run { [source, built].each { |d| FileUtils.remove_entry(d) } }
@@ -74,7 +92,7 @@ class PagesTest < Minitest::Test
       # assets/brand is a relative symlink to the repo's brand/, dangling in the copy.
       FileUtils.rm_f(File.join(source, "assets", "brand"))
       File.write(File.join(source, "_data", "corrections.yml"), CORRECTIONS)
-      File.write(File.join(source, "_data", "whats_new.yml"), WHATS_NEW)
+      File.write(File.join(source, "_data", "whats_new.yml"), whats_new)
       shots_file = File.join(source, "_data", "board_screenshots.yml")
       shots_date ? File.write(shots_file, shots_date) : FileUtils.rm_f(shots_file)
       Jekyll.logger.log_level = :error
@@ -87,6 +105,8 @@ class PagesTest < Minitest::Test
 
   @built = build
   @built_with_shots = build(shots_date: SHOTS_DATE)
+  @built_with_no_news = build(whats_new: WHATS_NEW_EMPTY)
+  @built_with_no_explainers = build(whats_new: WHATS_NEW_NO_EXPLAINERS)
 
   def built_page(rel, built: self.class.built)
     File.read(File.join(built, rel, "index.html"))
@@ -125,6 +145,24 @@ class PagesTest < Minitest::Test
     titles = section.scan(%r{<strong>(.*?)</strong>}).flatten
     assert_equal ["Newest explainer", "Third explainer", "Second explainer"], titles
     assert_includes section, %(<a href="/whats-new/">)
+  end
+
+  def test_whats_new_with_no_entries_says_so
+    html = built_page("whats-new", built: self.class.built_with_no_news)
+    assert_includes html, "Nothing has been listed yet."
+    refute_includes html, "news-list"
+  end
+
+  # No entries, or none that link an explainer: the hub leaves the section out.
+  def test_how_hub_has_no_new_section_without_explainer_entries
+    [self.class.built_with_no_news, self.class.built_with_no_explainers].each do |built|
+      html = built_page("how", built: built)
+      refute_includes html, 'id="new"'
+      refute_includes html, "New explainers"
+      assert_includes html, '<section id="topics">'
+    end
+    # The entries are there, on the What's new page.
+    assert_includes built_page("whats-new", built: self.class.built_with_no_explainers), "<strong>The hub</strong>"
   end
 
   def test_footer_links_whats_new

@@ -212,7 +212,10 @@ select.field { padding: 0 8px; }
 .has-js .js-only { display: flex; }
 /* After .js-only, which would otherwise show it on paper. */
 @media print { .has-js .share, .has-js .page-filter { display: none; } }
-/* Panels tabs.js hides (Activity) all print, without their tab row. */
+/* The sections in a tabs.js panel, spaced like main.wrap's: margins rather than
+   a flex gap, so [hidden] still hides the panel. */
+[data-panel] > * + * { margin-top: 36px; }
+/* Panels tabs.js hides (Schedule, Congress so far) all print, without their tab row. */
 @media print {
   [data-panel][hidden] { display: block; }
   .has-js .act-tabs { display: none; }
@@ -274,14 +277,6 @@ main.home { gap: 20px; padding-top: 20px; }
 .live-band:has(.live-line.is-live:not([hidden])) { display: flex; }
 .live-line { display: none; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; }
 .live-line.is-live:not([hidden]) { display: flex; }
-/* Today's closed committee meetings, under the floor band: always shown. */
-.closed-band { display: flex; flex-direction: column; gap: 6px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-.live-band:has(.live-line.is-live:not([hidden])) + .closed-band { border-top: 0; }
-.closed-band:first-child, .live-band + .closed-band { border-top: 1.5px solid var(--ink); }
-.closed-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; margin: 0; }
-.closed-line[hidden] { display: none; }
-/* A chamber tab with no closed meetings that day hides every line: hide the band too. */
-.closed-band:not(:has(.closed-line:not([hidden]))) { display: none; }
 /* "In session" (convened, per the data) gets a pulsing accent dot; "Scheduled
    session" (past its scheduled time) a still one. The pulse stops for reduced motion. */
 .live-flag { display: inline-flex; align-items: center; gap: 8px; color: var(--accent); }
@@ -440,7 +435,7 @@ main.home { gap: 20px; padding-top: 20px; }
 .mark.dots { background: radial-gradient(circle, var(--ink) 1.2px, var(--surface) 1.5px) 0 0 / 4px 4px; }
 .mark.none { background: var(--no-record); border-color: var(--line); }
 
-/* Floor activity: roll calls per week, stacked by kind of vote. The SVG
+/* Congress so far (/activity/): roll calls per week, stacked by kind of vote. The SVG
    stretches across the width; axis labels are HTML so they keep their size. */
 .vol-key { display: flex; flex-wrap: wrap; gap: 6px 16px; margin: 8px 0 16px; padding: 0; list-style: none; }
 .vol-key li { display: inline-flex; align-items: center; gap: 6px; }
