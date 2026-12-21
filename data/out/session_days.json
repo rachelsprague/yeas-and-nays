@@ -513,6 +513,7 @@
     {"adjourned_at":"2026-12-17T00:49:00-05:00","congress":119,"convened_at":"2026-12-16T10:00:00-05:00","date":"2026-12-16","pro_forma":false},
     {"adjourned_at":"2026-12-17T23:00:00-05:00","congress":119,"convened_at":"2026-12-17T10:00:00-05:00","date":"2026-12-17","pro_forma":false},
     {"adjourned_at":"2026-12-18T23:15:00-05:00","congress":119,"convened_at":"2026-12-18T10:00:00-05:00","date":"2026-12-18","pro_forma":false},
-    {"adjourned_at":"2026-12-20T04:24:00-05:00","congress":119,"convened_at":"2026-12-19T09:00:00-05:00","date":"2026-12-19","pro_forma":false}
+    {"adjourned_at":"2026-12-20T04:24:00-05:00","congress":119,"convened_at":"2026-12-19T09:00:00-05:00","date":"2026-12-19","pro_forma":false},
+    {"adjourned_at":"2026-12-21T10:01:17-05:00","congress":119,"convened_at":"2026-12-21T10:00:39-05:00","date":"2026-12-21","pro_forma":false}
   ]
 }
