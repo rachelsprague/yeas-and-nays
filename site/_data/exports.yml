@@ -753,7 +753,7 @@ files:
   - path: hearings.json
     id: hearings
     title: Committee hearings
-    about: "House and Senate committee hearings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Hearing\" and Senate \"Open Hearing\" meetings. Closed meetings are in closed_meetings.json, and open markups and business meetings in open_meetings.json. The API lists witnesses for House hearings only. Times are Eastern."
+    about: "House and Senate committee hearings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Hearing\" and Senate \"Open Hearing\" meetings. Closed meetings are in closed_meetings.json, and open markups and business meetings in open_meetings.json, along with House hearings that Congress.gov lists as type \"Meeting\". The API lists witnesses for House hearings only. Times are Eastern."
     fields:
       - name: hearings
         type: list
@@ -819,8 +819,7 @@ files:
   - path: open_meetings.json
     id: open-meetings
     title: Committee markups and business meetings
-    pending: true
-    about: "House and Senate committee markups and business meetings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Markup\" or \"Meeting\" and Senate \"Open Business Meeting\" meetings. Hearings are in hearings.json and closed meetings in closed_meetings.json. A meeting stays listed once seen, updated while the API still lists it. Times are Eastern."
+    about: "House and Senate committee markups and business meetings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Markup\" or \"Meeting\" and Senate \"Open Business Meeting\" meetings. The House type \"Meeting\" covers more than business meetings: Congress.gov also lists some House hearings and Rules Committee meetings on bills under it, so they are here, not in hearings.json. Other hearings are in hearings.json and closed meetings in closed_meetings.json. A meeting stays listed once seen, updated while the API still lists it. Times are Eastern."
     fields:
       - name: meetings
         type: list

@@ -23,7 +23,10 @@
 
   is_open_meeting marks an open markup or business meeting: a House meeting of
   type "Markup" or "Meeting", or a Senate "Open Business Meeting", and not
-  closed. A meeting is never both a hearing and an open meeting.
+  closed. A meeting is never both a hearing and an open meeting. The House
+  type "Meeting" is broader than business meetings: Congress.gov also lists
+  some House hearings and Rules Committee meetings on bills under it, and they
+  count as open meetings here, not hearings.
 
   The committees meeting are in committee_meeting_committees, the witnesses
   (House only) in committee_meeting_witnesses, the video link once posted in
