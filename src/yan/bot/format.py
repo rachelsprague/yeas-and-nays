@@ -5,9 +5,12 @@
     D {Yea}–{Nay}{ · I {Yea}–{Nay}} · R {Yea}–{Nay}
     Voted against party majority: {Name (P-ST)}, …   (only when 1 to 5 members)
     {link}
+
+A ballot for Speaker is tallied by candidate and has its own template (format_speaker_post).
 """
 
 import re
+from collections import Counter
 
 from yan.bot.rules import RECONSIDERED, Decision, headline_title, measure_label, outcome
 from yan.config import SITE_URL
@@ -23,6 +26,10 @@ SMALL_WORD_END = re.compile(r"\s[\"“‘']?(?:of|to|the|and|for|(?-i:a|in|on|by
 
 class PostTooLong(ValueError):
     pass
+
+
+class NoCandidateTally(ValueError):
+    """A Speaker ballot whose votes by candidate are missing or don't match its result."""
 
 
 def headline(vote: dict, decision: Decision, title: str) -> str:
@@ -106,6 +113,8 @@ def grapheme_length(text: str) -> int:
 
 
 def format_post(vote_doc: dict, decision: Decision, max_length: int = MAX_GRAPHEMES) -> str:
+    if decision.kind == "speaker_election":
+        return format_speaker_post(vote_doc, max_length)
     vote = vote_doc["vote"]
     title = headline_title(vote, decision)
     names = party_break_line([m["member_label"] for m in vote_doc["against_party_majority"]])
@@ -132,6 +141,52 @@ def format_post(vote_doc: dict, decision: Decision, max_length: int = MAX_GRAPHE
         if grapheme_length(text) <= max_length:
             return text
     raise PostTooLong(f"{vote['vote_id']}: cannot fit post in {max_length} characters")
+
+
+def format_speaker_post(vote_doc: dict, max_length: int = MAX_GRAPHEMES) -> str:
+    """One ballot for Speaker:
+
+        House elects {Name (P-ST-D)} as Speaker   (or: House ballot for Speaker: no candidate receives a majority)
+        {Candidate} {votes} · {Candidate} {votes} …{ · Present}{ · Not Voting}
+        {Party} {Candidate} {votes} · …           (a line per party; all dropped if the post runs long)
+        {link}
+
+    The Clerk's result names the candidate with the most votes even when no one
+    is elected, so the outcome comes from the count: more than half of the votes
+    cast for a person by name. Present and Not Voting don't count toward it.
+    """
+    vote = vote_doc["vote"]
+    ballot = vote_doc.get("speaker_election") or {}
+    by_party = ballot.get("votes_by_party") or {}
+    totals = Counter()
+    for votes in by_party.values():
+        totals.update(votes)
+    if not totals:
+        raise NoCandidateTally(f"{vote['vote_id']}: no votes by candidate")
+    most = max(totals.values())
+    if totals[vote["result"]] != most:
+        raise NoCandidateTally(f"{vote['vote_id']}: the result is not the candidate with the most votes")
+
+    if 2 * most > sum(totals.values()):
+        first = f"House elects {ballot.get('result_label') or vote['result']} as Speaker"
+    else:
+        first = "House ballot for Speaker: no candidate receives a majority"
+    tally = [candidate_votes(totals)]
+    for position, label in (("present", "Present"), ("not_voting", "Not Voting")):
+        if count := sum(counts.get(position, 0) for counts in vote_doc["party_totals"].values()):
+            tally.append(f"{count} {label}")
+    parties = [f"{party} {candidate_votes(by_party[party])}" for party in ("D", "I", "R") if by_party.get(party)]
+    link = display_url(vote_page_url(vote))
+    for lines in ([first, " · ".join(tally), *parties, link], [first, " · ".join(tally), link]):
+        text = "\n".join(lines)
+        if grapheme_length(text) <= max_length:
+            return text
+    raise PostTooLong(f"{vote['vote_id']}: cannot fit post in {max_length} characters")
+
+
+def candidate_votes(votes: dict[str, int]) -> str:
+    """Candidates as the Clerk names them, most votes first, ties by name."""
+    return " · ".join(f"{name} {n}" for name, n in sorted(votes.items(), key=lambda item: (-item[1], item[0])))
 
 
 def closing_marks(text: str) -> str:

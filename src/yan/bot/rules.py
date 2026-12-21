@@ -30,6 +30,9 @@ _HOUSE_MEASURE_PREFIXES = {
     "S CON RES": "S.Con.Res.",
 }
 
+# Tallied by candidate, one roll call per ballot.
+SPEAKER_QUESTION = "Election of the Speaker"
+
 RECONSIDERED = ", Upon Reconsideration"
 
 
@@ -58,7 +61,8 @@ def outcome(vote: dict) -> bool | None:
 @dataclass(frozen=True)
 class Decision:
     post: bool
-    kind: str  # passage | veto_override | nomination | cloture | conference_report | disposing_motion | expulsion | skip
+    kind: str  # passage | veto_override | nomination | cloture | conference_report | disposing_motion | expulsion
+    # | speaker_election | skip
     reason: str
     motion: str | None = None  # table / refer / postpone, for disposing motions
 
@@ -73,8 +77,10 @@ def decide(vote: dict) -> Decision:
     measure = measure_label(vote) or ""
     passed = outcome(vote)
 
+    if vote["chamber"] == "house" and question == SPEAKER_QUESTION:
+        return Decision(True, "speaker_election", "ballot for Speaker")
     if vote.get("yea_count") is None:
-        return skip("not a yea/nay vote (quorum call or Speaker election)")
+        return skip("not a yea/nay vote (quorum call)")
     if re.search(r"(?i)providing for (the )?consideration", title):
         return skip("rule (H.Res. providing for consideration)")
 

@@ -53,6 +53,29 @@ def test_vote_document_lists_only_members_against_majority():
     assert doc["members_as_of_vote"] == {}
 
 
+def test_vote_document_counts_a_speaker_election_by_candidate_and_party():
+    def voter(i, label, party, raw, position="other"):
+        return {"bioguide_id": i, "member_label": label, "party": party, "caucus_party": party, "chamber": "house",
+                "state": "LA", "district": 1, "position_raw": raw, "position": position,
+                "caucus_majority_position": None, "voted_against_party_majority": None}
+
+    positions = [
+        voter("J1", "Johnson (R-LA-4)", "R", "Johnson (LA)"),
+        voter("R2", "Two (R-LA-1)", "R", "Johnson (LA)"),
+        voter("R3", "Three (R-LA-2)", "R", "Present", "present"),
+        voter("D1", "One (D-LA-3)", "D", "Jeffries"),
+    ]
+    members = {p["bioguide_id"]: p for p in positions}
+    vote = {"vote_id": "h119-1-0002", "question": "Election of the Speaker", "result": "Johnson (LA)",
+            "result_bioguide_id": "J1"}
+    votes_by_party = {"R": {"Johnson (LA)": 2}, "D": {"Jeffries": 1}}
+    assert vote_document(vote, positions, members)["speaker_election"] == {
+        "result_label": "Johnson (R-LA-4)", "votes_by_party": votes_by_party}
+    unmatched = vote_document({**vote, "result_bioguide_id": None}, positions, members)
+    assert unmatched["speaker_election"] == {"result_label": None, "votes_by_party": votes_by_party}
+    assert "speaker_election" not in vote_document({**vote, "question": "On Passage"}, positions, members)
+
+
 def test_members_as_of_vote_lists_only_members_whose_party_or_seat_has_changed():
     def seat(chamber, state, district, party, caucus):
         return {"chamber": chamber, "state": state, "district": district, "party": party, "caucus_party": caucus}

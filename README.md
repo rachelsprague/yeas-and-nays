@@ -80,7 +80,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 | `floor_schedule.json` | `floor_schedule` items with display labels, when the Senate next convenes, and each chamber's floor status (when it convened if it hadn't adjourned, else when it next convenes), for the home page's floor band |
 | `session_days.json` | Each time the House and Senate convened, by chamber, oldest first, with when it adjourned and the Senate's pro forma flag; kept once logged, as the floor files on hand cover only the current session (Senate) or week (House); the House's starts Jan. 3, 2025 (backfilled once by `yan.ingest.house_days_backfill`) |
 | `votes.json` | All votes: metadata, official tallies, source links, newest first |
-| `votes/{vote_id}.json` | One vote: metadata, totals by party, caucus majority positions, members who voted against their party majority, every member's position as recorded, the party, caucus and seat held on the vote's date by members whose latest differ, and the CRS summary of the measure (HTML reduced to formatting tags), or null |
+| `votes/{vote_id}.json` | One vote: metadata, totals by party, caucus majority positions, members who voted against their party majority, every member's position as recorded, the party, caucus and seat held on the vote's date by members whose latest differ, and the CRS summary of the measure (HTML reduced to formatting tags), or null; on a Speaker election, also the votes for each candidate by party |
 
 Output is deterministic: re-running with no new votes produces no diff.
 
