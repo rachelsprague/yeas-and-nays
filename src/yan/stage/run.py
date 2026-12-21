@@ -48,7 +48,7 @@ STRING_COLUMNS = {
     "bills": [
         "source_file", "congress", "bill_type", "bill_number", "title", "introduced_date",
         "origin_chamber", "sponsor_bioguide_id", "sponsor_full_name", "cosponsor_count",
-        "policy_area", "legislation_url", "update_date",
+        "policy_area", "latest_action_date", "latest_action_text", "legislation_url", "update_date",
     ],
     "sponsored_bills": [
         "source_file", "bioguide_id", "congress", "bill_type", "bill_number", "title",

@@ -67,6 +67,8 @@ select
     sponsors.district as sponsor_district,
     bills.cosponsor_count,
     bills.policy_area,
+    bills.latest_action_date,
+    bills.latest_action_text,
     {{ congress_gov_url('bills.congress', 'bills.bill_type', 'bills.bill_number') }} as congress_gov_url,
     bills.legislation_url,
     bills.updated_at

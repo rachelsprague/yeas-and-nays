@@ -77,6 +77,8 @@ def parse_bill(content: bytes, source_file: str) -> dict:
         "sponsor_full_name": sponsor.get("fullName"),
         "cosponsor_count": str((bill.get("cosponsors") or {}).get("count", 0)),
         "policy_area": (bill.get("policyArea") or {}).get("name"),
+        "latest_action_date": (bill.get("latestAction") or {}).get("actionDate"),
+        "latest_action_text": (bill.get("latestAction") or {}).get("text"),
         "legislation_url": bill.get("legislationUrl"),
         "update_date": bill.get("updateDate"),
     }

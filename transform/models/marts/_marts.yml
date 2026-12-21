@@ -431,6 +431,14 @@ models:
         description: >
           CRS policy area of the measure (Congress.gov `policyArea`), e.g. "Health". Null for
           votes with no bill (nominations, quorum calls) and bills CRS hasn't assigned one yet.
+      - name: latest_action_date
+        description: >
+          Date of the measure's latest action on Congress.gov (`latestAction`), as of the latest
+          fetch. Null for votes with no bill.
+      - name: latest_action_text
+        description: >
+          That action's text, as Congress.gov gives it, e.g. "Rule H. Res. 1650 passed House."
+          Null for votes with no bill.
       - name: member_count
         description: Number of members with a recorded position on the vote.
       - name: against_party_majority_count
@@ -468,6 +476,10 @@ models:
         description: The sponsor's House district on that day. Null in the Senate or with no sponsor.
       - name: cosponsor_count
         description: Current cosponsors as of the latest fetch; cosponsors who withdrew are not counted.
+      - name: latest_action_date
+        description: Date of the measure's latest action on Congress.gov (`latestAction`), as of the latest fetch.
+      - name: latest_action_text
+        description: That action's text, as Congress.gov gives it.
 
   - name: sponsored_bills
     description: >
