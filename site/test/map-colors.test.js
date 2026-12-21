@@ -9,7 +9,10 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const CSS = fs.readFileSync(path.join(__dirname, "..", "assets", "css", "tokens.css"), "utf8");
-const [LIGHT, DARK] = CSS.split("@media (prefers-color-scheme: dark)");
+const PARTS = CSS.split("@media (prefers-color-scheme: dark)");
+// One dark block: a second one would be silently left out of these checks.
+assert.equal(PARTS.length, 2);
+const [LIGHT, DARK] = PARTS;
 
 function token(block, name) {
   const m = block.match(new RegExp(`${name}:\\s*([^;]+);`));
