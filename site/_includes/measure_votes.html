@@ -2,18 +2,19 @@
   Every roll call on this vote's measure, both chambers (Yan.measure_votes),
   this one marked. include.group: { rows, house, senate }. More than 10
   rows (an amendment-heavy bill) show this vote and the two roll calls on
-  either side of it, with the full list behind "Show all".
+  either side of it, with the full list behind "Show all". bill=true (a bill
+  page, include.vote its latest roll call): every row, none marked.
 {%- endcomment -%}
 {%- assign v = include.vote -%}
 {%- assign g = include.group -%}
 <section class="section" aria-labelledby="measure-votes-h" data-pagefind-ignore>
   <h2 id="measure-votes-h" class="section-h sm">Roll calls on {{ v.measure_label | escape }}</h2>
-  <p class="small soft nums">{{ g.rows.size }} roll calls, procedural votes included:
+  <p class="small soft nums">{{ g.rows.size }} roll call{% if g.rows.size != 1 %}s{% endif %}{% if g.rows.size > 1 %}, procedural votes included{% endif %}:
     {%- if g.house > 0 %} {{ g.house }} in the House{% endif %}{% if g.house > 0 and g.senate > 0 %},{% endif %}
     {%- if g.senate > 0 %} {{ g.senate }} in the Senate{% endif %}.</p>
   {%- assign total = g.rows.size %}
   {%- assign first = 0 %}{%- assign last = total | minus: 1 %}
-  {%- if total > 10 %}
+  {%- if total > 10 and include.bill != true %}
     {%- for r in g.rows %}{% if r.vote_id == v.vote_id %}
       {%- assign first = forloop.index0 | minus: 2 %}{% assign last = forloop.index0 | plus: 2 %}
     {%- endif %}{% endfor %}
@@ -38,7 +39,7 @@
   {%- comment %}Each row is rendered once; the window adds aria-current to the current one.{% endcomment %}
   {%- assign all_rows = "" %}{%- assign window_rows = "" %}
   {%- for r in g.rows %}
-    {%- assign this = false %}{% if r.vote_id == v.vote_id %}{% assign this = true %}{% endif %}
+    {%- assign this = false %}{% if r.vote_id == v.vote_id and include.bill != true %}{% assign this = true %}{% endif %}
     {%- capture row %}
         <tr{% if this %} class="current"{% endif %}>
           <td class="nums date">{{ r.date | ap_date }} <span class="small soft">{{ r.chamber }}</span></td>
@@ -54,7 +55,7 @@
     {%- endif %}
   {%- endfor %}
   {{ head }}{{ window_rows }}{{ foot }}
-  {%- if total > 10 %}
+  {%- if total > 10 and include.bill != true %}
   <details class="crs">
     <summary class="small">Show all {{ total }}</summary>
     {{ head }}{{ all_rows }}{{ foot }}
