@@ -87,7 +87,7 @@ R {Candidate} {votes} …
 - **Outcome:** a candidate is elected with more than half of the votes cast for a person by name; Present and Not Voting don't count toward that total. The Clerk's result names the candidate with the most votes even when no one is elected, so never report it alone as the winner.
 - **Names:** tallies use the Clerk's names, most votes first, ties in alphabetical order. The first line uses the official name with party, state and district, or the Clerk's name when it matches no member who voted.
 - **Party lines:** one per party, in the order D, I, R, leaving out a party with no votes for a candidate. There is no party-break line. If the post runs long, drop all the party lines; the tally always stays whole.
-- A ballot whose tally is missing or doesn't match the Clerk's result isn't posted.
+- A ballot isn't posted when its tally is missing, doesn't match the Clerk's result, or is too long for a post even without the party lines.
 
 ### Laws and vetoes
 

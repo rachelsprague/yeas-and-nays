@@ -492,9 +492,7 @@ def test_reconsideration_is_dropped_before_the_title_is_cut():
     assert text.splitlines()[0] == "Senate fails to invoke cloture on Motion to Proceed to H.R. 5371"
 
 
-# --- state: nothing double-posts ----------------------------------------
-
-# --- election of the Speaker ------------------------------------------------
+# --- election of the Speaker ---------------------------------------------
 
 def speaker_doc(result, votes_by_party, label=None, present=0, not_voting=0, congress=119, roll=2):
     vote = house_vote(vote_id=f"h{congress}-1-{roll:04}", congress=congress, session=1, roll_number=roll,
@@ -580,6 +578,8 @@ def test_speaker_ballot_without_a_clear_tally_is_not_posted(ballot, tmp_path):
     assert not decision.post and text is None
     assert "no clear tally" in decision.reason
 
+
+# --- state: nothing double-posts ----------------------------------------
 
 def test_vote_order_crosses_sessions():
     assert bot_state.is_new("h119-2-0001", "h119-1-0362")
@@ -673,6 +673,24 @@ def test_publish_posts_in_order_and_advances_state(out_dir, tmp_path):
     again = FakePublisher()
     publish_run(out_dir, state_path, again)
     assert again.posts == []
+
+
+def test_publish_posts_a_speaker_ballot_and_advances_state(out_dir, tmp_path):
+    ballot = speaker_doc("One", {"D": {"Two": 210}, "R": {"One": 220}}, label="One (R-TX-1)", roll=318)
+    vote = ballot["vote"]
+    votes = json.loads((out_dir / "votes.json").read_text())["votes"]
+    vote.update(vote_id="h119-2-0318", session=2, vote_time_et="2026-11-10T16:00:00")
+    (out_dir / "votes.json").write_text(json.dumps({"votes": [*votes, vote]}))
+    (out_dir / "votes" / "h119-2-0318.json").write_text(json.dumps(ballot))
+    state_path = tmp_path / "state.json"
+    bot_state.save({"house": "h119-2-0317", "senate": "s119-2-0257"}, state_path)
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher)
+
+    [(text, url)] = publisher.posts
+    assert text.startswith("House elects One (R-TX-1) as Speaker\nOne 220 · Two 210\n")
+    assert url == "https://yeasandnaysdata.com/votes/119/house/2/318/"
+    assert bot_state.load(state_path)["house"] == "h119-2-0318"
 
 
 def test_publish_skips_votes_already_on_bluesky_but_advances_state(out_dir, tmp_path):

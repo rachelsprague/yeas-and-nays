@@ -1,3 +1,4 @@
+from collections import Counter
 from pathlib import Path
 
 from yan.ingest.house import is_vote
@@ -36,6 +37,8 @@ def test_speaker_election_has_candidate_positions_and_no_yea_nay_totals():
     assert vote["legis_num"] is None
     assert vote["yea_total"] is None
     assert {p["vote"] for p in positions} == {"Johnson (LA)", "Jeffries", "Emmer"}
+    # The bot posts a ballot only when the result is spelled as in the members' votes.
+    assert Counter(p["vote"] for p in positions).most_common(1) == [(vote["vote_result"], 218)]
 
 
 def test_past_the_last_roll_call_is_not_a_vote():
