@@ -3347,6 +3347,22 @@ class MeetingLinesTest < Minitest::Test
     assert_equal [["house", nil, "Tuesday, Dec. 22, 2026, at 10 a.m. ET"]], lines.map { |l| l.values_at("chamber", "last", "next") }
   end
 
+  # A time exactly at the build is still upcoming.
+  def test_a_next_time_at_the_build_time_is_kept
+    lines = Yan.meeting_lines(nil, { "house" => status(next_at: "2026-12-21T12:00:00-05:00") }, NOW)
+    assert_equal ["Monday, Dec. 21, 2026, at noon ET"], lines.map { |l| l["next"] }
+  end
+
+  # Two sittings on one legislative day: the later convening wins. With no
+  # floor status, the line has only "Last met".
+  def test_same_day_sittings_and_a_last_only_line
+    days = { "house" => [day("2025-01-03", convened: "2025-01-03T15:00:00-05:00", adjourned: "2025-01-03T18:00:00-05:00",
+                             pro_forma: true),
+                         day("2025-01-03", convened: "2025-01-03T12:00:00-05:00", adjourned: "2025-01-03T14:00:00-05:00")] }
+    lines = Yan.meeting_lines(days, nil, NOW)
+    assert_equal [["house", "Friday, Jan. 3, 2025 (pro forma)", nil]], lines.map { |l| l.values_at("chamber", "last", "next") }
+  end
+
   # Summer time: the next time reads in Eastern wall-clock time.
   def test_next_time_reads_in_eastern_time
     lines = Yan.meeting_lines(nil, { "senate" => status(next_at: "2027-07-02T10:30:00-04:00") }, NOW)
