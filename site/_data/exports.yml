@@ -1002,7 +1002,7 @@ files:
   - path: senate_floor_actions.json
     id: senate-floor-actions
     title: Senate actions without a roll call
-    about: "Bills and resolutions the Senate passed, agreed to or concurred in without a roll call, by unanimous consent or by voice vote, newest first, from the Senate's daily floor activity log. Neither way records how each senator voted. Nominations and amendments aren't listed. senate.gov keeps the log for only a few weeks, so entries are kept here once seen; the list starts when this site began keeping it."
+    about: "Bills and resolutions the Senate passed, agreed to or concurred in without a roll call, by unanimous consent or by voice vote, newest first, from the Senate's daily floor activity log. Neither way records how each senator voted. Nominations and amendments aren't listed. senate.gov keeps the log for only the current session, so entries are kept here once seen; the list starts when this site began keeping it."
     fields:
       - name: actions
         type: list

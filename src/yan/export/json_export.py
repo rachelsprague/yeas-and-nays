@@ -495,11 +495,13 @@ CHAMBER_ORDER = {"house": 0, "senate": 1, "joint": 2}
 
 def closed_meetings_document(meetings: list[dict], committees: list[dict]) -> list[dict]:
     """Closed committee meetings, earliest first, each with the committees meeting (in the
-    order given; a meeting the API lists no committee for has none)."""
+    order given; a meeting the API lists no committee for has none). Titles go on one line
+    (some carry line breaks, bullets or tabs)."""
     by_meeting = defaultdict(list)
     for c in committees:
         by_meeting[c["meeting_id"]].append({"committee_id": c["committee_id"], "name": c["name"]})
-    return [{**m, "committees": by_meeting.get(m["meeting_id"], [])} for m in meetings]
+    return [{**m, "title": one_line(m["title"]), "committees": by_meeting.get(m["meeting_id"], [])}
+            for m in meetings]
 
 
 def load_logged_meetings(path: Path, key: str) -> list[dict]:
@@ -630,7 +632,7 @@ def merge_senate_actions(logged: list[dict], floor_log: list[dict], floor_log_da
                          latest_votes: dict) -> list[dict]:
     """The running log of measures the Senate decided without a roll call, newest first.
 
-    senate.gov keeps its daily floor log for only a few weeks, and ingest only its last
+    senate.gov keeps its daily floor log for only the current session, and ingest only its last
     few session days, so entries are kept once logged. A logged entry on a day the floor
     log on hand covers (`floor_log_days`) is replaced by what that log says now; one on an
     older day is kept as logged. Each entry's `vote_id` (the measure's latest roll call on
