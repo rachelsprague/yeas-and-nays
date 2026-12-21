@@ -93,7 +93,7 @@ def artifact(tmp_path):
     (root / "out" / "members").mkdir()
     (root / "bot").mkdir()
     for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings",
-                 "supreme_court_arguments"):
+                 "open_meetings", "supreme_court_arguments"):
         (root / "out" / f"{name}.json").write_text("{}")
     (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [SITTING]}))
     (root / "out" / "bill_funnel.json").write_text(json.dumps(FUNNEL))

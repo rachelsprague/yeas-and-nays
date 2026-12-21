@@ -21,6 +21,10 @@
   Senate "Open Hearing", and not closed. Markups and business meetings aren't
   hearings.
 
+  is_open_meeting marks an open markup or business meeting: a House meeting of
+  type "Markup" or "Meeting", or a Senate "Open Business Meeting", and not
+  closed. A meeting is never both a hearing and an open meeting.
+
   The committees meeting are in committee_meeting_committees, the witnesses
   (House only) in committee_meeting_witnesses, the video link once posted in
   committee_meeting_videos. url is the meeting's page on Congress.gov. Meetings listed under neither chamber are
@@ -56,6 +60,11 @@ select
         or (chamber = 'senate' and regexp_full_match(trim(meeting_type), 'open\s+hearing', 'i')),
         false
     ) as is_hearing,
+    closed_basis is null and coalesce(
+        (chamber = 'house' and regexp_full_match(trim(meeting_type), 'markup|meeting', 'i'))
+        or (chamber = 'senate' and regexp_full_match(trim(meeting_type), 'open\s+business\s+meeting', 'i')),
+        false
+    ) as is_open_meeting,
     'https://www.congress.gov/event/' || {{ ordinal('congress') }} || '-congress/'
         || chamber || '-event/' || event_id as url,
     updated_at

@@ -17,7 +17,8 @@
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
 #   site.data["closed_meetings"]  data/out/closed_meetings.json: upcoming, recent and today's (Yan.closed_meetings)
-#   site.data["hearings"]  data/out/hearings.json: this week's, by day (Yan.hearings); each committee
+#   site.data["hearings"]  data/out/hearings.json, with open_meetings.json's markups and business
+#                          meetings: this week's, by day (Yan.hearings); each committee
 #                          page's are in its committee's "hearings"
 #   site.data["senate_actions"]  data/out/senate_floor_actions.json by day, with recent days (Yan.senate_actions)
 #   site.data["laws"]      data/out/laws_and_vetoes.json by day, with the latest few (Yan.laws_and_vetoes)
@@ -541,14 +542,27 @@ module Yan
   # can be listed once per committee, under two event IDs: listings with the
   # same chamber, start, status, building, room and title (not blank) are one line, with every
   # committee (and every witness, once) and the first video listed.
-  def self.hearings(hearings, committees_by_id, now)
+  #
+  # open_meetings: open_meetings.json's markups and business meetings, listed
+  # with the hearings in time order (a hearing first at the same start). Each
+  # line's "hearing" says which it is, and "kind" labels it: "Hearing", or the
+  # meeting's type as listed without "Open", e.g. "Markup", "Meeting" or
+  # "Business meeting" (nil when it has no type). A hearing and a meeting are
+  # never merged.
+  def self.hearings(hearings, committees_by_id, now, open_meetings = nil)
     today = now.to_date.to_s
     last = (now.to_date + HEARINGS_DAYS_AHEAD).to_s
+    listed = (hearings || []).map { |h| [h, true] } + (open_meetings || []).map { |m| [m, false] }
+    listed = listed.each_with_index.sort_by { |(m, hearing), i| [m["meeting_time_et"].to_s, hearing ? 0 : 1, i] }
+                   .map do |(m, hearing), _|
+      m.merge("hearing" => hearing, "kind" => hearing ? "Hearing" : meeting_kind(m["meeting_type"]))
+    end
     # Untitled listings are never merged: the title is what makes two listings one hearing.
-    joint = (hearings || []).each_with_index.group_by do |h, i|
+    joint = listed.each_with_index.group_by do |h, i|
       next [:untitled, i] unless text_or_nil(h["title"])
 
-      [h["chamber"], h["meeting_time_et"], *%w[meeting_status building room title].map { |k| text_or_nil(h[k]) }]
+      [h["hearing"], h["chamber"], h["meeting_time_et"],
+       *%w[meeting_status building room title].map { |k| text_or_nil(h[k]) }]
     end.transform_values { |pairs| pairs.map(&:first) }
     merged = joint.values.map do |same|
       same.first.merge("committees" => same.flat_map { |h| h["committees"] || [] }.uniq,
@@ -565,7 +579,8 @@ module Yan
       end
       ids = (h["committees"] || []).filter_map { |c| c["committee_id"].to_s[0, 4] if c["committee_id"].is_a?(String) }
       meeting_line(h, committees_by_id).merge("witnesses" => witnesses, "committee_ids" => ids.uniq,
-                                              "video_url" => web_url(h["video_url"]))
+                                              "video_url" => web_url(h["video_url"]),
+                                              "hearing" => h["hearing"], "kind" => h["kind"])
     end
     week = lines.select { |l| l["date"] >= today && l["date"] <= last }
                 .chunk_while { |a, b| a["date"] == b["date"] }
@@ -578,6 +593,13 @@ module Yan
         "earlier" => earlier.first(COMMITTEE_HEARINGS_EARLIER), "earlier_total" => earlier.size }
     end
     { "week" => week, "by_committee" => by_committee }
+  end
+
+  # A committee meeting's type as a label: "Open Business Meeting" is "Business
+  # meeting", "Markup" stays "Markup". nil when there's no type.
+  def self.meeting_kind(type)
+    label = text_or_nil(type.is_a?(String) ? type.sub(/\A\s*open\s+/i, "") : nil)
+    label && label[0].upcase + label[1..].downcase
   end
 
   # supreme_court_arguments.json's cases (earliest first), for /supreme-court/.
@@ -626,9 +648,10 @@ module Yan
   # days ahead): per chamber (House, then Senate), its first
   # BOARD_HEARINGS_SHOWN hearings by day and "more", the count left out, so the
   # screen fits a wall display. Canceled ones are left out: the board has no
-  # room for a hearing that won't happen. nil when neither chamber has one.
+  # room for a hearing that won't happen, and so are markups and business
+  # meetings (the screen lists hearings). nil when neither chamber has one.
   def self.board_hearings(week)
-    lines = week.flat_map { |d| d["hearings"] }.reject { |l| l["canceled"] }
+    lines = week.flat_map { |d| d["hearings"] }.reject { |l| l["canceled"] || !l["hearing"] }
     return nil if lines.empty?
 
     chambers = %w[house senate].map do |chamber|
@@ -2294,7 +2317,9 @@ module Yan
                                                          committees_by_id, site.time)
       # Absent until the pipeline first exports it. Each committee page shows its own (the
       # pages share the committee hashes, so this reaches them).
-      hearings = Yan.hearings((read_optional.call("hearings.json") || {})["hearings"], committees_by_id, site.time)
+      # open_meetings.json is listed with them; absent until the pipeline first exports it.
+      hearings = Yan.hearings((read_optional.call("hearings.json") || {})["hearings"], committees_by_id, site.time,
+                              (read_optional.call("open_meetings.json") || {})["meetings"])
       site.data["hearings"] = hearings
       committees.each { |c| c["hearings"] = hearings["by_committee"][c["committee_id"]] }
       # Absent until the pipeline first exports it.

@@ -2,7 +2,7 @@
 layout: default
 title: Schedule
 nav: schedule
-description: What may come up for a recorded vote in the House and Senate, this week's committee hearings, closed committee meetings, and upcoming Supreme Court arguments.
+description: What may come up for a recorded vote in the House and Senate, this week's committee hearings and markups, closed committee meetings, and upcoming Supreme Court arguments.
 ---
 {%- comment -%}
   Three panels, shown one at a time by tabs.js: the floor (Yan.schedule_view and
@@ -116,21 +116,21 @@ description: What may come up for a recorded vote in the House and Senate, this 
 
   {%- if has_committees %}
   <div id="committees" data-panel>
-  {%- comment -%} This week's open committee hearings, by day, from Yan.hearings. {%- endcomment %}
+  {%- comment -%} This week's open committee hearings, markups and business meetings, by day, from Yan.hearings. {%- endcomment %}
   {%- if week.size > 0 %}
   <section class="section" id="hearings" aria-labelledby="hearings-h">
-    <h2 id="hearings-h" class="section-h sm">Committee hearings this week</h2>
-    <p class="soft">House and Senate committee hearings open to the public, today and the next six days, as listed on Congress.gov. Each title links to the hearing's page there, with its documents and, once posted, its video.</p>
+    <h2 id="hearings-h" class="section-h sm">Committee hearings and markups this week</h2>
+    <p class="soft">House and Senate committee hearings, markups and business meetings open to the public, today and the next six days, as listed on Congress.gov. At a hearing, members hear from witnesses; at a markup, they vote on amendments to a bill (see <a class="link" href="/how/bills/#committee">how a bill becomes law</a>). Each title links to the meeting's page there, with its documents and, once posted, its video.</p>
     {%- for d in week %}
     <h3 class="small soft">{{ d.day }}</h3>
     <ul class="ruled">
       {%- for h in d.hearings %}{% include hearing.html hearing=h short=true %}{% endfor %}
     </ul>
     {%- endfor %}
-    <p class="small muted">From the Congress.gov API. Witnesses are as listed there; the API lists them for House hearings only, not Senate hearings. Markups and business meetings aren't listed here. Times are Eastern.</p>
+    <p class="small muted">From the Congress.gov API. Witnesses are as listed there, for House hearings only (the API lists none for Senate hearings). Times are Eastern.</p>
     {%- comment -%} The board's screen leaves out canceled hearings, so it's missing when they're all canceled. {%- endcomment %}
     {%- if site.data.board.hearings %}
-    <p class="small soft" data-pagefind-ignore>The first few of these also appear on the <a class="link" href="/board/?screen=hearings">status board</a>, a large-type view for a wall display.</p>
+    <p class="small soft" data-pagefind-ignore>The first few hearings also appear on the <a class="link" href="/board/?screen=hearings">status board</a>, a large-type view for a wall display.</p>
     {%- endif %}
   </section>
   {%- endif %}
