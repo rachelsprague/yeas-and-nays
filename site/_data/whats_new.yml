@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-22
+  title: Activity on member pages
+  text: Each member's page now lists their recorded votes, the bills they introduced and the bills they cosponsored together by week, with filters for each kind and for votes against their party's majority.
+  href: /members/
+  cta: Find a member
+
 - date: 2026-12-20
   title: Committees and the Supreme Court on the Schedule
   text: The Schedule page now lists this week's committee hearings, closed committee meetings and upcoming Supreme Court arguments beside the House and Senate floor schedules.

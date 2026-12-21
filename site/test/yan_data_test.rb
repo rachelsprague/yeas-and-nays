@@ -614,7 +614,7 @@ class MemberCosponsoredTest < Minitest::Test
     assert_nil section(nil)
     # The page itself rendered, with the sections around the missing one.
     assert_includes @page, '<section aria-labelledby="bills-h"'
-    assert_includes @page, '<section aria-labelledby="recent-h"'
+    assert_includes @page, '<section aria-labelledby="activity-h"'
   end
 
   def test_an_empty_list_says_none
@@ -879,8 +879,9 @@ class WebUrlTest < Minitest::Test
     refute_includes member_page, "Website ("
     refute_includes member_page, "Contact form"
     refute_includes member_page, 'title="X"'
-    # Each bill's title as text, in both lists, with no link to the page itself.
-    assert_equal 2, member_page.scan('<span class="t">A bill to rename a post office</span>').size
+    # Each bill's title as text, in both lists and the Activity row for introducing it
+    # (no cosponsored date, so no row for that), with no link to the page itself.
+    assert_equal 3, member_page.scan('<span class="t">A bill to rename a post office</span>').size
     refute_includes member_page, 'href=""'
     vote_page = built.fetch("/votes/119/house/1/1/index.html")
     # The bill's summary section stays, without its Congress.gov link.
@@ -1115,7 +1116,7 @@ class LayoutTest < Minitest::Test
     assert_includes vote, %(<div class="vote-top">\n    <section class="vote-head">)
     # The result title, escaped once (the measure title holds " < > ' &).
     assert_includes vote, 'data-title="On Passage: A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office (House, Jan. 3, 2025)"'
-    assert_includes body.("/members/Z000001/index.html"), %(aria-labelledby="recent-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>)
+    assert_includes body.("/members/Z000001/index.html"), %(aria-labelledby="activity-h" class="activity" style="display: flex; flex-direction: column; gap: 12px" data-activity data-shown="4" data-pagefind-ignore>)
 
     pages.each do |path, html|
       has_box = html.include?(%(<form class="sitesearch" action="/search/" method="get" role="search">\n      <label for="site-q"))
@@ -3767,6 +3768,16 @@ class MemberMajorityTest < Minitest::Test
                  majority_titles(html)
     assert_includes html, "R majority voted Nay"
     assert_includes html, "D majority voted Yea"
+    # The caucus changed during the Congress, so the tile names neither.
+    assert_includes html, "Yea or Nay votes where the caucus they belonged to at the time had a majority"
+  end
+
+  # An independent whose only caucus this Congress differs from their current one (the
+  # current record changed after their last vote) is named by the caucus on their votes.
+  def test_an_independent_is_named_by_the_caucus_on_their_votes
+    earlier = { "chamber" => "house", "state" => "AL", "district" => 4, "party" => "I", "caucus_party" => "R" }
+    html = page({ "party" => "I", "caucus_party" => "D" }, [[vote(1, "2025-01-03"), doc("Nay", "R", as_of: earlier)]])
+    assert_includes html, "Yea or Nay votes where the Republican caucus had a majority"
   end
 
   def test_month_charts_count_both_chambers_after_a_switch
@@ -3776,6 +3787,83 @@ class MemberMajorityTest < Minitest::Test
                   "March 2025: 1 with, 0 against (100.0% with)"], majority_titles(html)
     assert_includes html, %(title="Jan. 2025: 1 cast, 0 missed")
     assert_includes html, %(title="March 2025: 1 cast, 0 missed")
+  end
+end
+
+# A member page's Activity feed (Yan.member_activity, member_activity.html).
+class MemberActivityTest < Minitest::Test
+  include SiteBuild
+
+  def pos(date, against: false, id: date)
+    { "vote" => { "vote_id" => id, "vote_date" => date }, "position" => "Yea", "against" => against }
+  end
+
+  def bill(label, introduced, cosponsored = nil)
+    { "measure_label" => label, "introduced_date" => introduced, "cosponsored_date" => cosponsored }
+  end
+
+  def rows(week) = week["rows"].map { |r| [r["date"], r["kinds"]] }
+
+  def test_votes_and_bills_by_week_newest_first
+    weeks = Yan.member_activity(
+      [pos("2026-12-16", id: "b"), pos("2026-12-16", id: "a", against: true), pos("2026-12-08")],
+      [bill("H.R. 1", "2026-12-16")],
+      [bill("H.R. 2", "2026-11-01", "2026-12-17"), bill("H.R. 3", "2026-12-01")] # no date yet: left out
+    )
+    assert_equal %w[2026-12-14 2026-12-07], weeks.map { |w| w["week"] }
+    assert_equal "Week of Dec. 14, 2026", weeks[0]["label"]
+    # Newest day first; on one day votes in record order, then introduced.
+    assert_equal [%w[2026-12-17 cosponsored], %w[2026-12-16 vote], ["2026-12-16", "vote against"], %w[2026-12-16 introduced]],
+                 rows(weeks[0])
+    assert_equal %w[b a], weeks[0]["rows"][1..2].map { |r| r["vote"]["vote_id"] }
+    assert_equal "2 votes · 1 introduced · 1 cosponsored", weeks[0]["counts"]
+    assert_equal "1 vote", weeks[1]["counts"]
+    assert(weeks.all? { |w| w["recent"] })
+  end
+
+  # Past the latest ACTIVITY_WEEKS weeks with activity, a week lists only its votes
+  # against majority, and a week with none of those is left out.
+  def test_older_weeks_keep_only_votes_against_majority
+    recent = (0...Yan::ACTIVITY_WEEKS).map { |i| pos((Date.new(2026, 12, 16) - 7 * i).to_s) }
+    older = [pos("2026-09-02", against: true), pos("2026-09-01"), pos("2026-08-25")]
+    weeks = Yan.member_activity(recent + older, [bill("H.R. 9", "2026-09-03")], [])
+    assert_equal Yan::ACTIVITY_WEEKS + 1, weeks.size
+    old = weeks.last
+    assert_equal ["2026-08-31", false], [old["week"], old["recent"]]
+    assert_equal [["2026-09-02", "vote against"]], rows(old)
+    assert_equal "1 vote against majority", old["counts"]
+  end
+
+  def test_majority_basis_names_the_caucus_on_counted_votes
+    ind = { "party" => "I", "caucus_party" => "D" }
+    counted = ->(c) { { "caucus" => c, "majority" => "Yea" } }
+    assert_equal "the party", Yan.majority_basis({ "party" => "R" }, [counted.("R")])
+    assert_equal "the Republican caucus", Yan.majority_basis(ind, [counted.("R"), counted.("R")])
+    # A vote where the caucus had no majority doesn't count toward the name.
+    assert_equal "the Democratic caucus", Yan.majority_basis(ind, [{ "caucus" => "R", "majority" => nil }])
+    assert_equal "the caucus they belonged to at the time", Yan.majority_basis(ind, [counted.("R"), counted.("D")])
+    assert_equal "the party", Yan.majority_basis({ "party" => "I", "caucus_party" => nil }, [])
+  end
+
+  def test_no_activity_lists_no_weeks
+    assert_equal [], Yan.member_activity([], [], [bill("H.R. 2", "2026-11-01")])
+  end
+
+  def test_page_lists_the_feed_above_the_bill_lists
+    b = MemberCosponsoredTest::BILL.merge("cosponsored_date" => "2025-01-03")
+    html = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                      member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [b] } })
+           .fetch("/members/Z000001/index.html")
+    section = html[%r{<section aria-labelledby="activity-h".*?</section>}m]
+    assert_operator html.index('aria-labelledby="activity-h"'), :<, html.index('aria-labelledby="cosponsored-h"')
+    assert_includes section, %(<h3 class="act-week-h nums"><span>Week of Dec. 30, 2024</span> <span class="muted" data-week-counts>1 vote · 1 cosponsored</span></h3>)
+    # The fixture's member voted against their party's majority.
+    assert_includes section, %(<li data-act data-kind="vote against">)
+    assert_includes section, %(<li data-act data-kind="cosponsored">)
+    assert_includes section, "Jan. 3, 2025 · Cosponsored"
+    assert_includes section, %(<a class="t headline-link" href="#{b["congress_gov_url"]}">A bill to rename a post office</a>)
+    assert_includes section, "Cosponsorship dates are from GovInfo"
+    assert_includes html, %(<script src="/assets/js/member-activity.js" defer></script>)
   end
 end
 
