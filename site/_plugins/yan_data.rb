@@ -1654,7 +1654,8 @@ module Yan
   # The caucus phrase a member's party-majority tile uses: the party for a D or R,
   # and for an independent the caucus they had on their counted votes (each vote's
   # caucus is as of its date), or, if that changed during the Congress, "the caucus
-  # they belonged to at the time". Without counted votes, their current caucus.
+  # they belonged to at the time". Without counted votes, their current caucus; with
+  # no caucus known at all, "the party".
   def self.majority_basis(m, list)
     return "the party" unless m["party"] == "I"
 
@@ -1662,6 +1663,8 @@ module Yan
     return "the caucus they belonged to at the time" if caucuses.size > 1
 
     code = caucuses.first || m["caucus_party"]
+    return "the party" if code.to_s.empty?
+
     "the #{CAUCUS_NAMES.fetch(code, code)} caucus"
   end
 

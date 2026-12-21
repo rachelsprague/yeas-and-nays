@@ -3834,6 +3834,17 @@ class MemberActivityTest < Minitest::Test
     assert_equal "1 vote against majority", old["counts"]
   end
 
+  def test_majority_basis_names_the_caucus_on_counted_votes
+    ind = { "party" => "I", "caucus_party" => "D" }
+    counted = ->(c) { { "caucus" => c, "majority" => "Yea" } }
+    assert_equal "the party", Yan.majority_basis({ "party" => "R" }, [counted.("R")])
+    assert_equal "the Republican caucus", Yan.majority_basis(ind, [counted.("R"), counted.("R")])
+    # A vote where the caucus had no majority doesn't count toward the name.
+    assert_equal "the Democratic caucus", Yan.majority_basis(ind, [{ "caucus" => "R", "majority" => nil }])
+    assert_equal "the caucus they belonged to at the time", Yan.majority_basis(ind, [counted.("R"), counted.("D")])
+    assert_equal "the party", Yan.majority_basis({ "party" => "I", "caucus_party" => nil }, [])
+  end
+
   def test_no_activity_lists_no_weeks
     assert_equal [], Yan.member_activity([], [], [bill("H.R. 2", "2026-11-01")])
   end
