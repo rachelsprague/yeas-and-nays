@@ -4784,6 +4784,7 @@ class HearingsTest < Minitest::Test
     assert_equal %w[s-4 h-1 h-3 s-2 h-5 h-6], lines.map { |l| l["meeting_id"] }
     assert_equal ["Business meeting", "Hearing", "Markup", "Hearing", "Meeting", nil], lines.map { |l| l["kind"] }
     assert_equal [false, true, false, true, false, false], lines.map { |l| l["hearing"] }
+    assert_equal "Business meeting", Yan.meeting_kind("OPEN BUSINESS MEETING")
     assert_equal [], lines.first["witnesses"]
     zz_view = view["by_committee"]["HSZZ"]
     assert_equal %w[h-1 h-3], zz_view["upcoming"].map { |l| l["meeting_id"] }
