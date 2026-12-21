@@ -1651,6 +1651,68 @@ module Yan
     { "months" => rows, "first" => rows.first["name"], "last" => rows.last["name"] }
   end
 
+  # The caucus phrase a member's party-majority tile uses: the party for a D or R,
+  # and for an independent the caucus they had on their counted votes (each vote's
+  # caucus is as of its date), or, if that changed during the Congress, "the caucus
+  # they belonged to at the time". Without counted votes, their current caucus.
+  def self.majority_basis(m, list)
+    return "the party" unless m["party"] == "I"
+
+    caucuses = list.filter_map { |p| p["caucus"] if p["majority"] }.uniq
+    return "the caucus they belonged to at the time" if caucuses.size > 1
+
+    code = caucuses.first || m["caucus_party"]
+    "the #{CAUCUS_NAMES.fetch(code, code)} caucus"
+  end
+
+  ACTIVITY_WEEKS = 8 # the latest weeks with activity on a member page
+  ACTIVITY_SHOWN = 4 # of those, shown before "Show more" (member-activity.js)
+
+  # A week's counts line: "12 votes · 1 introduced · 4 cosponsored", none left out;
+  # "2 votes against majority" for a week listed only for those votes.
+  # member-activity.js writes the same line for the rows a filter leaves.
+  def self.activity_counts(rows, against_only: false)
+    votes = rows.count { |r| r["type"] == "vote" }
+    return "#{votes} #{votes == 1 ? "vote" : "votes"} against majority" if against_only
+
+    parts = []
+    parts << "#{votes} #{votes == 1 ? "vote" : "votes"}" if votes.positive?
+    %w[introduced cosponsored].each do |t|
+      n = rows.count { |r| r["type"] == t }
+      parts << "#{n} #{t}" if n.positive?
+    end
+    parts.join(" · ")
+  end
+
+  # A member's activity feed, newest week (Monday) first: their votes (list, newest
+  # first, as for the page), the bills they introduced and the bills they cosponsored
+  # on the date they signed on (a cosponsorship with no date yet is left out). The
+  # latest ACTIVITY_WEEKS weeks with any activity are listed in full ("recent"); before
+  # those, a week with votes against their caucus majority lists only those, so the
+  # Against majority filter reaches back through all their votes.
+  def self.member_activity(list, sponsored, cosponsored)
+    order = { "vote" => 0, "introduced" => 1, "cosponsored" => 2 }
+    rows = list.map { |p| { "type" => "vote", "date" => p["vote"]["vote_date"].to_s, "vote" => p["vote"], "p" => p } }
+    rows += sponsored.filter_map { |b| { "type" => "introduced", "date" => b["introduced_date"], "bill" => b } if b["introduced_date"] }
+    rows += cosponsored.filter_map { |b| { "type" => "cosponsored", "date" => b["cosponsored_date"], "bill" => b } if b["cosponsored_date"] }
+    rows.each_with_index { |r, i| r["i"] = i }
+    # Newest date first; on one day votes (in record order), then introduced, then cosponsored.
+    rows.sort_by! { |r| [-Date.parse(r["date"]).jd, order[r["type"]], r["i"]] }
+    weeks = rows.chunk { |r| week_of("vote_date" => r["date"]) }.to_a
+    weeks.each_with_index.filter_map do |(monday, week_rows), i|
+      recent = i < ACTIVITY_WEEKS
+      week_rows = week_rows.select { |r| r["p"] && r["p"]["against"] } unless recent
+      next if week_rows.empty?
+
+      week_rows.each do |r|
+        r.delete("i")
+        r["kinds"] = r["p"] && r["p"]["against"] ? "vote against" : r["type"]
+      end
+      { "week" => monday.to_s, "label" => "Week of #{Filters.ap_date(monday)}", "recent" => recent,
+        "counts" => activity_counts(week_rows, against_only: !recent), "rows" => week_rows }
+    end
+  end
+
   # A month chart column's labels for "YYYY-MM", the i-th month shown: its name
   # ("Oct. 2025"), initial, and year on January and the first month.
   def self.month_label(ym, i)
@@ -1976,14 +2038,13 @@ module Yan
   end
 
   class MemberPage < Jekyll::PageWithoutAFile
-    def initialize(site, member, recent, bills)
+    def initialize(site, member, bills)
       super(site, site.source, member["url"], "index.html")
       data.merge!(bills)
       data["layout"] = "member"
       data["title"] = member["name"]
       data["nav"] = "members"
       data["member"] = member
-      data["recent"] = recent
     end
   end
 
@@ -2027,8 +2088,6 @@ module Yan
   class Generator < Jekyll::Generator
     safe true
     priority :highest
-
-    RECENT_VOTES = 50
 
     def generate(site)
       dir = File.expand_path(site.config.fetch("yan_data", "../data/out"), site.source)
@@ -2143,9 +2202,6 @@ module Yan
         list = positions_by_member[m["bioguide_id"]]
         next if list.empty?
 
-        recent = list.each_with_index.select { |p, i| i < RECENT_VOTES || p["against"] }.map do |p, i|
-          p.merge("recent" => i < RECENT_VOTES)
-        end
         bills = read_optional.call("members/#{m["bioguide_id"]}.json") || {}
         # The last Congress's list is nil until first fetched; the page leaves it out, and
         # shows only earlier Congresses' lists, if any.
@@ -2177,8 +2233,14 @@ module Yan
         months = Yan.member_chamber_months(this_congress, chamber_months, congress)
         lists["months"] = Yan.member_months(this_congress, months)
         lists["majority_months"] = Yan.member_majority_months(this_congress, months)
+        lists["majority_basis"] = Yan.majority_basis(m, this_congress)
+        lists["activity"] = Yan.member_activity(
+          list, [*lists["sponsored"], *lists["sponsored_earlier"].flat_map { |g| g["bills"] }],
+          [*lists["cosponsored"], *lists["cosponsored_earlier"].flat_map { |g| g["bills"] }]
+        )
+        lists["activity_shown"] = Yan::ACTIVITY_SHOWN
         m["has_page"] = true
-        site.pages << MemberPage.new(site, m, recent, lists)
+        site.pages << MemberPage.new(site, m, lists)
       end
 
       # Absent until the pipeline first ingests the floor schedules.

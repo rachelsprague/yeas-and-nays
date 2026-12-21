@@ -1,0 +1,69 @@
+{%- comment -%}
+  A member's activity feed (Yan.member_activity): weeks newest first, each a heading
+  with its counts and short rows for votes, bills introduced and bills cosponsored.
+  Without JS every week shows. member-activity.js runs the filters, shows the first
+  include.shown weeks with "Show more", and lists the weeks before the latest few
+  (data-recent="false": votes against majority only) under Against majority alone.
+{%- endcomment -%}
+<section aria-labelledby="activity-h" class="activity" style="display: flex; flex-direction: column; gap: 12px" data-activity data-shown="{{ include.shown }}" data-pagefind-ignore>
+  <div class="head-row">
+    <h2 id="activity-h" class="section-h">Activity</h2>
+    <div class="tabs js-only" role="group" aria-label="Show">
+      <button type="button" data-kind="all" aria-pressed="true">All</button>
+      <button type="button" data-kind="vote" aria-pressed="false">Votes</button>
+      <button type="button" data-kind="introduced" aria-pressed="false">Introduced</button>
+      <button type="button" data-kind="cosponsored" aria-pressed="false">Cosponsored</button>
+      <button type="button" data-kind="against" aria-pressed="false">Against majority</button>
+    </div>
+  </div>
+  <p class="small soft">Recorded votes, bills and resolutions introduced, and bills and resolutions cosponsored, by week. Cosponsorship dates are from GovInfo's bill status files, which update weekly, so the latest may not be listed yet.</p>
+  {%- for w in include.weeks %}
+  <div class="act-week" data-week data-recent="{{ w.recent }}">
+    <h3 class="act-week-h nums"><span>{{ w.label }}</span> <span class="muted" data-week-counts>{{ w.counts }}</span></h3>
+    <ul class="ruled thin">
+      {%- for r in w.rows %}
+      {%- if r.type == "vote" %}
+      {%- assign v = r.vote -%}
+      {%- assign p = r.p -%}
+      <li data-act data-kind="{{ r.kinds }}">
+        <a class="vrow act-row headline-link" href="{{ v.url }}">
+          <span class="kicker muted nums">{{ v.vote_date | ap_date }} · {{ v.chamber_name }} roll {{ v.roll_number }}</span>
+          <span class="stack">
+            <span class="q">{{ v.question | escape }}{% if v.measure_label %}{% unless v.question contains v.measure_label %} · {{ v.measure_label | escape }}{% endunless %}{% endif %}</span>
+            <span class="t">{% include vote_title.html vote=v %}</span>
+          </span>
+          <span class="how">
+            <span>Voted <strong>{{ p.position | escape }}</strong></span>
+            {%- if p.majority %}<span class="muted">{{ p.caucus | escape }} majority voted {{ p.majority | escape }}</span>{% endif %}
+            {%- if p.against %}<span class="kicker tag">Against majority</span>{% endif %}
+          </span>
+        </a>
+      </li>
+      {%- else %}
+      {%- assign b = r.bill -%}
+      <li data-act data-kind="{{ r.kinds }}">
+        <div class="vrow act-row">
+          <span class="kicker muted nums">{{ r.date | ap_date }} · {% if r.type == "introduced" %}Introduced{% else %}Cosponsored{% endif %}</span>
+          <span class="stack">
+            <span class="q">{{ b.measure_label | escape }}</span>
+            {%- if b.congress_gov_url %}
+            <a class="t headline-link" href="{{ b.congress_gov_url | escape }}">{{ b.title | escape }}</a>
+            {%- else %}
+            <span class="t">{{ b.title | escape }}</span>
+            {%- endif %}
+          </span>
+          <span class="how"></span>
+        </div>
+      </li>
+      {%- endif %}
+      {%- endfor %}
+    </ul>
+  </div>
+  {%- endfor %}
+  {%- if include.weeks.size == 0 %}
+  <p class="empty">No activity listed yet.</p>
+  {%- endif %}
+  <p class="empty" data-empty data-against-text="No votes against the party majority." hidden>None in the latest weeks with activity.</p>
+  <button type="button" class="button" style="align-self: flex-start" data-more-weeks hidden>Show more</button>
+</section>
+<script src="/assets/js/member-activity.js" defer></script>

@@ -148,7 +148,7 @@ layout: default
       <div>
         <span class="fig">{% if m.with_party_majority_pct %}{{ m.with_party_majority_pct }}%{% else %}—{% endif %}</span>
         <span class="what">Voted with party majority</span>
-        <span class="of">of {{ m.party_majority_votes }} Yea or Nay votes where {% if m.party == "I" %}the {{ m.caucus_name | escape }} caucus{% else %}the party{% endif %} had a majority</span>
+        <span class="of">of {{ m.party_majority_votes }} Yea or Nay votes where {{ page.majority_basis | escape }} had a majority</span>
         {%- if m.median.with_party_majority_pct %}<span class="med">{{ m.median.name }} median: {{ m.median.with_party_majority_pct }}%</span>{% endif %}
       </div>
     </div>
@@ -178,6 +178,8 @@ layout: default
   </section>
   {%- endif %}
 
+  {% include member_activity.html weeks=page.activity shown=page.activity_shown %}
+
   {%- if site.data.meta.has_sponsored_bills and page.sponsored or page.sponsored_earlier.size > 0 %}
   <section aria-labelledby="bills-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>
     <div class="head-row">
@@ -201,35 +203,5 @@ layout: default
     {%- include member_bills.html bills=page.cosponsored earlier=page.cosponsored_earlier verb="cosponsored" congress=congress %}
   </section>
   {%- endif %}
-
-  <section aria-labelledby="recent-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>
-    <div class="head-row">
-      <h2 id="recent-h" class="section-h">Recent votes</h2>
-      <div class="tabs js-only" role="group" aria-label="Show">
-        <button type="button" data-tab="view" data-value="recent" aria-pressed="true">All votes</button>
-        <button type="button" data-tab="view" data-value="against" aria-pressed="false">Against majority</button>
-      </div>
-    </div>
-    <ul class="ruled">
-      {%- for p in page.recent %}
-      {%- assign v = p.vote -%}
-      <li data-row data-view="{% if p.recent %}recent{% endif %}{% if p.against %} against{% endif %}">
-        <a class="vrow headline-link" href="{{ v.url }}">
-          <span class="kicker muted nums">{{ v.vote_date | ap_date }} · {{ v.chamber_name }} roll {{ v.roll_number }}</span>
-          <span class="stack">
-            <span class="q">{{ v.question | escape }}{% if v.measure_label %}{% unless v.question contains v.measure_label %} · {{ v.measure_label | escape }}{% endunless %}{% endif %}</span>
-            <span class="t">{% include vote_title.html vote=v %}</span>
-          </span>
-          <span class="how">
-            <span>Voted <strong>{{ p.position | escape }}</strong></span>
-            {%- if p.majority %}<span class="muted">{{ p.caucus | escape }} majority voted {{ p.majority | escape }}</span>{% endif %}
-            {%- if p.against %}<span class="kicker tag">Against majority</span>{% endif %}
-          </span>
-        </a>
-      </li>
-      {%- endfor %}
-    </ul>
-    <p class="empty" data-empty hidden>No votes against the party majority.</p>
-  </section>
 
 </main>

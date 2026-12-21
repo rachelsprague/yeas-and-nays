@@ -718,6 +718,15 @@ table.roll { border-collapse: collapse; width: 100%; }
 .vrow .how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
 .vrow .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
 
+/* Member page Activity feed (member_activity.html): a heading per week, short rows. */
+.act-week { display: flex; flex-direction: column; gap: 6px; }
+.act-week[hidden] { display: none; }
+.act-week + .act-week { margin-top: 12px; }
+.act-week-h { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; font-size: 15px; font-weight: 600; }
+.act-week-h .muted { font-weight: 400; font-size: 14px; }
+.act-row { padding: 10px 0; }
+.act-row .t { font-size: 17px; line-height: 23px; }
+
 .member-list { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 40px; list-style: none; padding: 0; border-top: 1.5px solid var(--ink); }
 .member-list li { border-bottom: 1px solid var(--line); }
 .member-list a, .member-list .row { display: flex; gap: 14px; align-items: center; padding: 12px 0; text-decoration: none; }
