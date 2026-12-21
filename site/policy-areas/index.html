@@ -35,7 +35,7 @@ description: Browse recorded votes in the House and Senate by policy area, the s
       {%- for o in pv.other %} {{ o.area | escape }} ({{ o.counts | escape }}){% if forloop.last %}.{% else %};{% endif %}{% endfor %} They are on <a class="link" href="/votes/">All votes</a>.</p>
     {%- endif %}
     <p class="small muted">Congress.gov lists the House's rules (resolutions setting how a measure is debated) under the policy area Congress, as on <a class="link" href="https://www.congress.gov/bill/119th-congress/house-resolution/5">H.Res. 5</a>, so votes on a rule count there, not under the measure the rule brings up.</p>
-    <p class="small soft" data-pagefind-ignore>See roll calls by policy area and kind of vote, by chamber, on <a class="link" href="/activity/#area-h">Floor activity</a>.</p>
+    <p class="small soft" data-pagefind-ignore>See roll calls by policy area and kind of vote, by chamber, on <a class="link" href="/activity/#area-h">Congress so far</a>.</p>
   </section>
   {%- else %}
   <p class="empty">None listed yet.</p>

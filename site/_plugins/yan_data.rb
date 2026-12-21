@@ -457,8 +457,8 @@ module Yan
 
   CLOSED_DAYS_BACK = 7
 
-  # closed_meetings.json's meetings (earliest first), for Activity, the home
-  # page and /board/: "upcoming" from the build date (`now`, in ET) on,
+  # closed_meetings.json's meetings (earliest first), for /schedule/ and
+  # /board/: "upcoming" from the build date (`now`, in ET) on,
   # "recent" from the CLOSED_DAYS_BACK days before it (latest first), and
   # "today" by chamber, less canceled meetings. Each line keeps the meeting
   # type, title and room as recorded (a blank one as nil); "status" is set only
@@ -467,7 +467,7 @@ module Yan
   def self.closed_meetings(meetings, committees_by_id, now)
     today = now.to_date
     lines = (meetings || []).map { |m| meeting_line(m, committees_by_id) }
-    # A canceled meeting isn't happening that day, so only Activity lists it.
+    # A canceled meeting isn't happening that day, so only /schedule/ lists it.
     by_chamber = %w[house senate].to_h do |chamber|
       [chamber, lines.select { |l| l["chamber"] == chamber && l["date"] == today.to_s && !l["canceled"] }]
     end
@@ -491,9 +491,7 @@ module Yan
       "status" => (status.nil? || status == "scheduled" ? nil : status.capitalize),
       "canceled" => status == "canceled",
       "url" => web_url(m["url"]),
-      "committees" => committees,
-      # The committees' names, or with none listed, the meeting's title.
-      "names" => committees.empty? ? text_or_nil(m["title"]) : committees.map { |c| c["name"] }.join(" · ") }
+      "committees" => committees }
   end
 
   HEARINGS_DAYS_AHEAD = 6

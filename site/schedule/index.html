@@ -1,19 +1,39 @@
 ---
 layout: default
-title: Floor schedule
+title: Schedule
 nav: schedule
+description: What may come up for a recorded vote in the House and Senate, this week's committee hearings, closed committee meetings, and upcoming Supreme Court arguments.
 ---
+{%- comment -%}
+  Three panels, shown one at a time by tabs.js: the floor (Yan.schedule_view and
+  Yan.schedule_calendar), committees (Yan.hearings and Yan.closed_meetings) and
+  the next Supreme Court arguments (Yan.court_arguments). A panel with nothing
+  to show is left out with its tab; without JS they all show in turn.
+{%- endcomment -%}
 {%- assign schedule = site.data.schedule -%}
+{%- assign week = site.data.hearings.week -%}
+{%- assign closed = site.data.closed_meetings -%}
+{%- assign court = site.data.court -%}
+{%- if week.size > 0 or closed.upcoming.size > 0 or closed.recent.size > 0 %}{% assign has_committees = true %}{% endif -%}
+{%- if court.upcoming.size > 0 %}{% assign has_court = true %}{% endif -%}
 {%- assign questions = site.data.procedures.questions -%}
 {%- assign cloture = questions | where: "key", "cloture" | first -%}
 {%- assign suspend = questions | where: "key", "suspend" | first -%}
 <main id="main" class="wrap" data-filter-scope>
   <section class="vote-head">
     <span class="kicker muted">{{ site.data.meta.congress | ordinal }} Congress</span>
-    <h1 class="vote-h">Floor schedule</h1>
-    <p class="soft">What may come up for a recorded vote, from each chamber's own floor records. Listed items may or may not come up, and often move. Once a roll call is taken, the item links to it.</p>
+    <h1 class="vote-h">Schedule</h1>
+    <p class="soft">What may come up for a recorded vote, from each chamber's own floor records. Listed items may or may not come up, and often move. Once a roll call is taken, the item links to it.{% if has_committees and has_court %} Committee meetings and upcoming Supreme Court arguments are listed too.{% elsif has_committees %} Committee meetings are listed too.{% elsif has_court %} Upcoming Supreme Court arguments are listed too.{% endif %}</p>
+    {%- if has_committees or has_court %}
+    <div class="tabs sheet act-tabs js-only" role="group" aria-label="Sections" data-pagefind-ignore>
+      <button type="button" data-panel-tab="floor" aria-controls="floor" aria-pressed="false">Floor</button>
+      {%- if has_committees %}<button type="button" data-panel-tab="committees" aria-controls="committees" aria-pressed="false">Committees</button>{% endif %}
+      {%- if has_court %}<button type="button" data-panel-tab="court" aria-controls="court" aria-pressed="false">Supreme Court</button>{% endif %}
+    </div>
+    {%- endif %}
   </section>
 
+  <div id="floor" data-panel>
   <section id="live" aria-labelledby="live-h" class="section" data-pagefind-ignore>
     <h2 id="live-h" class="kicker">Watch the floor live</h2>
     <p class="small soft"><strong>Senate.</strong> <a class="link" href="https://www.senate.gov/floor/">Floor webcast</a> and <a class="link" href="https://www.senate.gov/legislative/floor_activity_pail.htm">floor proceedings</a>, senate.gov.</p>
@@ -92,4 +112,67 @@ nav: schedule
     <p class="small soft"><strong>Decided without a roll call.</strong> Measures the House agreed to or rejected by voice vote or without objection, in the Clerk&rsquo;s words. No member&rsquo;s vote is recorded. Source: the Clerk&rsquo;s floor summary, <a class="link" href="https://clerk.house.gov/FloorSummary">clerk.house.gov</a>.</p>
     <p class="small soft"><strong>Roll calls.</strong> From the House Clerk and the Senate&rsquo;s roll call votes, as on every vote page.</p>
   </section>
+  </div>
+
+  {%- if has_committees %}
+  <div id="committees" data-panel>
+  {%- comment -%} This week's open committee hearings, by day, from Yan.hearings. {%- endcomment %}
+  {%- if week.size > 0 %}
+  <section class="section" id="hearings" aria-labelledby="hearings-h">
+    <h2 id="hearings-h" class="section-h sm">Committee hearings this week</h2>
+    <p class="soft">House and Senate committee hearings open to the public, today and the next six days, as listed on Congress.gov. Each title links to the hearing's page there, with its documents and, once posted, its video.</p>
+    {%- for d in week %}
+    <h3 class="small soft">{{ d.day }}</h3>
+    <ul class="ruled">
+      {%- for h in d.hearings %}{% include hearing.html hearing=h short=true %}{% endfor %}
+    </ul>
+    {%- endfor %}
+    <p class="small muted">From the Congress.gov API. Witnesses are as listed there; the API lists them for House hearings only, not Senate hearings. Markups and business meetings aren't listed here. Times are Eastern.</p>
+    {%- comment -%} The board's screen leaves out canceled hearings, so it's missing when they're all canceled. {%- endcomment %}
+    {%- if site.data.board.hearings %}
+    <p class="small soft" data-pagefind-ignore>The first few of these also appear on the <a class="link" href="/board/?screen=hearings">status board</a>, a large-type view for a wall display.</p>
+    {%- endif %}
+  </section>
+  {%- endif %}
+
+  {%- comment -%} Closed committee meetings, from Yan.closed_meetings. {%- endcomment %}
+  {%- if closed.upcoming.size > 0 or closed.recent.size > 0 %}
+  <section class="section" id="closed" aria-labelledby="closed-h">
+    <h2 id="closed-h" class="section-h sm">Closed committee meetings</h2>
+    <p class="soft">House and Senate committee meetings that are not open to the public, as listed on Congress.gov.</p>
+    {%- if closed.upcoming.size > 0 %}
+    <h3 class="small soft">Coming up</h3>
+    <ul class="ruled">
+      {%- for m in closed.upcoming %}{% include closed_meeting.html meeting=m %}{% endfor %}
+    </ul>
+    {%- endif %}
+    {%- if closed.recent.size > 0 %}
+    <h3 class="small soft">Earlier</h3>
+    <ul class="ruled">
+      {%- for m in closed.recent %}{% include closed_meeting.html meeting=m %}{% endfor %}
+    </ul>
+    {%- endif %}
+    <p class="small muted">From the Congress.gov API. The Senate records whether a meeting is closed. The House doesn't, so a House meeting is listed only when its official title says it's closed, and a closed House meeting whose title doesn't say so isn't listed. Times are Eastern.</p>
+  </section>
+  {%- endif %}
+  </div>
+  {%- endif %}
+
+  {%- comment -%} The next five argument days; /supreme-court/ lists them all, so search finds them there. {%- endcomment %}
+  {%- if has_court %}
+  <div id="court" data-panel data-pagefind-ignore>
+  <section class="section" aria-labelledby="court-h">
+    <h2 id="court-h" class="section-h sm">Supreme Court oral arguments</h2>
+    <p class="soft">Cases the Supreme Court is scheduled to hear, from its argument calendars on supremecourt.gov. Each case links to its docket there.</p>
+    {%- for d in court.upcoming limit: 5 %}
+    <h3 class="small soft">{{ d.day }}</h3>
+    <ul class="ruled">
+      {%- for c in d.cases %}{% include court_argument.html case=c %}{% endfor %}
+    </ul>
+    {%- endfor %}
+    <p class="small soft">{% if court.upcoming.size > 5 %}The next five argument days are shown. {% endif %}<a class="link" href="/supreme-court/">Supreme Court oral arguments</a> lists every scheduled case and those already argued this term.</p>
+  </section>
+  </div>
+  {%- endif %}
 </main>
+<script src="/assets/js/tabs.js" defer></script>

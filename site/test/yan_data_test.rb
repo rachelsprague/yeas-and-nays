@@ -957,8 +957,8 @@ class LayoutTest < Minitest::Test
       refute_nil nav, "#{path}: no main nav"
       assert_equal %w[/votes/ /members/ /schedule/ /how/ /explore/ /board/], nav.scan(/<a href="([^"]+)"/).flatten, path
       assert_equal [current_nav(path)].compact, nav.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
-      assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/schedule/">Floor schedule</a>', path
-      assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/activity/">Floor activity</a>', path
+      assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/schedule/">Schedule</a>', path
+      assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/activity/">Congress so far</a>', path
     end
   end
 
@@ -999,7 +999,7 @@ class LayoutTest < Minitest::Test
 
   # The find row comes first, ahead of <main>, so the chamber tabs never hide
   # it; "New to roll calls?" lists the /how/ hub's Start here pages in order,
-  # and Explore lists its Congress so far pages, each by its own title.
+  # and Explore lists its votes and bills pages, each by its own title.
   def test_home_blocks_link_find_start_here_and_explore
     html = build.fetch("/index.html")
     assert_operator html.index('<div class="wrap findrow">'), :<, html.index('<main id="main"')
@@ -2942,13 +2942,17 @@ class VoteVolumeTest < Minitest::Test
     refute_includes html, "By policy area"
   end
 
-  def test_activity_page_splits_into_tab_panels_without_an_empty_committees_tab
+  def test_activity_page_splits_into_tab_panels_and_points_to_the_schedule
     html = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])["/activity/index.html"]
     assert_equal %w[overview votes], html.scan(/data-panel-tab="(\w+)"/).flatten
     assert_match %r{<div id="overview" data-panel>\s*<section class="section" aria-labelledby="totals-h">}, html
     # Kinds of vote moves to the Votes panel.
     assert_match %r{<div id="votes" data-panel>\s*<section class="section" aria-labelledby="kinds-h">}, html
-    refute_includes html, 'id="committees"'
+    # Hearings and closed meetings are on /schedule/: links to their old
+    # sections here land on a line that says so, outside the panels.
+    head = html[%r{<section class="vote-head">.*?</section>}m]
+    %w[committees hearings closed].each { |id| assert_includes head, %(id="#{id}"), id }
+    assert_includes head, '<a class="link" href="/schedule/#committees">Schedule</a>'
     assert_includes html, '<script src="/assets/js/tabs.js" defer></script>'
   end
 end
@@ -4418,7 +4422,7 @@ class ClosedMeetingsTest < Minitest::Test
     assert_nil Yan.closed_meetings([meeting("s-2", "senate", "2026-12-01T10:00:00", room: "")], {}, NOW)["upcoming"].first["place"]
   end
 
-  def test_activity_home_and_board_show_them_with_text_escaped
+  def test_schedule_and_board_show_them_with_text_escaped
     odd = meeting("s-4", "senate", "2026-12-01T14:15:00", title: "Briefing on #{ODD}", building: ODD, room: "217",
                   meeting_type: "Closed #{ODD}", committees: [{ "committee_id" => nil, "name" => "Committee on #{ODD}" }])
     meetings = [meeting("s-2", "senate", "2026-11-25T10:00:00"), odd,
@@ -4428,22 +4432,17 @@ class ClosedMeetingsTest < Minitest::Test
                        time: "2026-12-01 12:00:00 -0500", closed_meetings: meetings)
     esc = "&quot;Zz&quot; &lt;zz&gt; O&#39;Zed &amp; Co"
 
-    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="closed".*?</section>}m]
-    assert_includes activity, "Coming up"
-    assert_includes activity, "Earlier"
-    assert_includes activity, "Senate · Tuesday, Dec. 1, 2026, 2:15 p.m. ET · Closed #{esc}"
-    assert_includes activity, %(<a class="link" href="https://www.congress.gov/event/x">Briefing on #{esc}</a>)
-    assert_includes activity, "Committee on #{esc}"
-    assert_includes activity, "#{esc}, 217"
-    assert_includes activity, "House · Tuesday, Dec. 1, 2026, 9:30 a.m. ET · Hearing · Postponed"
-    refute_includes activity, ODD
+    schedule = built.fetch("/schedule/index.html")[%r{<section class="section" id="closed".*?</section>}m]
+    assert_includes schedule, "Coming up"
+    assert_includes schedule, "Earlier"
+    assert_includes schedule, "Senate · Tuesday, Dec. 1, 2026, 2:15 p.m. ET · Closed #{esc}"
+    assert_includes schedule, %(<a class="link" href="https://www.congress.gov/event/x">Briefing on #{esc}</a>)
+    assert_includes schedule, "Committee on #{esc}"
+    assert_includes schedule, "#{esc}, 217"
+    assert_includes schedule, "House · Tuesday, Dec. 1, 2026, 9:30 a.m. ET · Hearing · Postponed"
+    refute_includes schedule, ODD
 
-    home = built.fetch("/index.html")[%r{<section class="closed-band".*?</section>}m]
-    assert_includes home, "Senate committees · 1 closed meeting · Tuesday, Dec. 1, 2026"
-    assert_includes home, "Committee on #{esc}, 2:15 p.m. ET"
-    assert_includes home, "House Committee on Zz, 9:30 a.m. ET (Postponed)"
-    assert_includes home, %(<a class="link" href="/activity/#closed">)
-    refute_includes home, ODD
+    refute_match(/closed committee meetings/i, built.fetch("/index.html"))
 
     today = built.fetch("/board/index.html")[%r{<section class="board-screen" data-screen="today".*?</section>}m]
     assert_includes today, "Closed committee meetings: 1"
@@ -4456,16 +4455,15 @@ class ClosedMeetingsTest < Minitest::Test
     refute_includes today, ODD
   end
 
-  # Blank values count as missing; a committee without a name is dropped, and
-  # with no committees listed the title names the meeting; canceled meetings
-  # are left out of the day's lists.
+  # Blank values count as missing; a committee without a name is dropped;
+  # canceled meetings are left out of the day's lists.
   def test_blank_values_no_committees_and_canceled_meetings
     blank = meeting("s-1", "senate", "2026-12-01T10:00:00", status: nil, meeting_type: " ", title: "",
                     committees: [{ "committee_id" => "SSFR", "name" => " " }])
     line = Yan.closed_meetings([blank], {}, NOW)["upcoming"].first
-    assert_equal [nil, nil, nil, [], nil], line.values_at("status", "type", "title", "committees", "names")
+    assert_equal [nil, nil, nil, []], line.values_at("status", "type", "title", "committees")
     untitled = meeting("s-2", "senate", "2026-12-01T11:00:00", status: "", title: "A closed briefing")
-    assert_equal ["A closed briefing", nil], Yan.closed_meetings([untitled], {}, NOW)["upcoming"].first.values_at("names", "status")
+    assert_equal ["A closed briefing", nil], Yan.closed_meetings([untitled], {}, NOW)["upcoming"].first.values_at("title", "status")
     canceled = meeting("s-3", "senate", "2026-12-01T12:00:00", status: "canceled")
     view = Yan.closed_meetings([untitled, canceled], {}, NOW)
     assert_equal %w[s-2 s-3], view["upcoming"].map { |l| l["meeting_id"] }
@@ -4484,24 +4482,17 @@ class ClosedMeetingsTest < Minitest::Test
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
                        time: "2026-12-01 08:00:00 -0500", closed_meetings: meetings)
 
-    home = built.fetch("/index.html")[%r{<section class="closed-band".*?</section>}m]
-    assert_includes home, "Senate committees · 5 closed meetings · Tuesday, Dec. 1, 2026"
-    assert_includes home, "Untitled briefing, 9 a.m. ET; Committee 2, noon ET; Committee 3, 1 p.m. ET; and 2 more"
-    refute_includes home, "Committee 6"
-    refute_includes home, %(data-chamber="house")
-    refute_includes home, " · </span>"
-
     # Closed meetings alone, with no hearings, still give the page its Committees tab.
-    page = built.fetch("/activity/index.html")
-    assert_equal %w[overview votes committees], page.scan(/data-panel-tab="(\w+)"/).flatten
+    page = built.fetch("/schedule/index.html")
+    assert_equal %w[floor committees], page.scan(/data-panel-tab="(\w+)"/).flatten
     assert_match %r{<div id="committees" data-panel>\s*<section class="section" id="closed"}, page
-    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="closed".*?</section>}m]
-    first = activity[%r{<li class="closed-item".*?</li>}m]
+    schedule = built.fetch("/schedule/index.html")[%r{<section class="section" id="closed".*?</section>}m]
+    first = schedule[%r{<li class="closed-item".*?</li>}m]
     assert_includes first, "Senate · Tuesday, Dec. 1, 2026, 9 a.m. ET</span>"
     assert_includes first, %(<span class="t"><a class="link" href="https://www.congress.gov/event/x">Untitled briefing</a></span>)
     assert_equal 1, first.scan("Untitled briefing").size
-    assert_includes activity, "Committee 6"
-    assert_includes activity, "Canceled"
+    assert_includes schedule, "Committee 6"
+    assert_includes schedule, "Canceled"
 
     today = built.fetch("/board/index.html")[%r{<section class="board-screen" data-screen="today".*?</section>}m]
     assert_includes today, "Closed committee meetings: 5"
@@ -4511,8 +4502,9 @@ class ClosedMeetingsTest < Minitest::Test
 
   def test_no_section_or_lines_without_the_file
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
-    refute_includes built.fetch("/activity/index.html"), "closed-h"
-    refute_includes built.fetch("/index.html"), "closed-band"
+    refute_includes built.fetch("/schedule/index.html"), "closed-h"
+    # Nothing but the floor: no tab row.
+    refute_includes built.fetch("/schedule/index.html"), "data-panel-tab"
     refute_includes built.fetch("/board/index.html"), "Closed committee meetings:"
   end
 end
@@ -4595,7 +4587,7 @@ class HearingsTest < Minitest::Test
                  line["witnesses"]
   end
 
-  def test_activity_and_committee_page_show_them_with_text_escaped
+  def test_schedule_and_committee_page_show_them_with_text_escaped
     odd = hearing("h-1", "house", "2026-12-01T10:00:00", title: "Hearing on #{ODD}", building: ODD, room: "2128",
                   committees: [{ "committee_id" => "HSZZ01", "name" => "Subcommittee on #{ODD}" }],
                   witnesses: [{ "name" => "Ms. #{ODD}", "organization" => ODD, "position" => "Director" }],
@@ -4609,24 +4601,24 @@ class HearingsTest < Minitest::Test
                        hearings: [earlier, odd, senate])
 
     # Hearings sit in the Committees panel, with a tab for it.
-    page = built.fetch("/activity/index.html")
+    page = built.fetch("/schedule/index.html")
     assert_includes page, '<button type="button" data-panel-tab="committees" aria-controls="committees" aria-pressed="false">Committees</button>'
     assert_match %r{<div id="committees" data-panel>\s*<section class="section" id="hearings"}, page
-    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
-    assert_includes activity, "Tuesday, Dec. 1, 2026"
-    assert_includes activity, "House · 10 a.m. ET"
-    assert_includes activity, %(<a class="link" href="https://www.congress.gov/event/h-1">Hearing on #{ESC}</a>)
-    assert_includes activity, %(<a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on #{ESC}</a>) +
+    schedule = built.fetch("/schedule/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
+    assert_includes schedule, "Tuesday, Dec. 1, 2026"
+    assert_includes schedule, "House · 10 a.m. ET"
+    assert_includes schedule, %(<a class="link" href="https://www.congress.gov/event/h-1">Hearing on #{ESC}</a>)
+    assert_includes schedule, %(<a class="link" href="/committees/HSZZ/#HSZZ01">Subcommittee on #{ESC}</a>) +
                               %(<span class="muted"> (House Committee on #{ESC})</span>)
     # The video links out beside the place, escaped.
-    assert_includes activity, %(#{ESC}, 2128 · <a class="link" href="https://www.youtube.com/watch?v=a&amp;t=&quot;1&quot;">Video</a>)
-    assert_includes activity, "<summary>1 witness</summary>"
-    assert_includes activity, "Ms. #{ESC}<span class=\"muted\">, Director, #{ESC}</span>"
+    assert_includes schedule, %(#{ESC}, 2128 · <a class="link" href="https://www.youtube.com/watch?v=a&amp;t=&quot;1&quot;">Video</a>)
+    assert_includes schedule, "<summary>1 witness</summary>"
+    assert_includes schedule, "Ms. #{ESC}<span class=\"muted\">, Director, #{ESC}</span>"
     # A link that isn't the web's is dropped; the title stays.
-    assert_includes activity, "Senate · 9:30 a.m. ET"
-    refute_includes activity, "javascript:"
-    refute_includes activity, "h-3"
-    refute_includes activity, ODD
+    assert_includes schedule, "Senate · 9:30 a.m. ET"
+    refute_includes schedule, "javascript:"
+    refute_includes schedule, "h-3"
+    refute_includes schedule, ODD
 
     page = built.fetch("/committees/HSZZ/index.html")[%r{<section aria-labelledby="hearings-h".*?</section>}m]
     assert_includes page, "Coming up"
@@ -4642,7 +4634,7 @@ class HearingsTest < Minitest::Test
   def test_nothing_shown_without_hearings
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
                        time: "2026-12-01 12:00:00 -0500", committees: [CommitteesTest::COMMITTEE])
-    refute_includes built.fetch("/activity/index.html"), "hearings-h"
+    refute_includes built.fetch("/schedule/index.html"), "hearings-h"
     refute_includes built.fetch("/committees/HSZZ/index.html"), "hearings-h"
     refute_includes built.fetch("/board/index.html"), 'data-screen="hearings"'
     refute_includes built.fetch("/keep-up/index.html"), "screen=hearings"
@@ -4707,19 +4699,19 @@ class HearingsTest < Minitest::Test
     assert_equal %w[today votes floor hearings], keep.scan(%r{<dt><a href="/board/\?screen=(\w+)">}).flatten.first(4)
     assert_includes keep, 'src="/assets/img/board/hearings.webp"'
     assert File.exist?(File.join(SiteBuild::SOURCE, "assets/img/board/hearings.webp"))
-    # Activity's hearings section links the screen.
-    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
-    assert_includes activity, '<a class="link" href="/board/?screen=hearings">status board</a>'
+    # The schedule's hearings section links the screen.
+    schedule = built.fetch("/schedule/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
+    assert_includes schedule, '<a class="link" href="/board/?screen=hearings">status board</a>'
   end
 
-  # Every hearing this week canceled: Activity lists them, but there's no board screen to link.
+  # Every hearing this week canceled: /schedule/ lists them, but there's no board screen to link.
   def test_no_board_link_when_every_hearing_is_canceled
     canceled = hearing("h-1", "house", "2026-12-01T10:00:00", meeting_status: "canceled")
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
                        time: "2026-12-01 12:00:00 -0500", hearings: [canceled])
-    activity = built.fetch("/activity/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
-    assert_includes activity, "Canceled"
-    refute_includes activity, "screen=hearings"
+    schedule = built.fetch("/schedule/index.html")[%r{<section class="section" id="hearings".*?</section>}m]
+    assert_includes schedule, "Canceled"
+    refute_includes schedule, "screen=hearings"
     refute_includes built.fetch("/board/index.html"), 'data-screen="hearings"'
   end
 end
@@ -5101,6 +5093,23 @@ class CourtArgumentsTest < Minitest::Test
     assert_includes page, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co"
     refute_includes page, "<ss>"
     assert_includes built.fetch("/index.html")[%r{<footer.*</footer>}m], '<a href="/supreme-court/">Supreme Court arguments</a>'
+  end
+
+  # /schedule/ lists the next five argument days, linking to the full page;
+  # with nothing scheduled it has no Supreme Court tab.
+  def test_schedule_lists_the_next_five_argument_days
+    days = (8..13).map { |d| argument("25-#{d}", format("2026-12-%02d", d), name: "Case #{SenateActionsTest::ODD}") }
+    build = ->(court) { build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], court: court, time: NOW)["/schedule/index.html"] }
+    page = build.(days)
+    assert_equal %w[floor court], page.scan(/data-panel-tab="(\w+)"/).flatten
+    panel = page[%r{<div id="court" data-panel.*?</section>}m]
+    assert_equal (8..12).map { |d| "No. 25-#{d}" }, panel.scan(/No\. 25-\d+/)
+    assert_includes panel, "The next five argument days are shown."
+    assert_includes panel, '<a class="link" href="/supreme-court/">'
+    assert_includes panel, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess"
+    refute_includes panel, "<ss>"
+    refute_includes build.(days.first(5)), "The next five argument days are shown."
+    refute_includes build.([argument("25-1", "2026-11-30", argued: true)]), 'id="court"'
   end
 
   def test_no_file_yet_says_none_scheduled
