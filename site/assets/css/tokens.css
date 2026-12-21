@@ -11,7 +11,7 @@
   --aubergine: #5A3463;
   --lilac: #A887B5;
   --paper: #F2EFE6;
-  /* Kinds of vote on the floor activity chart. Never used for parties; no red
+  /* Kinds of vote on the /activity/ charts. Never used for parties; no red
      or blue. Checked as a set for color-blind separation and lightness. */
   --kind-passage: #7A4C86;
   --kind-amendment: #0E917E;

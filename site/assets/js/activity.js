@@ -1,4 +1,4 @@
-// Floor activity charts. Every bar (a week, or an area's House or Senate
+// The /activity/ charts. Every bar (a week, or an area's House or Senate
 // line) carries data-head, data-total and data-kinds ("passage:4,…").
 // Hovering a bar shows those counts in a box by the pointer; clicking it lists
 // its roll calls in the [data-list] panel of its [data-list-scope], linked to

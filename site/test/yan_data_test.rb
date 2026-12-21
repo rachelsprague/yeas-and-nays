@@ -4814,7 +4814,7 @@ class SenateActionsTest < Minitest::Test
   end
 end
 
-# /votes/laws/ and Activity's latest laws and vetoes (Yan.laws_and_vetoes).
+# /votes/laws/ and /activity/'s latest laws and vetoes (Yan.laws_and_vetoes).
 class LawsAndVetoesTest < Minitest::Test
   include SiteBuild
 
@@ -5110,6 +5110,22 @@ class CourtArgumentsTest < Minitest::Test
     refute_includes panel, "<ss>"
     refute_includes build.(days.first(5)), "The next five argument days are shown."
     refute_includes build.([argument("25-1", "2026-11-30", argued: true)]), 'id="court"'
+  end
+
+  # The tabs, in order, and the intro's last sentence name what's listed.
+  def test_schedule_tabs_and_intro_match_what_is_listed
+    closed = [{ "meeting_id" => "s-1", "chamber" => "senate", "meeting_time_et" => "2026-12-08T10:00:00",
+                "title" => "A closed briefing", "committees" => [] }]
+    case_ahead = [argument("25-1", "2026-12-08")]
+    [[closed, case_ahead, %w[floor committees court], "Committee meetings and upcoming Supreme Court arguments are listed too."],
+     [closed, nil, %w[floor committees], "Committee meetings are listed too."],
+     [nil, case_ahead, %w[floor court], "Upcoming Supreme Court arguments are listed too."],
+     [nil, nil, [], "the item links to it."]].each do |meetings, court, tabs, ending|
+      page = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                        closed_meetings: meetings, court: court, time: NOW)["/schedule/index.html"]
+      assert_equal tabs, page.scan(/data-panel-tab="(\w+)"/).flatten
+      assert_includes page[%r{<section class="vote-head">.*?</section>}m], "#{ending}</p>"
+    end
   end
 
   def test_no_file_yet_says_none_scheduled
