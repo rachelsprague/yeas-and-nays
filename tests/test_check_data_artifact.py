@@ -886,6 +886,12 @@ def test_a_malformed_bill_funnel_fails(artifact, committed, doc, problem):
     ({"days": [confirmation_day("2026-11-10", congress=True)]}, "congress has the wrong type"),
     ({"days": [confirmation_day("2026-11-10", date="Nov. 10")]}, "date isn't a date"),
     ({"days": [confirmation_day("1789-03-04")]}, "date out of range"),
+    # Before the count began, though within the 119th Congress.
+    ({"days": [confirmation_day("2025-12-18")]}, "date out of range"),
+    ({"days": [confirmation_day("2026-11-10", nominations=10_001, nominees=10_001, military_nominations=0,
+                                military_nominees=0)]}, "counts don't add up"),
+    ({"days": [confirmation_day("2026-11-10", nominees=1_000_001, military_nominees=1_000_000)]},
+     "counts don't add up"),
     ({"days": [confirmation_day("2026-11-10", nominations=0, military_nominations=0, military_nominees=0)]},
      "counts don't add up"),
     ({"days": [confirmation_day("2026-11-10", nominees=2)]}, "counts don't add up"),

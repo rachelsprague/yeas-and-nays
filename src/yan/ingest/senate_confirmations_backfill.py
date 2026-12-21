@@ -59,7 +59,8 @@ def confirmations(rows: list[dict]) -> list[dict]:
     """Staged floor-log rows (parse_senate_day) as senate_voice_confirmations mart rows,
     the way the model builds them: one per nomination confirmed by voice vote and day."""
     found = {}
-    for row in sorted(rows, key=lambda r: int(r["status_order"])):
+    # The model's tie-break: the first by status order, then docnum and title as written.
+    for row in sorted(rows, key=lambda r: (int(r["status_order"]), r["docnum"] or "", r["document_title"] or "")):
         congress, day, key = _congress(row["congress"]), _date(row["activity_date"]), _id_part(row["docnum"])
         if (row["document_prefix"] != "PN" or not CONFIRMED.match(row["status_text"] or "")
                 or congress is None or day is None or key is None or (key, day) in found):

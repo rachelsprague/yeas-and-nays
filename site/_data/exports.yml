@@ -1043,7 +1043,7 @@ files:
   - path: senate_voice_confirmations.json
     id: senate-voice-confirmations
     title: Nominations confirmed by voice vote
-    about: "Per day, how many nominations the Senate confirmed by voice vote, from the Senate's daily floor activity log: each nomination the log marks \"Confirmed by the Senate by Voice Vote.\" A voice vote records no senator's position, so these have no vote page. Days are kept here once seen; the count starts Jan. 3, 2026."
+    about: "Per day, how many nominations the Senate confirmed by voice vote, from the Senate's daily floor activity log: each nomination the log marks \"Confirmed by the Senate by Voice Vote.\" A voice vote records no senator's position, so these have no vote page. Days are kept here once seen; the count covers every day the Senate met since Jan. 3, 2026, and lists the days with at least one such nomination."
     fields:
       - name: days
         type: list

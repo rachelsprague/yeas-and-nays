@@ -484,6 +484,13 @@ VOICE_CONFIRMATION_FIELDS = {
     "date": str, "congress": int, "nominations": int, "nominees": int,
     "military_nominations": int, "military_nominees": int, "floor_log_url": str,
 }
+# The count covers the days the Senate met from this day on (senate.gov had no earlier
+# floor logs when it began: yan.ingest.senate_confirmations_backfill).
+FIRST_CONFIRMATION_DAY = date(2026, 1, 3)
+# Caps on one day's counts, far above any so far (148 nominations, 6,859 people), so a
+# broken or tampered export can't put an absurd number on the page.
+MAX_DAY_NOMINATIONS = 10_000
+MAX_DAY_NOMINEES = 1_000_000
 
 
 def voice_confirmation_problems(entry) -> list[str]:
@@ -497,11 +504,12 @@ def voice_confirmation_problems(entry) -> list[str]:
     if not _is_date(entry["date"]):
         return ["date isn't a date"]
     day = date.fromisoformat(entry["date"])
-    if not FIRST_SESSION_DAY <= day <= datetime.now(timezone.utc).date() + timedelta(days=1):
+    if not FIRST_CONFIRMATION_DAY <= day <= datetime.now(timezone.utc).date() + timedelta(days=1):
         problems.append("date out of range")
     # Every day listed has a nomination; each names at least one person, and the military
     # ones are among them.
     if not (1 <= entry["nominations"] <= entry["nominees"]
+            and entry["nominations"] <= MAX_DAY_NOMINATIONS and entry["nominees"] <= MAX_DAY_NOMINEES
             and 0 <= entry["military_nominations"] <= entry["nominations"]
             and entry["military_nominations"] <= entry["military_nominees"] <= entry["nominees"]
             and entry["nominees"] - entry["military_nominees"] >= entry["nominations"] - entry["military_nominations"]):
