@@ -1251,7 +1251,7 @@ module Yan
   # question with no definition, counts as procedural and other.
   VOTE_KINDS = [
     { "key" => "passage", "label" => "Passage",
-      "procedures" => %w[passage suspend concur concur_amendment veto_override expel] },
+      "procedures" => %w[passage suspend concur concur_amendment veto_override expel censure] },
     { "key" => "amendment", "label" => "Amendments", "procedures" => %w[amendment] },
     { "key" => "nomination", "label" => "Nominations", "procedures" => %w[nomination] },
     { "key" => "procedural", "label" => "Procedural and other", "procedures" => [] }

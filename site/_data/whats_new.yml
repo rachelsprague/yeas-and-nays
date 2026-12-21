@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-26
+  title: How censure works
+  text: A new explainer covers how the House and Senate censure a member, what censure does and doesn't do, and how a motion to table or refer a censure resolution differs from a vote on censure itself. Censure votes now link to it.
+  href: /how/censure/
+  cta: Read the explainer
+
 - date: 2026-12-25
   title: A page for each bill
   text: Each bill and resolution with a recorded vote now has its own page, with its sponsor, policy area, latest action on Congress.gov, path toward becoming law, every roll call on it in both chambers and the Congressional Research Service summary. Vote pages and policy area pages link to it.

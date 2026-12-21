@@ -35,6 +35,20 @@ class ProcedureTest < Minitest::Test
     assert_nil Yan.procedure({ "question" => "On Passage" }, PROCEDURES)["more"]
   end
 
+  # Likewise a censure: only the vote on the resolution itself is a censure
+  # vote; a motion to table or refer one keeps its own definition.
+  def test_censure_needs_a_censure_title
+    assert_equal "censure", key("On Agreeing to the Resolution",
+                                measure_title: "Censuring Representative X of Y")
+    assert_equal "censure", key("On the Resolution", measure_title: "Censuring and condemning Senator X")
+    assert_equal "table", key("On Motion to Table", measure_title: "Censuring Representative X")
+    assert_equal "refer", key("On Motion to Refer", measure_title: "Censuring Representative X")
+    assert_equal "passage", key("On Agreeing to the Resolution", measure_title: "Expressing support for censure reform")
+    more = Yan.procedure({ "question" => "On Agreeing to the Resolution", "measure_title" => "Censuring X" },
+                         PROCEDURES)["more"]
+    assert_equal({ "url" => "/how/censure/", "label" => "How censure works" }, more)
+  end
+
   # A Speaker election, on any ballot, links the leadership explainer.
   def test_a_speaker_election_links_the_leaders_explainer
     more = Yan.procedure({ "question" => "Election of the Speaker" }, PROCEDURES)["more"]
@@ -2855,6 +2869,7 @@ class VoteVolumeTest < Minitest::Test
     assert_equal "passage", Yan.vote_kind("suspend")
     assert_equal "passage", Yan.vote_kind("veto_override")
     assert_equal "passage", Yan.vote_kind("expel")
+    assert_equal "passage", Yan.vote_kind("censure")
     assert_equal "amendment", Yan.vote_kind("amendment")
     assert_equal "nomination", Yan.vote_kind("nomination")
     assert_equal "procedural", Yan.vote_kind("cloture")
@@ -3678,7 +3693,7 @@ class HouseAdTest < Minitest::Test
                 "/how/house-and-senate/index.html", "/how/missed-votes/index.html",
                 "/how/opening-prayers/index.html", "/how/voting/index.html",
                 "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html",
-                "/how/caucuses/index.html", "/how/leaders/index.html", "/how/vetoes/index.html"].freeze
+                "/how/caucuses/index.html", "/how/leaders/index.html", "/how/vetoes/index.html", "/how/censure/index.html"].freeze
 
   def pages
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
