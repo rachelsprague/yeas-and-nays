@@ -510,6 +510,22 @@ def test_fetch_actions_raises_on_a_later_page_without_a_count(later):
         fetch_actions(Client(), "k", 119, "hr", "1")
 
 
+def test_fetch_actions_raises_when_the_count_changes_between_pages():
+    import httpx
+
+    from yan.ingest.congress_gov import fetch_actions
+
+    class Client:
+        def get(self, url, headers=None):
+            first = url.endswith("offset=0")
+            doc = {"request": {}, "actions": [{"text": "a"}] * (250 if first else 51),
+                   "pagination": {"count": 300 if first else 301}}
+            return httpx.Response(200, json=doc, request=httpx.Request("GET", url))
+
+    with pytest.raises(ValueError, match="count changed from 300 to 301"):
+        fetch_actions(Client(), "k", 119, "hr", "1")
+
+
 @pytest.mark.parametrize("first", [{}, {"pagination": {}}, {"pagination": {"count": None}},
                                    {"pagination": {"count": True}}])
 def test_fetch_actions_takes_a_first_page_without_a_count_as_the_whole_list(first):

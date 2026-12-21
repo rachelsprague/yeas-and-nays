@@ -135,9 +135,11 @@ def voted_bills() -> dict[tuple[int, str, str], dt.date]:
 def fetch_actions(client: Client, key: str, congress: int, bill_type: str, bill_number: str) -> bytes:
     """Every page of a bill's actions (newest first), saved as one response: the first
     page's request, every action, and the count. A response without actions raises, and so
-    does a later page without a count, which could hide a list cut short; a first page
-    without one is the whole list."""
-    actions, offset, doc = [], 0, None
+    does a later page without a count, which could hide a list cut short, or with a count
+    that differs from the first page's (actions added mid-fetch shift the pages, so one
+    could repeat or be skipped); the next run fetches the list again. A first page without
+    a count is the whole list."""
+    actions, offset, doc, first_count = [], 0, None, None
     while True:
         url = ACTIONS_URL.format(congress=congress, bill_type=bill_type, bill_number=bill_number, offset=offset)
         resp = client.get(url, headers={"X-Api-Key": key})
@@ -148,6 +150,11 @@ def fetch_actions(client: Client, key: str, congress: int, bill_type: str, bill_
         count = (page.get("pagination") or {}).get("count")
         if (not isinstance(count, int) or isinstance(count, bool)) and offset > 0:
             raise ValueError(f"congress.gov {bill_type}{bill_number}: actions page has no pagination count")
+        if offset == 0:
+            first_count = count
+        elif count != first_count:
+            raise ValueError(f"congress.gov {bill_type}{bill_number}: actions count changed "
+                             f"from {first_count} to {count} between pages")
         doc = doc or page
         actions += page["actions"]
         offset += PAGE_SIZE
