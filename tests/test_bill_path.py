@@ -149,6 +149,24 @@ def test_differences_are_resolved_when_both_chambers_agree_to_the_conference_rep
     assert vote_path(vote(), one)["steps"][4]["status"] == "in_progress"
 
 
+def test_the_differences_step_exports_only_the_listed_fields_in_every_status():
+    # The differences step is built with working flags (resolved, skipped) that must be
+    # taken off before export; site/_data/exports.yml lists the fields that stay.
+    listed = {"key", "label", "date", "anchor", "status", "current"}
+    cases = {
+        "done": m(passed_house="2026-06-01", passed_senate="2026-07-01",
+                  differences=("2026-09-01", "2026-09-10"), differences_resolved="2026-09-10"),
+        "in_progress": m(passed_house="2026-06-01", passed_senate="2026-07-01", differences=("2026-09-01", "2026-09-05")),
+        "skipped": m(passed_house="2026-06-01", passed_senate="2026-07-01", presented="2026-07-02"),
+        "upcoming": m(passed_house="2026-06-01"),
+    }
+    for status, milestones in cases.items():
+        path = vote_path(vote(), milestones)
+        differences = next(s for s in path["steps"] if s["key"] == "differences")
+        assert differences["status"] == status
+        assert all(set(s) == listed for s in path["steps"]), status
+
+
 def test_a_veto_and_a_failed_override():
     path = vote_path(vote(bill_type="hjres", date="2023-05-24",
                           question="Passage, Objections of the President To The Contrary Notwithstanding"), HJRES39)
