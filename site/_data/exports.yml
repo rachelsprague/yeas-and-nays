@@ -1040,6 +1040,36 @@ files:
         type: string or null
         about: The latest roll call on the measure on this site, in either chamber; null if none.
 
+  - path: senate_voice_confirmations.json
+    id: senate-voice-confirmations
+    title: Nominations confirmed by voice vote
+    about: "Per day, how many nominations the Senate confirmed by voice vote, from the Senate's daily floor activity log: each nomination the log marks \"Confirmed by the Senate by Voice Vote.\" A voice vote records no senator's position, so these have no vote page. Days are kept here once seen; the count starts Jan. 3, 2026."
+    fields:
+      - name: days
+        type: list
+        about: One entry per day with at least one such nomination, newest first.
+      - name: "days[].date"
+        type: string
+        about: The floor log's date (the Senate's legislative day), YYYY-MM-DD.
+      - name: "days[].congress"
+        type: integer
+        about: The Congress of the floor log.
+      - name: "days[].nominations"
+        type: integer
+        about: Nominations confirmed by voice vote that day, as the Senate numbers them (PN975, or PN730-7 for one part of a nomination it divided).
+      - name: "days[].nominees"
+        type: integer
+        about: The people those nominations name. A list such as "183 nominations in the Army beginning with ..." counts as its number; any other nomination as one.
+      - name: "days[].military_nominations"
+        type: integer
+        about: Of the nominations, those whose title names the Army, Navy, Air Force, Marine Corps, Space Force or Coast Guard as the nominee's service ("in the Navy").
+      - name: "days[].military_nominees"
+        type: integer
+        about: The people the military nominations name.
+      - name: "days[].floor_log_url"
+        type: string
+        about: The day's floor activity log on senate.gov.
+
   - path: supreme_court_arguments.json
     id: supreme-court-arguments
     title: Supreme Court oral arguments

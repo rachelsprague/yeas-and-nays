@@ -49,6 +49,11 @@
                                   to or concurred in without a roll call (unanimous
                                   consent or voice vote), from its daily floor log,
                                   newest first; kept once logged (merge_senate_actions)
+    data/out/senate_voice_confirmations.json  per day, how many nominations the
+                                  Senate confirmed by voice vote, the people they name
+                                  and how many of each were military, from its daily
+                                  floor log, newest first; kept once logged
+                                  (merge_voice_confirmations)
     data/out/laws_and_vetoes.json measures with a roll call on the site that became law,
                                   were vetoed or were pocket vetoed, newest first, each
                                   with its law number and its latest roll call here; and
@@ -71,7 +76,8 @@ Output is a pure function of the warehouse and the corrections seen so far:
 keys are sorted, each list element sits on its own line, and nothing
 time-of-run is written except the date a new correction is first seen. A
 re-run with no new data produces no git diff. senate_floor_actions.json,
-closed_meetings.json, hearings.json, open_meetings.json and session_days.json, like corrections.json,
+senate_voice_confirmations.json, closed_meetings.json, hearings.json,
+open_meetings.json and session_days.json, like corrections.json,
 also keep what earlier exports logged.
 
 A past Congress's votes never leave the site: if a vote from before the
@@ -272,6 +278,10 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         # what the log says now, so an entry the Senate has since corrected doesn't linger.
         floor_log_days = {row["activity_date"].isoformat()
                           for row in _rows(con, "select activity_date from senate_floor_log_days")}
+        voice_confirmations = _rows(con, """
+            select congress, action_date, nominees, is_military
+            from senate_voice_confirmations
+        """)
         hearings = _rows(con, f"""
             select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
                    meeting_status, title, building, room, url, videos.video_url
@@ -331,6 +341,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     logged_hearings = load_logged_meetings(out_dir / "hearings.json", "hearings")
     logged_open_meetings = load_logged_meetings(out_dir / "open_meetings.json", "meetings")
     logged_session_days = load_session_days(out_dir / "session_days.json")
+    logged_confirmations = load_voice_confirmations(out_dir / "senate_voice_confirmations.json")
 
     by_vote = defaultdict(list)
     for p in positions:
@@ -357,6 +368,10 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         [a for a in senate_actions if a["source"] == "floor_log"], floor_log_days, latest_votes,
     )
     changed += write_if_changed(out_dir / "senate_floor_actions.json", dumps({"actions": senate_log}))
+    changed += write_if_changed(
+        out_dir / "senate_voice_confirmations.json",
+        dumps({"days": merge_voice_confirmations(logged_confirmations, voice_confirmations, floor_log_days)}),
+    )
     changed += write_if_changed(out_dir / "laws_and_vetoes.json",
                                 dumps({"outcomes": laws_document(outcomes, latest_votes),
                                        "awaiting": awaiting_document(awaiting, latest_votes)}))
@@ -634,6 +649,43 @@ def merge_senate_actions(logged: list[dict], floor_log: list[dict], floor_log_da
         return rank, int(e["bill_number"]) if e["bill_number"].isdigit() else 0, e["action_id"]
     # Newest day first; sorted is stable, so each day keeps the order above.
     return sorted(sorted(entries.values(), key=within_day), key=lambda e: e["action_date"], reverse=True)
+
+
+def load_voice_confirmations(path: Path) -> list[dict]:
+    """The days logged in the last export's senate_voice_confirmations.json, or none."""
+    return json.loads(path.read_text())["days"] if path.exists() else []
+
+
+def voice_confirmation_days(confirmations: list[dict]) -> list[dict]:
+    """senate_voice_confirmations mart rows (or rows built the same way) counted per day:
+    nominations, the people they name, and how many of each were military."""
+    days = {}
+    for c in confirmations:
+        day = c["action_date"]
+        day = day if isinstance(day, dt.date) else dt.date.fromisoformat(day)
+        entry = days.setdefault(day, {
+            "date": day.isoformat(), "congress": c["congress"],
+            "nominations": 0, "nominees": 0, "military_nominations": 0, "military_nominees": 0,
+            "floor_log_url": SENATE_DAY_URL.format(day=day),
+        })
+        entry["nominations"] += 1
+        entry["nominees"] += c["nominees"]
+        if c["is_military"]:
+            entry["military_nominations"] += 1
+            entry["military_nominees"] += c["nominees"]
+    return list(days.values())
+
+
+def merge_voice_confirmations(logged: list[dict], confirmations: list[dict],
+                              floor_log_days: set[str]) -> list[dict]:
+    """The running log of nominations confirmed by voice vote, one entry per day, newest
+    first. As in merge_senate_actions, a logged day the floor log on hand covers
+    (`floor_log_days`) is replaced by what that log says now (and dropped if it lists none
+    now); an older day is kept as logged."""
+    days = {d["date"]: d for d in logged if d["date"] not in floor_log_days}
+    for entry in voice_confirmation_days(confirmations):
+        days[entry["date"]] = entry
+    return sorted(days.values(), key=lambda d: d["date"], reverse=True)
 
 
 BILL_TYPE_ORDER = ("hr", "s", "hjres", "sjres", "hconres", "sconres", "hres", "sres")

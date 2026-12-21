@@ -31,6 +31,15 @@ SITTING = {"date": "2026-12-14", "congress": 119, "convened_at": "2026-12-14T12:
            "adjourned_at": "2026-12-14T21:14:57-05:00", "pro_forma": None}
 
 
+def confirmation_day(day: str, **fields) -> dict:
+    """One day of senate_voice_confirmations.json, as export writes it."""
+    y, m, d = day.split("-")
+    return {"date": day, "congress": 119, "nominations": 3, "nominees": 185, "military_nominations": 2,
+            "military_nominees": 184,
+            "floor_log_url": f"https://www.senate.gov/legislative/LIS/floor_activity/{m}_{d}_{y}_Senate_Floor.xml",
+            **fields}
+
+
 # One entry of laws_and_vetoes.json, as export writes it.
 OUTCOME = {
     "outcome_id": "119-hr-185:became_law", "outcome": "became_law", "outcome_date": "2026-12-05", "congress": 119,
@@ -83,6 +92,7 @@ def no_committed_corrections(tmp_path, monkeypatch):
     monkeypatch.setattr(cda, "COMMITTED_CORRECTIONS", tmp_path / "no_committed_corrections.json")
     monkeypatch.setattr(cda, "COMMITTED_SENATE_ACTIONS", tmp_path / "no_committed_senate_actions.json")
     monkeypatch.setattr(cda, "COMMITTED_SESSION_DAYS", tmp_path / "no_committed_session_days.json")
+    monkeypatch.setattr(cda, "COMMITTED_CONFIRMATIONS", tmp_path / "no_committed_confirmations.json")
 
 
 @pytest.fixture
@@ -98,6 +108,7 @@ def artifact(tmp_path):
     (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [SITTING]}))
     (root / "out" / "bill_funnel.json").write_text(json.dumps(FUNNEL))
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
+    (root / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": [confirmation_day("2026-11-10")]}))
     (root / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([OUTCOME])))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
     for vote_id in ("h119-2-0324", "s119-2-0262", "h120-1-0001", "s120-1-0001"):
@@ -866,3 +877,45 @@ def test_a_bill_funnel_from_before_the_first_download_passes(artifact, committed
 def test_a_malformed_bill_funnel_fails(artifact, committed, doc, problem):
     (artifact / "out" / "bill_funnel.json").write_text(json.dumps(doc))
     assert any(problem in p for p in cda.check(artifact, committed))
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ({"days": [], "extra": 1}, 'must be {"days": [...]}'),
+    ({"days": [None]}, "entry 0: keys must be exactly"),
+    ({"days": [confirmation_day("2026-11-10", nominees="185")]}, "nominees has the wrong type"),
+    ({"days": [confirmation_day("2026-11-10", congress=True)]}, "congress has the wrong type"),
+    ({"days": [confirmation_day("2026-11-10", date="Nov. 10")]}, "date isn't a date"),
+    ({"days": [confirmation_day("1789-03-04")]}, "date out of range"),
+    ({"days": [confirmation_day("2026-11-10", nominations=0, military_nominations=0, military_nominees=0)]},
+     "counts don't add up"),
+    ({"days": [confirmation_day("2026-11-10", nominees=2)]}, "counts don't add up"),
+    ({"days": [confirmation_day("2026-11-10", military_nominations=4)]}, "counts don't add up"),
+    # One civilian nomination left, but every person counted as military.
+    ({"days": [confirmation_day("2026-11-10", military_nominees=185)]}, "counts don't add up"),
+    ({"days": [confirmation_day("2026-11-10", floor_log_url="https://example.com/x")]},
+     "floor_log_url isn't the day's senate.gov floor log"),
+    ({"days": [confirmation_day("2026-11-10"), confirmation_day("2026-11-10")]}, "a date is listed twice"),
+])
+def test_a_malformed_voice_confirmations_log_fails(artifact, committed, doc, problem):
+    (artifact / "out" / "senate_voice_confirmations.json").write_text(json.dumps(doc))
+    assert any(problem in p for p in cda.check(artifact, committed))
+
+
+def test_voice_confirmations_keep_old_committed_days_unchanged(artifact, committed, tmp_path):
+    old = [confirmation_day("2026-11-10"), confirmation_day("2026-06-18"), confirmation_day("2026-05-12"),
+           confirmation_day("2026-04-22")]
+    path = tmp_path / "committed" / "senate_voice_confirmations.json"
+    path.parent.mkdir()
+    path.write_text(json.dumps({"days": old}))
+    # Nov. 10 is recent, so the Senate's correction can drop it; June 18 and later are old:
+    # May 12 dropped and Apr. 22 changed are flagged.
+    new = [confirmation_day("2026-06-18"), confirmation_day("2026-04-22", nominees=186)]
+    (artifact / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": new}))
+    assert cda.check(artifact, committed, committed_confirmations=path) == [
+        "senate_voice_confirmations.json: 1 committed day from more than 90 days before the newest one "
+        "dropped (e.g. '2026-05-12')",
+        "senate_voice_confirmations.json: 1 committed day from more than 90 days before the newest one "
+        "changed (e.g. '2026-04-22')",
+    ]
+    (artifact / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": old[1:]}))
+    assert cda.check(artifact, committed, committed_confirmations=path) == []

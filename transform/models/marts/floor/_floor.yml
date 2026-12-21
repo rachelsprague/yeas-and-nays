@@ -115,6 +115,27 @@ models:
               arguments:
                 values: [floor_log, congress_gov]
 
+  - name: senate_voice_confirmations
+    description: >
+      One row per nomination the Senate confirmed by voice vote, from its daily floor activity
+      log. A nomination can name many people (a military promotion list); nominees counts them.
+    columns:
+      - name: confirmation_id
+        description: The nomination number and day, e.g. "pn975:2026-11-10".
+        data_tests: [unique, not_null]
+      - name: action_date
+        description: The floor log's date (the Senate's legislative day).
+        data_tests: [not_null]
+      - name: docnum
+        description: The nomination number as the Senate lists it, e.g. "PN730-7".
+        data_tests: [not_null]
+      - name: nominees
+        description: How many people the nomination names ("183 nominations in the Army ..."), or 1.
+        data_tests: [not_null]
+      - name: is_military
+        description: The title names one of the armed forces as the nominee's service ("in the Navy").
+        data_tests: [not_null]
+
   - name: senate_floor_log_days
     description: Each day the Senate's floor activity log on hand covers, for export's running log.
     columns:

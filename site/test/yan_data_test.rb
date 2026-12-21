@@ -182,7 +182,8 @@ module SiteBuild
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
                  open_meetings: nil,
-                 senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil, session_days: nil)
+                 senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil, session_days: nil,
+                 voice_confirmations: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -208,6 +209,7 @@ module SiteBuild
       write.call("hearings.json", { "hearings" => hearings }) if hearings
       write.call("open_meetings.json", { "meetings" => open_meetings }) if open_meetings
       write.call("senate_floor_actions.json", { "actions" => senate_actions }) if senate_actions
+      write.call("senate_voice_confirmations.json", { "days" => voice_confirmations }) if voice_confirmations
       if laws || awaiting
         write.call("laws_and_vetoes.json", { "outcomes" => laws || [], "awaiting" => awaiting || [] })
       end
@@ -5040,6 +5042,39 @@ class SenateActionsTest < Minitest::Test
     assert_includes built.fetch("/votes/index.html"), 'href="/votes/senate-no-roll-call/"'
     vote_page = built.fetch("/votes/119/house/1/1/index.html")
     assert_includes vote_page, %(By <a class="link" href="/how/dictionary/#unanimous_consent">unanimous consent</a>, no roll call)
+  end
+
+  def confirmation_day(date, nominations, nominees, military_nominations, military_nominees)
+    { "date" => date, "congress" => 119, "nominations" => nominations, "nominees" => nominees,
+      "military_nominations" => military_nominations, "military_nominees" => military_nominees,
+      "floor_log_url" => "https://www.senate.gov/legislative/LIS/floor_activity/#{date}.xml" }
+  end
+
+  def test_voice_confirmations_total_the_days_with_comma_labels
+    view = Yan.voice_confirmations([confirmation_day("2026-12-19", 148, 5210, 147, 5209),
+                                    confirmation_day("2026-11-10", 177, 18_569, 170, 18_545)])
+    assert_equal %w[2026-12-19 2026-11-10], view["days"].map { |d| d["date"] }
+    assert_equal "5,210", view["days"].first["nominees_label"]
+    assert_equal({ "nominations" => 325, "nominees" => 23_779, "military_nominations" => 317,
+                   "military_nominees" => 23_754, "nominations_label" => "325", "nominees_label" => "23,779",
+                   "military_nominations_label" => "317", "military_nominees_label" => "23,754" }, view["totals"])
+    assert_equal "2026-11-10", view["since"]
+    # Before the pipeline first exports the log.
+    assert_equal [[], nil, 0], Yan.voice_confirmations(nil).values_at("days", "since").push(
+      Yan.voice_confirmations(nil)["totals"]["nominations"])
+  end
+
+  def test_page_shows_the_voice_confirmations_by_day
+    days = [confirmation_day("2026-12-19", 148, 5210, 147, 5209), confirmation_day("2026-01-06", 1, 1, 0, 0)]
+    built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], voice_confirmations: days)
+    page = without_footer(built.fetch("/votes/senate-no-roll-call/index.html"))
+    assert_includes page, "149 nominations naming 5,211 people since Jan. 6, 2026; 147 of the nominations, naming 5,209 people, were military."
+    assert_includes page, %(<a class="link" href="https://www.senate.gov/legislative/LIS/floor_activity/2026-12-19.xml">Dec. 19, 2026</a>)
+    assert_includes page, %(<td class="r">148</td><td class="r">147</td><td class="r">5,210</td><td class="r">5,209</td>)
+    # With no log yet, the section says so.
+    empty = without_footer(build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+                             .fetch("/votes/senate-no-roll-call/index.html"))
+    assert_includes empty[/nominations-h.*/m], %(<p class="empty">None listed yet.</p>)
   end
 
   def test_board_today_lists_the_senate_actions_of_the_build_date_only
