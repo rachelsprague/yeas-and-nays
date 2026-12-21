@@ -200,6 +200,8 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    bill_type varchar, bill_number varchar, action_date date, kind varchar, method varchar,
                    action_text varchar, title varchar, source varchar, congress_gov_url varchar)""")
     con.execute("create table senate_floor_log_days (activity_date date)")
+    con.execute("""create table senate_voice_confirmations (confirmation_id varchar, congress integer,
+                   action_date date, docnum varchar, title varchar, nominees integer, is_military boolean)""")
     con.execute("""create table laws_and_vetoes as select * from (values
                    ('119-hr-1:became_law', 'became_law', date '2025-02-01', 119, 'hr', '1', 'An Act',
                     'public', '119-3', false, 'https://www.congress.gov/bill/119th-congress/house-bill/1'))
@@ -507,6 +509,38 @@ def test_run_logs_senate_actions_without_a_roll_call_and_marks_the_vote_path(tmp
     path = json.loads((out / "votes" / "h119-1-0001.json").read_text())["path"]
     passed = next(s for s in path["steps"] if s["key"] == "passed_senate")
     assert (passed["date"], passed["method"]) == ("2025-01-06", "unanimous_consent")
+
+
+def test_run_logs_voice_vote_confirmations_per_day(tmp_path):
+    import duckdb
+
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    con.execute("""insert into senate_voice_confirmations values
+                   ('pn975:2025-01-06', 119, date '2025-01-06', 'PN975', '183 nominations in the Army', 183, true),
+                   ('pn1135:2025-01-06', 119, date '2025-01-06', 'PN1135', 'A, in the Army', 1, true),
+                   ('pn1255-6:2025-01-06', 119, date '2025-01-06', 'PN1255-6', 'B, to be Ambassador', 1, false)""")
+    con.execute("insert into senate_floor_log_days values (date '2025-01-06'), (date '2025-01-07')")
+    con.close()
+    out = tmp_path / "out"
+    out.mkdir()
+    # Logged by an earlier export: Dec. 20 is kept, as the floor log on hand no longer covers
+    # it; Jan. 7 is covered and now lists none, so it's dropped.
+    earlier = {"date": "2024-12-20", "congress": 118, "nominations": 2, "nominees": 2, "military_nominations": 0,
+               "military_nominees": 0, "floor_log_url": "https://www.senate.gov/x"}
+    (out / "senate_voice_confirmations.json").write_text(json.dumps(
+        {"days": [{**earlier, "date": "2025-01-07"}, earlier]}))
+    run(warehouse, out)
+
+    assert json.loads((out / "senate_voice_confirmations.json").read_text())["days"] == [
+        {"date": "2025-01-06", "congress": 119, "nominations": 3, "nominees": 185, "military_nominations": 2,
+         "military_nominees": 184,
+         "floor_log_url": "https://www.senate.gov/legislative/LIS/floor_activity/01_06_2025_Senate_Floor.xml"},
+        earlier,
+    ]
 
 
 def test_run_writes_laws_and_vetoes_with_the_measures_latest_vote(tmp_path):

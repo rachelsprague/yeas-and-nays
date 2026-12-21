@@ -410,3 +410,41 @@ unit_tests:
         - {action_id: "119-sconres-4:2026-11-19:agreed_to", kind: agreed_to, method: unanimous_consent, source: floor_log, title: Concurrent, congress_gov_url: "https://www.congress.gov/bill/119th-congress/senate-concurrent-resolution/4"}
         - {action_id: "119-hr-30:2026-04-01:concurred", kind: concurred, method: unanimous_consent, source: congress_gov, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/30"}
         - {action_id: "119-hr-20:2026-03-04:passed", kind: passed, method: voice_vote, source: congress_gov, title: null, congress_gov_url: "https://www.congress.gov/bill/119th-congress/house-bill/20"}
+
+  - name: senate_voice_confirmations_count_nominees_and_military
+    description: >
+      Nominations confirmed by voice vote are kept, one row per nomination and day; a
+      promotion list counts the people it names. Roll-call confirmations, other steps on a
+      nomination and measures aren't kept. A civilian post in a military department isn't
+      military.
+    model: senate_voice_confirmations
+    given:
+      - input: ref('stg_floor__senate_actions')
+        rows:
+          - {congress: 119, activity_date: 2026-11-10, status_order: 0, docnum: PN975, document_prefix: PN, document_title: "183 nominations in the Army beginning with Kyle R. Abruzzese and ending with 1253917012", status_text: Confirmed by the Senate by Voice Vote.}
+          - {congress: 119, activity_date: 2026-11-10, status_order: 0, docnum: PN1135, document_prefix: PN, document_title: "Brig. Gen. David C. Phillips, in the Army, to be Lieutenant General", status_text: Confirmed by the Senate by Voice Vote.}
+          - {congress: 119, activity_date: 2026-11-10, status_order: 0, docnum: PN1215, document_prefix: PN, document_title: "Maj. Gen. Christopher S. Povak, in the Space Force , to be Lieutenant General", status_text: Confirmed by the Senate by Voice Vote.}
+          - {congress: 119, activity_date: 2026-12-16, status_order: 0, docnum: PN622-7, document_prefix: PN, document_title: "Rear Adm. (lh) Matthew W. Lake, in the Coast Guard, to be Rear Admiral", status_text: Confirmed by the Senate by Voice Vote.}
+          - {congress: 119, activity_date: 2026-12-16, status_order: 0, docnum: PN500, document_prefix: PN, document_title: "1,204 nominations in the Navy beginning with A and ending with B", status_text: Confirmed by the Senate by Voice Vote.}
+          - {congress: 119, activity_date: 2026-12-16, status_order: 1, docnum: PN501, document_prefix: PN, document_title: "Jane Doe, of Ohio, to be an Assistant Secretary of the Army", status_text: Confirmed by the Senate by Voice Vote.}
+          # Listed twice on one day: kept once
+          - {congress: 119, activity_date: 2026-12-16, status_order: 2, docnum: PN501, document_prefix: PN, document_title: "Jane Doe, of Ohio, to be an Assistant Secretary of the Army", status_text: Confirmed by the Senate by Voice Vote.}
+          # One nomination written two ways at the same status order: the first by docnum, then title,
+          # is kept, whatever the log's order (yan.ingest.senate_confirmations_backfill does the same)
+          - {congress: 119, activity_date: 2026-12-16, status_order: 0, docnum: PN600-1, document_prefix: PN, document_title: "2 nominations in the Army beginning with A and ending with B", status_text: Confirmed by the Senate by Voice Vote.}
+          - {congress: 119, activity_date: 2026-12-16, status_order: 0, docnum: PN600 1, document_prefix: PN, document_title: "Sam Roe, of Utah, to be a Member of the Board", status_text: Confirmed by the Senate by Voice Vote.}
+          # Not kept: a roll call, another step, a measure, a malformed date
+          - {congress: 119, activity_date: 2026-12-18, status_order: 3, docnum: PN730-7, document_prefix: PN, document_title: "Scott Bessent, of South Carolina, to be United States Governor", status_text: "Confirmed by the Senate by Yea-Nay Vote. 49 - 41. Record Vote Number: 330"}
+          - {congress: 119, activity_date: 2026-12-16, status_order: 0, docnum: PN900, document_prefix: PN, document_title: "John Roe, of Iowa, to be a Judge", status_text: Motion to proceed to executive session to consideration of nomination agreed to in Senate by Voice Vote.}
+          - {congress: 119, activity_date: 2026-12-16, status_order: 0, docnum: S. 5, document_prefix: S, document_title: A bill, status_text: Passed Senate without amendment by Voice Vote.}
+          - {congress: 119, activity_date: null, status_order: 0, docnum: PN902, document_prefix: PN, document_title: "Kim Poe, in the Navy, to be Captain", status_text: Confirmed by the Senate by Voice Vote.}
+          - {congress: null, activity_date: 2026-12-16, status_order: 0, docnum: PN903, document_prefix: PN, document_title: "Lee Moe, in the Navy, to be Captain", status_text: Confirmed by the Senate by Voice Vote.}
+    expect:
+      rows:
+        - {confirmation_id: "pn975:2026-11-10", docnum: PN975, nominees: 183, is_military: true}
+        - {confirmation_id: "pn1135:2026-11-10", docnum: PN1135, nominees: 1, is_military: true}
+        - {confirmation_id: "pn1215:2026-11-10", docnum: PN1215, nominees: 1, is_military: true}
+        - {confirmation_id: "pn622-7:2026-12-16", docnum: PN622-7, nominees: 1, is_military: true}
+        - {confirmation_id: "pn500:2026-12-16", docnum: PN500, nominees: 1204, is_military: true}
+        - {confirmation_id: "pn501:2026-12-16", docnum: PN501, nominees: 1, is_military: false}
+        - {confirmation_id: "pn600-1:2026-12-16", docnum: PN600 1, nominees: 1, is_military: false}

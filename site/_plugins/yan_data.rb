@@ -21,6 +21,8 @@
 #                          meetings: this week's, by day (Yan.hearings); each committee
 #                          page's are in its committee's "hearings"
 #   site.data["senate_actions"]  data/out/senate_floor_actions.json by day, with recent days (Yan.senate_actions)
+#   site.data["voice_confirmations"]  data/out/senate_voice_confirmations.json: counts per day and in all
+#                          (Yan.voice_confirmations)
 #   site.data["laws"]      data/out/laws_and_vetoes.json by day, with the latest few (Yan.laws_and_vetoes)
 #   site.data["awaiting_president"]  its measures presented to the President with no outcome yet
 #                          (Yan.awaiting_president)
@@ -367,6 +369,20 @@ module Yan
     end
     { "days" => days, "recent" => days.first(SENATE_ACTIONS_RECENT_DAYS), "count" => lines.size,
       "since" => days.last && days.last["date"] }
+  end
+
+  # senate_voice_confirmations.json's days (newest first), for /votes/senate-no-roll-call/:
+  # each day's counts, and the totals across them, each count also as "<key>_label" with
+  # commas (23,779). "since" is the earliest day logged.
+  VOICE_CONFIRMATION_COUNTS = %w[nominations nominees military_nominations military_nominees].freeze
+
+  def self.voice_confirmations(days)
+    with_labels = ->(counts) { counts.merge(counts.slice(*VOICE_CONFIRMATION_COUNTS).to_h { |k, v| ["#{k}_label", with_commas(v)] }) }
+    days = (days || []).map do |d|
+      with_labels.call(d.slice("date", "floor_log_url", *VOICE_CONFIRMATION_COUNTS))
+    end
+    totals = with_labels.call(VOICE_CONFIRMATION_COUNTS.to_h { |k| [k, days.sum { |d| d[k] }] })
+    { "days" => days, "totals" => totals, "since" => days.last && days.last["date"] }
   end
 
   # /activity/ lists this many of the latest laws and vetoes; /votes/laws/ lists them all.
@@ -2243,6 +2259,8 @@ module Yan
       # Absent until the pipeline first exports it.
       site.data["senate_actions"] = Yan.senate_actions((read_optional.call("senate_floor_actions.json") || {})["actions"],
                                                        votes_by_id)
+      site.data["voice_confirmations"] = Yan.voice_confirmations(
+        (read_optional.call("senate_voice_confirmations.json") || {})["days"])
       # Absent until the pipeline first exports it.
       laws_doc = read_optional.call("laws_and_vetoes.json") || {}
       site.data["laws"] = Yan.laws_and_vetoes(laws_doc["outcomes"], votes_by_id)

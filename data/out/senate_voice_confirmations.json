@@ -1,0 +1,30 @@
+{
+  "days": [
+    {"congress":119,"date":"2026-12-19","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/12_19_2026_Senate_Floor.xml","military_nominations":147,"military_nominees":5209,"nominations":148,"nominees":5210},
+    {"congress":119,"date":"2026-12-16","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/12_16_2026_Senate_Floor.xml","military_nominations":2,"military_nominees":2,"nominations":2,"nominees":2},
+    {"congress":119,"date":"2026-12-11","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/12_11_2026_Senate_Floor.xml","military_nominations":1,"military_nominees":295,"nominations":1,"nominees":295},
+    {"congress":119,"date":"2026-12-10","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/12_10_2026_Senate_Floor.xml","military_nominations":0,"military_nominees":0,"nominations":3,"nominees":254},
+    {"congress":119,"date":"2026-11-30","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/11_30_2026_Senate_Floor.xml","military_nominations":6,"military_nominees":24,"nominations":6,"nominees":24},
+    {"congress":119,"date":"2026-11-12","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/11_12_2026_Senate_Floor.xml","military_nominations":1,"military_nominees":1,"nominations":1,"nominees":1},
+    {"congress":119,"date":"2026-11-10","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/11_10_2026_Senate_Floor.xml","military_nominations":177,"military_nominees":6859,"nominations":177,"nominees":6859},
+    {"congress":119,"date":"2026-09-30","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/09_30_2026_Senate_Floor.xml","military_nominations":1,"military_nominees":1,"nominations":11,"nominees":11},
+    {"congress":119,"date":"2026-09-23","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/09_23_2026_Senate_Floor.xml","military_nominations":3,"military_nominees":4,"nominations":3,"nominees":4},
+    {"congress":119,"date":"2026-08-07","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/08_07_2026_Senate_Floor.xml","military_nominations":4,"military_nominees":6,"nominations":4,"nominees":6},
+    {"congress":119,"date":"2026-08-06","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/08_06_2026_Senate_Floor.xml","military_nominations":2,"military_nominees":2,"nominations":2,"nominees":2},
+    {"congress":119,"date":"2026-07-30","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/07_30_2026_Senate_Floor.xml","military_nominations":72,"military_nominees":3147,"nominations":82,"nominees":3710},
+    {"congress":119,"date":"2026-07-16","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/07_16_2026_Senate_Floor.xml","military_nominations":108,"military_nominees":2266,"nominations":113,"nominees":2271},
+    {"congress":119,"date":"2026-07-14","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/07_14_2026_Senate_Floor.xml","military_nominations":8,"military_nominees":19,"nominations":8,"nominees":19},
+    {"congress":119,"date":"2026-06-24","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/06_24_2026_Senate_Floor.xml","military_nominations":4,"military_nominees":417,"nominations":4,"nominees":417},
+    {"congress":119,"date":"2026-06-18","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/06_18_2026_Senate_Floor.xml","military_nominations":36,"military_nominees":1207,"nominations":36,"nominees":1207},
+    {"congress":119,"date":"2026-06-10","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/06_10_2026_Senate_Floor.xml","military_nominations":3,"military_nominees":256,"nominations":3,"nominees":256},
+    {"congress":119,"date":"2026-05-19","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/05_19_2026_Senate_Floor.xml","military_nominations":1,"military_nominees":1,"nominations":1,"nominees":1},
+    {"congress":119,"date":"2026-05-12","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/05_12_2026_Senate_Floor.xml","military_nominations":41,"military_nominees":104,"nominations":41,"nominees":104},
+    {"congress":119,"date":"2026-04-22","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/04_22_2026_Senate_Floor.xml","military_nominations":32,"military_nominees":1985,"nominations":35,"nominees":2149},
+    {"congress":119,"date":"2026-03-04","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/03_04_2026_Senate_Floor.xml","military_nominations":57,"military_nominees":441,"nominations":57,"nominees":441},
+    {"congress":119,"date":"2026-02-12","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/02_12_2026_Senate_Floor.xml","military_nominations":1,"military_nominees":4,"nominations":1,"nominees":4},
+    {"congress":119,"date":"2026-02-05","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/02_05_2026_Senate_Floor.xml","military_nominations":7,"military_nominees":101,"nominations":7,"nominees":101},
+    {"congress":119,"date":"2026-01-30","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/01_30_2026_Senate_Floor.xml","military_nominations":66,"military_nominees":429,"nominations":66,"nominees":429},
+    {"congress":119,"date":"2026-01-12","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/01_12_2026_Senate_Floor.xml","military_nominations":1,"military_nominees":1,"nominations":1,"nominees":1},
+    {"congress":119,"date":"2026-01-06","floor_log_url":"https://www.senate.gov/legislative/LIS/floor_activity/01_06_2026_Senate_Floor.xml","military_nominations":1,"military_nominees":1,"nominations":1,"nominees":1}
+  ]
+}

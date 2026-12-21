@@ -8,16 +8,16 @@ past every vote still to come (which would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
-with a malformed session-day log or bill funnel, or lock in a session date out of
-range, or drop one. It uses only the standard library and runs from the commit
-job's fresh checkout of main:
+with a malformed session-day log, voice-vote confirmations log or bill funnel, or
+lock in a session date out of range, or drop one or an old day of confirmations.
+It uses only the standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
 root, so data/bot/state.json is main's committed state, and
-data/out/corrections.json, senate_floor_actions.json and session_days.json its
-committed logs. Exits 1 and lists every problem if anything is wrong. Names from the artifact are printed with
+data/out/corrections.json, senate_floor_actions.json, senate_voice_confirmations.json
+and session_days.json its committed logs. Exits 1 and lists every problem if anything is wrong. Names from the artifact are printed with
 repr(), so a file name can't start a log line with a workflow command.
 """
 
@@ -34,6 +34,7 @@ COMMITTED_STATE = ROOT / "data" / "bot" / "state.json"
 COMMITTED_CORRECTIONS = ROOT / "data" / "out" / "corrections.json"
 COMMITTED_SENATE_ACTIONS = ROOT / "data" / "out" / "senate_floor_actions.json"
 COMMITTED_SESSION_DAYS = ROOT / "data" / "out" / "session_days.json"
+COMMITTED_CONFIRMATIONS = ROOT / "data" / "out" / "senate_voice_confirmations.json"
 
 # What export writes (src/yan/export/json_export.py): a few top-level files, a
 # file per vote and a file per member. A new kind of file needs a pattern here.
@@ -50,7 +51,8 @@ ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).
 REQUIRED = ["out/bill_funnel.json", "out/closed_meetings.json", "out/committees.json", "out/corrections.json",
             "out/floor_schedule.json", "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
-            "out/open_meetings.json", "out/senate_floor_actions.json", "out/session_days.json", "out/supreme_court_arguments.json",
+            "out/open_meetings.json", "out/senate_floor_actions.json", "out/senate_voice_confirmations.json",
+            "out/session_days.json", "out/supreme_court_arguments.json",
             "out/votes.json", "bot/state.json"]
 
 # Today: largest file about 2 MB, about 120 MB and 2,200 files in all. The caps
@@ -477,6 +479,93 @@ def check_session_days(path: Path, committed_path: Path | None = None) -> list[s
     return problems
 
 
+# A day's keys and their types (yan.export.json_export.voice_confirmation_days).
+VOICE_CONFIRMATION_FIELDS = {
+    "date": str, "congress": int, "nominations": int, "nominees": int,
+    "military_nominations": int, "military_nominees": int, "floor_log_url": str,
+}
+# The count covers the days the Senate met from this day on (senate.gov had no earlier
+# floor logs when it began: yan.ingest.senate_confirmations_backfill).
+FIRST_CONFIRMATION_DAY = date(2026, 1, 3)
+# Caps on one day's counts, far above any so far (148 nominations, 6,859 people), so a
+# broken or tampered export can't put an absurd number on the page.
+MAX_DAY_NOMINATIONS = 10_000
+MAX_DAY_NOMINEES = 1_000_000
+
+
+def voice_confirmation_problems(entry) -> list[str]:
+    """What's wrong with one day, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(VOICE_CONFIRMATION_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(VOICE_CONFIRMATION_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in VOICE_CONFIRMATION_FIELDS.items()
+                if not isinstance(entry[k], kind) or isinstance(entry[k], bool)]
+    if problems:
+        return problems
+    if not _is_date(entry["date"]):
+        return ["date isn't a date"]
+    day = date.fromisoformat(entry["date"])
+    if not FIRST_CONFIRMATION_DAY <= day <= datetime.now(timezone.utc).date() + timedelta(days=1):
+        problems.append("date out of range")
+    # Every day listed has a nomination; each names at least one person, and the military
+    # ones are among them.
+    if not (1 <= entry["nominations"] <= entry["nominees"]
+            and entry["nominations"] <= MAX_DAY_NOMINATIONS and entry["nominees"] <= MAX_DAY_NOMINEES
+            and 0 <= entry["military_nominations"] <= entry["nominations"]
+            and entry["military_nominations"] <= entry["military_nominees"] <= entry["nominees"]
+            and entry["nominees"] - entry["military_nominees"] >= entry["nominations"] - entry["military_nominations"]):
+        problems.append("counts don't add up")
+    # The site links it: only the day's own senate.gov floor log.
+    if entry["floor_log_url"] != f"https://www.senate.gov/legislative/LIS/floor_activity/{day:%m_%d_%Y}_Senate_Floor.xml":
+        problems.append("floor_log_url isn't the day's senate.gov floor log")
+    return problems
+
+
+def read_voice_confirmations(path: Path) -> tuple[list | None, list[str]]:
+    """The voice-vote confirmations log's days, or None and the problems if the file or any
+    day isn't the shape export writes."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return None, []  # check_json reports it
+    if not isinstance(doc, dict) or set(doc) != {"days"} or not isinstance(doc["days"], list):
+        return None, [f'{path.name}: must be {{"days": [...]}}']
+    problems = [f"{path.name}: entry {i}: {p}"
+                for i, entry in enumerate(doc["days"]) for p in voice_confirmation_problems(entry)]
+    if not problems and len({e["date"] for e in doc["days"]}) != len(doc["days"]):
+        problems.append(f"{path.name}: a date is listed twice")
+    return (doc["days"] if not problems else None), problems
+
+
+def check_voice_confirmations(path: Path, committed_path: Path | None = None) -> list[str]:
+    """The voice-vote confirmations log is the shape export writes, and keeps its committed
+    days as logged. As for Senate actions (check_senate_actions_kept), export replaces a day
+    the floor log on hand still covers, so only days more than SENATE_CORRECTION_WINDOW_DAYS
+    before the newest must be kept unchanged."""
+    days, problems = read_voice_confirmations(path)
+    if days is None:
+        return problems
+    if not committed_path or not committed_path.exists():
+        return []
+    old, old_problems = read_voice_confirmations(committed_path)
+    if old is None:
+        return [f"committed {p}" for p in old_problems] or [f"committed {committed_path.name}: can't be read"]
+    if not old:
+        return []
+    kept = {d["date"]: d for d in days}
+    newest = max(date.fromisoformat(d["date"]) for d in old + days)
+    cutoff = newest - timedelta(days=SENATE_CORRECTION_WINDOW_DAYS)
+    older = [d for d in old if date.fromisoformat(d["date"]) < cutoff]
+    dropped = [d for d in older if d["date"] not in kept]
+    changed = [d for d in older if d["date"] in kept and kept[d["date"]] != d]
+    for entries, what in ((dropped, "dropped"), (changed, "changed")):
+        if entries:
+            problems.append(f"{path.name}: {len(entries)} committed "
+                            f"{'day' if len(entries) == 1 else 'days'} from more than "
+                            f"{SENATE_CORRECTION_WINDOW_DAYS} days before the newest one {what} "
+                            f"(e.g. {entries[0]['date']!r})")
+    return problems
+
+
 # An outcome's keys and their types (yan.export.json_export.laws_document).
 OUTCOME_FIELDS = {
     "outcome_id": str, "outcome": str, "outcome_date": str, "congress": int, "bill_type": str,
@@ -730,11 +819,13 @@ def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
 
 
 def check(root: Path, committed_state: Path | None = None, committed_corrections: Path | None = None,
-          committed_senate_actions: Path | None = None, committed_session_days: Path | None = None) -> list[str]:
+          committed_senate_actions: Path | None = None, committed_session_days: Path | None = None,
+          committed_confirmations: Path | None = None) -> list[str]:
     committed_state = committed_state or COMMITTED_STATE
     committed_corrections = committed_corrections or COMMITTED_CORRECTIONS
     committed_senate_actions = committed_senate_actions or COMMITTED_SENATE_ACTIONS
     committed_session_days = committed_session_days or COMMITTED_SESSION_DAYS
+    committed_confirmations = committed_confirmations or COMMITTED_CONFIRMATIONS
     problems, files = check_files(root)
     state = root / "bot" / "state.json"
     corrections = root / "out" / "corrections.json"
@@ -769,6 +860,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     session_days = root / "out" / "session_days.json"
     if session_days in files:
         problems += check_session_days(session_days, committed_session_days)
+    confirmations = root / "out" / "senate_voice_confirmations.json"
+    if confirmations in files:
+        problems += check_voice_confirmations(confirmations, committed_confirmations)
     funnel = root / "out" / "bill_funnel.json"
     if funnel in files:
         problems += check_bill_funnel(funnel)

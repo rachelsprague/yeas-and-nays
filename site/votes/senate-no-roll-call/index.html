@@ -2,11 +2,13 @@
 layout: default
 title: Passed in the Senate without a roll call
 nav: votes
-description: Bills and resolutions the Senate passed or agreed to by unanimous consent or voice vote, which record no individual votes, from the Senate's daily floor log.
+description: Bills and resolutions the Senate passed or agreed to by unanimous consent or voice vote, which record no individual votes, and the nominations it confirmed by voice vote each day, from the Senate's daily floor log.
 ---
 {%- comment -%}
   Every action in data/out/senate_floor_actions.json, by day, newest first
   (Yan.senate_actions). /activity/ shows the latest few days and links here.
+  Then the nominations confirmed by voice vote per day, from
+  data/out/senate_voice_confirmations.json (Yan.voice_confirmations).
 {%- endcomment -%}
 {%- assign sa = site.data.senate_actions %}
 <main id="main" class="wrap">
@@ -32,8 +34,34 @@ description: Bills and resolutions the Senate passed or agreed to by unanimous c
   <p class="empty">None listed yet.</p>
   {%- endif %}
 
+  {%- assign vc = site.data.voice_confirmations %}
+  <section class="section" aria-labelledby="nominations-h">
+    <h2 id="nominations-h" class="section-h">Nominations confirmed by voice vote</h2>
+    <p class="soft">Nominations the Senate confirmed by <a class="link" href="/how/dictionary/#voice_vote">voice vote</a>, counted by day. A nomination is counted as the Senate numbers it, and one nomination can name many people: a list of military promotions, for example, is titled "183 nominations in the Army beginning with …". Military nominations are those the Senate titles as in the Army, Navy, Air Force, Marine Corps, Space Force or Coast Guard. A nomination confirmed by roll call has a vote page and is on the <a class="link" href="/votes/">list of all votes</a>.</p>
+    {%- if vc.days.size > 0 %}
+    <p class="small soft nums">{{ vc.totals.nominations_label }} {% if vc.totals.nominations == 1 %}nomination{% else %}nominations{% endif %} naming {{ vc.totals.nominees_label }} {% if vc.totals.nominees == 1 %}person{% else %}people{% endif %} since {{ vc.since | ap_date }}; {{ vc.totals.military_nominations_label }} of the nominations, naming {{ vc.totals.military_nominees_label }} {% if vc.totals.military_nominees == 1 %}person{% else %}people{% endif %}, were military.</p>
+    <div class="scroll">
+      <table class="roll nums">
+        <colgroup><col><col span="2"><col span="2"></colgroup>
+        <thead>
+          <tr><th scope="col" rowspan="2">Day</th><th scope="colgroup" colspan="2" class="r">Nominations</th><th scope="colgroup" colspan="2" class="r">People named</th></tr>
+          <tr><th scope="col" class="r">All</th><th scope="col" class="r">Military</th><th scope="col" class="r">All</th><th scope="col" class="r">Military</th></tr>
+        </thead>
+        <tbody>
+          {%- for d in vc.days %}
+          <tr><th scope="row"><a class="link" href="{{ d.floor_log_url }}">{{ d.date | ap_date }}</a></th><td class="r">{{ d.nominations_label }}</td><td class="r">{{ d.military_nominations_label }}</td><td class="r">{{ d.nominees_label }}</td><td class="r">{{ d.military_nominees_label }}</td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- else %}
+    <p class="empty">None listed yet.</p>
+    {%- endif %}
+  </section>
+
   <section class="section" aria-labelledby="source-h">
     <h2 id="source-h" class="section-h sm">Source</h2>
-    <p class="small soft">From the Senate's daily floor activity log on senate.gov. Each action is quoted as the log records it and links to that day's log; each title links to the measure's page on Congress.gov. senate.gov keeps the log for only a few weeks; this site keeps each action once it's listed there, so this list starts when this site began keeping it{% if sa.since %}, with the actions of {{ sa.since | ap_date }}{% endif %}. Nominations confirmed and amendments agreed to without a roll call are not listed. A measure the Senate passed by roll call is on the <a class="link" href="/votes/">list of all votes</a>.</p>
+    <p class="small soft">From the Senate's daily floor activity log on senate.gov. Each action is quoted as the log records it and links to that day's log; each title links to the measure's page on Congress.gov. senate.gov keeps the log for only a few weeks; this site keeps each action once it's listed there, so this list starts when this site began keeping it{% if sa.since %}, with the actions of {{ sa.since | ap_date }}{% endif %}. Amendments agreed to without a roll call are not listed. A measure the Senate passed by roll call is on the <a class="link" href="/votes/">list of all votes</a>.</p>
+    <p class="small soft">Nominations are counted from the same log: each nomination the log marks "Confirmed by the Senate by Voice Vote," on the day of the log it appears in, which is the Senate's legislative day (a session that runs past midnight is logged under the day it began). Each day in the table links to that day's log. The count covers every day the Senate met since Jan. 3, 2026, the first day of the 119th Congress's second session, and the table lists the days with at least one such confirmation; the logs of earlier days weren't available on senate.gov when this count began.</p>
   </section>
 </main>
