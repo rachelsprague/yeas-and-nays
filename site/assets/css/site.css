@@ -287,6 +287,10 @@ main.home { gap: 20px; padding-top: 20px; }
 }
 @keyframes live-pulse { from { transform: scale(1); opacity: 0.6; } to { transform: scale(2.2); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .live-dot.pulse::after { animation: none; opacity: 0; } }
+/* Home page: each chamber's last and next sitting, one line per chamber. */
+.meet-band { display: flex; flex-direction: column; gap: 4px; }
+.meet-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0; color: var(--ink-soft); }
+.meet-line[hidden] { display: none; }
 
 .back { font-size: 14px; line-height: 20px; padding: 12px 0; align-self: flex-start; margin-bottom: -24px; }
 .section { display: flex; flex-direction: column; gap: 12px; border-top: 1.5px solid var(--ink); padding-top: 12px; }

@@ -65,3 +65,9 @@
   text: Browse recorded votes by policy area, the subject the Congressional Research Service assigns each bill and resolution. Each area has its own page.
   href: /policy-areas/
   cta: Browse policy areas
+
+- date: 2026-12-21
+  title: When each chamber last met and next meets
+  text: The home page now shows the date each chamber last met and when it is next scheduled to convene, including pro forma sessions.
+  href: /
+  cta: See the home page

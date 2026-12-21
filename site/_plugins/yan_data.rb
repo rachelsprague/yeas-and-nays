@@ -12,6 +12,7 @@
 #   site.data["policy_area_urls"]  each policy area's page, by area name
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
+#   site.data["meetings"]  each chamber's last and next sitting, for the home page (Yan.meeting_lines)
 #   site.data["home"]      the home page's modules: week, closest, against; leaders (shown on /members/)
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
@@ -197,6 +198,37 @@ module Yan
   # compare in time order.
   def self.upcoming_convene(iso, now)
     iso unless iso.nil? || iso < now.strftime("%Y-%m-%dT%H:%M:%S")
+  end
+
+  # One line per chamber for the home page: when it last met and when it's
+  # next set to meet. "Last met" is its newest sitting in session_days.json
+  # that has adjourned (a sitting still under way is the floor band's), by
+  # its legislative day. "Next meets" is floor_status's next convening, left
+  # out once that time has passed (a failed fetch can leave a stale one).
+  # Pro forma sittings are shown and labeled. Dates are written out, never
+  # "today": the page is rebuilt hourly but can be read later. `now` is the
+  # build time; a Date reads as its midnight.
+  def self.meeting_lines(days, status, now)
+    now = now.to_time
+    %w[senate house].filter_map do |chamber|
+      last = (days&.dig(chamber) || []).select { |d| d["adjourned_at"] && d["date"] }
+                                      .max_by { |d| [d["date"], d["convened_at"].to_s] }
+      last_label = if last
+                     date = Date.iso8601(last["date"])
+                     "#{Date::DAYNAMES[date.wday]}, #{Filters.ap_date(date)}#{" (pro forma)" if last["pro_forma"] == true}"
+                   end
+      s = status&.dig(chamber) || {}
+      next_at = s["next_convene_at"] && DateTime.iso8601(s["next_convene_at"])
+      next_label = if next_at && next_at.to_time >= now
+                     convene_label(next_at.strftime("%Y-%m-%dT%H:%M:%S")) +
+                       (s["next_convene_pro_forma"] == true ? " (pro forma session)" : "")
+                   end
+      next unless last_label || next_label
+
+      { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber], "last" => last_label, "next" => next_label }
+    rescue Date::Error
+      next
+    end
   end
 
   # The floor schedule for display. Each item links to its roll call once
@@ -2251,6 +2283,8 @@ module Yan
       schedule["items"].each { |item| item["congress_gov_url"] = Yan.web_url(item["congress_gov_url"]) }
       site.data["schedule"] = Yan.schedule_view(schedule, votes_by_id, site.time)
       site.data["live_floor"] = Yan.live_floor(schedule["floor_status"])
+      # Absent until the pipeline first logs session days.
+      site.data["meetings"] = Yan.meeting_lines(read_optional.call("session_days.json"), schedule["floor_status"], site.time)
       # site.time is Eastern (timezone in _config.yml), the floor's own clock.
       site.data["schedule_calendar"] = Yan.schedule_calendar(site.data["schedule"], votes, site.time,
                                                              schedule["senate_next_convene_et"])

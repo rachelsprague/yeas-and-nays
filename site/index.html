@@ -74,6 +74,27 @@ nav: votes
   </section>
   <script src="/assets/js/live-floor.js" defer></script>
   {%- endif %}
+  {%- comment -%}
+    Each chamber's last and next sitting (Yan.meeting_lines), filtered by the
+    chamber tabs. Shown without JS; the live band above covers a sitting
+    under way.
+  {%- endcomment %}
+  {%- assign meetings = site.data.meetings %}
+  {%- if meetings.size > 0 %}
+  <section class="meet-band" aria-label="When each chamber meets">
+    {%- for m in meetings %}
+    <p class="meet-line small nums" data-row data-chamber="{{ m.chamber | escape }}">
+      <span class="kicker">{{ m.name | escape }}</span>
+      {%- if m.last %}
+      <span>Last met {{ m.last | escape }}</span>
+      {%- endif %}
+      {%- if m.next %}
+      <span>Next meets {{ m.next | escape }}</span>
+      {%- endif %}
+    </p>
+    {%- endfor %}
+  </section>
+  {%- endif %}
   <h1 class="module-h">Latest recorded votes</h1>
 
   <div class="front{% if home.week %} has-side{% endif %}">
