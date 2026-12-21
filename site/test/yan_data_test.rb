@@ -180,7 +180,7 @@ module SiteBuild
   # supreme_court_arguments.json's (no file by default).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
-                 senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil)
+                 senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil, session_days: nil)
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
@@ -210,6 +210,7 @@ module SiteBuild
       end
       write.call("supreme_court_arguments.json", { "arguments" => court }) if court
       write.call("bill_funnel.json", funnel) if funnel
+      write.call("session_days.json", session_days) if session_days
 
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
@@ -3288,6 +3289,96 @@ class LiveFloorTest < Minitest::Test
     html = build("senate" => status, "house" => status)
     refute_includes html, "live-band"
     refute_includes html, "live-floor.js"
+  end
+end
+
+# The home page's "Last met / Next meets" line per chamber.
+class MeetingLinesTest < Minitest::Test
+  include SiteBuild
+
+  NOW = Time.new(2026, 12, 21, 12, 0, 0, "-05:00")
+
+  def day(date, convened:, adjourned:, pro_forma: nil)
+    { "date" => date, "congress" => 119, "convened_at" => convened, "adjourned_at" => adjourned, "pro_forma" => pro_forma }
+  end
+
+  def status(convened: nil, next_at: nil, pro_forma: nil)
+    { "convened_at" => convened, "next_convene_at" => next_at, "next_convene_pro_forma" => pro_forma }
+  end
+
+  # The House is in session: its sitting under way isn't "last met", and it
+  # has no next time. The Senate's last and next sittings are pro forma.
+  DAYS = {
+    "house" => [
+      { "date" => "2026-12-16", "congress" => 119, "convened_at" => "2026-12-16T10:00:00-05:00",
+        "adjourned_at" => "2026-12-17T00:05:41-05:00", "pro_forma" => nil },
+      { "date" => "2026-12-17", "congress" => 119, "convened_at" => "2026-12-17T09:00:00-05:00",
+        "adjourned_at" => "2026-12-17T14:23:34-05:00", "pro_forma" => nil },
+      { "date" => "2026-12-21", "congress" => 119, "convened_at" => "2026-12-21T09:00:00-05:00",
+        "adjourned_at" => nil, "pro_forma" => nil }
+    ],
+    "senate" => [
+      { "date" => "2026-12-21", "congress" => 119, "convened_at" => "2026-12-21T10:00:39-05:00",
+        "adjourned_at" => "2026-12-21T10:01:17-05:00", "pro_forma" => true },
+      { "date" => "2026-12-19", "congress" => 119, "convened_at" => "2026-12-19T09:00:00-05:00",
+        "adjourned_at" => "2026-12-20T04:24:00-05:00", "pro_forma" => false }
+    ]
+  }.freeze
+
+  STATUS = {
+    "house" => { "convened_at" => "2026-12-21T09:00:00-05:00", "next_convene_at" => nil, "next_convene_pro_forma" => nil },
+    "senate" => { "convened_at" => nil, "next_convene_at" => "2026-12-24T07:00:00-05:00", "next_convene_pro_forma" => true }
+  }.freeze
+
+  def test_last_adjourned_sitting_and_next_convening_per_chamber
+    lines = Yan.meeting_lines(DAYS, STATUS, NOW)
+    assert_equal %w[senate house], lines.map { |l| l["chamber"] }
+    senate, house = lines
+    assert_equal "Monday, Dec. 21, 2026 (pro forma)", senate["last"]
+    assert_equal "Thursday, Dec. 24, 2026, at 7 a.m. ET (pro forma session)", senate["next"]
+    assert_equal "Thursday, Dec. 17, 2026", house["last"]
+    assert_nil house["next"]
+  end
+
+  def test_a_next_time_already_past_is_left_out
+    lines = Yan.meeting_lines({}, { "house" => status(next_at: "2026-12-21T11:00:00-05:00") }, NOW)
+    assert_equal [], lines
+    lines = Yan.meeting_lines({}, { "house" => status(next_at: "2026-12-22T10:00:00-05:00", pro_forma: false) }, NOW)
+    assert_equal [["house", nil, "Tuesday, Dec. 22, 2026, at 10 a.m. ET"]], lines.map { |l| l.values_at("chamber", "last", "next") }
+  end
+
+  # Summer time: the next time reads in Eastern wall-clock time.
+  def test_next_time_reads_in_eastern_time
+    lines = Yan.meeting_lines(nil, { "senate" => status(next_at: "2027-07-02T10:30:00-04:00") }, NOW)
+    assert_equal "Friday, July 2, 2027, at 10:30 a.m. ET", lines.first["next"]
+  end
+
+  def test_no_line_without_data_or_with_bad_data
+    assert_equal [], Yan.meeting_lines(nil, nil, NOW)
+    assert_equal [], Yan.meeting_lines({ "house" => [day("2026-12-21", convened: nil, adjourned: nil)] }, nil, NOW)
+    assert_equal [], Yan.meeting_lines({ "house" => [day("not a date", convened: nil, adjourned: "x")] }, nil, NOW)
+  end
+
+  def build(days, floor_status)
+    build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "index.html",
+               schedule: { "items" => [], "floor_status" => floor_status }, session_days: days,
+               time: "2026-12-21 12:00:00 -0500").fetch("/index.html")
+  end
+
+  def test_the_home_page_shows_a_tab_filtered_line_per_chamber
+    html = build(DAYS, STATUS)
+    band = html[%r{<section class="meet-band".*?</section>}m]
+    senate, house = band.split('data-chamber="house"')
+    assert_includes senate, '<p class="meet-line small nums" data-row data-chamber="senate">'
+    assert_includes senate, "<span>Last met Monday, Dec. 21, 2026 (pro forma)</span>"
+    assert_includes senate, "<span>Next meets Thursday, Dec. 24, 2026, at 7 a.m. ET (pro forma session)</span>"
+    assert_includes house, "<span>Last met Thursday, Dec. 17, 2026</span>"
+    refute_includes house, "Next meets"
+  end
+
+  def test_no_band_without_session_days_or_a_next_time
+    html = build(nil, { "house" => status, "senate" => status })
+    refute_includes html, "meet-band"
   end
 end
 
