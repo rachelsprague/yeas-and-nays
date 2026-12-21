@@ -10,8 +10,11 @@
 
   pro_forma is the Senate's own flag, which it records on the session before
   (next_convene_pro_forma); null when that's blank or not on hand, and always for
-  the House, whose file doesn't say. A row whose convene time didn't parse is
-  dropped; the staging tests warn about it.
+  the House, whose file doesn't say. It isn't inferred from a sitting's length:
+  the Senate can also convene and adjourn at once under an ordinary order, so a
+  very short sitting keeps the flag as recorded (Dec. 21, 2026: 38 seconds, 'N').
+  A row whose convene time didn't parse is dropped; the staging tests warn
+  about it.
 -#}
 
 with senate as (
