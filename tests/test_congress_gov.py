@@ -462,7 +462,18 @@ def test_parse_bill_takes_the_sponsor_and_counts():
     assert bill["sponsor_full_name"] == "Rep. Lucas, Frank D. [R-OK-3]"
     assert bill["cosponsor_count"] == "24"
     assert bill["introduced_date"] == "2025-02-05"
+    assert bill["latest_action_date"] == "2026-11-10"
+    assert bill["latest_action_text"] == "Rule H. Res. 1650 passed House."
     assert bill["legislation_url"] == "https://www.congress.gov/bill/119th-congress/house-bill/1013"
+
+
+@pytest.mark.parametrize("latest", [{}, {"latestAction": None}])
+def test_parse_bill_reads_a_missing_latest_action_as_null(latest):
+    from yan.stage.congress_gov import parse_bill
+
+    doc = {"bill": {"congress": 119, "type": "HR", "number": "1", **latest}}
+    bill = parse_bill(json.dumps(doc).encode(), "119/bills/hr1.json")
+    assert bill["latest_action_date"] is None and bill["latest_action_text"] is None
 
 
 class _PagedActionsClient:

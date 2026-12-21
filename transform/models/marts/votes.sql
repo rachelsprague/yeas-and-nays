@@ -114,6 +114,8 @@ select
     bills.cosponsor_count,
     bills.policy_area,
     bills.introduced_date,
+    bills.latest_action_date,
+    bills.latest_action_text,
     result_candidate.result_bioguide_id
 from votes_needed as votes
 left join bills

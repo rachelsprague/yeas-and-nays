@@ -19,7 +19,7 @@ sources:
       - name: bills
         description: >
           One row per bill or resolution with a recorded vote, from the Congress.gov API bill
-          endpoint: sponsor, introduced date, cosponsor count.
+          endpoint: sponsor, introduced date, cosponsor count, latest action.
       - name: sponsored_bills
         description: >
           One row per bill or resolution a member introduced this Congress, from the
