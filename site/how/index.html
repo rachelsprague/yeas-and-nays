@@ -13,7 +13,7 @@ description: Plain-language explainers on how the House and Senate work, from ho
   "New explainers" shows the three newest What's new entries
   (_data/whats_new.yml) that link under /how/, if any.
 {%- endcomment -%}
-{%- assign news = site.data.whats_new | sort: "date" | reverse %}
+{%- if site.data.whats_new %}{% assign news = site.data.whats_new | sort: "date" | reverse %}{% endif %}
 {%- capture new_items %}
 {%- assign shown = 0 %}
 {%- for e in news %}
@@ -35,7 +35,8 @@ description: Plain-language explainers on how the House and Senate work, from ho
     <p class="soft intro">Explainers on how the House and Senate work, drawn from the chambers' own rules and publications. New to recorded votes? Start with the four pages below, in order.</p>
   </section>
 
-  {% include toc.html %}
+  {%- if shown == 0 %}{% assign no_section = "new" %}{% endif %}
+  {% include toc.html skip=no_section %}
 
   <div class="prose">
     <section id="start">
