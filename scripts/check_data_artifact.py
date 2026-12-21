@@ -50,7 +50,7 @@ ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).
 REQUIRED = ["out/bill_funnel.json", "out/closed_meetings.json", "out/committees.json", "out/corrections.json",
             "out/floor_schedule.json", "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
-            "out/senate_floor_actions.json", "out/session_days.json", "out/supreme_court_arguments.json",
+            "out/open_meetings.json", "out/senate_floor_actions.json", "out/session_days.json", "out/supreme_court_arguments.json",
             "out/votes.json", "bot/state.json"]
 
 # Today: largest file about 2 MB, about 120 MB and 2,200 files in all. The caps

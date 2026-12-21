@@ -1,8 +1,10 @@
 {%- comment -%}
-  One open committee hearing in a ruled list (Yan.hearings). include.hearing;
+  One open committee hearing, markup or business meeting in a ruled list
+  (Yan.hearings), labeled by its kind ("Hearing", "Markup", ...). include.hearing;
   include.short leaves out the day, for lists already headed by it;
-  include.board also leaves out the chamber (each column is headed by it),
-  the room, video link and witnesses, for the status board's wall display. The official title links to the hearing's page on Congress.gov (documents,
+  include.board also leaves out the chamber (each column is headed by it), the
+  kind (the screen lists hearings only),
+  the room, video link and witnesses, for the status board's wall display. The official title links to the meeting's page on Congress.gov (documents,
   video). "Video" links out to the video itself, once posted: the committee's
   YouTube (House) or senate.gov's player (Senate); no embed. Witnesses are as
   listed (House only). Every text field is free text from the API, so all of it
@@ -10,9 +12,9 @@
 {%- endcomment -%}
 {%- assign h = include.hearing -%}
 <li class="hearing-item" data-row data-chamber="{{ h.chamber | escape }}">
-  <span class="kicker muted nums">{% unless include.board %}{{ h.chamber_name }} · {% endunless %}{% unless include.short %}{{ h.day }}, {% endunless %}{{ h.time }}{% if h.status %} · {{ h.status | escape }}{% endif %}</span>
+  <span class="kicker muted nums">{% unless include.board %}{{ h.chamber_name }} · {% if h.kind %}{{ h.kind | escape }} · {% endif %}{% endunless %}{% unless include.short %}{{ h.day }}, {% endunless %}{{ h.time }}{% if h.status %} · {{ h.status | escape }}{% endif %}</span>
   <span class="t">
-    {%- assign title = h.title | default: "Hearing" -%}
+    {%- assign title = h.title | default: h.kind | default: "Committee meeting" -%}
     {%- if h.url %}<a class="link" href="{{ h.url | escape }}">{{ title | escape }}</a>{% else %}{{ title | escape }}{% endif -%}
   </span>
   {%- if h.committees.size > 0 %}

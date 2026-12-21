@@ -85,6 +85,34 @@ unit_tests:
         - {meeting_id: s-6, is_hearing: false}
         - {meeting_id: s-7, is_hearing: false}
 
+  - name: committee_meetings_open_meetings_are_house_markups_and_meetings_and_senate_open_business_meetings
+    description: >
+      An open meeting is a House meeting of type Markup or Meeting, or a Senate Open
+      Business Meeting, that isn't closed. Hearings, a closed markup (by House title), a
+      Senate Closed Business Meeting and a meeting with no type aren't.
+    model: committee_meetings
+    given:
+      - input: ref('stg_congress_gov__committee_meetings')
+        rows:
+          - {meeting_id: h-1, congress: 119, chamber: house, event_id: "1", meeting_time_et: "2026-12-01 10:00:00", meeting_type: Markup, title: Various Measures}
+          - {meeting_id: h-2, congress: 119, chamber: house, event_id: "2", meeting_time_et: "2026-12-01 10:00:00", meeting_type: " Meeting ", title: Organizational Meeting}
+          - {meeting_id: h-3, congress: 119, chamber: house, event_id: "3", meeting_time_et: "2026-12-01 10:00:00", meeting_type: Hearing, title: Oversight of Prudential Regulators}
+          - {meeting_id: h-4, congress: 119, chamber: house, event_id: "4", meeting_time_et: "2026-12-01 10:00:00", meeting_type: Markup, title: Markup closed to the public}
+          - {meeting_id: h-5, congress: 119, chamber: house, event_id: "5", meeting_time_et: "2026-12-01 10:00:00", meeting_type: null, title: A markup}
+          - {meeting_id: s-6, congress: 119, chamber: senate, event_id: "6", meeting_time_et: "2026-12-01 10:00:00", meeting_type: Open Business Meeting, title: Business meeting.}
+          - {meeting_id: s-7, congress: 119, chamber: senate, event_id: "7", meeting_time_et: "2026-12-01 10:00:00", meeting_type: Closed Business Meeting, title: Business meeting.}
+          - {meeting_id: s-8, congress: 119, chamber: senate, event_id: "8", meeting_time_et: "2026-12-01 10:00:00", meeting_type: Open Hearing, title: Hearings to examine export controls.}
+    expect:
+      rows:
+        - {meeting_id: h-1, is_open_meeting: true}
+        - {meeting_id: h-2, is_open_meeting: true}
+        - {meeting_id: h-3, is_open_meeting: false}
+        - {meeting_id: h-4, is_open_meeting: false}
+        - {meeting_id: h-5, is_open_meeting: false}
+        - {meeting_id: s-6, is_open_meeting: true}
+        - {meeting_id: s-7, is_open_meeting: false}
+        - {meeting_id: s-8, is_open_meeting: false}
+
   - name: committee_meetings_building_closes_a_cut_off_parenthesis
     description: >
       The API cuts off the closing parenthesis of "Capitol Visitor Center (Senate side)";

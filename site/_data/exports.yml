@@ -745,7 +745,7 @@ files:
   - path: hearings.json
     id: hearings
     title: Committee hearings
-    about: "House and Senate committee hearings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Hearing\" and Senate \"Open Hearing\" meetings. Closed meetings are in closed_meetings.json; markups and business meetings aren't listed. The API lists witnesses for House hearings only. Times are Eastern."
+    about: "House and Senate committee hearings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Hearing\" and Senate \"Open Hearing\" meetings. Closed meetings are in closed_meetings.json, and open markups and business meetings in open_meetings.json. The API lists witnesses for House hearings only. Times are Eastern."
     fields:
       - name: hearings
         type: list
@@ -807,6 +807,61 @@ files:
       - name: "hearings[].witnesses[].position"
         type: string or null
         about: The witness's position, as listed.
+
+  - path: open_meetings.json
+    id: open-meetings
+    title: Committee markups and business meetings
+    pending: true
+    about: "House and Senate committee markups and business meetings open to the public, this Congress and after, earliest first, from the Congress.gov API: House meetings of type \"Markup\" or \"Meeting\" and Senate \"Open Business Meeting\" meetings. Hearings are in hearings.json and closed meetings in closed_meetings.json. A meeting stays listed once seen, updated while the API still lists it. Times are Eastern."
+    fields:
+      - name: meetings
+        type: list
+        about: One entry per meeting, earliest first.
+      - name: "meetings[].meeting_id"
+        type: string
+        about: The chamber's letter and its event ID on Congress.gov, e.g. "h-118650".
+      - name: "meetings[].chamber"
+        type: string
+        about: house or senate.
+      - name: "meetings[].congress"
+        type: integer
+        about: The Congress the meeting is listed under.
+      - name: "meetings[].meeting_time_et"
+        type: string
+        about: When the meeting starts, Eastern time, e.g. "2026-12-02T10:00:00".
+      - name: "meetings[].meeting_date"
+        type: string
+        about: The meeting's date, Eastern time.
+      - name: "meetings[].meeting_type"
+        type: string
+        about: The type as listed, "Markup" or "Meeting" (House) or "Open Business Meeting" (Senate).
+      - name: "meetings[].meeting_status"
+        type: string or null
+        about: scheduled, canceled, postponed or rescheduled, as listed.
+      - name: "meetings[].title"
+        type: string or null
+        about: The meeting's official title or description.
+      - name: "meetings[].building"
+        type: string or null
+        about: The building, as listed.
+      - name: "meetings[].room"
+        type: string or null
+        about: The room, as listed.
+      - name: "meetings[].url"
+        type: string
+        about: The meeting's page on Congress.gov, with its documents and, when posted, its video.
+      - name: "meetings[].video_url"
+        type: string or null
+        about: "The meeting's video, as the API lists it once posted: the committee's YouTube video (House) or senate.gov's video player (Senate). Null when no video is listed."
+      - name: "meetings[].committees"
+        type: list
+        about: The committees meeting, as listed. Empty when none is listed.
+      - name: "meetings[].committees[].committee_id"
+        type: string or null
+        about: The committee's code (see committees.json). Null for a committee not in the current list.
+      - name: "meetings[].committees[].name"
+        type: string or null
+        about: The committee's name. Null when the committee isn't in the current list and the API gives no name.
 
   - path: floor_schedule.json
     id: floor-schedule

@@ -74,9 +74,9 @@ layout: default
   {%- if hearings %}
   <section aria-labelledby="hearings-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
     <div class="head-row">
-      <h2 id="hearings-h" class="section-h">Hearings</h2>
+      <h2 id="hearings-h" class="section-h">Hearings and markups</h2>
     </div>
-    <p class="small soft">Hearings open to the public held by the committee or its subcommittees, as listed on Congress.gov, with witnesses as listed (House only). Times are Eastern.</p>
+    <p class="small soft">Hearings, markups and business meetings open to the public held by the committee or its subcommittees, as listed on Congress.gov, each labeled with its type, with witnesses as listed (House hearings only). Times are Eastern.</p>
     {%- if hearings.upcoming.size > 0 %}
     <h3 class="small soft">Coming up</h3>
     <ul class="ruled">
@@ -89,7 +89,7 @@ layout: default
       {%- for h in hearings.earlier %}{% include hearing.html hearing=h %}{% endfor %}
     </ul>
     {%- if hearings.earlier_total > hearings.earlier.size %}
-    <p class="small muted">Every hearing is in <a class="link" href="/data/#hearings">hearings.json</a>.</p>
+    <p class="small muted">Every hearing is in <a class="link" href="/data/#hearings">hearings.json</a>, and every markup and business meeting in <a class="link" href="/data/#open-meetings">open_meetings.json</a>.</p>
     {%- endif %}
     {%- endif %}
   </section>

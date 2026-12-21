@@ -255,14 +255,16 @@ def _committee_tables(con, with_rows: bool) -> None:
     con.execute("""create table committee_meetings (meeting_id varchar, chamber varchar, congress integer,
                    meeting_time_et timestamp, meeting_date date, meeting_type varchar, meeting_status varchar,
                    title varchar, building varchar, room varchar, is_closed boolean, closed_basis varchar,
-                   is_hearing boolean, url varchar)""")
+                   is_hearing boolean, url varchar, is_open_meeting boolean default false)""")
     con.execute("""create table committee_meeting_committees (meeting_id varchar, committee_id varchar,
                    name varchar)""")
     con.execute("""create table committee_meeting_witnesses (meeting_id varchar, ordinal integer, name varchar,
                    organization varchar, position varchar)""")
     con.execute("create table committee_meeting_videos (meeting_id varchar, video_url varchar)")
     if with_rows:
-        con.execute("""insert into committee_meetings values
+        con.execute("""insert into committee_meetings (meeting_id, chamber, congress, meeting_time_et,
+                   meeting_date, meeting_type, meeting_status, title, building, room, is_closed,
+                   closed_basis, is_hearing, url) values
             ('s-2', 'senate', 119, timestamp '2026-12-02 15:00', date '2026-12-02', 'Closed Hearing', 'scheduled',
              'To receive a closed briefing.', 'Hart', '219', true, 'type', false, 'https://www.congress.gov/event/2'),
             ('h-1', 'house', 119, timestamp '2026-12-01 10:00', date '2026-12-01', 'Hearing', 'scheduled',
@@ -278,12 +280,20 @@ def _committee_tables(con, with_rows: bool) -> None:
              'Various Measures', null, null, false, null, false, 'https://www.congress.gov/event/6'),
             ('h-7', 'house', 118, timestamp '2024-11-01 09:00', date '2024-11-01', 'Hearing', 'scheduled',
              'An earlier hearing', null, null, false, null, true, 'https://www.congress.gov/event/7')""")
+        con.execute("update committee_meetings set is_open_meeting = true where meeting_id = 'h-6'")
+        con.execute("""insert into committee_meetings values
+            ('s-8', 'senate', 119, timestamp '2026-12-02 09:30', date '2026-12-02', 'Open Business Meeting',
+             'scheduled', 'Business meeting to consider S. 1.', 'Dirksen', '406', false, null, false,
+             'https://www.congress.gov/event/8', true),
+            ('h-9', 'house', 118, timestamp '2024-11-02 09:00', date '2024-11-02', 'Markup', 'scheduled',
+             'An earlier markup', null, null, false, null, false, 'https://www.congress.gov/event/9', true)""")
         con.execute("""insert into committee_meeting_committees values
             ('s-2', 'SLIN', 'Intelligence'), ('h-1', 'HSXX', 'House Committee on Examples'),
-            ('h-1', null, 'Joint Panel'), ('h-3', 'HSXX01', 'Small Examples')""")
+            ('h-1', null, 'Joint Panel'), ('h-3', 'HSXX01', 'Small Examples'), ('h-6', 'HSXX', 'House Committee on Examples')""")
         con.execute("""insert into committee_meeting_witnesses values
             ('h-3', 2, 'Mr. B', null, 'Chair'), ('h-3', 1, 'Ms. A', 'Org A', 'Director')""")
-        con.execute("insert into committee_meeting_videos values ('h-3', 'https://www.youtube.com/watch?v=abc')")
+        con.execute("""insert into committee_meeting_videos values ('h-3', 'https://www.youtube.com/watch?v=abc'),
+            ('s-8', 'https://www.senate.gov/isvp/?comm=judiciary')""")
 
 
 def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
@@ -924,6 +934,7 @@ def test_run_writes_no_committees_when_none_are_staged(tmp_path):
     assert json.loads((out / "members" / "A000001.json").read_text())["committees"] == []
     assert json.loads((out / "closed_meetings.json").read_text()) == {"meetings": []}
     assert json.loads((out / "hearings.json").read_text()) == {"hearings": []}
+    assert json.loads((out / "open_meetings.json").read_text()) == {"meetings": []}
 
 
 def test_run_writes_open_hearings_this_congress_earliest_first_with_witnesses_and_video(tmp_path):
@@ -946,6 +957,65 @@ def test_run_writes_open_hearings_this_congress_earliest_first_with_witnesses_an
     assert hearings[1]["witnesses"] == []
     assert hearings[0]["video_url"] == "https://www.youtube.com/watch?v=abc"
     assert hearings[1]["video_url"] is None
+
+
+def test_run_writes_open_markups_and_business_meetings_this_congress_earliest_first(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    meetings = json.loads((out / "open_meetings.json").read_text())["meetings"]
+    # Hearings, closed meetings and past Congresses' markups are left out.
+    assert [m["meeting_id"] for m in meetings] == ["h-6", "s-8"]
+    assert meetings[0]["meeting_type"] == "Markup"
+    assert meetings[0]["committees"] == [{"committee_id": "HSXX", "name": "House Committee on Examples"}]
+    assert meetings[0]["video_url"] is None
+    assert meetings[1]["committees"] == []
+    assert meetings[1]["video_url"] == "https://www.senate.gov/isvp/?comm=judiciary"
+    assert "closed_basis" not in meetings[0] and "witnesses" not in meetings[0]
+
+
+def test_run_keeps_open_meetings_the_warehouse_lost(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    out.mkdir()
+    lost = {**_logged_meeting("h-90", 119, "2026-11-01T10:00:00", title="Logged markup"), "video_url": None}
+    del lost["closed_basis"]
+    (out / "open_meetings.json").write_text(dumps({"meetings": [
+        lost,
+        {**lost, "meeting_id": "h-91", "congress": 118, "meeting_time_et": "2024-11-01T10:00:00"},  # past Congress: dropped
+        {**lost, "meeting_id": "h-6", "title": "Old title"},  # in the warehouse
+    ]}))
+    run(warehouse, out)
+
+    meetings = json.loads((out / "open_meetings.json").read_text())["meetings"]
+    assert [m["meeting_id"] for m in meetings] == ["h-90", "h-6", "s-8"]
+    assert meetings[0] == lost
+    assert meetings[1]["title"] == "Various Measures"
+
+    # A second run over its own output changes nothing.
+    text = (out / "open_meetings.json").read_text()
+    run(warehouse, out)
+    assert (out / "open_meetings.json").read_text() == text
+
+
+def test_run_with_a_malformed_open_meetings_file_writes_nothing(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    out.mkdir()
+    (out / "open_meetings.json").write_text('{"hearings": []}\n')
+    with pytest.raises(KeyError):
+        run(warehouse, out)
+    assert [p.name for p in out.iterdir()] == ["open_meetings.json"]
 
 
 def test_run_writes_closed_meetings_this_congress_earliest_first(tmp_path):
