@@ -114,6 +114,9 @@ STRING_COLUMNS = {
         "source_file", "congress", "bill_type", "bill_number", "action_date", "action_code", "action_type",
         "action_text",
     ],
+    "billstatus_cosponsors": [
+        "source_file", "congress", "bill_type", "bill_number", "bioguide_id", "cosponsored_date",
+    ],
     "directory_bios": [
         "source_file", "edition", "date_issued", "state", "chamber", "printed_name", "opening",
         "education", "professional_history", "military_service", "election_history",
@@ -201,6 +204,7 @@ def run() -> None:
 
     write("directory_bios", directory.parse_dir(RAW_DIR / "directory"))
 
-    billstatus_bills, billstatus_actions = billstatus.parse_dir(RAW_DIR / "billstatus")
+    billstatus_bills, billstatus_actions, billstatus_cosponsors = billstatus.parse_dir(RAW_DIR / "billstatus")
     write("billstatus_bills", billstatus_bills)
     write("billstatus_actions", billstatus_actions)
+    write("billstatus_cosponsors", billstatus_cosponsors)

@@ -173,7 +173,7 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
         con.execute(f"""create table {table} (bioguide_id varchar, congress varchar, bill_id varchar, bill_type varchar,
                        bill_number varchar, title varchar, introduced_date date, latest_action_date date,
                        latest_action_text varchar, policy_area varchar, congress_gov_url varchar,
-                       latest_vote_id varchar, sponsor_bioguide_id varchar)""")
+                       latest_vote_id varchar, sponsor_bioguide_id varchar, cosponsored_date date)""")
         for row in rows:
             con.execute(f"insert into {table} (bioguide_id, congress, bill_type, bill_number, introduced_date) "
                         "values (?, ?, ?, ?, ?)", row if len(row) == 5 else (row[0], "120", *row[1:]))
@@ -740,6 +740,28 @@ def test_run_writes_each_cosponsored_bills_sponsor(tmp_path):
     bills = json.loads((out / "members" / "A000001.json").read_text())["cosponsored"][0]["bills"]
     # A bill whose sponsor isn't known yet exports null.
     assert {b["measure_label"]: b["sponsor_bioguide_id"] for b in bills} == {"S.Res. 3": None, "S. 7": "B000002"}
+
+
+def test_run_writes_the_date_a_member_cosponsored_each_bill(tmp_path):
+    import duckdb
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [("A000001", "hr", "5", dt.date(2025, 1, 9))],
+               cosponsored_rows=[("A000001", "s", "7", dt.date(2025, 2, 1)),
+                                 ("A000001", "sres", "3", dt.date(2025, 4, 1))],
+               cosponsored_lists=["A000001"], sponsored_lists=["A000001"])
+    con = duckdb.connect(str(warehouse))
+    con.execute("update cosponsored_bills set cosponsored_date = date '2025-03-04' where bill_type = 's'")
+    con.close()
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    doc = json.loads((out / "members" / "A000001.json").read_text())
+    # Null until the weekly bulk data lists it; a sponsored list has no such field.
+    assert {b["measure_label"]: b["cosponsored_date"] for b in doc["cosponsored"][0]["bills"]} == {
+        "S.Res. 3": None, "S. 7": "2025-03-04"}
+    assert "cosponsored_date" not in doc["sponsored"][0]["bills"][0]
 
 
 def test_run_writes_an_empty_cosponsored_list_once_fetched(tmp_path):

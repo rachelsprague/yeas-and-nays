@@ -135,3 +135,7 @@ sources:
           One row per action the Library of Congress (source system 9) recorded on a measure
           in billstatus_bills, with its standard milestone code (8000 passed in the House,
           17000 passed in the Senate, 36000 became public law, ...).
+      - name: billstatus_cosponsors
+        description: >
+          One row per cosponsor of a measure in billstatus_bills, for the Congresses on the
+          site, with the date they signed on. Leaves out cosponsors who withdrew.

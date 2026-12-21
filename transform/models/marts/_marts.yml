@@ -517,6 +517,9 @@ models:
           - accepted_values:
               arguments:
                 values: ["hr", "s", "hres", "sres", "hjres", "sjres", "hconres", "sconres"]
+      - name: cosponsored_date
+        description: >
+          The date the member signed on, from GovInfo's BILLSTATUS bulk data. Null until a weekly fetch lists it.
       - name: sponsor_bioguide_id
         description: >
           The member who introduced the measure, from the sponsored lists fetched so far, else from bills.
