@@ -32,8 +32,9 @@
 #                          (Yan.court_arguments)
 #
 # Routes: /votes/{congress}/{chamber}/{session}/{roll}/ (roll numbers restart
-# each session), /members/{bioguide_id}/, /committees/{committee_id}/ and
-# /policy-areas/{slug}/.
+# each session), /members/{bioguide_id}/, /committees/{committee_id}/,
+# /policy-areas/{slug}/ and /bills/{congress}/{type}-{number}/ (each bill or
+# resolution with a roll call).
 
 require "date"
 require "json"
@@ -1645,6 +1646,54 @@ module Yan
       "house" => counts.fetch("house", 0), "senate" => counts.fetch("senate", 0), "sort" => vote_order(latest) }
   end
 
+  # ---- Bill pages ----
+
+  # Congress.gov's names for each kind of measure.
+  BILL_TYPE_NAMES = {
+    "hr" => "House bill", "s" => "Senate bill", "hres" => "House resolution", "sres" => "Senate resolution",
+    "hjres" => "House joint resolution", "sjres" => "Senate joint resolution",
+    "hconres" => "House concurrent resolution", "sconres" => "Senate concurrent resolution"
+  }.freeze
+
+  # "/bills/119/hr-1234/" for a vote on a bill or resolution, or nil for one on
+  # no bill (a nomination, a quorum call) or with a type or number that won't
+  # make a safe address.
+  def self.bill_url(v)
+    type, number = v["bill_type"].to_s, v["bill_number"].to_s
+    return nil unless BILL_TYPE_NAMES.key?(type) && number.match?(/\A[1-9]\d*\z/) &&
+                      v["congress"].is_a?(Integer) && v["congress"].positive?
+
+    "/bills/#{v["congress"]}/#{type}-#{number}/"
+  end
+
+  # A page per bill or resolution with at least one roll call, at
+  # Yan.bill_url, from its roll calls (any order) and each one's vote page view
+  # (Yan.vote_view). Title, latest action, sponsor, path and CRS summary come
+  # from its latest roll call, whose file is the freshest; a blank title or a
+  # missing latest action falls back to the next newest roll call that has one.
+  # The roll calls on it, both chambers, run in date order (Yan.measure_rows).
+  def self.bill_page(list, views)
+    newest = list.sort_by { |v| vote_order(v) }.reverse
+    latest = newest.first
+    view = views[latest["vote_id"]] || {}
+    title = newest.map { |v| v["measure_title"].to_s.strip }.find { |t| !t.empty? }
+    action = newest.find { |v| !v["latest_action_text"].to_s.strip.empty? }
+    action_date = action && begin
+      Date.iso8601(action["latest_action_date"]) if action["latest_action_date"].is_a?(String)
+    rescue Date::Error
+      nil
+    end
+    rows = measure_rows(list, views)
+    counts = rows.map { |r| r["chamber"] }.tally
+    { "url" => bill_url(latest), "congress" => latest["congress"], "label" => latest["measure_label"],
+      "type_name" => BILL_TYPE_NAMES[latest["bill_type"]], "title" => title, "vote" => latest,
+      "sponsor" => view["sponsor"], "introduced_date" => latest["introduced_date"],
+      "cosponsor_count" => latest["cosponsor_count"], "policy_area_page" => latest["policy_area_page"],
+      "latest_action" => action && { "text" => action["latest_action_text"].strip, "date" => action_date },
+      "bill_path" => view["bill_path"], "summary" => view["summary"],
+      "measure_votes" => { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) } }
+  end
+
   # "2026-03" for a vote.
   def self.month_of(v) = v["vote_date"].to_s[0, 7]
 
@@ -1936,23 +1985,28 @@ module Yan
     votes.group_by { |v| measure_key(v) }.each_with_object({}) do |(key, list), out|
       next if key.nil? || list.size < 2
 
-      rows = list.sort_by { |v| [v["vote_date"].to_s, v["chamber"].to_s, v["session"].to_i, v["roll_number"].to_i] }.map do |v|
-        by_party = views.dig(v["vote_id"], "by_party") || []
-        split = by_party.filter_map do |p|
-          "#{p["party"]} #{p["yes"]}–#{p["no"]}" if p["party"] != "I" || (p["yes"] + p["no"]).positive?
-        end
-        amendment = v["amendment_number"].to_s.strip
-        amendment = "Amendment #{amendment}" if amendment.match?(/\A\d+\z/)
-        # The party split leaves out the tie-breaking vote, so the row names it, as the vote page does.
-        tie = "The #{v["tie_breaker_by"]} voted #{v["tie_breaker_vote"]} to break the tie." unless
-          v["tie_breaker_by"].to_s.empty? || v["tie_breaker_vote"].to_s.empty?
-        { "vote_id" => v["vote_id"], "url" => v["url"], "date" => v["vote_date"], "chamber" => CHAMBER_NAMES[v["chamber"]],
-          "question" => v["question"], "amendment" => (amendment unless amendment.empty?),
-          "result" => v["result"], "tie" => tie, "split" => split.join(" · ") }
-      end
+      rows = measure_rows(list, views)
       counts = rows.map { |r| r["chamber"] }.tally
       group = { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) }
       list.each { |v| out[v["vote_id"]] = group }
+    end
+  end
+
+  # One measure's roll calls as rows of the "Roll calls on" table (Yan.measure_votes).
+  def self.measure_rows(list, views)
+    list.sort_by { |v| [v["vote_date"].to_s, v["chamber"].to_s, v["session"].to_i, v["roll_number"].to_i] }.map do |v|
+      by_party = views.dig(v["vote_id"], "by_party") || []
+      split = by_party.filter_map do |p|
+        "#{p["party"]} #{p["yes"]}–#{p["no"]}" if p["party"] != "I" || (p["yes"] + p["no"]).positive?
+      end
+      amendment = v["amendment_number"].to_s.strip
+      amendment = "Amendment #{amendment}" if amendment.match?(/\A\d+\z/)
+      # The party split leaves out the tie-breaking vote, so the row names it, as the vote page does.
+      tie = "The #{v["tie_breaker_by"]} voted #{v["tie_breaker_vote"]} to break the tie." unless
+        v["tie_breaker_by"].to_s.empty? || v["tie_breaker_vote"].to_s.empty?
+      { "vote_id" => v["vote_id"], "url" => v["url"], "date" => v["vote_date"], "chamber" => CHAMBER_NAMES[v["chamber"]],
+        "question" => v["question"], "amendment" => (amendment unless amendment.empty?),
+        "result" => v["result"], "tie" => tie, "split" => split.join(" · ") }
     end
   end
 
@@ -2147,6 +2201,20 @@ module Yan
     end
   end
 
+  # /bills/{congress}/{type}-{number}/ (Yan.bill_page).
+  class BillPage < Jekyll::PageWithoutAFile
+    def initialize(site, bill)
+      super(site, site.source, bill["url"], "index.html")
+      data["layout"] = "bill"
+      data["title"] = bill["title"] ? "#{bill["label"]}: #{bill["title"]}" : bill["label"]
+      data["og_title"] = bill["title"] || bill["label"]
+      data["description"] = "Every recorded vote on #{bill["label"]} in the House and Senate, with its sponsor, " \
+                            "latest action, path and Congressional Research Service summary."
+      data["nav"] = "votes"
+      data["bill"] = bill
+    end
+  end
+
   # /activity/rollcalls.json (Yan.activity_votes), as plain JSON with no layout.
   class ActivityVotesFile < Jekyll::PageWithoutAFile
     def initialize(site, rows)
@@ -2208,6 +2276,7 @@ module Yan
         v["congress_gov_url"] = Yan.web_url(v["congress_gov_url"])
         v["congress_gov_text_url"] = Yan.text_url(v["congress_gov_url"])
         v["chamber_name"] = CHAMBER_NAMES[v["chamber"]]
+        v["bill_url"] = Yan.bill_url(v)
         v["procedure"] = Yan.procedure(v, site.data["procedures"] || {})
         # What /votes/ filters by (the groupings of the /activity/ charts).
         v["kind"] = Yan.vote_kind(v.dig("procedure", "key"))
@@ -2246,6 +2315,9 @@ module Yan
       end
       # Each vote's view is built in the loop above, so the measure tables come after it.
       Yan.measure_votes(votes, views).each { |id, group| vote_pages[id].data["measure_votes"] = group }
+      votes.select { |v| v["bill_url"] }.group_by { |v| v["bill_url"] }.each_value do |list|
+        site.pages << BillPage.new(site, Yan.bill_page(list, views))
+      end
 
       # Absent until the pipeline first exports it: then /committees/ says so and no committee pages are built.
       committees = Yan.committees_view((read_optional.call("committees.json") || {})["committees"], by_id)

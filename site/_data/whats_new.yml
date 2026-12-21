@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-25
+  title: A page for each bill
+  text: Each bill and resolution with a recorded vote now has its own page, with its sponsor, policy area, latest action on Congress.gov, path toward becoming law, every roll call on it in both chambers and the Congressional Research Service summary. Vote pages and policy area pages link to it.
+  href: /votes/
+  cta: Browse votes
+
 - date: 2026-12-24
   title: Nominations confirmed by voice vote
   text: The list of what the Senate passed without a roll call now also counts, by day, the nominations it confirmed by voice vote, with how many people they name and how many were military.

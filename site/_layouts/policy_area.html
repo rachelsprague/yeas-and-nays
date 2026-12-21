@@ -12,7 +12,7 @@ layout: default
     <a class="back" href="/policy-areas/" data-pagefind-ignore>← All policy areas</a>
     <span class="kicker muted">Policy area</span>
     <h1 class="vote-h">{{ a.area | escape }}</h1>
-    <p class="soft intro">Bills and resolutions the Congressional Research Service assigns to this policy area that have at least one recorded vote on this site. Each measure is listed once, newest roll call first, and links to that roll call.</p>
+    <p class="soft intro">Bills and resolutions the Congressional Research Service assigns to this policy area that have at least one recorded vote on this site. Each measure is listed once, newest roll call first, and links to its page and to that roll call.</p>
     <p class="small soft nums">{{ a.measure_count }} measure{% if a.measure_count != 1 %}s{% endif %} · {{ a.roll_calls }} roll call{% if a.roll_calls != 1 %}s{% endif %}{% if a.house > 0 and a.senate > 0 %} (House {{ a.house }}, Senate {{ a.senate }}){% elsif a.house > 0 %} in the House{% else %} in the Senate{% endif %}</p>
     {%- if a.slug == "congress" %}
     <p class="small muted">Congress.gov lists the House's rules (resolutions setting how a measure is debated) under this policy area, as on <a class="link" href="https://www.congress.gov/bill/119th-congress/house-resolution/5">H.Res. 5</a>, so a rule is listed here, not under the measure it brings up.</p>
@@ -28,8 +28,8 @@ layout: default
       {%- assign v = m.latest %}
       <li class="area-measure">
         <span class="kicker muted nums">{{ m.measure_label | escape }} · {{ m.roll_calls }} roll call{% if m.roll_calls != 1 %}s{% endif %}{% if m.house > 0 and m.senate > 0 %}: House {{ m.house }}, Senate {{ m.senate }}{% endif %}</span>
-        <span class="t"><a class="link" href="{{ v.url }}">{% if m.title %}{{ m.title | escape }}{% else %}{{ m.measure_label | escape }}{% endif %}</a></span>
-        <span class="small soft nums">Latest roll call: {{ v.chamber_name }}, {{ v.vote_date | ap_date }} · {{ v.question | escape }} · {{ v.result | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
+        <span class="t"><a class="link" href="{{ v.bill_url | default: v.url }}">{% if m.title %}{{ m.title | escape }}{% else %}{{ m.measure_label | escape }}{% endif %}</a></span>
+        <span class="small soft nums">Latest roll call: <a class="link" href="{{ v.url }}">{{ v.chamber_name }}, {{ v.vote_date | ap_date }}</a> · {{ v.question | escape }} · {{ v.result | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
       </li>
       {%- endfor %}
     </ul>

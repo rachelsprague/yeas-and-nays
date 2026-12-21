@@ -160,11 +160,9 @@ files:
         about: Current cosponsors as of the latest fetch from Congress.gov; cosponsors who withdrew are not counted.
       - name: votes[].latest_action_date
         type: string or null
-        optional: true
         about: The date of the measure's latest action, as of the latest fetch from Congress.gov. Null for votes on no bill.
       - name: votes[].latest_action_text
         type: string or null
-        optional: true
         about: That action as Congress.gov words it, e.g. "Rule H. Res. 1650 passed House." Null for votes on no bill.
       - name: votes[].congress_gov_url
         type: string or null

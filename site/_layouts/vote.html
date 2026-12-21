@@ -140,6 +140,9 @@ layout: default
       {%- if has_measure %}
       <div class="vote-part" role="group" aria-labelledby="part-measure-h">
         <p id="part-measure-h" class="part-h">The measure{% if v.measure_label %}: {{ v.measure_label | escape }}{% endif %}</p>
+      {%- if v.bill_url %}
+      <a class="more" href="{{ v.bill_url }}" data-pagefind-ignore>Page for {{ v.measure_label | default: "the measure" | escape }} →</a>
+      {%- endif %}
       {%- if page.bill_path and v.measure_label %}
       {% include bill_path.html vote=v steps=page.bill_path %}
       {%- endif %}

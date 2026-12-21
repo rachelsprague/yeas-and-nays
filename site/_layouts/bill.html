@@ -1,0 +1,66 @@
+---
+layout: default
+---
+{%- comment -%}
+  A bill or resolution with at least one roll call (Yan.bill_page): its label
+  and official title, sponsor, policy area, latest action, path, every roll
+  call on it and its CRS summary, then official sources. Title, latest
+  action and summary are outside text, so they're escaped (the summary is
+  already cleaned by Yan.summary_view).
+{%- endcomment -%}
+{%- assign b = page.bill -%}
+{%- assign v = b.vote -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <a class="back" href="/votes/" data-pagefind-ignore>← All votes</a>
+    <span hidden data-pagefind-meta="title[data-title]" data-title="{{ page.title | escape }}"></span>
+    <span class="kicker muted nums">{{ b.label | escape }} · {{ b.type_name | escape }} · {{ b.congress | ordinal }} Congress</span>
+    <h1 class="vote-h">{% if b.title %}{{ b.title | escape }}{% else %}{{ b.label | escape }}{% endif %}</h1>
+    {%- if b.sponsor %}
+    <div class="sponsor-line">
+      {%- include portrait.html member=b.sponsor size="sm" %}
+      <p class="nums" style="font-size: 15px; line-height: 22px">Introduced by <a class="link" href="{{ b.sponsor.url | escape }}">{{ b.sponsor.name | escape }}</a> ({{ b.sponsor.code | escape }}){% if b.introduced_date %} on {{ b.introduced_date | ap_date }}{% endif %}{% if b.cosponsor_count %} · {{ b.cosponsor_count }} cosponsor{% if b.cosponsor_count != 1 %}s{% endif %}{% endif %}</p>
+    </div>
+    {%- elsif b.introduced_date %}
+    <p class="small soft nums">Introduced {{ b.introduced_date | ap_date }}{% if b.cosponsor_count %} · {{ b.cosponsor_count }} cosponsor{% if b.cosponsor_count != 1 %}s{% endif %}{% endif %}</p>
+    {%- endif %}
+    {%- if b.policy_area_page %}
+    <p class="small soft">Policy area: <a class="link" href="{{ b.policy_area_page.url }}">{{ b.policy_area_page.area | escape }}</a>, as assigned by the Congressional Research Service.</p>
+    {%- endif %}
+    {%- if b.latest_action %}
+    <p class="soft">Latest action{% if b.latest_action.date %}, {{ b.latest_action.date | ap_date }}{% endif %}: {{ b.latest_action.text | escape }}</p>
+    <p class="small muted">From Congress.gov, which can trail the floor by several days.</p>
+    {%- endif %}
+    {% include share.html title=page.og_title %}
+  </section>
+
+  {%- if b.bill_path %}
+  {% include bill_path.html vote=v steps=b.bill_path bill=true %}
+  {%- endif %}
+
+  {% include measure_votes.html vote=v group=b.measure_votes bill=true %}
+
+  <section class="section" aria-labelledby="summary-h">
+    <h2 id="summary-h" class="section-h sm">Summary of {{ b.label | escape }}</h2>
+    {%- if b.summary %}
+    <p class="small soft">By the Congressional Research Service, Library of Congress, as published.{% if b.summary.version %} Version: {{ b.summary.version | escape }}{% if b.summary.version_date %}, {{ b.summary.version_date | ap_date }}{% endif %}.{% elsif b.summary.version_date %} Version dated {{ b.summary.version_date | ap_date }}.{% endif %}</p>
+    <details class="crs">
+      <summary class="small">Read the summary</summary>
+      <div class="crs-text">{{ b.summary.html }}</div>
+    </details>
+    {%- else %}
+    <p class="small soft">No Congressional Research Service summary of {{ b.label | escape }} is available.</p>
+    {%- endif %}
+  </section>
+
+  {%- if v.congress_gov_url %}
+  <section class="section" style="gap: 6px" data-pagefind-ignore>
+    <h2 id="sources-h" class="kicker soft">Official sources</h2>
+    <p style="font-size: 15px; line-height: 22px">
+      {{ b.label | escape }} on Congress.gov:
+      <a class="link" href="{{ v.congress_gov_url | escape }}" style="overflow-wrap: anywhere">{{ v.congress_gov_url | remove_first: "https://" | remove_first: "www." | escape }}</a>
+    </p>
+    <a class="more" href="{{ v.congress_gov_text_url | escape }}">Full text on Congress.gov →</a>
+  </section>
+  {%- endif %}
+</main>

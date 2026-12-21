@@ -3134,7 +3134,7 @@ class PolicyAreasTest < Minitest::Test
            .fetch("/policy-areas/health/index.html")
     assert_includes page, "1 measure · 2 roll calls (House 1, Senate 1)"
     assert_includes page, "H.R. 1 · 2 roll calls: House 1, Senate 1"
-    assert_includes page, "Latest roll call: Senate, Jan. 4, 2025 · On the Motion to Proceed · Motion to Proceed Rejected · 48–51"
+    assert_includes page, %(Latest roll call: <a class="link" href="/votes/119/senate/1/2/">Senate, Jan. 4, 2025</a> · On the Motion to Proceed · Motion to Proceed Rejected · 48–51)
     senate_only = build_site([EscapingTest::MEMBER], [[senate, EscapingTest::DOC]]).fetch("/policy-areas/health/index.html")
     assert_includes senate_only, "1 measure · 1 roll call in the Senate"
   end
@@ -3148,7 +3148,8 @@ class PolicyAreasTest < Minitest::Test
     assert_includes page, %(<h1 class="vote-h">Arts &amp; &quot;Culture&quot; &lt;x&gt;</h1>)
     assert_includes page, "1 measure · 1 roll call in the House"
     assert_includes page, %(<h2 id="c-119" class="section-h sm">119th Congress</h2>)
-    assert_includes page, %(<a class="link" href="/votes/119/house/1/1/">A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office</a>)
+    assert_includes page, %(<a class="link" href="/bills/119/hr-1/">A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office</a>)
+    assert_includes page, %(Latest roll call: <a class="link" href="/votes/119/house/1/1/">House, Jan. 3, 2025</a>)
     refute_includes page, "<x>"
     refute_includes page, "<kk>"
     refute_includes page, "rules (resolutions"
@@ -3174,6 +3175,101 @@ class PolicyAreasTest < Minitest::Test
     refute_includes without_footer(built.fetch("/votes/index.html")), 'href="/policy-areas/"'
     refute_includes built.fetch("/votes/119/house/1/1/index.html"), "Policy area:"
     assert_equal ["/policy-areas/index.html"], built.keys.grep(%r{\A/policy-areas/})
+  end
+end
+
+# A page per bill or resolution with a roll call (Yan.bill_page).
+class BillPagesTest < Minitest::Test
+  include SiteBuild
+
+  PATH = { "track" => "law", "steps" => [
+    { "key" => "introduced", "label" => "Introduced", "status" => "done", "date" => "2025-01-02", "anchor" => "introduced",
+      "current" => false },
+    { "key" => "passed_house", "label" => "Passed House", "status" => "upcoming", "anchor" => "first-chamber",
+      "current" => true }
+  ] }.freeze
+
+  def test_url_only_for_a_bill_with_a_safe_type_and_number
+    v = { "congress" => 119, "bill_type" => "hjres", "bill_number" => "42" }
+    assert_equal "/bills/119/hjres-42/", Yan.bill_url(v)
+    assert_nil Yan.bill_url(v.merge("bill_type" => nil, "bill_number" => nil, "measure_number" => "PN5"))
+    assert_nil Yan.bill_url(v.merge("bill_type" => "hr/../x"))
+    assert_nil Yan.bill_url(v.merge("bill_number" => "0"))
+    assert_nil Yan.bill_url(v.merge("bill_number" => "4a"))
+    assert_nil Yan.bill_url(v.merge("congress" => "119"))
+  end
+
+  # Title and latest action come from the newest roll call that has one; rows run oldest first.
+  def test_page_takes_the_latest_roll_call_and_lists_them_all
+    base = { "congress" => 119, "bill_type" => "hr", "bill_number" => "1", "measure_label" => "H.R. 1", "session" => 1,
+             "question" => "On Passage", "result" => "Passed" }
+    old = base.merge("vote_id" => "h1", "chamber" => "house", "roll_number" => 5, "vote_date" => "2025-02-01",
+                     "measure_title" => "Old Title", "latest_action_date" => "2025-02-02", "latest_action_text" => "Passed House.")
+    new = base.merge("vote_id" => "s1", "chamber" => "senate", "roll_number" => 3, "vote_date" => "2025-03-01",
+                     "measure_title" => " ", "latest_action_date" => nil, "latest_action_text" => nil)
+    views = { "s1" => { "summary" => { "html" => "<p>S</p>" }, "bill_path" => [{ "label" => "Introduced" }] } }
+    page = Yan.bill_page([new, old], views)
+    assert_equal ["/bills/119/hr-1/", "H.R. 1", "House bill", "Old Title", "s1"],
+                 [page["url"], page["label"], page["type_name"], page["title"], page["vote"]["vote_id"]]
+    assert_equal({ "text" => "Passed House.", "date" => Date.new(2025, 2, 2) }, page["latest_action"])
+    assert_equal "<p>S</p>", page["summary"]["html"]
+    assert_equal %w[h1 s1], page["measure_votes"]["rows"].map { |r| r["vote_id"] }
+    assert_equal [1, 1], page["measure_votes"].values_at("house", "senate")
+    # A date that isn't ISO is left out; the action still shows.
+    odd = Yan.bill_page([old.merge("latest_action_date" => "Feb. 2")], {})
+    assert_equal({ "text" => "Passed House.", "date" => nil }, odd["latest_action"])
+  end
+
+  def test_page_shows_the_measure_and_links_from_vote_and_area_pages
+    v = EscapingTest::VOTE.merge("measure_label" => "H.R. 1", "bill_number" => "1", "policy_area" => "Health",
+                                 "introduced_date" => "2025-01-02", "cosponsor_count" => 1,
+                                 "latest_action_date" => "2025-01-04", "latest_action_text" => %q(Referred to <b>"Rules"</b> & more.))
+    senate = v.merge("vote_id" => "s119-1-0002", "chamber" => "senate", "roll_number" => 2, "vote_date" => "2025-01-05",
+                     "question" => "On the Motion to Proceed")
+    doc = EscapingTest::DOC.merge("path" => PATH, "summary" => { "html" => "<p>What it does.</p>", "version" => "Introduced in House" })
+    nomination = EscapingTest::VOTE.merge("vote_id" => "s119-1-0003", "chamber" => "senate", "roll_number" => 3,
+                                          "bill_type" => nil, "measure_number" => "PN5", "measure_label" => "PN5")
+    built = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC], [senate, doc], [nomination, EscapingTest::DOC]])
+    assert_equal ["/bills/119/hr-1/index.html"], built.keys.grep(%r{\A/bills/\d})
+    page = without_footer(built.fetch("/bills/119/hr-1/index.html"))
+    assert_includes page, "H.R. 1 · House bill · 119th Congress"
+    assert_includes page, %(<h1 class="vote-h">A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office</h1>)
+    assert_includes page, "Introduced by"
+    assert_includes page, "on Jan. 2, 2025 · 1 cosponsor</p>"
+    assert_includes page, %(Policy area: <a class="link" href="/policy-areas/health/">Health</a>)
+    assert_includes page, "Latest action, Jan. 4, 2025: Referred to &lt;b&gt;&quot;Rules&quot;&lt;/b&gt; &amp; more."
+    refute_includes page, "<b>"
+    # The path, with no step marked as this vote's.
+    assert_includes page, "Path of H.R. 1"
+    refute_includes page, "This vote"
+    refute_includes page, 'aria-current="step"'
+    # Both roll calls, each linked.
+    assert_includes page, "2 roll calls, procedural votes included: 1 in the House, 1 in the Senate."
+    assert_includes page, %(<a class="headline-link" href="/votes/119/house/1/1/">On Passage</a>)
+    assert_includes page, %(<a class="headline-link" href="/votes/119/senate/1/2/">On the Motion to Proceed</a>)
+    # The summary from the newest roll call's file, behind a toggle.
+    assert_includes page, "Version: Introduced in House."
+    assert_includes page, %(<summary class="small">Read the summary</summary>)
+    assert_includes page, "<p>What it does.</p>"
+    assert_includes page, %(<a class="more" href="https://www.congress.gov/bill/119th-congress/house-bill/1/text">Full text on Congress.gov →</a>)
+    assert_includes page, '<a href="/votes/" aria-current="page">Votes</a>'
+    assert_includes page, 'data-pagefind-filter="Show:Bills"'
+    vote_page = built.fetch("/votes/119/house/1/1/index.html")
+    assert_includes vote_page, %(<a class="more" href="/bills/119/hr-1/" data-pagefind-ignore>Page for H.R. 1 →</a>)
+    refute_includes built.fetch("/votes/119/senate/1/3/index.html"), "/bills/119/"
+    assert_includes built.fetch("/policy-areas/health/index.html"), %(<a class="link" href="/bills/119/hr-1/">)
+  end
+
+  # One roll call; no sponsor, summary, latest action or Congress.gov link on record.
+  def test_a_bare_measure_with_one_roll_call
+    v = EscapingTest::VOTE.merge("bill_type" => "sres", "bill_number" => "7", "measure_label" => "S.Res. 7",
+                                 "measure_title" => "", "sponsor_bioguide_id" => nil, "congress_gov_url" => nil)
+    page = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC]]).fetch("/bills/119/sres-7/index.html")
+    assert_includes page, %(<h1 class="vote-h">S.Res. 7</h1>)
+    assert_includes page, "S.Res. 7 · Senate resolution · 119th Congress"
+    assert_includes page, "1 roll call: 1 in the House."
+    assert_includes page, "No Congressional Research Service summary of S.Res. 7 is available."
+    %w[Introduced\ by Latest\ action Path\ of Official\ sources].each { |s| refute_includes page, s }
   end
 end
 
