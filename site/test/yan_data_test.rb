@@ -352,7 +352,7 @@ class EscapingTest < Minitest::Test
     candidate = %q("VQ" <vq> O'Vee & Co)
     speaker = VOTE.merge("vote_id" => "h119-1-0002", "roll_number" => 2, "question" => "Election of the Speaker",
                          "result" => "Doe (AL)", "measure_title" => nil, "bill_type" => nil, "congress_gov_url" => nil,
-                         "sponsor_bioguide_id" => nil, "yeas_needed" => nil, "bot_posts" => false)
+                         "sponsor_bioguide_id" => nil, "yeas_needed" => nil, "bot_posts" => true)
     speaker_doc = DOC.merge("positions" => { "Z000001" => candidate, "Z000002" => candidate },
                             "party_totals" => { "R" => { "other" => 1 } }, "against_party_majority" => [])
     amendment = VOTE.merge("vote_id" => "h119-1-0003", "roll_number" => 3, "question" => "On Agreeing to the Amendment",

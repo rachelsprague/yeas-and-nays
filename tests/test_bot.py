@@ -64,6 +64,8 @@ def doc(vote, against=(), positions=None, party_totals=None):
                 measure_title="Expelling Member Name from the House of Representatives"), "expulsion"),
     (senate_vote(question="On the Resolution S.Res. 100", result="Resolution Agreed to", measure_number="S.Res. 100",
                  measure_title="A resolution expelling Member Name from the Senate"), "expulsion"),
+    (house_vote(question="Election of the Speaker", result="Johnson (LA)", yea_count=None, measure_number=None,
+                measure_title=None), "speaker_election"),
     (senate_vote(), "nomination"),
     (senate_vote(question="On the Cloture Motion PN373", result="Cloture Motion Agreed to"), "cloture"),
     (senate_vote(question="On Passage of the Bill H.R. 1", result="Bill Passed", measure_number="H.R. 1"),
@@ -86,7 +88,7 @@ def test_posted(vote, kind):
     # An expulsion resolution that is tabled follows the disposing-motion rules, not the expulsion rule.
     (house_vote(question="On Motion to Table", result="Failed", measure_number="H RES 100",
                 measure_title="Expelling Member Name from the House of Representatives"), "still pending"),
-    (house_vote(question="Election of the Speaker", result="Johnson (LA)", yea_count=None), "not a yea/nay"),
+    (house_vote(question="Call of the House", result="Passed", yea_count=None), "not a yea/nay"),
     # Disposing-motion exception applies only when the motion ends consideration.
     (house_vote(question="On Motion to Table", result="Failed"), "still pending"),
     (house_vote(question="On Motion to Table the Motion to Discharge Committee"), "procedural"),
@@ -490,6 +492,93 @@ def test_reconsideration_is_dropped_before_the_title_is_cut():
     assert text.splitlines()[0] == "Senate fails to invoke cloture on Motion to Proceed to H.R. 5371"
 
 
+# --- election of the Speaker ---------------------------------------------
+
+def speaker_doc(result, votes_by_party, label=None, present=0, not_voting=0, congress=119, roll=2):
+    vote = house_vote(vote_id=f"h{congress}-1-{roll:04}", congress=congress, session=1, roll_number=roll,
+                      question="Election of the Speaker", result=result, measure_number=None, measure_title=None,
+                      yea_count=None, nay_count=None, present_count=None, not_voting_count=None)
+    totals = {party: {"other": sum(votes.values())} for party, votes in votes_by_party.items()}
+    totals.setdefault("R", {}).update(present=present, not_voting=not_voting)
+    return {**doc(vote, party_totals=totals),
+            "speaker_election": {"result_label": label, "votes_by_party": votes_by_party}}
+
+
+def speaker_post(ballot, **kwargs):
+    return format_post(ballot, decide(ballot["vote"]), **kwargs)
+
+
+# House roll call 2, Jan. 3, 2023.
+NO_MAJORITY = speaker_doc("Jeffries", {
+    "R": {"McCarthy": 203, "Zeldin": 1, "Biggs": 10, "Jordan": 6, "Donalds": 1, "Banks": 1},
+    "D": {"Jeffries": 212},
+}, label="Jeffries (D-NY-8)", congress=118)
+
+
+def test_speaker_post_names_the_member_elected():
+    ballot = speaker_doc("Johnson (LA)", {"R": {"Emmer": 1, "Johnson (LA)": 218}, "D": {"Jeffries": 215}},
+                         label="Johnson (R-LA-4)")
+    assert speaker_post(ballot) == (
+        "House elects Johnson (R-LA-4) as Speaker\n"
+        "Johnson (LA) 218 · Jeffries 215 · Emmer 1\n"
+        "D Jeffries 215\n"
+        "R Johnson (LA) 218 · Emmer 1\n"
+        "yeasandnaysdata.com/votes/119/house/1/2/"
+    )
+
+
+def test_speaker_ballot_without_a_majority_names_no_winner():
+    # The Clerk records "Jeffries", the most votes, as the result though no one was elected.
+    assert speaker_post(NO_MAJORITY) == (
+        "House ballot for Speaker: no candidate receives a majority\n"
+        "Jeffries 212 · McCarthy 203 · Biggs 10 · Jordan 6 · Banks 1 · Donalds 1 · Zeldin 1\n"
+        "D Jeffries 212\n"
+        "R McCarthy 203 · Biggs 10 · Jordan 6 · Banks 1 · Donalds 1 · Zeldin 1\n"
+        "yeasandnaysdata.com/votes/118/house/1/2/"
+    )
+
+
+def test_speaker_majority_leaves_out_present_votes():
+    # House roll call 20, Jan. 7, 2023: 216 of the 428 votes for a person, with 6 Present.
+    lines = speaker_post(speaker_doc("McCarthy", {"D": {"Jeffries": 212}, "R": {"McCarthy": 216}},
+                                     label="McCarthy (R-CA-20)", present=6)).splitlines()
+    assert lines[0] == "House elects McCarthy (R-CA-20) as Speaker"
+    assert lines[1] == "McCarthy 216 · Jeffries 212 · 6 Present"
+
+
+def test_exactly_half_the_votes_elects_no_one():
+    lines = speaker_post(speaker_doc("One", {"D": {"Two": 215}, "R": {"One": 215}}, not_voting=3)).splitlines()
+    assert lines[0] == "House ballot for Speaker: no candidate receives a majority"
+    assert lines[1] == "One 215 · Two 215 · 3 Not Voting"
+
+
+def test_speaker_post_uses_the_clerks_name_without_a_member_and_shows_independents():
+    lines = speaker_post(speaker_doc("One", {"R": {"One": 220}, "I": {"Two": 1}, "D": {"Two": 210}})).splitlines()
+    assert lines[0] == "House elects One as Speaker"
+    assert lines[2:5] == ["D Two 210", "I Two 1", "R One 220"]
+
+
+def test_long_speaker_post_drops_the_party_lines_and_keeps_the_tally():
+    full = speaker_post(NO_MAJORITY)
+    lines = full.splitlines()
+    assert speaker_post(NO_MAJORITY, max_length=len(full) - 1).splitlines() == [*lines[:2], lines[-1]]
+    with pytest.raises(PostTooLong):
+        speaker_post(NO_MAJORITY, max_length=100)
+
+
+@pytest.mark.parametrize("ballot", [
+    {**NO_MAJORITY, "speaker_election": None},
+    {**NO_MAJORITY, "speaker_election": {"result_label": None, "votes_by_party": {}}},
+    {**NO_MAJORITY, "vote": {**NO_MAJORITY["vote"], "result": "McCarthy"}},  # not the most votes
+])
+def test_speaker_ballot_without_a_clear_tally_is_not_posted(ballot, tmp_path):
+    (tmp_path / "votes").mkdir()
+    (tmp_path / "votes" / "h118-1-0002.json").write_text(json.dumps(ballot))
+    decision, text = bot.render("h118-1-0002", tmp_path)
+    assert not decision.post and text is None
+    assert "no clear tally" in decision.reason
+
+
 # --- state: nothing double-posts ----------------------------------------
 
 def test_vote_order_crosses_sessions():
@@ -584,6 +673,24 @@ def test_publish_posts_in_order_and_advances_state(out_dir, tmp_path):
     again = FakePublisher()
     publish_run(out_dir, state_path, again)
     assert again.posts == []
+
+
+def test_publish_posts_a_speaker_ballot_and_advances_state(out_dir, tmp_path):
+    ballot = speaker_doc("One", {"D": {"Two": 210}, "R": {"One": 220}}, label="One (R-TX-1)", roll=318)
+    vote = ballot["vote"]
+    votes = json.loads((out_dir / "votes.json").read_text())["votes"]
+    vote.update(vote_id="h119-2-0318", session=2, vote_time_et="2026-11-10T16:00:00")
+    (out_dir / "votes.json").write_text(json.dumps({"votes": [*votes, vote]}))
+    (out_dir / "votes" / "h119-2-0318.json").write_text(json.dumps(ballot))
+    state_path = tmp_path / "state.json"
+    bot_state.save({"house": "h119-2-0317", "senate": "s119-2-0257"}, state_path)
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher)
+
+    [(text, url)] = publisher.posts
+    assert text.startswith("House elects One (R-TX-1) as Speaker\nOne 220 · Two 210\n")
+    assert url == "https://yeasandnaysdata.com/votes/119/house/2/318/"
+    assert bot_state.load(state_path)["house"] == "h119-2-0318"
 
 
 def test_publish_skips_votes_already_on_bluesky_but_advances_state(out_dir, tmp_path):

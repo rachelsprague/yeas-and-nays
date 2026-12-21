@@ -214,6 +214,22 @@ files:
       - name: "against_party_majority[].position"
         type: string
         about: The member's position as officially recorded.
+      - name: speaker_election
+        type: object
+        optional: true
+        about: Speaker elections only. The ballot's votes by candidate.
+      - name: speaker_election.result_label
+        type: string or null
+        about: The member named in result, with party, state and district on the vote date, e.g. "Johnson (R-LA-4)". The member with the most votes, which on a ballot that elects no one is less than a majority. Null when result_bioguide_id is null.
+      - name: speaker_election.votes_by_party
+        type: object
+        about: Votes for each candidate, by the party of the members voting, as of the vote date.
+      - name: "speaker_election.votes_by_party.{party}"
+        type: object
+        about: One party (D, I, R).
+      - name: "speaker_election.votes_by_party.{party}.{candidate}"
+        type: integer
+        about: Members of the party who voted for the candidate, named as the Clerk lists them.
       - name: members_as_of_vote
         type: object
         about: The party and seat on the vote date of each member whose party, caucus or seat differs from their latest entry in members.json, by bioguide ID. Members not listed held the same party and seat then as now.

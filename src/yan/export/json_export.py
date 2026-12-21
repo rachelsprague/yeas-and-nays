@@ -84,7 +84,7 @@ from zoneinfo import ZoneInfo
 
 import duckdb
 
-from yan.bot.rules import decide, measure_label
+from yan.bot.rules import SPEAKER_QUESTION, decide, measure_label
 from yan.config import CONGRESS, OUT_DIR, WAREHOUSE_PATH
 from yan.export import corrections as corrections_log
 from yan.export import summary_html
@@ -774,7 +774,7 @@ def vote_document(vote: dict, positions: list[dict], members: dict[str, dict], s
                 "member_label": p["member_label"],
                 "position": p["position_raw"],
             })
-    return {
+    doc = {
         "vote": vote,
         "party_totals": {party: dict(counts) for party, counts in party_totals.items()},
         "caucus_majority_position": caucus_majority,
@@ -783,6 +783,24 @@ def vote_document(vote: dict, positions: list[dict], members: dict[str, dict], s
         "positions": {p["bioguide_id"]: p["position_raw"] for p in positions},
         "summary": summary_document(summary),
         "path": path,
+    }
+    # Only on a Speaker election, so the rest of the files stay as they were.
+    if vote.get("question") == SPEAKER_QUESTION:
+        doc["speaker_election"] = speaker_election(vote, positions)
+    return doc
+
+
+def speaker_election(vote: dict, positions: list[dict]) -> dict:
+    """Votes for each candidate by party on the vote date, and the label ("Johnson (R-LA-4)")
+    of the member the result names, or None when it matches no voter."""
+    by_party = defaultdict(lambda: defaultdict(int))
+    for p in positions:
+        if p["position"] == "other":
+            by_party[p["party"]][p["position_raw"]] += 1
+    labels = {p["bioguide_id"]: p["member_label"] for p in positions}
+    return {
+        "result_label": labels.get(vote.get("result_bioguide_id")),
+        "votes_by_party": {party: dict(votes) for party, votes in by_party.items()},
     }
 
 

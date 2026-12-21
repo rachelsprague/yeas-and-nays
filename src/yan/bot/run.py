@@ -17,7 +17,8 @@ from pathlib import Path
 from yan.bot import laws
 from yan.bot import state as bot_state
 from yan.bot.card import fetch_card
-from yan.bot.format import MAX_GRAPHEMES, PostTooLong, display_url, format_post, grapheme_length, vote_page_url
+from yan.bot.format import (MAX_GRAPHEMES, NoCandidateTally, PostTooLong, display_url, format_post, grapheme_length,
+                            vote_page_url)
 from yan.bot.rules import Decision, decide
 from yan.config import OUT_DIR
 
@@ -59,6 +60,8 @@ def render(vote_id: str, out_dir: Path = OUT_DIR) -> tuple[Decision, str | None]
         # Skip it like any unposted vote, so state still advances past it and
         # later runs aren't stuck on the same vote.
         return replace(decision, post=False, reason=f"too long to post in {MAX_GRAPHEMES} characters"), None
+    except NoCandidateTally:
+        return replace(decision, post=False, reason="Speaker ballot with no clear tally by candidate"), None
 
 
 def print_post(vote: dict, decision: Decision, text: str | None) -> None:

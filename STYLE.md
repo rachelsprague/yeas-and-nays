@@ -31,6 +31,7 @@ Yeas & Nays reports recorded votes in the U.S. House and Senate. It states what 
 | Constitutional amendments | Amendments, unless agreed to on a major bill |
 | Suspension votes that pass | Procedural motions generally |
 | Resolutions expelling a member, whether agreed to or not | Other simple resolutions (H.Res., S.Res.) |
+| Election of the Speaker, every ballot | |
 
 **Exception: procedural motions that dispose of a measure are posted.** A motion to table, refer, or postpone that ends floor consideration of an impeachment resolution, a privileged resolution, or a bill gets posted, because it is effectively the decisive vote on that measure. Use the official question and measure title, e.g.:
 
@@ -69,6 +70,24 @@ D 0–45 · I 0–2 · R 50–3
 Voted against party majority: {Name (R-ME)}, {Name (R-AK)}, {Name (R-KY)}
 yeasandnaysdata.com/votes/119/senate/{session}/{roll}/
 ```
+
+### Election of the Speaker
+
+Each ballot is its own recorded vote and its own post. Members vote for a person by name, so the tally is by candidate:
+
+```
+House elects {Name (P-ST-District)} as Speaker
+{Candidate} {votes} · {Candidate} {votes} …{ · {n} Present}{ · {n} Not Voting}
+D {Candidate} {votes} …
+R {Candidate} {votes} …
+{link}
+```
+
+- **No one elected:** the first line reads "House ballot for Speaker: no candidate receives a majority".
+- **Outcome:** a candidate is elected with more than half of the votes cast for a person by name; Present and Not Voting don't count toward that total. The Clerk's result names the candidate with the most votes even when no one is elected, so never report it alone as the winner.
+- **Names:** tallies use the Clerk's names, most votes first, ties in alphabetical order. The first line uses the official name with party, state and district, or the Clerk's name when it matches no member who voted.
+- **Party lines:** one per party, in the order D, I, R, leaving out a party with no votes for a candidate. There is no party-break line. If the post runs long, drop all the party lines; the tally always stays whole.
+- A ballot isn't posted when its tally is missing, doesn't match the Clerk's result, or is too long for a post even without the party lines.
 
 ### Laws and vetoes
 
