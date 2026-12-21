@@ -566,6 +566,19 @@ def check_voice_confirmations(path: Path, committed_path: Path | None = None) ->
     return problems
 
 
+def check_confirmation_days_sat(days: list, log: dict) -> list[str]:
+    """Each day in the voice-vote confirmations log is a day the Senate sat, per session_days.json:
+    the count comes from that day's floor log, so a day with no sitting means one of the two
+    files is wrong."""
+    sat = {e["date"] for e in log["senate"]}
+    missing = sorted(d["date"] for d in days if d["date"] not in sat)
+    if not missing:
+        return []
+    return [f"senate_voice_confirmations.json: {len(missing)} "
+            f"{'day' if len(missing) == 1 else 'days'} not a Senate sitting in session_days.json "
+            f"(e.g. {missing[0]!r})"]
+
+
 # An outcome's keys and their types (yan.export.json_export.laws_document).
 OUTCOME_FIELDS = {
     "outcome_id": str, "outcome": str, "outcome_date": str, "congress": int, "bill_type": str,
@@ -863,6 +876,11 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     confirmations = root / "out" / "senate_voice_confirmations.json"
     if confirmations in files:
         problems += check_voice_confirmations(confirmations, committed_confirmations)
+        # Only when both files are well formed; each is checked for shape above.
+        days, _ = read_voice_confirmations(confirmations)
+        log, _ = read_session_days(session_days) if session_days in files else (None, [])
+        if days and log:
+            problems += check_confirmation_days_sat(days, log)
     funnel = root / "out" / "bill_funnel.json"
     if funnel in files:
         problems += check_bill_funnel(funnel)

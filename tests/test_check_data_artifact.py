@@ -31,6 +31,11 @@ SITTING = {"date": "2026-12-14", "congress": 119, "convened_at": "2026-12-14T12:
            "adjourned_at": "2026-12-14T21:14:57-05:00", "pro_forma": None}
 
 
+# The Senate sitting on the day the fixture's voice-vote confirmations are logged.
+CONFIRMATION_DAY_SITTING = {**SITTING, "date": "2026-11-10", "convened_at": "2026-11-10T12:00:00-05:00",
+                            "adjourned_at": "2026-11-10T18:00:00-05:00"}
+
+
 def confirmation_day(day: str, **fields) -> dict:
     """One day of senate_voice_confirmations.json, as export writes it."""
     y, m, d = day.split("-")
@@ -105,7 +110,7 @@ def artifact(tmp_path):
     for name in ("votes", "members", "meta", "floor_schedule", "committees", "closed_meetings", "hearings",
                  "open_meetings", "supreme_court_arguments"):
         (root / "out" / f"{name}.json").write_text("{}")
-    (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [SITTING]}))
+    (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [CONFIRMATION_DAY_SITTING, SITTING]}))
     (root / "out" / "bill_funnel.json").write_text(json.dumps(FUNNEL))
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
     (root / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": [confirmation_day("2026-11-10")]}))
@@ -753,6 +758,9 @@ def test_a_malformed_committed_senate_actions_log_fails(artifact, committed, tmp
 
 
 def _write_session_days(path, house, senate):
+    """Writes the log, keeping the Senate sitting the fixture's voice-vote confirmations need."""
+    senate = senate + [CONFIRMATION_DAY_SITTING] if not any(
+        e["date"] == CONFIRMATION_DAY_SITTING["date"] for e in senate) else senate
     path.write_text(json.dumps({"house": house, "senate": senate}))
 
 
@@ -913,6 +921,8 @@ def test_voice_confirmations_keep_old_committed_days_unchanged(artifact, committ
     path = tmp_path / "committed" / "senate_voice_confirmations.json"
     path.parent.mkdir()
     path.write_text(json.dumps({"days": old}))
+    _write_session_days(artifact / "out" / "session_days.json", [],
+                        [_sitting(d["date"]) for d in old])
     # Nov. 10 is recent, so the Senate's correction can drop it; June 18 and later are old:
     # May 12 dropped and Apr. 22 changed are flagged.
     new = [confirmation_day("2026-06-18"), confirmation_day("2026-04-22", nominees=186)]
@@ -925,3 +935,24 @@ def test_voice_confirmations_keep_old_committed_days_unchanged(artifact, committ
     ]
     (artifact / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": old[1:]}))
     assert cda.check(artifact, committed, committed_confirmations=path) == []
+
+
+def test_voice_confirmation_days_must_be_senate_sittings(artifact, committed):
+    path = artifact / "out" / "senate_voice_confirmations.json"
+    # A House sitting on the date doesn't count; only the Senate's do.
+    _write_session_days(artifact / "out" / "session_days.json", [_sitting("2026-11-12")], [_sitting("2026-11-10")])
+    path.write_text(json.dumps({"days": [confirmation_day("2026-11-10"), confirmation_day("2026-11-12"),
+                                         confirmation_day("2026-11-13")]}))
+    assert cda.check(artifact, committed) == [
+        "senate_voice_confirmations.json: 2 days not a Senate sitting in session_days.json (e.g. '2026-11-12')",
+    ]
+    path.write_text(json.dumps({"days": [confirmation_day("2026-11-12")]}))
+    assert cda.check(artifact, committed) == [
+        "senate_voice_confirmations.json: 1 day not a Senate sitting in session_days.json (e.g. '2026-11-12')",
+    ]
+
+
+def test_an_empty_voice_confirmations_log_needs_no_sittings(artifact, committed):
+    (artifact / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": []}))
+    (artifact / "out" / "session_days.json").write_text(json.dumps({"house": [], "senate": []}))
+    assert cda.check(artifact, committed) == []
