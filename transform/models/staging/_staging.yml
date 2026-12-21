@@ -251,6 +251,23 @@ models:
           - not_null:
               config:
                 severity: warn
+  - name: stg_billstatus__cosponsors
+    description: >
+      One row per cosponsor of a measure in stg_billstatus__bills, for the Congresses on the
+      site, with the date they signed on. Only the date on a member's cosponsored list comes
+      from here, so these tests warn.
+    columns:
+      - name: bioguide_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: cosponsored_date
+        description: Null if the date as listed doesn't parse.
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
   - name: stg_billstatus__actions
     description: >
       One row per Library of Congress action on a measure in stg_billstatus__bills. An

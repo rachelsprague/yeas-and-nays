@@ -1,16 +1,19 @@
 """Download every bill and resolution's status from GovInfo's BILLSTATUS bulk data, for
-the bill funnel (how many measures each Congress reached each step toward law).
+the bill funnel (how many measures each Congress reached each step toward law) and the
+date each member signed on to the bills they cosponsored.
 
 The Government Publishing Office publishes one XML file per measure, the same data as
 Congress.gov, bundled into a zip per Congress and measure type, from the 108th Congress
 (2003) on: https://www.govinfo.gov/bulkdata/BILLSTATUS. A zip is up to about 36 MB, and
 a Congress's XML about 270 MB, too much to keep in the hourly run's raw cache. So this
-step reads each zip as it arrives and keeps only what the funnel needs, gzipped, in
+step reads each zip as it arrives and keeps only what those need, gzipped, in
 data/raw/billstatus/{congress}/{type}.json.gz: each measure's number, introduced date
-and Library of Congress actions (source system 9, whose action codes mark milestones).
+and Library of Congress actions (source system 9, whose action codes mark milestones),
+and, for the Congresses on the site, its cosponsors with the date each signed on.
 
 The Congress in session, and one that ended less than REFRESH_AFTER_END ago, is
-refetched once its files are REFETCH_AFTER old. Older Congresses don't change, so their
+refetched once its files are REFETCH_AFTER old, or right away if they were saved without
+cosponsors (before those were kept). Older Congresses don't change, so their
 files are fetched once, newest Congress first, at most one Congress a run; the backfill
 to FIRST_CONGRESS takes about a dozen runs. A Congress whose zip isn't published yet
 (a new Congress, before its first measure of that type) is saved as empty, and checked
@@ -18,7 +21,7 @@ again daily (EMPTY_REFETCH_AFTER). A 404 for a zip that was saved with measures 
 failure, not an empty list. A run stops starting downloads after RUN_SECONDS; the rest
 wait for the next run.
 
-The funnel is secondary to votes, so a failed download or a zip that fails the checks
+This data is secondary to votes, so a failed download or a zip that fails the checks
 is logged as an error and leaves that file's saved copy in place; the other files are
 still fetched. After any failure the step waits RETRY_AFTER (the time is kept in the
 `failed` file) rather than downloading the zips every hour.
@@ -38,7 +41,7 @@ from pathlib import Path
 import defusedxml.ElementTree as ET
 import httpx
 
-from yan.config import CONGRESS, RAW_DIR, REFRESH_AFTER_END
+from yan.config import CONGRESS, CONGRESSES, RAW_DIR, REFRESH_AFTER_END
 from yan.http import Client, write_atomic
 from yan.ingest.floor import ordinal
 
@@ -114,13 +117,22 @@ def saved_empty(path: Path) -> bool:
         return True
 
 
+def lacks_cosponsors(path: Path) -> bool:
+    """Whether a saved file has measures but was written before cosponsors were kept."""
+    if saved_empty(path):
+        return False
+    return "cosponsors" not in json.loads(gzip.decompress(path.read_bytes()))["bills"][0]
+
+
 def to_fetch(today: dt.date) -> list[tuple[int, str]]:
     """The (congress, bill_type) files to fetch this run: a current Congress's files once
-    they're REFETCH_AFTER old (EMPTY_REFETCH_AFTER if saved empty), then the missing files
-    of the newest past Congress that has any."""
+    they're REFETCH_AFTER old (EMPTY_REFETCH_AFTER if saved empty) or, on the site,
+    were saved without cosponsors, then the missing files of the newest past Congress that
+    has any."""
     current = [c for c in range(FIRST_CONGRESS, CONGRESS + 1) if is_current(c, today)]
     stale = [(c, t) for c in current for t in BILL_TYPES
-             if not newer_than(path_for(c, t), EMPTY_REFETCH_AFTER if saved_empty(path_for(c, t)) else REFETCH_AFTER)]
+             if not newer_than(path_for(c, t), EMPTY_REFETCH_AFTER if saved_empty(path_for(c, t)) else REFETCH_AFTER)
+             or (c in CONGRESSES and lacks_cosponsors(path_for(c, t)))]
     for congress in range(CONGRESS, FIRST_CONGRESS - 1, -1):
         if congress in current:
             continue
@@ -193,7 +205,9 @@ def _parse_zip(content: bytes, congress: int, bill_type: str) -> list[dict]:
 def parse_bill(data: bytes, congress: int, bill_type: str) -> dict:
     """One BILLSTATUS file: the measure's number, introduced date (null for a number
     reserved but never introduced, which has no actions either) and its Library of
-    Congress actions as [date, code, type, text], in the file's order."""
+    Congress actions as [date, code, type, text], in the file's order. For a Congress on
+    the site, also its cosponsors as [bioguide ID, date signed on]; one who withdrew is
+    left out, as Congress.gov's lists of a member's cosponsored bills do."""
     bill = ET.fromstring(data).find("bill")
     if bill is None:
         raise ValueError("BILLSTATUS file has no <bill>")
@@ -208,11 +222,18 @@ def parse_bill(data: bytes, congress: int, bill_type: str) -> dict:
         if (item.findtext("sourceSystem/code") or "").strip() != "9":
             continue
         actions.append([(item.findtext(f) or "").strip() or None for f in ("actionDate", "actionCode", "type", "text")])
-    return {
+    doc = {
         "number": number,
         "introduced_date": (bill.findtext("introducedDate") or "").strip() or None,
         "actions": actions,
     }
+    if congress in CONGRESSES:
+        doc["cosponsors"] = [
+            [(item.findtext(f) or "").strip() or None for f in ("bioguideId", "sponsorshipDate")]
+            for item in bill.findall("cosponsors/item")
+            if not (item.findtext("sponsorshipWithdrawnDate") or "").strip()
+        ]
+    return doc
 
 
 def field(bill, name: str, old_name: str) -> str:

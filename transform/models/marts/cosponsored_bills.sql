@@ -4,6 +4,8 @@
   vote on it, if there has been one, and who introduced it (sponsor_bioguide_id: from the
   sponsored lists fetched so far, else from bills; null until one of them has the bill. The
   ID may belong to someone with no page on the site, such as a former member).
+  cosponsored_date, when the member signed on, comes from GovInfo's bulk data, refetched
+  weekly, so it's null on a bill cosponsored since the last fetch.
 -#}
 
 with cosponsored as (
@@ -26,6 +28,13 @@ sponsors as (
         where sponsor_bioguide_id is not null
     )
     group by congress, bill_type, bill_number
+),
+
+-- One date per member and measure, so the join below can't add a row.
+signed_on as (
+    select congress, bill_type, bill_number, bioguide_id, max(cosponsored_date) as cosponsored_date
+    from {{ ref('stg_billstatus__cosponsors') }}
+    group by congress, bill_type, bill_number, bioguide_id
 )
 
 select
@@ -36,6 +45,7 @@ select
     cosponsored.bill_number,
     cosponsored.title,
     cosponsored.introduced_date,
+    signed_on.cosponsored_date,
     cosponsored.latest_action_date,
     cosponsored.latest_action_text,
     cosponsored.policy_area,
@@ -52,3 +62,8 @@ left join sponsors
     on sponsors.congress = cosponsored.congress
     and sponsors.bill_type = cosponsored.bill_type
     and sponsors.bill_number = cosponsored.bill_number
+left join signed_on
+    on signed_on.congress = cosponsored.congress
+    and signed_on.bill_type = cosponsored.bill_type
+    and signed_on.bill_number = cosponsored.bill_number
+    and signed_on.bioguide_id = cosponsored.bioguide_id

@@ -1,13 +1,14 @@
 """Parse the BILLSTATUS extracts (data/raw/billstatus/{congress}/{type}.json.gz, written by
-yan.ingest.billstatus) into one row per measure and one row per Library of Congress action."""
+yan.ingest.billstatus) into one row per measure, one row per Library of Congress
+action, and one row per cosponsor of a measure of a Congress on the site."""
 
 import gzip
 import json
 from pathlib import Path
 
 
-def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict]]:
-    bills, actions = [], []
+def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
+    bills, actions, cosponsors = [], [], []
     for path in sorted(raw_dir.glob("*/*.json.gz")):
         source = f"{path.parent.name}/{path.name}"
         doc = json.loads(gzip.decompress(path.read_bytes()))
@@ -18,4 +19,7 @@ def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict]]:
             for date, code, kind, text in bill["actions"]:
                 actions.append({**key, "action_date": date, "action_code": code, "action_type": kind,
                                 "action_text": text})
-    return bills, actions
+            # Absent for Congresses not on the site.
+            for bioguide_id, date in bill.get("cosponsors", []):
+                cosponsors.append({**key, "bioguide_id": bioguide_id, "cosponsored_date": date})
+    return bills, actions, cosponsors

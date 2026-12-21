@@ -549,6 +549,10 @@ files:
       - name: "sponsored[].bills[].introduced_date"
         type: string
         about: The date it was introduced.
+      - name: "sponsored[].bills[].cosponsored_date"
+        type: string or null
+        optional: true
+        about: On a cosponsored list only, the date the member signed on as a cosponsor, from GovInfo's bill status data. Updated weekly, so null on a bill cosponsored since the last update.
       - name: "sponsored[].bills[].latest_action_date"
         type: string or null
         about: The date of its latest action, from Congress.gov.
@@ -569,7 +573,7 @@ files:
         about: The most recent roll call on the measure, by vote ID. Null when it hasn't had one.
       - name: cosponsored
         type: list or null
-        about: The bills and resolutions the member cosponsored, with the same fields as sponsored. Null until the member's list has been fetched; lists are fetched over several hourly updates.
+        about: The bills and resolutions the member cosponsored, with the same fields as sponsored plus cosponsored_date. Null until the member's list has been fetched; lists are fetched over several hourly updates.
         same_as: "members/{bioguide_id}.json sponsored"
       - name: bio
         type: object or null

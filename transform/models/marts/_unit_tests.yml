@@ -382,13 +382,22 @@ unit_tests:
         rows:
           - {congress: 119, bill_type: hr, bill_number: "9", sponsor_bioguide_id: D4}
           - {congress: 119, bill_type: hr, bill_number: "10", sponsor_bioguide_id: null}
+      # Another member's date, and the same number of another type, don't match. A member
+      # listed twice on a measure gets one row, with the later date.
+      - input: ref('stg_billstatus__cosponsors')
+        rows:
+          - {congress: 119, bill_type: s, bill_number: "7", bioguide_id: A1, cosponsored_date: 2025-02-03}
+          - {congress: 119, bill_type: s, bill_number: "7", bioguide_id: B2, cosponsored_date: 2025-03-04}
+          - {congress: 119, bill_type: s, bill_number: "7", bioguide_id: B2, cosponsored_date: 2025-05-06}
+          - {congress: 119, bill_type: hres, bill_number: "3", bioguide_id: B2, cosponsored_date: 2025-04-01}
+          - {congress: 119, bill_type: hr, bill_number: "9", bioguide_id: A1, cosponsored_date: 2025-04-02}
     expect:
       rows:
-        - {bioguide_id: A1, bill_id: 119-s-7, latest_vote_id: s119-1-0050, sponsor_bioguide_id: C3}
-        - {bioguide_id: B2, bill_id: 119-s-7, latest_vote_id: s119-1-0050, sponsor_bioguide_id: C3}
-        - {bioguide_id: B2, bill_id: 119-sres-3, latest_vote_id: null, sponsor_bioguide_id: null}
-        - {bioguide_id: B2, bill_id: 119-hr-9, latest_vote_id: null, sponsor_bioguide_id: D4}
-        - {bioguide_id: B2, bill_id: 119-hr-10, latest_vote_id: null, sponsor_bioguide_id: null}
+        - {bioguide_id: A1, bill_id: 119-s-7, cosponsored_date: 2025-02-03, latest_vote_id: s119-1-0050, sponsor_bioguide_id: C3}
+        - {bioguide_id: B2, bill_id: 119-s-7, cosponsored_date: 2025-05-06, latest_vote_id: s119-1-0050, sponsor_bioguide_id: C3}
+        - {bioguide_id: B2, bill_id: 119-sres-3, cosponsored_date: null, latest_vote_id: null, sponsor_bioguide_id: null}
+        - {bioguide_id: B2, bill_id: 119-hr-9, cosponsored_date: null, latest_vote_id: null, sponsor_bioguide_id: D4}
+        - {bioguide_id: B2, bill_id: 119-hr-10, cosponsored_date: null, latest_vote_id: null, sponsor_bioguide_id: null}
 
   - name: bill_milestones_mark_a_house_measure_the_senate_passed_without_amendment
     model: bill_milestones
