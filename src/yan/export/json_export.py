@@ -519,8 +519,12 @@ def merge_logged_meetings(logged: list[dict], meetings: list[dict], meeting_ids:
     Ingest keeps a meeting's raw file once saved, but the raw files live in a cache, and
     after a cache loss it refetches only the last 30 days of updates, so older meetings
     would drop off the site. A meeting the warehouse has, closed or not, is taken from the
-    warehouse, so an update (or a meeting no longer closed) still shows."""
-    kept = [m for m in logged if m["meeting_id"] not in meeting_ids and int(m["congress"]) >= CONGRESS]
+    warehouse, so an update (or a meeting no longer closed) still shows.
+
+    A kept meeting's title goes on one line too, since one logged before that rule may
+    still have line breaks."""
+    kept = [{**m, "title": one_line(m["title"])}
+            for m in logged if m["meeting_id"] not in meeting_ids and int(m["congress"]) >= CONGRESS]
 
     def order(m):
         when = m["meeting_time_et"]

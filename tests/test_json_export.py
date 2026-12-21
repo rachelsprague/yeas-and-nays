@@ -1259,6 +1259,16 @@ def test_meeting_titles_are_exported_on_one_line():
     assert [h["title"] for h in hearings_document(meetings[:1], [], [])] == [titles[0]]
 
 
+def test_merge_logged_meetings_puts_a_kept_meetings_title_on_one_line():
+    from yan.export.json_export import merge_logged_meetings
+
+    logged = [_logged_meeting("h-1", 119, "2026-12-01T10:00:00", title="Markup of:\n\u2022 H.R. 1\t(Rules)"),
+              _logged_meeting("h-2", 119, "2026-12-02T10:00:00", title=None),
+              _logged_meeting("h-3", 119, "2026-12-03T10:00:00", title="A plain title")]
+    titles = [m["title"] for m in merge_logged_meetings(logged, [], set())]
+    assert titles == ["Markup of: \u2022 H.R. 1 (Rules)", None, "A plain title"]
+
+
 def test_merge_logged_meetings_with_nothing_logged_is_the_warehouse():
     from yan.export.json_export import merge_logged_meetings
 
