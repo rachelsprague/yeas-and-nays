@@ -1248,6 +1248,17 @@ def test_merge_logged_meetings_orders_warehouse_and_kept_meetings_together():
     assert [m["meeting_id"] for m in merged] == ["h-9", "s-2", "h-8"]
 
 
+def test_meeting_titles_are_exported_on_one_line():
+    from yan.export.json_export import closed_meetings_document, hearings_document
+
+    meetings = [{"meeting_id": "h-1", "title": "Markup of:\n\u2022 H.R. 1\n\u2022 H.R. 2\t(Rules)"},
+                {"meeting_id": "h-2", "title": "A plain title"},
+                {"meeting_id": "h-3", "title": None}]
+    titles = [m["title"] for m in closed_meetings_document(meetings, [])]
+    assert titles == ["Markup of: \u2022 H.R. 1 \u2022 H.R. 2 (Rules)", "A plain title", None]
+    assert [h["title"] for h in hearings_document(meetings[:1], [], [])] == [titles[0]]
+
+
 def test_merge_logged_meetings_with_nothing_logged_is_the_warehouse():
     from yan.export.json_export import merge_logged_meetings
 
