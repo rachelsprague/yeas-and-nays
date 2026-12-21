@@ -415,7 +415,7 @@ main.home { gap: 20px; padding-top: 20px; }
    column, with its caption and key under it. */
 .vmap { flex-direction: column; align-items: center; gap: 8px; margin-bottom: 12px; text-align: center; }
 .vmap svg { display: block; width: 100%; max-width: 720px; height: auto; aspect-ratio: 975 / 610; }
-.vmap .shapes path { fill: var(--ink); stroke: var(--surface); stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
+.vmap .shapes path { fill: var(--map-aye); stroke: var(--surface); stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
 /* Nay and Present shapes are filled with their own map's pattern by vote-map.js. */
 .vmap .shapes path.nv { fill: var(--surface); stroke: var(--ink); }
 .vmap .shapes path.none { fill: var(--no-record); stroke: var(--line); }
@@ -436,6 +436,7 @@ main.home { gap: 20px; padding-top: 20px; }
 .vmap-caption { min-height: 1.5em; }
 .vmap-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
 .vmap-key li { display: inline-flex; align-items: center; gap: 6px; }
+.vmap-key .mark.yea { background: var(--map-aye); }
 .mark.dots { background: radial-gradient(circle, var(--ink) 1.2px, var(--surface) 1.5px) 0 0 / 4px 4px; }
 .mark.none { background: var(--no-record); border-color: var(--line); }
 
