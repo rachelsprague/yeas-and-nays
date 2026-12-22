@@ -238,6 +238,13 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    t(funnel_id, congress, measure_group, stage, stage_order, measures,
                      measures_at_same_point, is_newest_congress, term_start_date, days_into_term,
                      same_point_date, as_of_date)""")
+    con.execute("""create table vote_trends_monthly as select * from (values
+                   (119, 'senate', date '2026-03-01', 10, 9, 6, 3, 1000::bigint, 30::bigint),
+                   (119, 'house', date '2026-04-01', 20, 18, 12, 6, 8600::bigint, 200::bigint),
+                   (119, 'house', date '2026-03-01', 30, 28, 20, 8, 12900::bigint, 500::bigint),
+                   (118, 'house', date '2024-12-01', 5, 5, 1, 4, 2150::bigint, 40::bigint))
+                   t(congress, chamber, month, roll_calls, both_majorities_votes, majorities_opposed_votes,
+                     majorities_agreed_votes, member_positions, not_voting_positions)""")
     con.execute("""create table member_bios as select 'A000001' as bioguide_id, 'CDIR-2026-02-20' as edition,
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
@@ -666,6 +673,42 @@ def test_bill_funnel_document_is_null_with_no_stages_before_the_first_download()
 
     assert bill_funnel_document([]) == {
         "newest_congress": None, "as_of_date": None, "days_into_term": None, "stages": []}
+
+
+def test_run_writes_trends_newest_congress_first_then_by_chamber_and_month(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    doc = json.loads((out / "trends.json").read_text())
+    assert list(doc) == ["months"]
+    assert [(m["congress"], m["chamber"], m["month"]) for m in doc["months"]] == [
+        (119, "house", "2026-03-01"), (119, "house", "2026-04-01"), (119, "senate", "2026-03-01"),
+        (118, "house", "2024-12-01")]
+    assert doc["months"][2] == {
+        "congress": 119, "chamber": "senate", "month": "2026-03-01", "roll_calls": 10,
+        "both_majorities_votes": 9, "majorities_opposed_votes": 6, "majorities_agreed_votes": 3,
+        "member_positions": 1000, "not_voting_positions": 30,
+    }
+
+
+def test_the_exported_trends_pass_the_data_artifact_check(tmp_path):
+    from yan.export.json_export import run
+
+    script = Path(__file__).resolve().parent.parent / "scripts" / "check_data_artifact.py"
+    spec = importlib.util.spec_from_file_location("check_data_artifact", script)
+    cda = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cda)
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    assert cda.check_trends(out / "trends.json") == []
 
 
 def _awaiting(bill_type, bill_number, deadline, title=None):

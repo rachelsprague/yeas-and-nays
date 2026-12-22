@@ -754,6 +754,60 @@ def check_bill_funnel(path: Path) -> list[str]:
     return problems
 
 
+# trends.json, {"months": [...]} (yan.export.json_export, from the vote_trends_monthly mart).
+TREND_FIELDS = (
+    "congress", "chamber", "month", "roll_calls", "both_majorities_votes", "majorities_opposed_votes",
+    "majorities_agreed_votes", "member_positions", "not_voting_positions",
+)
+TREND_COUNTS = TREND_FIELDS[3:]
+# Each part, and the whole it is counted from.
+TREND_PARTS = {"both_majorities_votes": "roll_calls", "not_voting_positions": "member_positions"}
+# Far above any month's member positions (about 30 roll calls a day for 31 days, 441 seats).
+MAX_TREND_COUNT = 1_000_000
+
+
+def trend_month_problems(entry) -> list[str]:
+    """What's wrong with one month's counts, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(TREND_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(TREND_FIELDS))}"]
+    ints = ("congress", *TREND_COUNTS)
+    problems = [f"{k} has the wrong type" for k in ints
+                if not isinstance(entry[k], int) or isinstance(entry[k], bool)]
+    problems += [f"{k} has the wrong type" for k in ("chamber", "month") if not isinstance(entry[k], str)]
+    if problems:
+        return problems
+    if entry["chamber"] not in ("house", "senate"):
+        problems.append("chamber must be house or senate")
+    if not _is_date(entry["month"]) or not entry["month"].endswith("-01"):
+        problems.append("month isn't the first day of a month")
+    problems += [f"{k} is out of range" for k in TREND_COUNTS if not 0 <= entry[k] <= MAX_TREND_COUNT]
+    if problems:
+        return problems
+    if entry["roll_calls"] < 1:
+        problems.append("roll_calls must be at least 1")
+    problems += [f"{part} is more than {whole}" for part, whole in TREND_PARTS.items() if entry[part] > entry[whole]]
+    if entry["majorities_opposed_votes"] + entry["majorities_agreed_votes"] != entry["both_majorities_votes"]:
+        problems.append("majorities_opposed_votes and majorities_agreed_votes don't add up to both_majorities_votes")
+    return problems
+
+
+def check_trends(path: Path) -> list[str]:
+    """The monthly trends are the shape export writes, so the site build can use them."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return []  # check_json reports it
+    if not isinstance(doc, dict) or set(doc) != {"months"} or not isinstance(doc["months"], list):
+        return [f'{path.name}: must be {{"months": [...]}}']
+    problems = [f"{path.name}: month {i}: {p}"
+                for i, entry in enumerate(doc["months"]) for p in trend_month_problems(entry)]
+    if not problems:
+        seen = [(e["congress"], e["chamber"], e["month"]) for e in doc["months"]]
+        if len(seen) != len(set(seen)):
+            problems.append(f"{path.name}: a Congress, chamber and month is listed more than once")
+    return problems
+
+
 def load_json_ok(path: Path) -> bool:
     """Whether the file parses as JSON (check_json reports one that doesn't)."""
     try:
@@ -884,6 +938,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     funnel = root / "out" / "bill_funnel.json"
     if funnel in files:
         problems += check_bill_funnel(funnel)
+    trends = root / "out" / "trends.json"
+    if trends in files:
+        problems += check_trends(trends)
     return problems
 
 
