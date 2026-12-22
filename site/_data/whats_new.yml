@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-29
+  title: Resolutions about a member
+  text: Member pages now list each censure, reprimand or expulsion resolution about the member that had a recorded vote, with every roll call on it and its result.
+  href: /members/
+  cta: Find a member
+
 - date: 2026-12-28
   title: How censure works
   text: A new explainer covers how the House and Senate censure a member, what censure does and doesn't do, and how a motion to table or refer a censure resolution differs from a vote on censure itself. Censure votes now link to it.

@@ -126,6 +126,26 @@ layout: default
   </section>
   {%- endif %}
 
+  {%- if page.resolutions.size > 0 %}
+  <section aria-labelledby="resolutions-h" class="facts">
+    <h2 id="resolutions-h" class="kicker soft">Resolutions about this member</h2>
+    <ul class="committee-list">
+      {%- for r in page.resolutions %}
+      <li>
+        <a class="link" href="{{ r.url | escape }}">{{ r.label | escape }}</a>{% if r.title %} · {{ r.title | escape }}{% endif %}
+        <ul>
+          {%- for v in r.rows %}
+          <li class="small"><span class="nums">{{ v.date | ap_date }}</span> · <a class="link" href="{{ v.url | escape }}">{{ v.question | escape }}</a>: {{ v.result | escape }}</li>
+          {%- endfor %}
+        </ul>
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- assign mores = page.resolutions | map: "more" | uniq %}
+    <p class="small soft" data-pagefind-ignore>Censure, reprimand and expulsion resolutions about this member that had a recorded vote, with every roll call on each. A motion to table or refer a resolution is a vote on setting it aside, not on the resolution itself.{% for more in mores %} <a class="link" href="{{ more.url | escape }}">{{ more.label | escape }}</a>{% endfor %}</p>
+  </section>
+  {%- endif %}
+
   {%- if m.roll_calls or m.earlier_congresses.size > 0 %}
   <section aria-labelledby="stats-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
     <div class="head-row">
