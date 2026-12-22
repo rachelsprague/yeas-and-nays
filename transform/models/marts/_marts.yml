@@ -316,6 +316,48 @@ models:
           Yes/no votes matching the caucus majority as a percentage of yes/no votes where the
           caucus had a majority, as in member_stats. Null when there are none.
 
+  - name: senator_pair_agreement
+    description: >
+      One row per Congress, state and pair of senators from that state recorded on at least
+      one of the same roll calls: how often the two voted the same way, over roll calls where
+      both voted Yea or Nay. A seat that changed hands gives one pair per pair of senators
+      who served together. bioguide_id_a sorts before bioguide_id_b. Unique per Congress and
+      pair (tests/senator_pair_agreement_rows_unique.sql); counts checked by
+      tests/senator_pair_agreement_counts_add_up.sql. The model's comment has the rules.
+    columns:
+      - name: congress
+        data_tests: [not_null]
+      - name: state
+        data_tests: [not_null]
+      - name: bioguide_id_a
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('members')
+                field: bioguide_id
+      - name: bioguide_id_b
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('members')
+                field: bioguide_id
+      - name: shared_roll_calls
+        description: Roll calls both senators are recorded on, whatever they answered.
+        data_tests: [not_null]
+      - name: both_voted
+        description: Roll calls where both voted Yea or Nay (Guilty or Not Guilty in a trial).
+        data_tests: [not_null]
+      - name: same_votes
+        description: Roll calls where both voted Yea or both voted Nay.
+        data_tests: [not_null]
+      - name: different_votes
+        description: Roll calls where one voted Yea and the other Nay.
+        data_tests: [not_null]
+      - name: same_votes_pct
+        description: same_votes as a percentage of both_voted. Null when both_voted is 0.
+
   - name: member_bill_stats
     description: >
       One row per member per Congress whose sponsored list has been fetched: bills and

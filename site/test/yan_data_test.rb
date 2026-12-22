@@ -4197,6 +4197,22 @@ class MemberChartsTest < Minitest::Test
     assert_nil Yan.member_vote_areas(nil, 119, [])
   end
 
+  def test_agreement_takes_the_congress_asked_for_names_each_colleague_and_drops_unknown_ones
+    counts = { "both_voted" => 8, "same_votes" => 6, "different_votes" => 2, "same_votes_pct" => 75.0 }
+    groups = [
+      { "congress" => 120, "colleagues" => [counts.merge("bioguide_id" => "C3")] },
+      { "congress" => 119, "colleagues" => [counts.merge("bioguide_id" => "C3"), counts.merge("bioguide_id" => "Z9")] }
+    ]
+    by_id = { "C3" => { "name" => "Sen. C", "party" => "R", "url" => "/members/C3/" } }
+    rows = Yan.member_agreement(groups, 119, by_id)
+    assert_equal [counts.merge("bioguide_id" => "C3", "name" => "Sen. C", "party" => "R", "url" => "/members/C3/")],
+                 rows
+    assert_nil Yan.member_agreement(groups, 118, by_id)
+    assert_nil Yan.member_agreement([{ "congress" => 119, "colleagues" => [counts.merge("bioguide_id" => "Z9")] }],
+                                    119, by_id)
+    assert_nil Yan.member_agreement(nil, 119, by_id)
+  end
+
   def test_vote_areas_fold_only_when_more_than_two_are_left
     eleven = [{ "congress" => 119, "areas" => (1..11).map { |i| vote_area("Area #{i}") } }]
     assert_equal [8, 3], Yan.member_vote_areas(eleven, 119, [], 8).values_at("shown", "more").map(&:size)

@@ -255,6 +255,12 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    ('A000001', 120, 'Nominations', 'nominations', 1, 1, 0, 0, 0, null))
                    t(bioguide_id, congress, area, area_kind, roll_calls, yes_votes, no_votes, present_votes,
                      missed_votes, with_party_majority_pct)""")
+    con.execute("""create table senator_pair_agreement as select * from (values
+                   (119, 'AL', 'A000001', 'C000003', 900, 880, 850, 30, 96.6::double),
+                   (119, 'AL', 'A000001', 'D000004', 2, 1, 1, 0, 100.0::double),
+                   (120, 'AL', 'A000001', 'C000003', 4, 0, 0, 0, null))
+                   t(congress, state, bioguide_id_a, bioguide_id_b, shared_roll_calls, both_voted, same_votes,
+                     different_votes, same_votes_pct)""")
     con.close()
 
 
@@ -342,7 +348,7 @@ def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
     assert [(c["committee_id"], c["title"]) for c in a["committees"]] == [("HSXX", "Chair"), ("HSXX01", None)]
     assert json.loads((out / "members" / "B000002.json").read_text()) == {
         "bioguide_id": "B000002", "sponsored": None, "cosponsored": None, "bio": None, "committees": [],
-        "votes_by_area": [],
+        "votes_by_area": [], "agreement": [],
     }
     [committee] = json.loads((out / "committees.json").read_text())["committees"]
     assert committee["committee_id"] == "HSXX"
@@ -368,6 +374,43 @@ def test_run_writes_a_member_votes_by_area_per_congress_newest_first_most_roll_c
         "present_votes": 0, "missed_votes": 1, "with_party_majority_pct": 100.0,
     }
     assert a["votes_by_area"][0]["areas"][0]["with_party_majority_pct"] is None
+
+
+def test_member_agreement_lists_each_pair_under_both_senators_newest_congress_first():
+    from yan.export.json_export import member_agreement
+
+    counts = {"shared_roll_calls": 9, "both_voted": 8, "same_votes": 6, "different_votes": 2,
+              "same_votes_pct": 75.0}
+    rows = [
+        {"congress": 119, "bioguide_id_a": "A1", "bioguide_id_b": "C3", **counts},
+        {"congress": 119, "bioguide_id_a": "A1", "bioguide_id_b": "B2", **counts, "both_voted": 1},
+        {"congress": 120, "bioguide_id_a": "A1", "bioguide_id_b": "C3", **counts},
+    ]
+
+    out = member_agreement(rows)
+
+    assert [(g["congress"], [c["bioguide_id"] for c in g["colleagues"]]) for g in out["A1"]] == [
+        (120, ["C3"]), (119, ["C3", "B2"])]
+    assert out["C3"][1] == {"congress": 119, "colleagues": [{"bioguide_id": "A1", **counts}]}
+    assert [g["congress"] for g in out["B2"]] == [119]
+
+
+def test_run_writes_a_senator_agreement_with_each_colleague(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    a = json.loads((out / "members" / "A000001.json").read_text())
+    assert [(g["congress"], [c["bioguide_id"] for c in g["colleagues"]]) for g in a["agreement"]] == [
+        (120, ["C000003"]), (119, ["C000003", "D000004"])]
+    assert a["agreement"][1]["colleagues"][0] == {
+        "bioguide_id": "C000003", "shared_roll_calls": 900, "both_voted": 880, "same_votes": 850,
+        "different_votes": 30, "same_votes_pct": 96.6,
+    }
+    assert a["agreement"][0]["colleagues"][0]["same_votes_pct"] is None
 
 
 def test_run_groups_a_member_bills_by_congress_newest_first(tmp_path):

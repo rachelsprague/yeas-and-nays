@@ -1086,3 +1086,33 @@ unit_tests:
         - {congress: 119, chamber: house, month: 2026-03-01, roll_calls: 4, both_majorities_votes: 2, majorities_opposed_votes: 1, majorities_agreed_votes: 1, member_positions: 4, not_voting_positions: 1}
         - {congress: 119, chamber: house, month: 2026-04-01, roll_calls: 1, both_majorities_votes: 0, majorities_opposed_votes: 0, majorities_agreed_votes: 0, member_positions: 0, not_voting_positions: 0}
         - {congress: 119, chamber: senate, month: 2026-03-01, roll_calls: 1, both_majorities_votes: 1, majorities_opposed_votes: 1, majorities_agreed_votes: 0, member_positions: 1, not_voting_positions: 1}
+
+  - name: senator_pair_agreement_counts_only_votes_both_cast
+    description: >
+      Same-state senators pair once, in bioguide order. Only roll calls where both voted
+      Yea or Nay count toward agreement; Present and Not Voting drop out. A replacement
+      senator pairs with the colleague only on the roll calls they shared. House members
+      and senators from other states don't pair.
+    model: senator_pair_agreement
+    given:
+      - input: ref('positions')
+        rows:
+          # S2 and S1 from WA: agree on v1, differ on v2, S1 misses v3, S2 Present on v4
+          - {vote_id: v1, chamber: senate, congress: 119, state: WA, bioguide_id: S2, position: "yes"}
+          - {vote_id: v1, chamber: senate, congress: 119, state: WA, bioguide_id: S1, position: "yes"}
+          - {vote_id: v2, chamber: senate, congress: 119, state: WA, bioguide_id: S2, position: "no"}
+          - {vote_id: v2, chamber: senate, congress: 119, state: WA, bioguide_id: S1, position: "yes"}
+          - {vote_id: v3, chamber: senate, congress: 119, state: WA, bioguide_id: S2, position: "no"}
+          - {vote_id: v3, chamber: senate, congress: 119, state: WA, bioguide_id: S1, position: not_voting}
+          - {vote_id: v4, chamber: senate, congress: 119, state: WA, bioguide_id: S2, position: present}
+          - {vote_id: v4, chamber: senate, congress: 119, state: WA, bioguide_id: S1, position: "no"}
+          # S3 replaces S1 for v5 only
+          - {vote_id: v5, chamber: senate, congress: 119, state: WA, bioguide_id: S2, position: "no"}
+          - {vote_id: v5, chamber: senate, congress: 119, state: WA, bioguide_id: S3, position: "no"}
+          # Another state, and the House, on the same roll call ids
+          - {vote_id: v1, chamber: senate, congress: 119, state: OR, bioguide_id: S9, position: "yes"}
+          - {vote_id: v1, chamber: house, congress: 119, state: WA, bioguide_id: H1, position: "yes"}
+    expect:
+      rows:
+        - {congress: 119, state: WA, bioguide_id_a: S1, bioguide_id_b: S2, shared_roll_calls: 4, both_voted: 2, same_votes: 1, different_votes: 1, same_votes_pct: 50.0}
+        - {congress: 119, state: WA, bioguide_id_a: S2, bioguide_id_b: S3, shared_roll_calls: 1, both_voted: 1, same_votes: 1, different_votes: 0, same_votes_pct: 100.0}
