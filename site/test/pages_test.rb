@@ -217,6 +217,42 @@ class PagesTest < Minitest::Test
     skip "the export has no Senate breakdown screen, so only the absent case was checked" unless has_senate_screen
   end
 
+  # Site search (Pagefind indexes _site after the build; see site/search/index.html
+  # and vote.html). The index itself isn't built here, only the markup it reads.
+  def test_search_page_has_the_fallback_until_pagefind_loads
+    html = built_page("search")
+    assert_includes html, 'id="search"'
+    assert_includes html, "data-search-fallback"
+    # The fallback is removed only after the UI is constructed.
+    script = html[/new PagefindUI.*?<\/script>/m]
+    refute_nil script
+    assert_includes script, "remove()"
+    assert_operator script.index("remove()"), :>, script.index("new PagefindUI")
+  end
+
+  def test_vote_pages_set_a_search_title_and_keep_member_lists_out_of_the_index
+    # Several votes, so one odd kind (a Speaker election, a vote with no bill) doesn't decide it.
+    votes = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first(5)
+    refute_empty votes
+    votes.each do |v|
+      html = built_page("votes/#{v["congress"]}/#{v["chamber"]}/#{v["session"]}/#{v["roll_number"]}")
+      title = html[/data-pagefind-meta="title\[data-title\]" data-title="([^"]*)"/, 1]
+      refute_nil title, v["vote_id"]
+      assert_match(/\((House|Senate), /, title, v["vote_id"])
+      # The roll call list would make every member name match every vote.
+      roll = html[/<section[^>]*aria-labelledby="roll-h"[^>]*>/]
+      refute_nil roll, v["vote_id"]
+      assert_includes roll, "data-pagefind-ignore", v["vote_id"]
+    end
+  end
+
+  # The build copy in this test already leaves node_modules out; this guards the
+  # site's own exclude list, which keeps the npm manifests out of the published pages.
+  def test_built_site_has_no_npm_manifests
+    leaked = Dir.glob(File.join(self.class.built, "**", "{package.json,package-lock.json}"))
+    assert_empty leaked
+  end
+
   # Member page maps (Yan.member_map, from the committed district map): every
   # current voting member with a page gets one, with exactly one marked area for
   # a representative; former members and delegates get none.
