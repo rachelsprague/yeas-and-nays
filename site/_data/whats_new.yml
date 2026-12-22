@@ -1,9 +1,10 @@
-# New pages and features, listed on /whats-new/ newest first (the page
-# sorts them by date, so order here doesn't matter; entries with the same
-# date come out in no set order, so give one a different date to place
-# it). Every href must start with / and lead to a page on this site (a test
-# checks). The /how/ hub also shows the
-# newest entries whose link is an explainer under /how/.
+# New pages and features, listed on /whats-new/ newest first by date.
+# Entries with the same date show in this file's order, so add a new entry
+# at the top. Each entry's date is the day it went live, in Eastern time,
+# never a later date to move it up the list (a test checks none is in the
+# future). Every href must start with / and lead to a page on this site (a
+# test checks). The /how/ hub also shows the newest entries whose link is
+# an explainer under /how/.
 #
 # Only things worth announcing get an entry: a new page, list, chart or
 # feature readers can use or notice, not fixes or refactors. A feature PR
@@ -18,109 +19,115 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
-- date: 2027-01-05
+- date: 2026-12-22
   title: Caucus majorities by vote and policy area
   text: All votes can now be filtered to roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, and the policy areas table counts both for each area.
   href: /votes/
   cta: Filter the votes
 
-- date: 2027-01-04
-  title: Explainer videos
-  text: The dictionary pages for cloture and the motion to table now link to short videos that explain how each works, from the same definitions the site uses.
-  href: /how/dictionary/cloture/
-  cta: See cloture
-
-- date: 2027-01-03
-  title: Trends by month
-  text: A new page shows, month by month in each chamber, the share of roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, and the share of members' positions recorded as Not Voting.
-  href: /trends/
-  cta: See the trends
-
-- date: 2027-01-04
+- date: 2026-12-22
   title: Senators from the same state, compared
   text: Each senator's profile now shows how many roll calls they and the other senator from their state both voted Yea or Nay on, and how many of those the two voted the same way.
   href: /members/
   cta: Find a senator
 
-- date: 2027-01-02
+- date: 2026-12-22
+  title: Explainer videos
+  text: The dictionary pages for cloture and the motion to table now link to short videos that explain how each works, from the same definitions the site uses.
+  href: /how/dictionary/cloture/
+  cta: See cloture
+
+- date: 2026-12-22
+  title: Trends by month
+  text: A new page shows, month by month in each chamber, the share of roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, and the share of members' positions recorded as Not Voting.
+  href: /trends/
+  cta: See the trends
+
+- date: 2026-12-22
   title: Report cards on member pages
   text: Each member's page now shows their report card, the counts on the report cards page with their rank in the House or Senate for each.
   href: /members/report-cards/
   cta: See the report cards
 
-- date: 2027-01-01
+- date: 2026-12-22
   title: Schedule notes
-  text: Short notices about when the House and Senate meet, such as a short week, a recess or a new Congress convening, each linked to its official source. Current notes also appear on the home page.
+  text: Short notices about when the House and Senate meet, such as a short week, a recess or a new Congress convening, each linked to its official source. Notes on whether a chamber meets again this week, and whether its next sitting is a pro forma session, come from the official floor records each hour. Current notes also appear on the home page.
   href: /notes/
   cta: See the notes
 
-- date: 2026-12-31
+- date: 2026-12-22
   title: A page for each dictionary term
   text: Each term in the Dictionary of floor terms, such as cloture, filibuster and motion to table, now has its own page, so a site search for a term leads with its definition. Each vote page links to the page for its kind of vote.
   href: /how/dictionary/
   cta: Browse the terms
 
-- date: 2026-12-30
+- date: 2026-12-22
+  title: Report cards
+  text: A new page lists the same counts for every member of the House and Senate (votes missed, votes with their party's majority, bills introduced and how far they got, and the share of cosponsors from another party), each ranked within the member's chamber, with a definition of each count.
+  href: /members/report-cards/
+  cta: See the report cards
+
+- date: 2026-12-22
   title: Party majorities
   text: A new page counts, by chamber and kind of vote, the roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides and how often each one's position matched the result, and how often each caucus's members voted with its majority.
   href: /votes/parties/
   cta: See the counts
 
-- date: 2026-12-29
+- date: 2026-12-22
   title: Resolutions about a member
   text: Member pages now list each censure, reprimand or expulsion resolution about the member that had a recorded vote, with every roll call on it and its result.
   href: /members/
   cta: Find a member
 
 - date: 2026-12-21
-  title: Report cards
-  text: A new page lists the same counts for every member of the House and Senate (votes missed, votes with their party's majority, bills introduced and how far they got, and the share of cosponsors from another party), each ranked within the member's chamber, with a definition of each count.
-  href: /members/report-cards/
-  cta: See the report cards
-
-- date: 2026-12-28
   title: How censure works
   text: A new explainer covers how the House and Senate censure a member, what censure does and doesn't do, and how a motion to table or refer a censure resolution differs from a vote on censure itself. Censure votes now link to it.
   href: /how/censure/
   cta: Read the explainer
 
-- date: 2026-12-27
+- date: 2026-12-21
   title: How each member voted, by policy area
   text: Member pages now count each member's Yea, Nay, Present and Not Voting by the policy area of the measure voted on, as the Congressional Research Service assigns it, with House rules and nominations in rows of their own.
   href: /members/
   cta: Find a member
 
-- date: 2026-12-26
+- date: 2026-12-21
   title: Watch live
   text: One page links the official live video of the House and Senate floors, today's open committee hearings and markups, and the Senate's live stream of the U.S. Capitol, with when each chamber last met and next meets.
   href: /watch/
   cta: See the streams
 
-- date: 2026-12-25
+- date: 2026-12-21
   title: A page for each bill
   text: Each bill and resolution with a recorded vote now has its own page, with its sponsor, policy area, latest action on Congress.gov, path toward becoming law, every roll call on it in both chambers and the Congressional Research Service summary. Vote pages and policy area pages link to it.
   href: /votes/
   cta: Browse votes
 
-- date: 2026-12-24
+- date: 2026-12-21
   title: Nominations confirmed by voice vote
   text: The list of what the Senate passed without a roll call now also counts, by day, the nominations it confirmed by voice vote, with how many people they name and how many were military.
   href: /votes/senate-no-roll-call/
   cta: See the counts
 
-- date: 2026-12-22
-  title: Activity on member pages
-  text: Each member's page now lists their recorded votes, the bills they introduced and the bills they cosponsored together by week, with filters for each kind and for votes against their party's majority.
-  href: /members/
-  cta: Find a member
-
-- date: 2026-12-23
+- date: 2026-12-21
   title: Committee markups and business meetings
   text: The Schedule and each committee's page now list committee markups and business meetings open to the public beside hearings, each labeled by type and linked to its page on Congress.gov.
   href: /schedule/
   cta: See the schedule
 
-- date: 2026-12-20
+- date: 2026-12-21
+  title: When each chamber last met and next meets
+  text: The home page now shows the date each chamber last met and when it is next scheduled to convene, including pro forma sessions.
+  href: /
+  cta: See the home page
+
+- date: 2026-12-21
+  title: Activity on member pages
+  text: Each member's page now lists their recorded votes, the bills they introduced and the bills they cosponsored together by week, with filters for each kind and for votes against their party's majority.
+  href: /members/
+  cta: Find a member
+
+- date: 2026-12-21
   title: Committees and the Supreme Court on the Schedule
   text: The Schedule page now lists this week's committee hearings, closed committee meetings and upcoming Supreme Court arguments beside the House and Senate floor schedules.
   href: /schedule/
@@ -156,14 +163,8 @@
   href: /how/leaders/
   cta: Read the explainer
 
-- date: 2026-12-11
+- date: 2026-12-12
   title: Votes by policy area
   text: Browse recorded votes by policy area, the subject the Congressional Research Service assigns each bill and resolution. Each area has its own page.
   href: /policy-areas/
   cta: Browse policy areas
-
-- date: 2026-12-21
-  title: When each chamber last met and next meets
-  text: The home page now shows the date each chamber last met and when it is next scheduled to convene, including pro forma sessions.
-  href: /
-  cta: See the home page

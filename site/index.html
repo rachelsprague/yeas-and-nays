@@ -84,7 +84,7 @@ nav: votes
     {%- for n in notes %}
     <p class="note-line small"{% if n.chamber %} data-row data-chamber="{{ n.chamber | escape }}"{% endif %}>
       <a class="kicker" href="/notes/">Note</a>
-      <span>{{ n.text | escape }} <a href="{{ n.url | escape }}">Source: {{ n.source | escape }}</a></span>
+      <span>{{ n.text | escape }}{% if n.more_url %} <a href="{{ n.more_url | escape }}">What's a pro forma session?</a>{% endif %} <a href="{{ n.url | escape }}">Source: {{ n.source | escape }}</a></span>
     </p>
     {%- endfor %}
   </section>

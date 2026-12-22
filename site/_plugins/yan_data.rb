@@ -2742,6 +2742,8 @@ module Yan
       schedule["items"].each { |item| item["congress_gov_url"] = Yan.web_url(item["congress_gov_url"]) }
       site.data["schedule"] = Yan.schedule_view(schedule, votes_by_id, site.time)
       site.data["live_floor"] = Yan.live_floor(schedule["floor_status"])
+      # For the notes written from floor data (_plugins/notes.rb).
+      site.data["floor_status"] = schedule["floor_status"]
       # Absent until the pipeline first logs session days.
       site.data["meetings"] = Yan.meeting_lines(read_optional.call("session_days.json"), schedule["floor_status"], site.time)
       # site.time is Eastern (timezone in _config.yml), the floor's own clock.
