@@ -216,6 +216,11 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from member_policy_area_stats
             order by bioguide_id, congress desc, roll_calls desc, area
         """))
+        agreement = member_agreement(_rows(con, """
+            select congress, bioguide_id_a, bioguide_id_b, shared_roll_calls, both_voted, same_votes,
+                   different_votes, same_votes_pct
+            from senator_pair_agreement
+        """))
         sponsored_fetched = _fetched_lists(con, "sponsored_lists")
         cosponsored_fetched = _fetched_lists(con, "cosponsored_lists")
         floor_items = _rows(con, """
@@ -473,6 +478,10 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             "committees": assignments_by.get(bioguide_id, []),
             # How the member voted by policy area, one group per Congress, newest first.
             "votes_by_area": vote_areas.get(bioguide_id, []),
+            # How often the member voted the same way as each senator from their state who
+            # served at the same time, one group per Congress, newest first. Empty for House
+            # members.
+            "agreement": agreement.get(bioguide_id, []),
         }
         changed += write_if_changed(member_dir / name, dumps(doc))
     for path in member_dir.glob("*.json"):
@@ -845,6 +854,28 @@ def member_vote_areas(rows: list[dict]) -> dict[str, list[dict]]:
             groups.append({"congress": congress, "areas": []})
         groups[-1]["areas"].append(row)
     return dict(out)
+
+
+def member_agreement(rows: list[dict]) -> dict[str, list[dict]]:
+    """senator_pair_agreement rows (one per pair, bioguide_id_a before bioguide_id_b) as each
+    senator's groups, one per Congress, newest first: [{"congress": 119, "colleagues": [...]}].
+    Each colleague is the other senator of a pair, most roll calls both voted on first."""
+    by_member: dict[str, dict[int, list[dict]]] = defaultdict(lambda: defaultdict(list))
+    for row in rows:
+        counts = {k: row[k] for k in ("shared_roll_calls", "both_voted", "same_votes", "different_votes",
+                                      "same_votes_pct")}
+        congress = int(row["congress"])
+        for member, colleague in ((row["bioguide_id_a"], row["bioguide_id_b"]),
+                                  (row["bioguide_id_b"], row["bioguide_id_a"])):
+            by_member[member][congress].append({"bioguide_id": colleague, **counts})
+    return {
+        member: [
+            {"congress": congress,
+             "colleagues": sorted(colleagues, key=lambda c: (-c["both_voted"], c["bioguide_id"]))}
+            for congress, colleagues in sorted(groups.items(), reverse=True)
+        ]
+        for member, groups in by_member.items()
+    }
 
 
 def with_measure_label(vote: dict) -> dict:

@@ -741,6 +741,33 @@ files:
       - name: "votes_by_area[].areas[].with_party_majority_pct"
         type: number or null
         about: Yea or Nay votes matching the member's caucus majority, as a percentage of the Yea or Nay votes where the caucus had a majority, as in members.json. Null when there are none.
+      - name: agreement
+        type: list
+        optional: true
+        about: "For a senator, how often they voted the same way as each senator from their state who served at the same time, one group per Congress, newest first. Only roll calls where both voted Yea or Nay (Guilty or Not Guilty in an impeachment trial) count; Present and Not Voting leave a roll call out. A seat that changed hands during a Congress gives one entry per colleague, each counting only the roll calls they shared. Empty for House members."
+      - name: "agreement[].congress"
+        type: integer
+      - name: "agreement[].colleagues"
+        type: list
+        about: One entry per colleague, most roll calls both voted on first.
+      - name: "agreement[].colleagues[].bioguide_id"
+        type: string
+        about: The colleague's Biographical Directory ID.
+      - name: "agreement[].colleagues[].shared_roll_calls"
+        type: integer
+        about: Roll calls both senators are recorded on, whatever they answered.
+      - name: "agreement[].colleagues[].both_voted"
+        type: integer
+        about: Roll calls where both voted Yea or Nay.
+      - name: "agreement[].colleagues[].same_votes"
+        type: integer
+        about: Roll calls where both voted Yea or both voted Nay.
+      - name: "agreement[].colleagues[].different_votes"
+        type: integer
+        about: Roll calls where one voted Yea and the other Nay.
+      - name: "agreement[].colleagues[].same_votes_pct"
+        type: number or null
+        about: same_votes as a percentage of both_voted. Null when both_voted is 0.
 
   - path: committees.json
     id: committees

@@ -185,6 +185,10 @@ layout: default
     <h3 class="kicker soft">How they voted, by policy area</h3>
     {%- include member_vote_areas.html areas=page.vote_areas basis=page.majority_basis chamber=m.chamber %}
     {%- endif %}
+    {%- if page.agreement %}
+    <h3 class="kicker soft">Compared with the other {% if page.agreement.size == 1 %}senator{% else %}senators{% endif %} from {{ m.where | escape }}</h3>
+    {%- include member_agreement.html colleagues=page.agreement name=m.name %}
+    {%- endif %}
     {%- if m.report_card %}
     <h3 class="kicker soft">Report card</h3>
     {%- include member_report_card.html card=m.report_card %}

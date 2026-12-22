@@ -521,6 +521,27 @@ class PagesTest < Minitest::Test
       "missed_votes" => 0, "with_party_majority_pct" => with_majority }.merge(extra.transform_keys(&:to_s))
   end
 
+  # The same-state senators include (_includes/member_agreement.html), rendered on
+  # its own from rows shaped like Yan.member_agreement returns: the committed
+  # export has no agreement yet, so no built page shows the table.
+  def test_agreement_links_each_colleague_and_shows_a_dash_with_no_votes_both_cast
+    Jekyll.logger.log_level = :error
+    site = Jekyll::Site.new(Jekyll.configuration("source" => SITE, "quiet" => true))
+    colleagues = [
+      { "name" => "Pat O'Neil", "party" => "D", "url" => "/members/O000001/", "both_voted" => 880,
+        "same_votes" => 850, "different_votes" => 30, "same_votes_pct" => 96.6 },
+      { "name" => "Sam Lee", "party" => "R", "url" => "/members/L000002/", "both_voted" => 0,
+        "same_votes" => 0, "different_votes" => 0, "same_votes_pct" => nil }
+    ]
+    template = Liquid::Template.parse("{% include member_agreement.html colleagues=colleagues name=name %}")
+    html = template.render(Liquid::Context.new({ "colleagues" => colleagues, "name" => "Alex <Example>" },
+                                               {}, { site: site, page: {} }))
+    assert_includes html, %(<a class="link" href="/members/O000001/">Pat O&#39;Neil</a>)
+    assert_includes html, %(<td class="r">880</td><td class="r">850</td><td class="r">30</td><td class="r">96.6%</td>)
+    assert_includes html, %(<td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">—</td>)
+    assert_includes html, "both Alex &lt;Example&gt; and"
+  end
+
   def test_vote_areas_pluralize_the_more_area_summary
     one = render_vote_areas([area_row("Health", with_majority: 80)], more: [area_row("Taxation", with_majority: 50)])
     assert_includes one, ">1 more area<"
