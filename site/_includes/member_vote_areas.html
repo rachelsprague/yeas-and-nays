@@ -1,0 +1,38 @@
+{%- comment -%}
+  How a member voted by policy area in one Congress (Yan.member_vote_areas): one
+  row per area, most roll calls first, the rest under "more". Counts come from
+  member_policy_area_stats; the notes below the table say how votes are sorted
+  into areas.
+  include.areas: Yan.member_vote_areas. include.basis: the majority phrase
+  (Yan.majority_basis). include.chamber: the member's chamber in that Congress.
+{%- endcomment -%}
+{%- assign areas = include.areas -%}
+{%- capture head -%}
+<thead><tr><th scope="col">Area</th><th scope="col" class="r">Roll calls</th><th scope="col" class="r">Yea</th><th scope="col" class="r">Nay</th><th scope="col" class="r">Present</th><th scope="col" class="r">Not voting</th><th scope="col" class="r">With majority</th></tr></thead>
+{%- endcapture -%}
+<div class="scroll">
+  <table class="roll nums m-vote-areas">
+    {{ head }}
+    <tbody>
+      {%- for a in areas.shown %}{% include member_vote_area.html area=a %}{% endfor %}
+    </tbody>
+  </table>
+</div>
+{%- if areas.more.size > 0 %}
+<details class="crs">
+  <summary class="small">{{ areas.more.size }} more {% if areas.more.size == 1 %}area{% else %}areas{% endif %}</summary>
+  <div class="scroll">
+    <table class="roll nums m-vote-areas">
+      {{ head }}
+      <tbody>
+        {%- for a in areas.more %}{% include member_vote_area.html area=a %}{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</details>
+{%- endif %}
+<p class="small soft">Each vote counts under the policy area the Congressional Research Service (CRS) assigns the measure voted on.
+  {%- if include.chamber == "senate" %} A vote on an amendment counts under the bill it would amend.{% endif %}
+  {%- if areas.has_rules %} Rules for floor debate is not a CRS area: a rule sets how the House debates other measures, and one rule often covers several bills in different areas.{% endif %}
+  {%- if areas.has_nominations %} Nominations is not a CRS area: a nomination has none.{% endif %}
+  Quorum calls and other votes on no measure are left out. With majority is the share of Yea or Nay votes that matched {{ include.basis | escape }}'s majority, where it had one.</p>

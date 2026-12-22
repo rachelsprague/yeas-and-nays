@@ -522,7 +522,7 @@ files:
   - path: members/{bioguide_id}.json
     id: member-files
     title: One member
-    about: "One file per member, named by bioguide ID (e.g. members/A000055.json): the bills and resolutions they introduced and cosponsored, and their Congressional Directory biography."
+    about: "One file per member, named by bioguide ID (e.g. members/A000055.json): the bills and resolutions they introduced and cosponsored, their Congressional Directory biography, their committee assignments and how they voted by policy area."
     example: members/A000055.json
     fields:
       - name: bioguide_id
@@ -629,6 +629,38 @@ files:
       - name: "committees[].title"
         type: string or null
         about: The member's title, as listed (e.g. Chairman, Chair, Ranking Member, Vice Chair, Ex Officio). Null for most members.
+      - name: votes_by_area
+        type: list
+        optional: true
+        about: "How the member voted on roll calls, by the policy area of the measure voted on, one group per Congress, newest first. The area is the one the Congressional Research Service (CRS) assigns the measure, with three rows of our own: Rules for floor debate (House resolutions that set how the House takes up other measures, which CRS files under Congress and which often cover several bills), Nominations (votes on a nomination, which has no policy area) and Not yet assigned by CRS. A Senate vote on an amendment counts under the bill the amendment is to. Votes on no measure or nomination (quorum calls, adjournments, Speaker elections) are left out. Empty for a member with no such votes."
+      - name: "votes_by_area[].congress"
+        type: integer
+      - name: "votes_by_area[].areas"
+        type: list
+        about: One entry per area, most roll calls first.
+      - name: "votes_by_area[].areas[].area"
+        type: string
+        about: The CRS policy area, or Rules for floor debate, Nominations or Not yet assigned by CRS.
+      - name: "votes_by_area[].areas[].area_kind"
+        type: string
+        about: policy_area (a CRS area), rules, nominations or unassigned.
+      - name: "votes_by_area[].areas[].roll_calls"
+        type: integer
+        about: Roll calls in the area the member is recorded on, Not Voting included.
+      - name: "votes_by_area[].areas[].yes_votes"
+        type: integer
+        about: Yea or Aye.
+      - name: "votes_by_area[].areas[].no_votes"
+        type: integer
+        about: Nay or No.
+      - name: "votes_by_area[].areas[].present_votes"
+        type: integer
+      - name: "votes_by_area[].areas[].missed_votes"
+        type: integer
+        about: Not Voting.
+      - name: "votes_by_area[].areas[].with_party_majority_pct"
+        type: number or null
+        about: Yea or Nay votes matching the member's caucus majority, as a percentage of the Yea or Nay votes where the caucus had a majority, as in members.json. Null when there are none.
 
   - path: committees.json
     id: committees
