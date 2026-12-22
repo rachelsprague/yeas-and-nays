@@ -35,6 +35,9 @@ from yan.config import REPO_ROOT
 SCRIPTS = REPO_ROOT / "brand" / "video"
 PROCEDURES = REPO_ROOT / "site" / "_data" / "procedures.yml"
 OUT = REPO_ROOT / "build" / "video"
+# brand/svg/lockup-dark.svg as a PNG, since Pillow can't read SVG. Remake it
+# after changing the SVG: rsvg-convert -w 1200 brand/svg/lockup-dark.svg -o brand/video/lockup-dark-1200.png
+LOCKUP = REPO_ROOT / "brand" / "video" / "lockup-dark-1200.png"
 
 WIDTH, HEIGHT = 1920, 1080
 MARGIN = 160
@@ -171,9 +174,11 @@ def draw_slide(slide: Slide) -> Image.Image:
         if slide.note:
             draw_centered(d, HEIGHT // 2 + 90, slide.note, sans(56, 500))
     elif slide.kind == "end":
-        draw_centered(d, HEIGHT // 2 - 50, "Yeas & Nays", serif(124, 600))
+        # The trailer's end card: the lockup, then the note (the site's URL).
+        lockup = Image.open(LOCKUP).convert("RGBA")
+        img.paste(lockup, ((WIDTH - lockup.width) // 2, HEIGHT // 2 - 60 - lockup.height // 2), lockup)
         if slide.note:
-            draw_centered(d, HEIGHT // 2 + 90, slide.note, sans(56, 500))
+            draw_centered(d, HEIGHT // 2 + 150, slide.note, sans(56, 500))
     else:
         heading_font = sans(HEADING_SIZE, 500)
         if slide.kind == "text":

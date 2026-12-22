@@ -166,6 +166,15 @@ def test_caption_text_for_sources_and_end_slides():
     assert ev.caption_text(end) == "Yeas & Nays\nyeasandnaysdata.com"
 
 
+def test_end_slide_shows_the_lockup_above_the_note():
+    lockup = Image.open(ev.LOCKUP)
+    assert lockup.width <= ev.TEXT_WIDTH
+    img = ev.draw_slide(ev.Slide("end", None, None, (), "yeasandnaysdata.com", 4.0))
+    top = (ev.HEIGHT // 2 - 60) - lockup.height // 2
+    colors = {c for _, c in img.crop((0, top, ev.WIDTH, top + lockup.height)).getcolors(1 << 20)}
+    assert (0xA8, 0x87, 0xB5) in colors  # the lockup's ampersand and rule, dark-mode accent
+
+
 @pytest.mark.parametrize("total, length", [(92.8, "1:33"), (119.6, "2:00"), (59.4, "0:59")])
 def test_youtube_text_length_never_shows_60_seconds(total, length):
     script = {"youtube": {"title": "T", "category": "Education", "description": "D\n"}}

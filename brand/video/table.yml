@@ -1,0 +1,45 @@
+# Explainer video: what is a motion to table? Rendered by scripts/explainer_video.py.
+#
+# Same rules as cloture.yml: definitions come from site/_data/procedures.yml
+# by key, field and sentence (counted from 0), never typed here. Each slide
+# stays up long enough to read at about 150 words a minute.
+#
+# STYLE.md applies: how the procedure works, never a particular vote.
+
+youtube:
+  title: "What is a motion to table? How the House and Senate set a matter aside"
+  category: Education
+  description: |-
+    A motion to table sets the pending matter aside without a direct vote on it. This video gives the definitions Yeas & Nays uses on every vote page, and the House and Senate rules that decide a motion to table without debate.
+
+    Definitions: https://yeasandnaysdata.com/how/dictionary/
+    Sources:
+    Rules of the House of Representatives, Rule XVI, clause 4 (https://rules.house.gov/resources)
+    Standing Rules of the Senate, Rule XXII (https://www.rules.senate.gov/rules-of-the-senate)
+
+slides:
+  - kind: title
+    heading: What is a motion to table?
+    note: A House and Senate procedure, explained
+
+  - kind: text
+    heading: Motion to table
+    from: {key: table, field: definition, sentences: [0]}
+
+  - kind: text
+    heading: What the vote decides
+    from: {key: table, field: definition, sentences: [1, 2]}
+
+  - kind: text
+    heading: No debate
+    from: {key: table, field: definition, sentences: [3]}
+
+  - kind: sources
+    heading: Sources
+    lines:
+      - "Rules of the House of Representatives, Rule XVI, clause 4: rules.house.gov"
+      - "Standing Rules of the Senate, Rule XXII: rules.senate.gov"
+      - "Definitions: yeasandnaysdata.com/how/dictionary/"
+
+  - kind: end
+    note: yeasandnaysdata.com
