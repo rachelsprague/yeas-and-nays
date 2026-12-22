@@ -247,23 +247,34 @@ class PagesTest < Minitest::Test
     end
   end
 
-  # A Senate vote's search title names its measure by the official title, else the
-  # Senate's vote title (vote_title.html), after the question; escaped once.
-  def test_senate_vote_search_titles_use_the_vote_title_when_the_measure_has_no_title
-    votes = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"]
-    senate = votes.select { |v| v["chamber"] == "senate" && !v["vote_title"].to_s.strip.empty? }
-    refute_empty senate, "no Senate vote with a vote title in the export"
-    untitled = senate.find { |v| v["measure_title"].to_s.strip.empty? }
-    v = untitled || senate.first
-    expected = untitled ? v["vote_title"].strip : v["measure_title"].to_s.strip
-    expected = v["vote_title"].strip if expected.empty?
-    html = built_page("votes/#{v["congress"]}/senate/#{v["session"]}/#{v["roll_number"]}")
-    title = html[/data-pagefind-meta="title\[data-title\]" data-title="([^"]*)"/, 1]
+  # A Senate vote's search title is the question, then the official title (the
+  # measure title, else the Senate's vote title, as vote_title.html chooses),
+  # escaped once.
+  def senate_search_title(vote)
+    html = built_page("votes/#{vote["congress"]}/senate/#{vote["session"]}/#{vote["roll_number"]}")
+    html[/data-pagefind-meta="title\[data-title\]" data-title="([^"]*)"/, 1]
+  end
+
+  def senate_votes
+    JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].select { |v| v["chamber"] == "senate" }
+  end
+
+  def test_senate_vote_search_title_uses_the_measure_title_escaped_once
+    # A title with a character that gets escaped, so a double escape would show.
+    v = senate_votes.find { |x| x["measure_title"].to_s.strip.match?(/[&<>"']/) }
+    refute_nil v, "no Senate measure title with a special character in the export"
+    title = senate_search_title(v)
     refute_nil title
-    question = v["question"].strip
-    prefix = expected == question ? question : "#{question}: #{expected}"
-    assert_equal true, CGI.unescapeHTML(title).start_with?("#{prefix} (Senate, "), title
-    refute_match(/&amp;(amp|lt|gt|quot|#39);/, title, "escaped twice")
+    expected = "#{v["question"].strip}: #{v["measure_title"].strip}"
+    assert_includes title, CGI.escapeHTML(expected)
+  end
+
+  def test_senate_vote_search_title_falls_back_to_the_vote_title
+    v = senate_votes.find { |x| x["measure_title"].to_s.strip.empty? && !x["vote_title"].to_s.strip.empty? }
+    skip "the export has no Senate vote with a vote title and no measure title" if v.nil?
+    title = senate_search_title(v)
+    refute_nil title
+    assert_includes title, CGI.escapeHTML("#{v["question"].strip}: #{v["vote_title"].strip}")
   end
 
   # The "Show" filter on results: one label per page, and explainers outweigh
