@@ -1320,6 +1320,9 @@ class LayoutTest < Minitest::Test
     %w[/ /votes/ /members/ /find/ /how/bills/ /how/expulsion/ /about/].each do |url|
       assert_includes hrefs, url
     end
+    # Explainers only: the dictionary's term pages are also "How it works" pages.
+    assert pages.key?("/how/dictionary/cloture/index.html"), "the build has term pages"
+    assert_empty hrefs.grep(%r{\A/how/dictionary/[^/]+/})
   end
 
   # The status board: bare (no masthead, footer or back-to-top link), its own
