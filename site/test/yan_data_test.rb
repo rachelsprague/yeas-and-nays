@@ -124,7 +124,8 @@ class ProcedureTest < Minitest::Test
     assert_nil Yan.procedure({ "question" => "On Passage" }, {})
   end
 
-  # Keys are the dictionary page's anchors, so each is unique across all
+  # Keys are the dictionary page's anchors and its term pages' paths
+  # (/how/dictionary/{key}/), so each is unique across all
   # three lists, and none is an id the page already uses; each has a term and
   # a definition, so no entry renders empty.
   def test_every_entry_has_a_unique_key
@@ -143,7 +144,9 @@ class ProcedureTest < Minitest::Test
     terms = entries.map { |e| e["term"] }
     assert_equal terms.sort_by(&:downcase), terms
     filibuster = entries.find { |e| e["key"] == "filibuster" }
-    assert_equal [{ "key" => "cloture", "term" => "Cloture (Senate)" }], filibuster["see"]
+    assert_equal "/how/dictionary/filibuster/", filibuster["url"]
+    assert_equal [{ "key" => "cloture", "term" => "Cloture (Senate)", "url" => "/how/dictionary/cloture/" }],
+                 filibuster["see"]
     assert_equal({ "url" => "/how/expulsion/", "label" => "How expulsion works" },
                  entries.find { |e| e["key"] == "expel" }["more"])
     assert_equal [], entries.find { |e| e["key"] == "bill" }["see"]
@@ -1073,7 +1076,8 @@ class LayoutTest < Minitest::Test
     hub = ->(path) { pages.fetch(path)[%r{<div class="prose">.*</div>}m].scan(%r{<li><a href="([^"]+)">([^<]+)</a>\s*<p>([^<]*)</p></li>}) }
     how = hub.("/how/index.html")
     assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], how.first(4).map(&:first)
-    explainers = pages.keys.grep(%r{\A/how/.+/index\.html\z}).map { |path| path.delete_suffix("index.html") }
+    # The dictionary's term pages (/how/dictionary/{key}/) are listed on the dictionary, not here.
+    explainers = pages.keys.grep(%r{\A/how/[^/]+/index\.html\z}).map { |path| path.delete_suffix("index.html") }
     assert_equal explainers.sort, how.map(&:first).sort
     assert_equal %w[/activity/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
     (how + hub.("/explore/index.html")).each do |url, title, description|
@@ -1103,7 +1107,8 @@ class LayoutTest < Minitest::Test
     pages = build
     footer = pages.fetch("/index.html")[%r{<footer.*</footer>}m]
     links = footer.scan(/href="(\/[^"]*)"/).flatten
-    how = pages.keys.grep(%r{\A/how/}).map { |path| path.delete_suffix("index.html") }
+    # The dictionary's term pages (/how/dictionary/{key}/) are reached from the dictionary.
+    how = pages.keys.grep(%r{\A/how/}).grep_v(%r{\A/how/dictionary/[^/]+/}).map { |path| path.delete_suffix("index.html") }
     refute_empty how
     assert_equal how.sort, links.grep(%r{\A/how/}).sort
     links.each do |link|
@@ -2222,18 +2227,19 @@ class VotePageTest < Minitest::Test
     assert_includes built.fetch("/how/bills/index.html"), "<h1 class=\"vote-h\">How a bill becomes law</h1>"
   end
 
-  # A vote page links its kind of vote's dictionary entry, which the
-  # dictionary page has as an anchor, alongside every other entry; About and
+  # A vote page links its kind of vote's own dictionary page; the dictionary
+  # page has every entry as an anchor, each linking its term page; About and
   # the 404 page link the dictionary.
   def test_a_vote_links_its_dictionary_entry
     built = build_site([member("A000001", "AL", 1)],
                        [[vote(1, "On Motion to Table"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
     assert_includes built.fetch("/votes/119/house/1/1/index.html"),
-                    '<a class="link small" href="/how/dictionary/#table" data-pagefind-ignore>Motion to table in the dictionary</a>'
+                    '<a class="link small" href="/how/dictionary/table/" data-pagefind-ignore>Motion to table in the dictionary</a>'
+    assert_includes built.fetch("/how/dictionary/table/index.html"), '<h1 class="vote-h">Motion to table</h1>'
     page = built.fetch("/how/dictionary/index.html")
     ids = page.scan(/<dt id="([^"]*)">/).flatten
     assert_equal Yan.dictionary(ProcedureTest::PROCEDURES).map { |e| e["key"] }, ids
-    assert_includes page, '<dt id="filibuster">Filibuster (Senate)</dt>'
+    assert_includes page, '<dt id="filibuster"><a href="/how/dictionary/filibuster/">Filibuster (Senate)</a></dt>'
     assert_includes page, 'See also: <a href="#cloture">Cloture (Senate)</a>.</dd>'
     assert_includes page, '<a href="/how/expulsion/">How expulsion works</a>.'
     page[%r{<dl>.*</dl>}m].scan(/href="#([^"]*)"/).flatten.each { |id| assert_includes ids, id }

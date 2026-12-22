@@ -284,6 +284,7 @@ class PagesTest < Minitest::Test
     {
       "votes/#{vote["congress"]}/#{vote["chamber"]}/#{vote["session"]}/#{vote["roll_number"]}" => ["Votes", false],
       "how/vetoes" => ["How it works", true],
+      "how/dictionary/cloture" => ["How it works", true],
       "about" => ["About this site", true]
     }.each do |rel, (label, weighted)|
       html = built_page(rel)
@@ -295,6 +296,42 @@ class PagesTest < Minitest::Test
     mhtml = File.read(member)
     assert_equal ["Members"], mhtml.scan(/data-pagefind-filter="Show:([^"]*)"/).flatten
     refute_includes mhtml, "data-pagefind-weight"
+  end
+
+  # A page per dictionary term (DictionaryTermPage), so a search for "cloture"
+  # finds its definition ahead of the votes that use the word. The dictionary
+  # links each term to its page, and its see-also links lead to term pages.
+  def test_every_dictionary_term_has_its_own_page
+    dictionary = built_page("how/dictionary")
+    keys = dictionary.scan(/<dt id="([^"]+)"/).flatten
+    refute_empty keys
+    keys.each do |key|
+      assert_includes dictionary, %(<dt id="#{key}"><a href="/how/dictionary/#{key}/">), key
+      html = built_page("how/dictionary/#{key}")
+      assert_equal 1, html.scan(/<h1 class="vote-h">/).size, key
+      assert_includes html, %(href="/how/dictionary/"), key
+    end
+    filibuster = built_page("how/dictionary/filibuster")
+    assert_includes filibuster, %(<h1 class="vote-h">Filibuster (Senate)</h1>)
+    assert_includes filibuster, %(<a href="/how/dictionary/cloture/">Cloture (Senate)</a>)
+    assert_match(/<meta name="description" content="[^"]*filibuster/i, filibuster)
+  end
+
+  # A vote page's "in the dictionary" link goes to the term's own page.
+  def test_vote_pages_link_the_terms_own_dictionary_page
+    vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].find do |v|
+      v["chamber"] == "senate" && v["question"].to_s.match?(/cloture/i)
+    end
+    refute_nil vote, "no cloture vote in the export"
+    html = built_page("votes/#{vote["congress"]}/senate/#{vote["session"]}/#{vote["roll_number"]}")
+    assert_includes html, %(href="/how/dictionary/cloture/")
+    refute_includes html, %(href="/how/dictionary/#cloture")
+  end
+
+  # Search matches every word of a query, so /find/ says "my representative",
+  # the words a newcomer types.
+  def test_find_page_says_my_representative
+    assert_includes built_page("find"), "Who is my representative, and who are my senators?"
   end
 
   # The build copy in this test already leaves node_modules out; this guards the
