@@ -721,6 +721,15 @@ class SiteNotesTest < Minitest::Test
     assert_equal 1, split(NOTE.merge("chamber" => "house"))["current"].size
   end
 
+  # more_url is rendered as a link, so only a path on this site gets through.
+  def test_more_url_must_be_a_path_on_this_site
+    ["javascript:alert(1)", "https://example.com/", "//example.com/", "how/", " ", nil].each do |bad|
+      error = assert_raises(ArgumentError, bad.inspect) { split(NOTE.merge("more_url" => bad)) }
+      assert_includes error.message, "more_url"
+    end
+    assert_equal 1, split(NOTE.merge("more_url" => "/how/when-congress-meets/#pro-forma"))["current"].size
+  end
+
   # A `chamber:` line left blank loads as nil: both chambers, as leaving it out.
   def test_a_blank_chamber_means_both
     [nil, " "].each do |blank|
@@ -740,6 +749,34 @@ class SiteNotesTest < Minitest::Test
     assert_raises(ArgumentError) { SiteNotes.split({ "date" => DAY }, DAY) }
     error = assert_raises(ArgumentError) { split(NOTE, "a note") }
     assert_includes error.message, "entry 2"
+  end
+end
+
+# _plugins/whats_new.rb's order: newest first, the file's order within a day.
+require_relative "../_plugins/whats_new"
+
+class WhatsNewSortTest < Minitest::Test
+  def entry(title, date) = { "title" => title, "date" => date }
+
+  def test_newest_first_and_same_day_in_file_order
+    a = entry("A", Date.new(2026, 12, 21))
+    b = entry("B", Date.new(2026, 12, 22))
+    c = entry("C", Date.new(2026, 12, 21))
+    d = entry("D", Date.new(2026, 12, 22))
+    assert_equal %w[B D A C], WhatsNew.sorted([a, b, c, d]).map { |e| e["title"] }
+    assert_equal %w[D B C A], WhatsNew.sorted([d, c, b, a]).map { |e| e["title"] }
+  end
+
+  def test_a_file_with_only_comments_means_no_entries
+    [nil, false].each { |empty| assert_equal [], WhatsNew.sorted(empty) }
+  end
+
+  def test_each_entry_needs_a_date
+    good = entry("A", Date.new(2026, 12, 21))
+    [entry("B", "2026-12-2x"), entry("B", nil), { "title" => "B" }, "an entry"].each do |bad|
+      error = assert_raises(ArgumentError) { WhatsNew.sorted([good, bad]) }
+      assert_includes error.message, "entry 2 needs a date"
+    end
   end
 end
 
@@ -798,7 +835,23 @@ class GeneratedNotesTest < Minitest::Test
     assert_empty generated(status("house", "2026-12-21T09:00:00-05:00", pro_forma: true)) # already passed
     assert_empty generated(status("house", nil, pro_forma: true))
     assert_empty generated(status("house", "not a time", pro_forma: true))
+    # Not a string at all: skipped, not a failed build.
+    [20_261_224, { "at" => "2026-12-24" }].each { |odd| assert_empty generated(status("house", odd, pro_forma: true)) }
     assert_empty SiteNotes.generated(nil, MONDAY_NOON)
+  end
+
+  # The generator puts notes from floor data among the hand-kept current ones,
+  # newest first, and keeps them out of the past list.
+  def test_the_generator_merges_them_with_hand_kept_notes
+    site = Struct.new(:data, :time).new(
+      { "notes" => [SiteNotesTest::NOTE.merge("date" => Date.new(2026, 12, 18), "until" => Date.new(2026, 12, 31))],
+        "floor_status" => status("senate", "2026-12-24T07:00:00-05:00", pro_forma: true) },
+      MONDAY_NOON
+    )
+    SiteNotes::Generator.new.generate(site)
+    current = site.data["site_notes"]["current"]
+    assert_equal [true, nil], current.map { |n| n["generated"] }
+    assert_empty site.data["site_notes"]["past"]
   end
 
   def test_one_note_per_chamber_senate_first

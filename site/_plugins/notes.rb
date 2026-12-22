@@ -16,6 +16,8 @@ module SiteNotes
   CHAMBERS = %w[house senate].freeze
   REQUIRED = %w[date until text source url].freeze
   URL = %r{\Ahttps://[^/\s?#]+}
+  # A link to a page on this site: one leading slash, not "//host".
+  SITE_PATH = %r{\A/(?!/)\S*\z}
 
   module_function
 
@@ -44,6 +46,9 @@ module SiteNotes
     end
     raise ArgumentError, "#{where}: until is before date" if entry["until"] < entry["date"]
     raise ArgumentError, "#{where}: url must be an https:// link" unless entry["url"].to_s.match?(URL)
+    if entry.key?("more_url") && !entry["more_url"].to_s.match?(SITE_PATH)
+      raise ArgumentError, "#{where}: more_url must be a path on this site, starting with /"
+    end
     # A blank chamber line means both chambers, as leaving it out does.
     entry = entry.reject { |k, v| k == "chamber" && !present?(v) }
     if entry.key?("chamber") && !CHAMBERS.include?(entry["chamber"])
@@ -85,7 +90,7 @@ module SiteNotes
     weekday = (1..5).cover?(today.wday)
     %w[senate house].filter_map do |chamber|
       s = status[chamber]
-      next unless s.is_a?(Hash) && s["convened_at"].nil? && s["next_convene_at"]
+      next unless s.is_a?(Hash) && s["convened_at"].nil? && s["next_convene_at"].is_a?(String)
 
       next_at = DateTime.iso8601(s["next_convene_at"])
       next if next_at.to_time < now
