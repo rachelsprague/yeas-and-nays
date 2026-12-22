@@ -1,0 +1,53 @@
+# Resolutions about a member: censure, reprimand and expulsion resolutions
+# with at least one roll call, kept by hand. Each one is listed on its
+# member's page as "Resolutions about this member", with every roll call on
+# it (Yan.member_resolutions).
+#
+# Rules, the same for every member:
+# - List every censure, reprimand or expulsion resolution about a sitting
+#   member that had a roll call, whatever its outcome, including one tabled
+#   or referred to a committee.
+# - The member is the one the resolution's official title names. Check the
+#   title on the House Clerk's or Senate's roll call record, and the
+#   bioguide ID in members.json; don't match names in code.
+# - No other entries: no news reports, ethics findings or court records.
+#
+# Fields: congress, bill_type (hres or sres), bill_number, kind (censure,
+# reprimand or expulsion; picks the explainer it links), bioguide_id. The
+# data check (`make datatest`) fails on an entry with no roll call in the
+# export or a bioguide ID that isn't a member's.
+
+# Censuring Representative Al Green of Texas
+- congress: 119
+  bill_type: hres
+  bill_number: 189
+  kind: censure
+  bioguide_id: G000553
+
+# Censuring Representative LaMonica McIver
+- congress: 119
+  bill_type: hres
+  bill_number: 539
+  kind: censure
+  bioguide_id: M001229
+
+# Censuring Representative Ilhan Omar of Minnesota
+- congress: 119
+  bill_type: hres
+  bill_number: 713
+  kind: censure
+  bioguide_id: O000173
+
+# Censuring and condemning Delegate Stacey Plaskett
+- congress: 119
+  bill_type: hres
+  bill_number: 888
+  kind: censure
+  bioguide_id: P000610
+
+# Censuring Representative Cory Mills
+- congress: 119
+  bill_type: hres
+  bill_number: 893
+  kind: censure
+  bioguide_id: M001216
