@@ -15,6 +15,7 @@ from yan.stage.run import with_bill
     ("S.J.Res. 98", ("sjres", "98")),
     ("S.Con.Res. 7", ("sconres", "7")),
     ("S.Res. 412", ("sres", "412")),
+    ("H.R. 999999", ("hr", "999999")),  # six digits is the longest accepted
 ])
 def test_bills_and_resolutions(recorded, expected):
     assert parse_measure(recorded) == expected
@@ -50,7 +51,11 @@ def test_amendment_between_the_houses_gets_the_bill_it_amends(listed, expected):
     assert parse_amended_measure(listed) == expected
 
 
-@pytest.mark.parametrize("listed", ["H.R. 2347", "S.Amdt. 6883", "Senate amendment to PN1129", "amendment", "", None])
+@pytest.mark.parametrize("listed", [
+    "H.R. 2347", "S.Amdt. 6883", "Senate amendment to PN1129", "amendment", "", None,
+    "Senate amendment to H.R. 1234567",  # number too long
+    "Senate amendment to H.R. １２３",  # full-width digits
+])
 def test_anything_else_is_not_an_amended_measure(listed):
     assert parse_amended_measure(listed) is None
 
