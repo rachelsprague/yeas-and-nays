@@ -1,0 +1,28 @@
+{%- comment -%}
+  The floor band (Yan.live_floor), on the home page and /watch/: one line per
+  chamber, each shown by live-floor.js only from its convening time on (and
+  filtered by the home page's chamber tabs); nothing without JS.
+  include.watch adds a link to /watch/ on each line.
+{%- endcomment -%}
+{%- assign live = site.data.live_floor %}
+{%- if live.size > 0 %}
+<section class="live-band" aria-label="On the floor">
+  {%- for l in live %}
+  <p class="live-line small" data-row data-chamber="{{ l.chamber | escape }}" data-live-from="{{ l.from | escape }}">
+    {%- if l.in_session %}
+    <span class="live-flag kicker"><span class="live-dot pulse" aria-hidden="true"></span>In session</span>
+    {%- else %}
+    <span class="live-flag kicker"><span class="live-dot" aria-hidden="true"></span>Scheduled session</span>
+    {%- endif %}
+    <span class="kicker">{{ l.name | escape }} floor</span>
+    <span class="nums">{{ l.label | escape }}</span>
+    <a class="link" href="{{ l.watch_url | escape }}">{{ l.watch_label | escape }}</a>
+    <a class="link" href="{{ l.floor_url | escape }}">{{ l.floor_label | escape }}</a>
+    {%- if include.watch %}
+    <a class="link" href="/watch/">All live streams</a>
+    {%- endif %}
+  </p>
+  {%- endfor %}
+</section>
+<script src="/assets/js/live-floor.js" defer></script>
+{%- endif %}

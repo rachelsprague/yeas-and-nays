@@ -26,6 +26,10 @@
      Aye and the page itself. */
   --no-record: #E6E3DC;
   --map-select: #9B5FB0;
+  /* The Aye fill on vote maps: the ink color in light mode. Dark mode dims it
+     so a lopsided vote isn't a glaring block; no dimmer than #D8D5CC, which
+     keeps --map-select at 3:1 against it. */
+  --map-aye: var(--ink);
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -59,6 +63,7 @@
     --bezel: #050505;
     /* Lighter than --surface-alt, which is too close to the page to show. */
     --no-record: #55534D;
+    --map-aye: #D8D5CC;
     color-scheme: dark;
   }
 }

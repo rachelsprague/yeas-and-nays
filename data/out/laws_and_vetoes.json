@@ -1,6 +1,7 @@
 {
   "awaiting": [
     {"bill_id":"119-hr-11270","bill_number":"11270","bill_type":"hr","congress":119,"congress_gov_url":"https://www.congress.gov/bill/119th-congress/house-bill/11270","deadline_date":"2026-12-30","measure_label":"H.R. 11270","presented_date":"2026-12-18","title":"Farm, Food, and National Security Act of 2026","vote_id":"s119-2-0317"},
+    {"bill_id":"119-s-4394","bill_number":"4394","bill_type":"s","congress":119,"congress_gov_url":"https://www.congress.gov/bill/119th-congress/senate-bill/4394","deadline_date":"2026-12-30","measure_label":"S. 4394","presented_date":"2026-12-18","title":"Promoting Police Leadership Act","vote_id":"h119-2-0328"},
     {"bill_id":"119-s-6019","bill_number":"6019","bill_type":"s","congress":119,"congress_gov_url":"https://www.congress.gov/bill/119th-congress/senate-bill/6019","deadline_date":"2026-12-30","measure_label":"S. 6019","presented_date":"2026-12-18","title":"James T. Woods Act","vote_id":"h119-2-0375"}
   ],
   "outcomes": [

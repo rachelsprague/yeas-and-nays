@@ -956,7 +956,8 @@ class LayoutTest < Minitest::Test
   CURRENT = {
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
-    "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/about/index.html" => nil, "/privacy/index.html" => nil,
+    "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
+    "/about/index.html" => nil, "/privacy/index.html" => nil,
     "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
     "/policy-areas/index.html" => "/explore/", "/explore/index.html" => "/explore/", "/bills/index.html" => "/explore/",
@@ -1059,7 +1060,7 @@ class LayoutTest < Minitest::Test
     assert_equal ["What's happening", "Your members", "How it works", "Explore", "About"],
                  footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
     links = ->(id) { footer[%r{<ul aria-labelledby="foot-#{id}">.*?</ul>}m].scan(/href="([^"]+)"/).flatten }
-    assert_equal %w[/votes/ /votes/laws/ /schedule/ /schedule/#live /board/ /keep-up/], links.("happening")
+    assert_equal %w[/votes/ /votes/laws/ /schedule/ /watch/ /board/ /keep-up/], links.("happening")
     assert_equal %w[/find/ /members/ /committees/], links.("members")
     assert_equal %w[/explore/ /activity/ /policy-areas/ /bills/ /supreme-court/ /data/], links.("explore")
     assert_equal "/about/", links.("about").first
@@ -2695,15 +2696,11 @@ class SchedulePageTest < Minitest::Test
     assert_includes page, "#{cloture["definition"]} #{cloture["timing"]} Source:"
   end
 
-  # The footer's "Watch live" link lands on this section.
-  def test_the_live_section_links_each_chambers_official_feeds
+  # The streams moved to /watch/; old links to #live still land on a pointer there.
+  def test_the_live_section_points_to_the_watch_page
     live = page[%r{<section id="live".*?</section>}m]
-    %w[https://www.senate.gov/floor/ https://www.senate.gov/legislative/floor_activity_pail.htm
-       https://www.youtube.com/USHouseClerk/live https://live.house.gov/
-       https://clerk.house.gov/FloorSummary].each do |url|
-      assert_includes live, %(href="#{url}"), url
-    end
-    assert_includes page, '<a href="/schedule/#live">Watch live</a>'
+    assert_includes live, '<a class="link" href="/watch/">Watch live</a>'
+    assert_includes page, '<a href="/watch/">Watch live</a>'
   end
 end
 
@@ -3387,6 +3384,7 @@ class LiveFloorTest < Minitest::Test
     refute_includes house, "Scheduled session"
     assert_includes band, '<a class="link" href="https://clerk.house.gov/FloorSummary">Floor summary</a>'
     refute_includes band, "is-live"
+    assert_equal 2, band.scan('<a class="link" href="/watch/">All live streams</a>').size
     assert_includes html, '<script src="/assets/js/live-floor.js" defer></script>'
   end
 
@@ -3511,6 +3509,86 @@ class MeetingLinesTest < Minitest::Test
   def test_no_band_without_session_days_or_a_next_time
     html = build(nil, { "house" => status, "senate" => status })
     refute_includes html, "meet-band"
+  end
+end
+
+# /watch/: every official live stream, linked out.
+class WatchPageTest < Minitest::Test
+  include SiteBuild
+
+  def hearing(id, chamber, time, **rest)
+    { "meeting_id" => id, "chamber" => chamber, "congress" => 119, "meeting_time_et" => time,
+      "meeting_date" => time[0, 10], "meeting_type" => "Hearing", "meeting_status" => "scheduled",
+      "title" => "Hearing #{id}", "building" => nil, "room" => nil, "url" => "https://www.congress.gov/event/#{id}",
+      "committees" => [], "witnesses" => [] }.merge(rest.transform_keys(&:to_s))
+  end
+
+  def build(hearings: nil, status: MeetingLinesTest::STATUS, days: MeetingLinesTest::DAYS)
+    build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "watch/index.html",
+               schedule: { "items" => [], "floor_status" => status },
+               session_days: days, hearings: hearings,
+               time: "2026-12-21 12:00:00 -0500").fetch("/watch/index.html")
+  end
+
+  # No floor status or session days yet: the links still show, with no sittings or band.
+  def test_the_floor_without_session_data
+    html = build(status: nil, days: nil)
+    floor = section(html, "floor")
+    assert_includes floor, 'href="https://www.senate.gov/floor/"'
+    refute_includes floor, "meet-line"
+    refute_includes html, "live-band"
+  end
+
+  def test_a_canceled_hearing_today_is_listed_and_labeled
+    html = build(hearings: [hearing("h-1", "house", "2026-12-21T10:00:00", meeting_status: "canceled")])
+    committees = section(html, "committees")
+    assert_includes committees, "Hearing h-1"
+    assert_includes committees, "· Canceled"
+    assert_includes committees, "Canceled ones are labeled."
+  end
+
+  def section(html, id) = html[%r{<section id="#{id}".*?</section>}m]
+
+  def test_the_floor_links_each_chambers_official_pages_and_its_sittings
+    html = build
+    floor = section(html, "floor")
+    %w[https://www.senate.gov/floor/ https://www.senate.gov/legislative/floor_activity_pail.htm
+       https://www.youtube.com/USHouseClerk/live https://live.house.gov/
+       https://clerk.house.gov/FloorSummary].each do |url|
+      assert_includes floor, %(href="#{url}"), url
+    end
+    senate, house = floor.split('<h3 class="kicker">House</h3>')
+    assert_includes senate, "<span>Next meets Thursday, Dec. 24, 2026, at 7 a.m. ET (pro forma session)</span>"
+    assert_includes house, "<span>Last met Thursday, Dec. 17, 2026</span>"
+    # The House is in session: the band shows it, without a link back to this page.
+    band = html[%r{<section class="live-band".*?</section>}m]
+    assert_includes band, 'data-chamber="house" data-live-from="2026-12-21T09:00:00-05:00"'
+    refute_includes band, "/watch/"
+  end
+
+  def test_todays_hearings_only_with_video_links
+    html = build(hearings: [hearing("h-1", "house", "2026-12-21T10:00:00", video_url: "https://www.youtube.com/watch?v=abc"),
+                            hearing("s-2", "senate", "2026-12-21T14:30:00"),
+                            hearing("h-3", "house", "2026-12-22T10:00:00")])
+    committees = section(html, "committees")
+    assert_includes committees, "Hearing h-1"
+    assert_includes committees, "Hearing s-2"
+    refute_includes committees, "Hearing h-3"
+    assert_equal 1, committees.scan(">Video</a>").size
+    assert_includes committees, "Monday, Dec. 21, 2026"
+  end
+
+  def test_no_hearings_today_says_so
+    html = build(hearings: [hearing("h-3", "house", "2026-12-22T10:00:00")])
+    committees = section(html, "committees")
+    assert_includes committees, "No open committee hearings or markups are listed on Congress.gov for Monday, Dec. 21, 2026."
+    refute_includes committees, "Hearing h-3"
+    assert_includes committees, 'href="/schedule/#committees"'
+    assert_includes section(build, "committees"), "No open committee hearings"
+  end
+
+  def test_the_capitol_camera_links_the_senates_page
+    assert_includes section(build, "capitol"), 'href="https://www.senate.gov/general/capcam.htm"'
   end
 end
 

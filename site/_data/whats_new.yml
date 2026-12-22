@@ -18,11 +18,17 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
-- date: 2026-12-26
+- date: 2026-12-27
   title: How censure works
   text: A new explainer covers how the House and Senate censure a member, what censure does and doesn't do, and how a motion to table or refer a censure resolution differs from a vote on censure itself. Censure votes now link to it.
   href: /how/censure/
   cta: Read the explainer
+
+- date: 2026-12-26
+  title: Watch live
+  text: One page links the official live video of the House and Senate floors, today's open committee hearings and markups, and the Senate's live stream of the U.S. Capitol, with when each chamber last met and next meets.
+  href: /watch/
+  cta: See the streams
 
 - date: 2026-12-25
   title: A page for each bill
