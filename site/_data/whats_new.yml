@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-29
+  title: Schedule notes
+  text: Short notices about when the House and Senate meet, such as a short week, a recess or a new Congress convening, each linked to its official source. Current notes also appear on the home page.
+  href: /notes/
+  cta: See the notes
+
 - date: 2026-12-28
   title: How censure works
   text: A new explainer covers how the House and Senate censure a member, what censure does and doesn't do, and how a motion to table or refer a censure resolution differs from a vote on censure itself. Censure votes now link to it.

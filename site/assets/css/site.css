@@ -291,6 +291,10 @@ main.home { gap: 20px; padding-top: 20px; }
 .meet-band { display: flex; flex-direction: column; gap: 4px; }
 .meet-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; margin: 0; color: var(--ink-soft); }
 .meet-line[hidden] { display: none; }
+.note-band { display: flex; flex-direction: column; gap: 4px; }
+.note-line { display: flex; align-items: baseline; gap: 2px 14px; margin: 0; }
+.note-line .kicker { flex: none; }
+.note-line[hidden] { display: none; }
 
 .back { font-size: 14px; line-height: 20px; padding: 12px 0; align-self: flex-start; margin-bottom: -24px; }
 .section { display: flex; flex-direction: column; gap: 12px; border-top: 1.5px solid var(--ink); padding-top: 12px; }
@@ -820,6 +824,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 /* /whats-new/ and the hub's "New" list: the date above each entry's title,
    the action link on its own line below the text. */
 .prose .news-list .kicker { display: block; }
+.prose .notes-list p { color: var(--ink); }
+.prose .notes-list .small a { font-weight: 400; }
 .prose .news-list li > a { display: inline-block; margin-top: 4px; font-size: 0.95em; }
 /* /keep-up/: the status board's screens as a gallery of cards, one per
    screen: its picture on top, then its name and description. The picture

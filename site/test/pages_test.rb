@@ -1,11 +1,13 @@
 # Checks of built pages that depend on hand-kept data files: /corrections/
 # (_data/corrections.yml), /whats-new/ and the /how/ hub's "New explainers"
-# (_data/whats_new.yml), and /keep-up/ (_data/board_screenshots.yml, and the
-# Senate card that shows when the export has a Senate breakdown). Run with
-# `make pagetest`. Builds a temporary copy of the site, so each case's data
-# files can differ from the committed ones: one build without the screenshot
-# date file, one with it, one with no What's new entries and one whose entries
-# link no explainer, once per run (about two minutes).
+# (_data/whats_new.yml), /notes/ and the home page's notes (_data/notes.yml),
+# and /keep-up/ (_data/board_screenshots.yml, and the Senate card that shows
+# when the export has a Senate breakdown). Run with `make pagetest`. Builds a
+# temporary copy of the site, so each case's data files can differ from the
+# committed ones: one build without the screenshot date file, one with it, one
+# with no What's new entries or notes and one whose entries link no explainer,
+# once per run (about two minutes). SiteNotesTest at the end checks
+# _plugins/notes.rb's entry checks directly.
 
 require "minitest/autorun"
 require "jekyll"
@@ -78,13 +80,40 @@ class PagesTest < Minitest::Test
   # The date file as scripts/board_screenshots.py writes it.
   SHOTS_DATE = "taken: 2026-12-07\n".freeze
 
+  # Notes as _data/notes.yml holds them, dated around the build day: two
+  # current (one for both chambers, one for the Senate) and one past, out of
+  # order. Days apart, so a build just after midnight still splits them alike.
+  TODAY = Date.today
+  NOTES = <<~YAML.freeze
+    - date: #{TODAY - 30}
+      until: #{TODAY - 5}
+      chamber: house
+      text: A past note.
+      source: Office of the Clerk
+      url: https://clerk.house.gov/
+    - date: #{TODAY - 10}
+      until: #{TODAY + 5}
+      text: An older current note.
+      source: U.S. Senate
+      url: https://www.senate.gov/
+    - date: #{TODAY - 2}
+      until: #{TODAY + 10}
+      chamber: senate
+      text: A newer current note.
+      source: Senate floor schedule
+      url: https://www.senate.gov/legislative/schedule/floor_schedule.htm
+  YAML
+
+  # The file with every note removed, as committed: only its comments are left.
+  NOTES_EMPTY = "# Short notices.\n".freeze
+
   class << self
     attr_reader :built, :built_with_shots, :built_with_no_news, :built_with_no_explainers
 
     # Builds a temporary copy of the site. With a screenshots date, the copy
     # has _data/board_screenshots.yml; without, it has none (the screenshots
     # haven't been taken).
-    def build(shots_date: nil, whats_new: WHATS_NEW)
+    def build(shots_date: nil, whats_new: WHATS_NEW, notes: NOTES)
       source = Dir.mktmpdir("yan-pages-source")
       built = Dir.mktmpdir("yan-pages-built")
       Minitest.after_run { [source, built].each { |d| FileUtils.remove_entry(d) } }
@@ -94,6 +123,7 @@ class PagesTest < Minitest::Test
       FileUtils.rm_f(File.join(source, "assets", "brand"))
       File.write(File.join(source, "_data", "corrections.yml"), CORRECTIONS)
       File.write(File.join(source, "_data", "whats_new.yml"), whats_new)
+      File.write(File.join(source, "_data", "notes.yml"), notes)
       shots_file = File.join(source, "_data", "board_screenshots.yml")
       shots_date ? File.write(shots_file, shots_date) : FileUtils.rm_f(shots_file)
       Jekyll.logger.log_level = :error
@@ -106,7 +136,7 @@ class PagesTest < Minitest::Test
 
   @built = build
   @built_with_shots = build(shots_date: SHOTS_DATE)
-  @built_with_no_news = build(whats_new: WHATS_NEW_EMPTY)
+  @built_with_no_news = build(whats_new: WHATS_NEW_EMPTY, notes: NOTES_EMPTY)
   @built_with_no_explainers = build(whats_new: WHATS_NEW_NO_EXPLAINERS)
 
   def built_page(rel, built: self.class.built)
@@ -168,6 +198,55 @@ class PagesTest < Minitest::Test
 
   def test_footer_links_whats_new
     assert_includes built_page("corrections")[%r{<footer.*</footer>}m], %(<a href="/whats-new/">What's new</a>)
+  end
+
+  def note_items(html, section)
+    part = html[%r{<section id="#{section}".*?</section>}m]
+    refute_nil part, "no ##{section} section"
+    part.scan(%r{<li>(.*?)</li>}m).flatten
+  end
+
+  def test_notes_page_splits_current_and_past_newest_first
+    html = built_page("notes")
+    current = note_items(html, "current")
+    assert_equal ["A newer current note.", "An older current note."], current.map { |i| i[%r{<p>(.*?)</p>}, 1] }
+    past = note_items(html, "past")
+    assert_equal ["A past note."], past.map { |i| i[%r{<p>(.*?)</p>}, 1] }
+    refute_includes html, "There are no current notes."
+  end
+
+  def test_a_note_shows_its_date_chamber_and_source
+    current = note_items(built_page("notes"), "current")
+    assert_includes current[0], Yan::Filters.ap_date(TODAY - 2) + " · Senate"
+    assert_includes current[0],
+                    %(Source: <a href="https://www.senate.gov/legislative/schedule/floor_schedule.htm">Senate floor schedule</a>)
+    # A note for both chambers names neither.
+    refute_includes current[1], " · "
+    assert_includes current[1], Yan::Filters.ap_date(TODAY - 10)
+  end
+
+  def test_home_shows_current_notes_filtered_by_chamber
+    band = built_page("")[%r{<section class="note-band".*?</section>}m]
+    refute_nil band
+    lines = band.scan(%r{<p class="note-line small"[^>]*>.*?</p>}m)
+    assert_equal 2, lines.size
+    assert_includes lines[0], 'data-row data-chamber="senate"'
+    assert_includes lines[0], "A newer current note."
+    # For both chambers: no data-row, so the chamber tabs never hide it.
+    refute_includes lines[1], "data-row"
+    assert_includes lines[1], %(<a href="https://www.senate.gov/">Source: U.S. Senate</a>)
+    refute_includes band, "A past note."
+  end
+
+  def test_with_no_notes_the_page_says_so_and_home_leaves_the_band_out
+    html = built_page("notes", built: self.class.built_with_no_news)
+    assert_includes html, "There are no current notes."
+    refute_includes html, 'id="past"'
+    refute_includes built_page("", built: self.class.built_with_no_news), "note-band"
+  end
+
+  def test_footer_links_notes
+    assert_includes built_page("corrections")[%r{<footer.*</footer>}m], %(<a href="/notes/">Schedule notes</a>)
   end
 
   def test_keep_up_without_a_screenshot_date_has_cards_and_no_images
@@ -382,5 +461,46 @@ class PagesTest < Minitest::Test
     note = "A vote on an amendment counts under the bill it would amend."
     assert_includes render_vote_areas([area_row("Health")], chamber: "senate"), note
     refute_includes render_vote_areas([area_row("Health")], chamber: "house"), note
+  end
+end
+
+# The checks _plugins/notes.rb makes on each entry, and where `until` falls.
+class SiteNotesTest < Minitest::Test
+  DAY = Date.new(2026, 12, 21)
+  NOTE = { "date" => DAY - 1, "until" => DAY, "text" => "A note.", "source" => "U.S. Senate",
+           "url" => "https://www.senate.gov/" }.freeze
+
+  def split(*entries) = SiteNotes.split(entries, DAY)
+
+  def test_a_note_is_current_through_its_until_day
+    assert_equal [NOTE], split(NOTE)["current"]
+    assert_equal [NOTE], SiteNotes.split([NOTE], DAY + 1)["past"]
+  end
+
+  def test_a_file_with_only_comments_means_no_notes
+    [nil, false].each { |empty| assert_equal({ "current" => [], "past" => [] }, SiteNotes.split(empty, DAY)) }
+  end
+
+  def test_each_required_field_is_checked
+    SiteNotes::REQUIRED.each do |key|
+      error = assert_raises(ArgumentError) { split(NOTE.merge(key => " ")) }
+      assert_includes error.message, "missing #{key}"
+      assert_raises(ArgumentError) { split(NOTE.except(key)) }
+    end
+  end
+
+  def test_dates_url_and_chamber_are_checked
+    assert_raises(ArgumentError) { split(NOTE.merge("until" => "next week")) }
+    assert_raises(ArgumentError) { split(NOTE.merge("until" => DAY - 2)) }
+    assert_raises(ArgumentError) { split(NOTE.merge("url" => "http://www.senate.gov/")) }
+    assert_raises(ArgumentError) { split(NOTE.merge("url" => "javascript:alert(1)")) }
+    assert_raises(ArgumentError) { split(NOTE.merge("chamber" => "House")) }
+    assert_equal 1, split(NOTE.merge("chamber" => "house"))["current"].size
+  end
+
+  def test_the_file_and_each_entry_must_have_the_right_shape
+    assert_raises(ArgumentError) { SiteNotes.split({ "date" => DAY }, DAY) }
+    error = assert_raises(ArgumentError) { split(NOTE, "a note") }
+    assert_includes error.message, "entry 2"
   end
 end
