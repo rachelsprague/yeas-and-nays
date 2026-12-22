@@ -238,6 +238,11 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    t(funnel_id, congress, measure_group, stage, stage_order, measures,
                      measures_at_same_point, is_newest_congress, term_start_date, days_into_term,
                      same_point_date, as_of_date)""")
+    con.execute("""create table policy_area_introduced as select * from (values
+                   (119, 'Not yet assigned', 'unassigned', 50::bigint, 0::bigint, 0.0::double, date '2026-12-20'),
+                   (119, 'Health', 'policy_area', 20::bigint, 1::bigint, 5.0::double, date '2026-12-20'),
+                   (119, 'Congress', 'policy_area', 10::bigint, 4::bigint, 40.0::double, date '2026-12-20'))
+                   t(congress, area, area_kind, introduced, with_roll_call, with_roll_call_pct, as_of_date)""")
     con.execute("""create table vote_trends_monthly as select * from (values
                    (119, 'senate', date '2026-03-01', 10, 9, 6, 3, 1000::bigint, 30::bigint, 9, 1, 5, 2, 1, 0),
                    (119, 'house', date '2026-04-01', 20, 18, 12, 6, 8600::bigint, 200::bigint, 19, 2, 6, 3, 2, 6),
@@ -711,6 +716,42 @@ def test_the_exported_bill_funnel_passes_the_data_artifact_check(tmp_path):
     run(warehouse, out)
 
     assert cda.check_bill_funnel(out / "bill_funnel.json") == []
+
+
+def test_run_writes_policy_area_introduced_most_introduced_first_unassigned_last(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    doc = json.loads((out / "policy_area_introduced.json").read_text())
+    assert doc == {"congresses": [{
+        "congress": 119, "as_of_date": "2026-12-20", "introduced": 80, "with_roll_call": 5,
+        # 6.25 rounds half up.
+        "with_roll_call_pct": 6.3,
+        "areas": [
+            {"area": "Health", "area_kind": "policy_area", "introduced": 20, "with_roll_call": 1,
+             "with_roll_call_pct": 5.0},
+            {"area": "Congress", "area_kind": "policy_area", "introduced": 10, "with_roll_call": 4,
+             "with_roll_call_pct": 40.0},
+            {"area": "Not yet assigned", "area_kind": "unassigned", "introduced": 50, "with_roll_call": 0,
+             "with_roll_call_pct": 0.0},
+        ],
+    }]}
+
+
+def test_policy_area_introduced_document_groups_each_congress_newest_first():
+    from yan.export.json_export import policy_area_introduced_document
+
+    assert policy_area_introduced_document([]) == {"congresses": []}
+    rows = [{"congress": c, "area": "Health", "area_kind": "policy_area", "introduced": n, "with_roll_call": 1,
+             "with_roll_call_pct": 0.0, "as_of_date": d}
+            for c, n, d in ((120, 4, "2027-01-09"), (119, 10, "2026-12-20"))]
+    doc = policy_area_introduced_document(rows)
+    assert [(c["congress"], c["as_of_date"], c["introduced"], c["with_roll_call_pct"]) for c in doc["congresses"]] == [
+        (120, "2027-01-09", 4, 25.0), (119, "2026-12-20", 10, 10.0)]
 
 
 def test_bill_funnel_document_is_null_with_no_stages_before_the_first_download():

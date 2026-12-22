@@ -111,7 +111,7 @@ STRING_COLUMNS = {
         "set_for_argument", "argued", "argued_with",
     ],
     "supreme_court_argument_lists": ["source_file", "list", "term", "docket", "case_name", "date_argued", "url"],
-    "billstatus_bills": ["source_file", "congress", "bill_type", "bill_number", "introduced_date"],
+    "billstatus_bills": ["source_file", "congress", "bill_type", "bill_number", "introduced_date", "policy_area"],
     "billstatus_actions": [
         "source_file", "congress", "bill_type", "bill_number", "action_date", "action_code", "action_type",
         "action_text",
@@ -131,6 +131,7 @@ SCHEMAS["committee_memberships"] = SCHEMAS["committee_memberships"].append(pa.fi
 SCHEMAS["committee_meeting_witnesses"] = SCHEMAS["committee_meeting_witnesses"].append(
     pa.field("ordinal", pa.int64()))
 SCHEMAS["committee_meeting_videos"] = SCHEMAS["committee_meeting_videos"].append(pa.field("ordinal", pa.int64()))
+SCHEMAS["billstatus_bills"] = SCHEMAS["billstatus_bills"].append(pa.field("has_policy_areas", pa.bool_()))
 SCHEMAS["legislators"] = pa.schema([
     ("bioguide_id", pa.string()), ("lis_id", pa.string()), ("first_name", pa.string()),
     ("last_name", pa.string()), ("official_full_name", pa.string()), ("is_current", pa.bool_()),

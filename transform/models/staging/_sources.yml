@@ -128,8 +128,9 @@ sources:
         description: >
           One row per bill and resolution number of each Congress from the 108th on, from
           GovInfo's BILLSTATUS bulk data (the same data as Congress.gov): its introduced date
-          as listed. Includes numbers reserved for leaders and never introduced, which have
-          no actions. A Congress's rows appear once its files are fetched.
+          as listed and, for the Congresses on the site, its CRS policy area. Includes
+          numbers reserved for leaders and never introduced, which have no actions. A
+          Congress's rows appear once its files are fetched.
       - name: billstatus_actions
         description: >
           One row per action the Library of Congress (source system 9) recorded on a measure

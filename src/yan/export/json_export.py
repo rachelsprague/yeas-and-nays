@@ -68,6 +68,9 @@
                                   toward law, how many measures reached it, in all and
                                   by the same point in the term as the newest Congress
                                   (bill_funnel mart, from GovInfo BILLSTATUS)
+    data/out/policy_area_introduced.json  per Congress on the site, newest first:
+                                  measures introduced in each policy area and how many
+                                  had a roll call here (policy_area_introduced mart)
     data/out/trends.json          per Congress, chamber and month with roll calls:
                                   how often the two caucuses' majorities voted on
                                   opposite sides, Not Voting positions, and roll
@@ -94,6 +97,7 @@ and the vote's page stays up.
 """
 
 import datetime as dt
+import itertools
 import json
 import logging
 import re
@@ -349,6 +353,11 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from bill_funnel
             order by congress desc, measure_group, stage_order
         """)
+        area_counts = _rows(con, """
+            select congress, area, area_kind, introduced, with_roll_call, with_roll_call_pct, as_of_date
+            from policy_area_introduced
+            order by congress desc, area_kind = 'unassigned', introduced desc, area
+        """)
         trends = _rows(con, """
             select congress, chamber, month, roll_calls, both_majorities_votes,
                    majorities_opposed_votes, majorities_agreed_votes, member_positions,
@@ -409,6 +418,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
                                        "awaiting": awaiting_document(awaiting, latest_votes)}))
     changed += write_if_changed(out_dir / "supreme_court_arguments.json", dumps({"arguments": court_arguments}))
     changed += write_if_changed(out_dir / "bill_funnel.json", dumps(bill_funnel_document(funnel)))
+    changed += write_if_changed(out_dir / "policy_area_introduced.json",
+                                dumps(policy_area_introduced_document(area_counts)))
     changed += write_if_changed(out_dir / "trends.json", dumps({"months": trends}))
     passages = senate_passages(senate_actions, senate_log)
 
@@ -808,6 +819,31 @@ def bill_funnel_document(rows: list[dict]) -> dict:
         "days_into_term": newest and newest["days_into_term"],
         "stages": [{k: v for k, v in r.items() if k not in shared} for r in rows],
     }
+
+
+def policy_area_introduced_document(rows: list[dict]) -> dict:
+    """Measures introduced and with a roll call, by policy area (policy_area_introduced
+    mart, rows ordered newest Congress first, then most introduced, "Not yet assigned"
+    last): one entry per
+    Congress, with its totals and as-of date said once. No Congresses before the first
+    BILLSTATUS download with policy areas."""
+    congresses = []
+    for congress, group in itertools.groupby(rows, key=lambda r: r["congress"]):
+        group = list(group)
+        areas = [{k: r[k] for k in ("area", "area_kind", "introduced", "with_roll_call", "with_roll_call_pct")}
+                 for r in group]
+        introduced = sum(a["introduced"] for a in areas)
+        with_roll_call = sum(a["with_roll_call"] for a in areas)
+        congresses.append({
+            "congress": congress,
+            "as_of_date": group[0]["as_of_date"],
+            "introduced": introduced,
+            "with_roll_call": with_roll_call,
+            # Half up, as the mart's round() does for each area (Python's round() goes to even).
+            "with_roll_call_pct": int(1000 * with_roll_call / introduced + 0.5) / 10,
+            "areas": areas,
+        })
+    return {"congresses": congresses}
 
 
 def senate_passages(actions: list[dict], logged: list[dict]) -> dict[tuple, dict]:

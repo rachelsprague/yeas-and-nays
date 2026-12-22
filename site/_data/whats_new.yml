@@ -20,6 +20,12 @@
 # prompted a feature.
 
 - date: 2026-12-22
+  title: Bills introduced and voted on, by policy area
+  text: The policy areas page now counts every bill and resolution introduced in each area and how many of them had at least one roll call on this site.
+  href: /policy-areas/
+  cta: See the counts
+
+- date: 2026-12-22
   title: Members who would have had to vote the other way
   text: The trends page now shows, month by month in each chamber, how many members would have had to vote the other way to change each roll call's result, grouped from 1 member to more than 25.
   href: /trends/
