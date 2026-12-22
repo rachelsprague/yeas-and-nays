@@ -244,12 +244,14 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    (119, 'Congress', 'policy_area', 10::bigint, 4::bigint, 40.0::double, date '2026-12-20'))
                    t(congress, area, area_kind, introduced, with_roll_call, with_roll_call_pct, as_of_date)""")
     con.execute("""create table vote_trends_monthly as select * from (values
-                   (119, 'senate', date '2026-03-01', 10, 9, 6, 3, 1000::bigint, 30::bigint),
-                   (119, 'house', date '2026-04-01', 20, 18, 12, 6, 8600::bigint, 200::bigint),
-                   (119, 'house', date '2026-03-01', 30, 28, 20, 8, 12900::bigint, 500::bigint),
-                   (118, 'house', date '2024-12-01', 5, 5, 1, 4, 2150::bigint, 40::bigint))
+                   (119, 'senate', date '2026-03-01', 10, 9, 6, 3, 1000::bigint, 30::bigint, 9, 1, 5, 2, 1, 0),
+                   (119, 'house', date '2026-04-01', 20, 18, 12, 6, 8600::bigint, 200::bigint, 19, 2, 6, 3, 2, 6),
+                   (119, 'house', date '2026-03-01', 30, 28, 20, 8, 12900::bigint, 500::bigint, 30, 3, 10, 5, 4, 8),
+                   (118, 'house', date '2024-12-01', 5, 5, 1, 4, 2150::bigint, 40::bigint, 5, 0, 1, 0, 0, 4))
                    t(congress, chamber, month, roll_calls, both_majorities_votes, majorities_opposed_votes,
-                     majorities_agreed_votes, member_positions, not_voting_positions)""")
+                     majorities_agreed_votes, member_positions, not_voting_positions, margin_votes,
+                     margin_1_votes, margin_2_5_votes, margin_6_10_votes, margin_11_25_votes,
+                     margin_over_25_votes)""")
     con.execute("""create table member_bios as select 'A000001' as bioguide_id, 'CDIR-2026-02-20' as edition,
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
@@ -775,7 +777,8 @@ def test_run_writes_trends_newest_congress_first_then_by_chamber_and_month(tmp_p
     assert doc["months"][2] == {
         "congress": 119, "chamber": "senate", "month": "2026-03-01", "roll_calls": 10,
         "both_majorities_votes": 9, "majorities_opposed_votes": 6, "majorities_agreed_votes": 3,
-        "member_positions": 1000, "not_voting_positions": 30,
+        "member_positions": 1000, "not_voting_positions": 30, "margin_votes": 9, "margin_1_votes": 1,
+        "margin_2_5_votes": 5, "margin_6_10_votes": 2, "margin_11_25_votes": 1, "margin_over_25_votes": 0,
     }
 
 

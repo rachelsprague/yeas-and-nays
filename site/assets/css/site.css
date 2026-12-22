@@ -728,6 +728,16 @@ table.roll { border-collapse: collapse; width: 100%; }
 .m-months-key .sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
 .m-months-key .sw.cast, .m-months-key .sw.with { background: var(--accent); }
 .m-months-key .sw.missed, .m-months-key .sw.against { border: 1px solid var(--ink); }
+/* /trends/ margins: one band per range, the accent from solid (1 member) to a
+   light tint (more than 25), each band parted from the next by a surface line. */
+.m-month .band, .m-months-key .sw.band { display: block; box-sizing: border-box; min-height: 2px; }
+.m-month .band + .band { border-top: 1px solid var(--surface); }
+.m-months-key .sw.band { display: inline-block; }
+.band.b1 { background: var(--accent); }
+.band.b2 { background: color-mix(in srgb, var(--accent) 72%, var(--surface)); }
+.band.b3 { background: color-mix(in srgb, var(--accent) 48%, var(--surface)); }
+.band.b4 { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
+.band.b5 { background: color-mix(in srgb, var(--accent) 12%, var(--surface)); border: 1px solid color-mix(in srgb, var(--accent) 40%, var(--surface)); }
 
 /* A member's bills by policy area; with JS each bar filters the list below. */
 .m-areas { display: flex; flex-direction: column; gap: 8px; padding: 12px 0; border-top: 1px solid var(--line); }
