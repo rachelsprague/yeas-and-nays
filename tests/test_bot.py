@@ -114,6 +114,12 @@ def test_house_measure_numbers_use_citation_form():
     assert measure_label(senate_vote(measure_number="S.J.Res. 49")) == "S.J.Res. 49"
 
 
+def test_measure_label_leaves_non_ascii_digits_unformatted():
+    # Arabic-Indic "153": \d would match it, [0-9] does not.
+    number = "H R \u0661\u0665\u0663"
+    assert measure_label(house_vote(measure_number=number)) == number
+
+
 # --- post formatting -----------------------------------------------------
 
 def test_disposing_motion_post_matches_style_example():
