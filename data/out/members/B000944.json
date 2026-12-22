@@ -7,5 +7,8 @@
   ],
   "sponsored": [
     {"bills":[],"congress":119}
+  ],
+  "votes_by_area": [
+    {"areas":[{"area":"Nominations","area_kind":"nominations","missed_votes":0,"no_votes":26,"present_votes":0,"roll_calls":26,"with_party_majority_pct":100.0,"yes_votes":0},{"area":"Agriculture and Food","area_kind":"policy_area","missed_votes":0,"no_votes":0,"present_votes":0,"roll_calls":2,"with_party_majority_pct":100.0,"yes_votes":2},{"area":"Armed Forces and National Security","area_kind":"policy_area","missed_votes":0,"no_votes":2,"present_votes":0,"roll_calls":2,"with_party_majority_pct":50.0,"yes_votes":0},{"area":"Sports and Recreation","area_kind":"policy_area","missed_votes":0,"no_votes":0,"present_votes":0,"roll_calls":2,"with_party_majority_pct":100.0,"yes_votes":2},{"area":"Law","area_kind":"policy_area","missed_votes":0,"no_votes":0,"present_votes":0,"roll_calls":1,"with_party_majority_pct":100.0,"yes_votes":1}],"congress":119}
   ]
 }

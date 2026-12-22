@@ -7,5 +7,8 @@
   ],
   "sponsored": [
     {"bills":[],"congress":119}
+  ],
+  "votes_by_area": [
+    {"areas":[{"area":"Congress","area_kind":"policy_area","missed_votes":0,"no_votes":1,"present_votes":0,"roll_calls":3,"with_party_majority_pct":100.0,"yes_votes":2},{"area":"Emergency Management","area_kind":"policy_area","missed_votes":2,"no_votes":0,"present_votes":0,"roll_calls":3,"with_party_majority_pct":100.0,"yes_votes":1},{"area":"Immigration","area_kind":"policy_area","missed_votes":3,"no_votes":0,"present_votes":0,"roll_calls":3,"with_party_majority_pct":null,"yes_votes":0},{"area":"Civil Rights and Liberties, Minority Issues","area_kind":"policy_area","missed_votes":0,"no_votes":1,"present_votes":0,"roll_calls":2,"with_party_majority_pct":100.0,"yes_votes":1},{"area":"Government Operations and Politics","area_kind":"policy_area","missed_votes":1,"no_votes":0,"present_votes":0,"roll_calls":1,"with_party_majority_pct":null,"yes_votes":0},{"area":"International Affairs","area_kind":"policy_area","missed_votes":1,"no_votes":0,"present_votes":0,"roll_calls":1,"with_party_majority_pct":null,"yes_votes":0},{"area":"Taxation","area_kind":"policy_area","missed_votes":1,"no_votes":0,"present_votes":0,"roll_calls":1,"with_party_majority_pct":null,"yes_votes":0},{"area":"Transportation and Public Works","area_kind":"policy_area","missed_votes":1,"no_votes":0,"present_votes":0,"roll_calls":1,"with_party_majority_pct":null,"yes_votes":0}],"congress":119}
   ]
 }
