@@ -248,6 +248,12 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         """):
             bill = (row["congress"], row["bill_type"], row["bill_number"])
             milestones[bill][row["milestone"]] = (row["first_date"], row["last_date"])
+        # Only joint resolutions can propose a constitutional amendment (bill_path.track).
+        joint_resolution_titles = {
+            (row["congress"], row["bill_type"], row["bill_number"]): row["title"]
+            for row in _rows(con, "select congress, bill_type, bill_number, title from bills "
+                                  "where bill_type in ('hjres', 'sjres')")
+        }
         summaries = {
             row.pop("vote_id"): row
             for row in _rows(con, """
@@ -392,7 +398,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         bill = (vote["congress"], vote["bill_type"], vote["bill_number"])
         docs[vote["vote_id"]] = vote_document(vote, by_vote[vote["vote_id"]], members_by_id,
                                               summaries.get(vote["vote_id"]),
-                                              vote_path(vote, milestones.get(bill, {}), passages.get(bill)))
+                                              vote_path(vote, milestones.get(bill, {}), passages.get(bill),
+                                                        joint_resolution_titles.get(bill)))
 
     # Compared with the files from the last export before they're overwritten.
     corrections = merge_corrections(corrections_log.load(out_dir / "corrections.json"),
