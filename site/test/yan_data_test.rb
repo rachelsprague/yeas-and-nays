@@ -957,7 +957,7 @@ class LayoutTest < Minitest::Test
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
     "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
-    "/about/index.html" => nil, "/privacy/index.html" => nil,
+    "/notes/index.html" => "/schedule/", "/about/index.html" => nil, "/privacy/index.html" => nil,
     "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
     "/policy-areas/index.html" => "/explore/", "/explore/index.html" => "/explore/", "/bills/index.html" => "/explore/",
@@ -1060,7 +1060,7 @@ class LayoutTest < Minitest::Test
     assert_equal ["What's happening", "Your members", "How it works", "Explore", "About"],
                  footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
     links = ->(id) { footer[%r{<ul aria-labelledby="foot-#{id}">.*?</ul>}m].scan(/href="([^"]+)"/).flatten }
-    assert_equal %w[/votes/ /votes/laws/ /schedule/ /watch/ /board/ /keep-up/], links.("happening")
+    assert_equal %w[/votes/ /votes/laws/ /schedule/ /notes/ /watch/ /board/ /keep-up/], links.("happening")
     assert_equal %w[/find/ /members/ /committees/], links.("members")
     assert_equal %w[/explore/ /activity/ /policy-areas/ /bills/ /supreme-court/ /data/], links.("explore")
     assert_equal "/about/", links.("about").first
