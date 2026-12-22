@@ -959,7 +959,8 @@ class LayoutTest < Minitest::Test
   CURRENT = {
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
-    "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
+    "/committees/index.html" => "/members/", "/members/report-cards/index.html" => "/members/",
+    "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
     "/about/index.html" => nil, "/privacy/index.html" => nil,
     "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
@@ -4218,6 +4219,87 @@ class MemberChartsTest < Minitest::Test
     m = Yan.chamber_medians(members, 120)
     assert_equal 2, m["house"]["members"]
     assert_equal 25.0, m["house"]["missed_votes_pct"]
+  end
+
+  def report_card_member(id, roll_calls, missed, bills, chamber: "house", congress: 119, cross: nil)
+    { "bioguide_id" => id, "chamber" => chamber, "last_congress" => congress, "roll_calls" => roll_calls,
+      "missed_votes_pct" => missed, "with_party_majority_pct" => 90.0, "bills_sponsored" => bills,
+      "cross_party_cosponsors_pct" => cross }
+  end
+
+  def report_card_cell(cards, chamber, id, key)
+    row = cards[chamber]["rows"].find { |r| r["member"]["bioguide_id"] == id }
+    row["cells"][Yan::REPORT_CARD_MEASURES.index { |m| m["key"] == key }]
+  end
+
+  def test_report_cards_rank_highest_first_and_share_ties
+    members = [
+      report_card_member("A", 100, 2.0, 5, cross: 10.0),
+      report_card_member("B", 100, 7.5, 5),
+      report_card_member("C", 100, 1.0, 9, cross: 30.0),
+      report_card_member("D", 100, 2.0, 0, cross: 10.0)
+    ]
+    cards = Yan.report_cards(members, 119)
+    assert_equal({ "value" => 7.5, "rank" => 1, "tied" => false }, report_card_cell(cards, "house", "B", "missed_votes_pct"))
+    assert_equal({ "value" => 2.0, "rank" => 2, "tied" => true }, report_card_cell(cards, "house", "A", "missed_votes_pct"))
+    assert_equal({ "value" => 2.0, "rank" => 2, "tied" => true }, report_card_cell(cards, "house", "D", "missed_votes_pct"))
+    assert_equal 4, report_card_cell(cards, "house", "C", "missed_votes_pct")["rank"]
+    # After two members tied for 2nd, the next is 4th; a zero is ranked like any count.
+    assert_equal 1, report_card_cell(cards, "house", "C", "bills_sponsored")["rank"]
+    assert_equal 4, report_card_cell(cards, "house", "D", "bills_sponsored")["rank"]
+    # No value (no cosponsors): listed with no rank, and not counted in out_of.
+    assert_equal({ "value" => nil }, report_card_cell(cards, "house", "B", "cross_party_cosponsors_pct"))
+    assert_equal 3, cards["house"]["out_of"][Yan::REPORT_CARD_MEASURES.index { |m| m["key"] == "cross_party_cosponsors_pct" }]
+    assert_equal 4, cards["house"]["out_of"].first
+    assert_equal 0, cards["house"]["unranked"]
+    assert_empty cards["senate"]["rows"]
+  end
+
+  def test_report_cards_list_members_under_the_minimum_without_ranking_them
+    members = [
+      report_card_member("A", 100, 2.0, 5),
+      report_card_member("B", 100, 1.0, 3),
+      # Under a tenth of the most roll calls: listed, not ranked, and not counted.
+      report_card_member("N", 9, 50.0, 1),
+      # No roll calls, or a different Congress: not listed.
+      report_card_member("Z", 0, 0.0, 0),
+      report_card_member("O", 100, 3.0, 2, congress: 118),
+      report_card_member("S", 50, 4.0, 2, chamber: "senate")
+    ]
+    cards = Yan.report_cards(members, 119)
+    assert_equal %w[A B N], cards["house"]["rows"].map { |r| r["member"]["bioguide_id"] }
+    n = cards["house"]["rows"].last
+    refute n["ranked"]
+    assert_equal({ "value" => 50.0 }, n["cells"].first)
+    assert_equal 1, report_card_cell(cards, "house", "A", "missed_votes_pct")["rank"]
+    assert_equal 2, cards["house"]["out_of"].first
+    assert_equal 1, cards["house"]["unranked"]
+    assert_equal 1, report_card_cell(cards, "senate", "S", "missed_votes_pct")["rank"]
+  end
+
+  def test_report_cards_page_shows_counts_ranks_and_blanks
+    stats = { "roll_calls" => 10, "votes_cast" => 9, "missed_votes" => 1, "missed_votes_pct" => 10.0,
+              "party_majority_votes" => 9, "with_party_majority_pct" => 88.9 }
+    jane = EscapingTest::MEMBER.merge(stats, "member_label" => %q(Doe "JJ" (R-AL-4)), "bills_sponsored" => 3,
+                                      "bills_past_committee" => 1, "bills_passed_one_chamber" => 1,
+                                      "bills_became_law" => 0, "cross_party_cosponsors_pct" => nil)
+    # Left office; no sponsored list fetched yet.
+    ann = EscapingTest::MEMBER.merge(stats, "bioguide_id" => "Z000002", "last_name" => "Ames", "member_label" => "Ames (R-AL-5)",
+                                     "missed_votes_pct" => 0.0, "is_current" => false, "served_to" => "2025-06-30")
+    html = build_site([jane, ann], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "index.html")["/members/report-cards/index.html"]
+    rows = html.scan(%r{<tr data-row.*?</tr>}m)
+    assert_equal 2, rows.size
+    ames, doe = rows
+    assert_includes doe, "Doe &quot;JJ&quot; (R-AL-4)"
+    assert_includes doe, %(10.0%<br><span class="small muted rank">1st of 2</span>)
+    assert_includes doe, %(88.9%<br><span class="small muted rank">tied 1st of 2</span>)
+    assert_includes doe, %(3<br><span class="small muted rank">1st of 1</span>)
+    assert_includes doe, %(0<br><span class="small muted rank">1st of 1</span>)
+    assert_includes doe, %(aria-label="Not available")
+    assert_includes ames, "Served until June 30, 2025"
+    assert_includes ames, %(0.0%<br><span class="small muted rank">2nd of 2</span>)
+    assert_equal 5, ames.scan(%(aria-label="Not available")).size
+    assert_includes html, "No roll calls yet in the 119th Congress."
   end
 
   def test_member_page_shows_medians_months_and_area_filters
