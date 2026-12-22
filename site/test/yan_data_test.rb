@@ -956,10 +956,12 @@ class LayoutTest < Minitest::Test
   CURRENT = {
     "/index.html" => "/votes/", "/votes/index.html" => "/votes/", "/votes/119/house/1/1/index.html" => "/votes/",
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
-    "/committees/index.html" => "/members/", "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
+    "/committees/index.html" => "/members/", "/members/report-cards/index.html" => "/members/",
+    "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
     "/notes/index.html" => "/schedule/", "/about/index.html" => nil, "/privacy/index.html" => nil,
     "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
+    "/votes/parties/index.html" => "/votes/",
     "/policy-areas/index.html" => "/explore/", "/explore/index.html" => "/explore/", "/bills/index.html" => "/explore/",
     "/supreme-court/index.html" => "/explore/", "/how/index.html" => "/how/", "/how/bills/index.html" => "/how/",
     "/how/dictionary/index.html" => "/how/"
@@ -1075,7 +1077,7 @@ class LayoutTest < Minitest::Test
     assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], how.first(4).map(&:first)
     explainers = pages.keys.grep(%r{\A/how/.+/index\.html\z}).map { |path| path.delete_suffix("index.html") }
     assert_equal explainers.sort, how.map(&:first).sort
-    assert_equal %w[/activity/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
+    assert_equal %w[/activity/ /votes/parties/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
     (how + hub.("/explore/index.html")).each do |url, title, description|
       page = pages.fetch("#{url}index.html")
       assert_includes page, "<title>#{title}", url
@@ -2855,6 +2857,106 @@ class ScheduleCalendarTest < Minitest::Test
   end
 end
 
+class PartyMajoritiesTest < Minitest::Test
+  # A roll call with each caucus's Yea-Nay split, as votes.json carries it.
+  def vote(chamber, key, d, r, carried: true, congress: 119, date: "2026-11-10")
+    { "congress" => congress, "chamber" => chamber, "vote_date" => date, "carried" => carried,
+      "procedure" => key && { "key" => key },
+      "d_caucus_yeas" => d[0], "d_caucus_nays" => d[1], "r_caucus_yeas" => r[0], "r_caucus_nays" => r[1] }
+  end
+
+  def row(doc, chamber, key)
+    doc["chambers"].find { |c| c["chamber"] == chamber }["rows"].find { |r| r["key"] == key }
+  end
+
+  def party(r, p)
+    r["parties"].find { |x| x["party"] == p }
+  end
+
+  def test_opposite_sides_count_whose_majority_matched_the_result
+    doc = Yan.party_majorities([
+      vote("house", "passage", [200, 10], [5, 210], carried: true),   # D Yea, R Nay, carried: D matched
+      vote("house", "passage", [200, 10], [5, 210], carried: false),  # same split, rejected: R matched
+      vote("house", "passage", [3, 200], [210, 1], carried: true),    # D Nay, R Yea, carried: R matched
+      vote("house", "passage", [200, 0], [200, 0], carried: true)     # both Yea: same side
+    ])
+    r = row(doc, "house", "passage")
+    assert_equal [4, 3, 1], [r["roll_calls"], r["opposed"], r["agreed"]]
+    assert_equal [1, 2], %w[D R].map { |p| party(r, p)["matched"] }
+    assert_equal [33.3, 66.7], %w[D R].map { |p| party(r, p)["matched_pct"] }
+    assert_equal %w[Democratic Republican].map { |n| "#{n} caucus" }, r["parties"].map { |x| x["name"] }
+  end
+
+  def test_a_tie_the_vice_president_broke_goes_by_the_official_result
+    # 50-50: the Vice President isn't on the roll, so the caucus counts tie overall;
+    # the result says the question carried, so the Yea majority's position matched.
+    doc = Yan.party_majorities([vote("senate", "nomination", [0, 47], [50, 3], carried: true)])
+    r = row(doc, "senate", "nomination")
+    assert_equal [1, 0], [r["opposed"], r["agreed"]]
+    assert_equal [0, 1], %w[D R].map { |p| party(r, p)["matched"] }
+  end
+
+  def test_unity_counts_votes_with_the_caucus_majority_where_it_had_one
+    doc = Yan.party_majorities([
+      vote("senate", "nomination", [40, 7], [50, 0]),
+      vote("senate", "nomination", [20, 20], [1, 49]) # D even split: none of D's votes count
+    ])
+    r = row(doc, "senate", "nomination")
+    d = party(r, "D")
+    assert_equal [40, 47, 85.1], [d["with"], d["cast"], d["with_pct"]]
+    rep = party(r, "R")
+    assert_equal [99, 100, 99.0], [rep["with"], rep["cast"], rep["with_pct"]]
+    # Both majorities voted Yea on the first; the even split leaves the second on neither side.
+    assert_equal [0, 1], [r["opposed"], r["agreed"]]
+  end
+
+  def test_no_yes_or_no_result_or_no_majority_counts_on_neither_side
+    doc = Yan.party_majorities([
+      vote("house", nil, [0, 0], [0, 0], carried: nil),           # a quorum call
+      vote("house", nil, [200, 10], [5, 210], carried: nil)       # no yes-or-no result
+    ])
+    r = row(doc, "house", "procedural")
+    assert_equal [2, 0, 0], [r["roll_calls"], r["opposed"], r["agreed"]]
+    assert_nil party(r, "D")["matched_pct"]
+    # Unity doesn't need a result: the second roll call still counts.
+    assert_equal [200, 210], [party(r, "D")["with"], party(r, "D")["cast"]]
+  end
+
+  def test_rows_are_all_roll_calls_then_kinds_with_any_in_order
+    doc = Yan.party_majorities([
+      vote("house", "cloture", [1, 0], [0, 1]),
+      vote("house", "passage", [1, 0], [0, 1]),
+      vote("senate", "amendment", [1, 0], [0, 1])
+    ])
+    house = doc["chambers"].first
+    assert_equal %w[all passage procedural], house["rows"].map { |r| r["key"] }
+    assert_equal ["All roll calls", "Passage", "Procedural and other"], house["rows"].map { |r| r["label"] }
+    assert_equal 2, house["rows"].first["opposed"]
+    assert_equal %w[House Senate], doc["chambers"].map { |c| c["name"] }
+  end
+
+  def test_only_the_newest_congress_and_a_chamber_with_none_is_left_out
+    doc = Yan.party_majorities([
+      vote("senate", "passage", [1, 0], [0, 1], congress: 119, date: "2026-12-01"),
+      vote("house", "passage", [1, 0], [0, 1], congress: 120, date: "2027-01-07"),
+      vote("house", "passage", [1, 0], [0, 1], congress: 120, date: "2027-01-09")
+    ])
+    assert_equal 120, doc["congress"]
+    assert_equal %w[house], doc["chambers"].map { |c| c["chamber"] }
+    assert_equal %w[2027-01-07 2027-01-09], [doc["first_date"], doc["last_date"]]
+  end
+
+  def test_with_commas_filter_groups_thousands
+    f = Object.new.extend(Yan::Filters)
+    assert_equal ["0", "999", "1,000", "280,512"], [0, 999, 1000, 280_512].map { |n| f.with_commas(n) }
+  end
+
+  def test_nothing_before_the_export_carries_caucus_counts
+    assert_nil Yan.party_majorities([])
+    assert_nil Yan.party_majorities([{ "congress" => 119, "chamber" => "house", "vote_date" => "2026-11-10" }])
+  end
+end
+
 class VoteVolumeTest < Minitest::Test
   include SiteBuild
 
@@ -4108,6 +4210,87 @@ class MemberChartsTest < Minitest::Test
     m = Yan.chamber_medians(members, 120)
     assert_equal 2, m["house"]["members"]
     assert_equal 25.0, m["house"]["missed_votes_pct"]
+  end
+
+  def report_card_member(id, roll_calls, missed, bills, chamber: "house", congress: 119, cross: nil)
+    { "bioguide_id" => id, "chamber" => chamber, "last_congress" => congress, "roll_calls" => roll_calls,
+      "missed_votes_pct" => missed, "with_party_majority_pct" => 90.0, "bills_sponsored" => bills,
+      "cross_party_cosponsors_pct" => cross }
+  end
+
+  def report_card_cell(cards, chamber, id, key)
+    row = cards[chamber]["rows"].find { |r| r["member"]["bioguide_id"] == id }
+    row["cells"][Yan::REPORT_CARD_MEASURES.index { |m| m["key"] == key }]
+  end
+
+  def test_report_cards_rank_highest_first_and_share_ties
+    members = [
+      report_card_member("A", 100, 2.0, 5, cross: 10.0),
+      report_card_member("B", 100, 7.5, 5),
+      report_card_member("C", 100, 1.0, 9, cross: 30.0),
+      report_card_member("D", 100, 2.0, 0, cross: 10.0)
+    ]
+    cards = Yan.report_cards(members, 119)
+    assert_equal({ "value" => 7.5, "rank" => 1, "tied" => false }, report_card_cell(cards, "house", "B", "missed_votes_pct"))
+    assert_equal({ "value" => 2.0, "rank" => 2, "tied" => true }, report_card_cell(cards, "house", "A", "missed_votes_pct"))
+    assert_equal({ "value" => 2.0, "rank" => 2, "tied" => true }, report_card_cell(cards, "house", "D", "missed_votes_pct"))
+    assert_equal 4, report_card_cell(cards, "house", "C", "missed_votes_pct")["rank"]
+    # After two members tied for 2nd, the next is 4th; a zero is ranked like any count.
+    assert_equal 1, report_card_cell(cards, "house", "C", "bills_sponsored")["rank"]
+    assert_equal 4, report_card_cell(cards, "house", "D", "bills_sponsored")["rank"]
+    # No value (no cosponsors): listed with no rank, and not counted in out_of.
+    assert_equal({ "value" => nil }, report_card_cell(cards, "house", "B", "cross_party_cosponsors_pct"))
+    assert_equal 3, cards["house"]["out_of"][Yan::REPORT_CARD_MEASURES.index { |m| m["key"] == "cross_party_cosponsors_pct" }]
+    assert_equal 4, cards["house"]["out_of"].first
+    assert_equal 0, cards["house"]["unranked"]
+    assert_empty cards["senate"]["rows"]
+  end
+
+  def test_report_cards_list_members_under_the_minimum_without_ranking_them
+    members = [
+      report_card_member("A", 100, 2.0, 5),
+      report_card_member("B", 100, 1.0, 3),
+      # Under a tenth of the most roll calls: listed, not ranked, and not counted.
+      report_card_member("N", 9, 50.0, 1),
+      # No roll calls, or a different Congress: not listed.
+      report_card_member("Z", 0, 0.0, 0),
+      report_card_member("O", 100, 3.0, 2, congress: 118),
+      report_card_member("S", 50, 4.0, 2, chamber: "senate")
+    ]
+    cards = Yan.report_cards(members, 119)
+    assert_equal %w[A B N], cards["house"]["rows"].map { |r| r["member"]["bioguide_id"] }
+    n = cards["house"]["rows"].last
+    refute n["ranked"]
+    assert_equal({ "value" => 50.0 }, n["cells"].first)
+    assert_equal 1, report_card_cell(cards, "house", "A", "missed_votes_pct")["rank"]
+    assert_equal 2, cards["house"]["out_of"].first
+    assert_equal 1, cards["house"]["unranked"]
+    assert_equal 1, report_card_cell(cards, "senate", "S", "missed_votes_pct")["rank"]
+  end
+
+  def test_report_cards_page_shows_counts_ranks_and_blanks
+    stats = { "roll_calls" => 10, "votes_cast" => 9, "missed_votes" => 1, "missed_votes_pct" => 10.0,
+              "party_majority_votes" => 9, "with_party_majority_pct" => 88.9 }
+    jane = EscapingTest::MEMBER.merge(stats, "member_label" => %q(Doe "JJ" (R-AL-4)), "bills_sponsored" => 3,
+                                      "bills_past_committee" => 1, "bills_passed_one_chamber" => 1,
+                                      "bills_became_law" => 0, "cross_party_cosponsors_pct" => nil)
+    # Left office; no sponsored list fetched yet.
+    ann = EscapingTest::MEMBER.merge(stats, "bioguide_id" => "Z000002", "last_name" => "Ames", "member_label" => "Ames (R-AL-5)",
+                                     "missed_votes_pct" => 0.0, "is_current" => false, "served_to" => "2025-06-30")
+    html = build_site([jane, ann], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "index.html")["/members/report-cards/index.html"]
+    rows = html.scan(%r{<tr data-row.*?</tr>}m)
+    assert_equal 2, rows.size
+    ames, doe = rows
+    assert_includes doe, "Doe &quot;JJ&quot; (R-AL-4)"
+    assert_includes doe, %(10.0%<br><span class="small muted rank">1st of 2</span>)
+    assert_includes doe, %(88.9%<br><span class="small muted rank">tied 1st of 2</span>)
+    assert_includes doe, %(3<br><span class="small muted rank">1st of 1</span>)
+    assert_includes doe, %(0<br><span class="small muted rank">1st of 1</span>)
+    assert_includes doe, %(aria-label="Not available")
+    assert_includes ames, "Served until June 30, 2025"
+    assert_includes ames, %(0.0%<br><span class="small muted rank">2nd of 2</span>)
+    assert_equal 5, ames.scan(%(aria-label="Not available")).size
+    assert_includes html, "No roll calls yet in the 119th Congress."
   end
 
   def test_member_page_shows_medians_months_and_area_filters

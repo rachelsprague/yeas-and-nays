@@ -17,6 +17,20 @@ position_summary as (
     group by vote_id
 ),
 
+{#- Each caucus's Yeas and Nays, independents with the caucus they belong
+    to (the counts int_caucus_majority takes majorities from), for the party
+    majorities page. #}
+caucus_split as (
+    select
+        vote_id,
+        count(*) filter (where caucus_party = 'D' and position = 'yes') as d_caucus_yeas,
+        count(*) filter (where caucus_party = 'D' and position = 'no') as d_caucus_nays,
+        count(*) filter (where caucus_party = 'R' and position = 'yes') as r_caucus_yeas,
+        count(*) filter (where caucus_party = 'R' and position = 'no') as r_caucus_nays
+    from {{ ref('int_positions_resolved') }}
+    group by vote_id
+),
+
 {#- In an Election of the Speaker the Clerk records the result as the top
     candidate's name, in the same form it lists that member among the voters
     ("Johnson (LA)"). Match it to that voter; no match, or more than one,
@@ -116,10 +130,15 @@ select
     bills.introduced_date,
     bills.latest_action_date,
     bills.latest_action_text,
-    result_candidate.result_bioguide_id
+    result_candidate.result_bioguide_id,
+    coalesce(caucus_split.d_caucus_yeas, 0) as d_caucus_yeas,
+    coalesce(caucus_split.d_caucus_nays, 0) as d_caucus_nays,
+    coalesce(caucus_split.r_caucus_yeas, 0) as r_caucus_yeas,
+    coalesce(caucus_split.r_caucus_nays, 0) as r_caucus_nays
 from votes_needed as votes
 left join bills
     on bills.congress = votes.congress
     and bills.bill_type = votes.bill_type
     and bills.bill_number = votes.bill_number
 left join result_candidate on result_candidate.vote_id = votes.vote_id
+left join caucus_split on caucus_split.vote_id = votes.vote_id
