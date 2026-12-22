@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2027-01-03
+  title: Explainer videos
+  text: The dictionary pages for cloture and the motion to table now link to short videos that explain how each works, from the same definitions the site uses.
+  href: /how/dictionary/cloture/
+  cta: See cloture
+
 - date: 2027-01-02
   title: Report cards on member pages
   text: Each member's page now shows their report card, the counts on the report cards page with their rank in the House or Senate for each.

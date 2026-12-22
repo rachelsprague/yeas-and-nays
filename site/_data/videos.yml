@@ -1,0 +1,15 @@
+# Explainer videos on the Yeas & Nays YouTube channel. Each one explains a
+# term from procedures.yml and is linked from that term's dictionary page.
+# A plain link, not an embed, so the site sets no YouTube cookies.
+#
+#   - key: cloture              # a key in procedures.yml (a test checks)
+#     title: What is cloture? ...
+#     youtube_id: I8rdIg9KsDU   # the part after youtu.be/
+
+- key: cloture
+  title: "What is cloture? How the Senate limits debate"
+  youtube_id: I8rdIg9KsDU
+
+- key: table
+  title: "What is a motion to table? How the House and Senate set a matter aside"
+  youtube_id: LyRZMPMS-vU
