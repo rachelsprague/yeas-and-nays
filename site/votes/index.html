@@ -82,16 +82,27 @@ nav: votes
         {%- for a in areas %}<option value="{{ a | escape }}">{{ a | escape }}</option>{% endfor %}
       </select>
     </div>
+    {%- if site.data.party_majorities %}
+    <div class="js-only">
+      <label for="v-sides" class="kicker">Caucus majorities</label>
+      <select id="v-sides" class="field" name="sides" data-filter="sides">
+        <option value="">All</option><option value="opposite">On opposite sides</option><option value="same">On the same side</option>
+      </select>
+    </div>
+    {%- endif %}
   </section>
 
   <section style="display: flex; flex-direction: column; gap: 16px" data-pagefind-ignore>
     <p class="small muted js-only">Result covers votes that passed or failed. A vote with neither, such as the election of a Speaker, shows only under All.</p>
+    {%- if site.data.party_majorities %}
+    <p class="small muted js-only">Caucus majorities covers votes that passed or failed on which the Democratic and Republican caucuses each had a majority position: Yea or Nay, whichever more of its members voted. See <a class="link" href="/votes/parties/#definitions">how it is counted</a>.</p>
+    {%- endif %}
     <p class="small muted nums" data-count data-count-matching data-noun="votes" aria-live="polite">{{ site.data.votes.size }} votes</p>
     <ul class="ruled" id="vote-list" data-limit="50">
       {%- for v in site.data.votes %}
         {%- capture text %}{{ v.measure_label }} {{ v.measure_title }} {{ v.vote_title }} {{ v.question }} roll {{ v.roll_number }}{% endcapture -%}
         {%- if v.carried == true %}{% assign outcome = "passed" %}{% elsif v.carried == false %}{% assign outcome = "failed" %}{% else %}{% assign outcome = "" %}{% endif -%}
-        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}" data-month="{{ v.vote_date | slice: 0, 7 | escape }}" data-kind="{{ v.kind | escape }}" data-outcome="{{ outcome }}" data-area="{{ v.area_row | escape }}"{% endcapture -%}
+        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}" data-month="{{ v.vote_date | slice: 0, 7 | escape }}" data-kind="{{ v.kind | escape }}" data-outcome="{{ outcome }}" data-area="{{ v.area_row | escape }}" data-sides="{{ v.caucus_sides | escape }}"{% endcapture -%}
         {%- include vote_item.html vote=v attrs=attrs %}
       {%- endfor %}
     </ul>
