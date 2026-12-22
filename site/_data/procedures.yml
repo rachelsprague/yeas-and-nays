@@ -66,7 +66,9 @@ questions:
     definition: >-
       A motion to set the pending matter aside without a direct vote on it. If
       a motion to table is agreed to, the matter is disposed of and generally
-      does not come back.
+      does not come back. If it is rejected, the matter stays pending. In both
+      chambers, a motion to table is decided without debate.
+    # House Rule XVI, clause 4(b); Senate Rule XXII, paragraph 1.
 
   - key: suspend
     term: Suspension of the rules (House)
