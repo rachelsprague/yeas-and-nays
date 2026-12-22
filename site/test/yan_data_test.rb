@@ -1104,6 +1104,15 @@ class LayoutTest < Minitest::Test
     end
   end
 
+  # Each entry carries the day it went live, never a later date to move it up
+  # the list: entries from the same day show in the file's order instead.
+  def test_whats_new_has_no_future_dates
+    entries = YAML.safe_load_file(File.join(SOURCE, "_data", "whats_new.yml"), permitted_classes: [Date])
+    # Eastern daylight time, so an entry dated today in Eastern always passes.
+    today = Time.now.getlocal("-04:00").to_date
+    entries.each { |e| assert_operator e["date"], :<=, today, e["title"] }
+  end
+
   # A new "How it works" page has to be added to the footer's list.
   def test_footer_links_every_how_it_works_page_and_its_links_resolve
     pages = build
