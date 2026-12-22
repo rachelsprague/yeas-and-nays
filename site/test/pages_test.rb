@@ -276,4 +276,60 @@ class PagesTest < Minitest::Test
     assert_operator checked[true], :>, 400
     assert_operator checked[false], :>, 0
   end
+
+  # The member votes-by-area include (_includes/member_vote_areas.html), rendered
+  # on its own from rows shaped like Yan.member_vote_areas returns: the committed
+  # export has no votes_by_area yet, so no built page shows the table.
+  def render_vote_areas(shown, more: [], chamber: "house", **flags)
+    Jekyll.logger.log_level = :error
+    site = Jekyll::Site.new(Jekyll.configuration("source" => SITE, "quiet" => true))
+    areas = { "shown" => shown, "more" => more, "has_rules" => false, "has_nominations" => false }.merge(flags.transform_keys(&:to_s))
+    template = Liquid::Template.parse("{% include member_vote_areas.html areas=areas basis=basis chamber=chamber %}")
+    context = Liquid::Context.new({ "areas" => areas, "basis" => "the Democratic majority", "chamber" => chamber },
+                                  {}, { site: site, page: {} })
+    template.render(context)
+  end
+
+  def area_row(name, with_majority: nil, **extra)
+    { "area" => name, "roll_calls" => 3, "yes_votes" => 2, "no_votes" => 1, "present_votes" => 0,
+      "missed_votes" => 0, "with_party_majority_pct" => with_majority }.merge(extra.transform_keys(&:to_s))
+  end
+
+  def test_vote_areas_pluralize_the_more_area_summary
+    one = render_vote_areas([area_row("Health", with_majority: 80)], more: [area_row("Taxation", with_majority: 50)])
+    assert_includes one, ">1 more area<"
+    refute_includes one, "1 more areas"
+    two = render_vote_areas([area_row("Health")], more: [area_row("Taxation"), area_row("Energy")])
+    assert_includes two, ">2 more areas<"
+    none = render_vote_areas([area_row("Health")])
+    refute_includes none, "more area"
+    refute_includes none, "<details"
+  end
+
+  def test_vote_areas_show_a_dash_when_there_was_no_majority_and_a_percent_when_there_was
+    html = render_vote_areas([area_row("Health", with_majority: 80), area_row("Taxation")])
+    health = html[/<tr><th scope="row">Health.*?<\/tr>/m]
+    taxation = html[/<tr><th scope="row">Taxation.*?<\/tr>/m]
+    assert_includes health, '<td class="r">80%</td>'
+    assert_includes taxation, '<td class="r">—</td>'
+    refute_includes taxation, "%"
+  end
+
+  def test_vote_areas_notes_name_rules_and_nominations_only_when_those_rows_exist
+    plain = render_vote_areas([area_row("Health")])
+    refute_includes plain, "Rules for floor debate is not a CRS area"
+    refute_includes plain, "Nominations is not a CRS area"
+    both = render_vote_areas([area_row("Health")], has_rules: true, has_nominations: true)
+    assert_includes both, "Rules for floor debate is not a CRS area"
+    assert_includes both, "Nominations is not a CRS area"
+    rules_only = render_vote_areas([area_row("Health")], has_rules: true)
+    assert_includes rules_only, "Rules for floor debate is not a CRS area"
+    refute_includes rules_only, "Nominations is not a CRS area"
+  end
+
+  def test_vote_areas_senate_note_about_amendments_shows_for_senators_only
+    note = "A vote on an amendment counts under the bill it would amend."
+    assert_includes render_vote_areas([area_row("Health")], chamber: "senate"), note
+    refute_includes render_vote_areas([area_row("Health")], chamber: "house"), note
+  end
 end
