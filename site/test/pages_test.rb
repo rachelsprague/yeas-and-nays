@@ -426,6 +426,7 @@ class PagesTest < Minitest::Test
     videos = YAML.load_file(File.expand_path("../_data/videos.yml", __dir__))
     refute_empty videos
     videos.each do |v|
+      assert_match(/\A[\w-]{11}\z/, v["youtube_id"], v["key"])
       html = built_page("how/dictionary/#{v["key"]}")
       assert_includes html, %(href="https://youtu.be/#{v["youtube_id"]}"), v["key"]
     end
