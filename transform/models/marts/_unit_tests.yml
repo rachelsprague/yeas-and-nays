@@ -903,9 +903,12 @@ unit_tests:
       Carried: Yeas less yeas_needed, plus one (215-209 needs 213 Yeas, so 3
       switching leaves 212; a two-thirds vote 400-20 needs 280, so 121).
       Failed: yeas_needed less Yeas (a 210-210 tie, 1; a 3/5 cloture vote with
-      1 Yea of the 3 needed, 2). A tie the Vice President broke turns on one
-      senator. Nothing when yeas_needed is dropped (a majority vote rejected
-      60-40), the result isn't a yes or no, or there were no Yeas or Nays.
+      1 Yea of the 3 needed, 2; a two-thirds vote 270-150, 10). A tie the
+      Vice President broke turns on one senator, whichever way it went.
+      Nothing when yeas_needed is dropped (a majority vote rejected 60-40),
+      the result isn't a yes or no, there were no Yeas or Nays, or more Yeas
+      were short than there were Nays to switch (a 3/5 vote 1-1 with three
+      senators absent).
     model: votes
     given:
       - input: ref('int_votes_unioned')
@@ -918,9 +921,12 @@ unit_tests:
           - {vote_id: s1, chamber: senate, majority_requirement: "3/5", result: Cloture Motion Rejected, yea_count: 1, nay_count: 4}
           - {vote_id: s2, chamber: senate, majority_requirement: "1/2", result: Nomination Confirmed, yea_count: 50, nay_count: 50, tie_breaker_by: Vice President of the United States}
           - {vote_id: s3, chamber: senate, majority_requirement: "1/2", result: Amendment Rejected, yea_count: 60, nay_count: 40}
+          - {vote_id: h6, chamber: house, question: "On Motion to Suspend the Rules and Pass", result: Failed, yea_count: 270, nay_count: 150}
+          - {vote_id: s4, chamber: senate, majority_requirement: "1/2", result: Nomination Rejected, yea_count: 50, nay_count: 50, tie_breaker_by: Vice President of the United States}
+          - {vote_id: s5, chamber: senate, majority_requirement: "3/5", result: Cloture Motion Rejected, yea_count: 1, nay_count: 1}
       - input: ref('bills')
         rows: []
-      # Five senators on the roll for s1: three-fifths is 3 Yeas.
+      # Five senators on the roll for s1 and s5: three-fifths is 3 Yeas.
       - input: ref('positions')
         rows:
           - {vote_id: s1, bioguide_id: A}
@@ -928,6 +934,11 @@ unit_tests:
           - {vote_id: s1, bioguide_id: C}
           - {vote_id: s1, bioguide_id: D}
           - {vote_id: s1, bioguide_id: E}
+          - {vote_id: s5, bioguide_id: A}
+          - {vote_id: s5, bioguide_id: B}
+          - {vote_id: s5, bioguide_id: C}
+          - {vote_id: s5, bioguide_id: D}
+          - {vote_id: s5, bioguide_id: E}
       - input: ref('int_positions_resolved')
         rows: []
     expect:
@@ -940,6 +951,9 @@ unit_tests:
         - {vote_id: s1, members_to_change_result: 2}
         - {vote_id: s2, members_to_change_result: 1}
         - {vote_id: s3, members_to_change_result: null}
+        - {vote_id: h6, members_to_change_result: 10}
+        - {vote_id: s4, members_to_change_result: 1}
+        - {vote_id: s5, members_to_change_result: null}
 
   - name: votes_count_each_caucus_yeas_and_nays
     description: >

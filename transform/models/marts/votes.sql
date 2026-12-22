@@ -123,11 +123,14 @@ select
         voting the same, so yeas_needed stays put: a question that carried
         needed its Yeas brought below yeas_needed, one that failed needed them
         raised to it. A tie the Vice President broke turns on one senator.
-        Null when yeas_needed is, or the result isn't a yes or no. #}
+        Null when yeas_needed is, or the result isn't a yes or no, or no
+        number of switches could change it: a 3/5 vote that failed with more
+        Yeas short than there were Nays (55-4 with 41 senators absent). #}
     case
         when votes.yeas_needed is null or votes.carried is null then null
         when votes.tie_breaker_by is not null then 1
         when votes.carried then votes.yea_count - votes.yeas_needed + 1
+        when votes.yeas_needed - votes.yea_count > votes.nay_count then null
         else votes.yeas_needed - votes.yea_count
     end as members_to_change_result,
     {#- At least one Yea and no Nays, on a question with a yes-or-no result

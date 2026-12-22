@@ -528,7 +528,8 @@ models:
           The fewest members who, by voting the other way (Yea for Nay or Nay for Yea), would
           have changed the result: Yeas minus yeas_needed plus one when the question carried,
           yeas_needed minus Yeas when it failed, and one for a tie the Vice President broke.
-          Null when yeas_needed is null or the result isn't a yes or no (Speaker elections).
+          Null when yeas_needed is null or the result isn't a yes or no (Speaker elections), or
+          when a 3/5 vote failed with more Yeas short than there were Nays to switch.
           At least one (tests/votes_members_to_change_result_at_least_one.sql).
       - name: carried
         description: >
