@@ -115,13 +115,13 @@ files:
         about: The measure voted on, as officially recorded, e.g. "H R 3100", "PN12-4". Null when none is recorded, as on quorum calls.
       - name: votes[].measure_label
         type: string or null
-        about: The measure number in citation form, e.g. "H.R. 3100", "H.Res. 1655". Null with no measure number.
+        about: The measure number in citation form, e.g. "H.R. 3100", "H.Res. 1655"; with no measure number, the citation of the bill in bill_type and bill_number (a Senate vote on an amendment). Null with neither.
       - name: votes[].measure_title
         type: string or null
-        about: The measure's title, as officially recorded. Null when the record gives none, as on most House votes on amendments and on motions to adjourn.
+        about: The measure's title, as officially recorded. Null when the record gives none, as on most House votes on amendments and on motions to adjourn, and on Senate votes on amendments (the amendment's purpose is in amendment_purpose).
       - name: votes[].bill_type
         type: string or null
-        about: The Congress.gov bill type (hr, s, hres, sres, hjres, sjres, hconres, sconres), from the measure number. Null for nominations and votes on no bill.
+        about: The Congress.gov bill type (hr, s, hres, sres, hjres, sjres, hconres, sconres), from the measure number; for a Senate vote on an amendment, which records no measure number, from the measure the amendment is to. Null for nominations and votes on no bill.
       - name: votes[].bill_number
         type: string or null
         about: The bill or resolution number, without its type, e.g. "3100". Null with no bill_type.

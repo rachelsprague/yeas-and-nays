@@ -13,6 +13,12 @@ def _text(el, path: str) -> str | None:
     return value or None
 
 
+def measure_voted_on(vote: dict) -> str | None:
+    """The measure a parsed vote is on: its document, or for a vote on an
+    amendment, the measure the amendment is to."""
+    return vote["document_name"] or vote["amendment_to_document_number"]
+
+
 def parse_vote(content: bytes, source_file: str) -> tuple[dict, list[dict]]:
     root = ET.fromstring(content)
     vote = {
@@ -35,6 +41,9 @@ def parse_vote(content: bytes, source_file: str) -> tuple[dict, list[dict]]:
         "document_title": _text(root, "document/document_title"),
         "document_short_title": _text(root, "document/document_short_title"),
         "amendment_number": _text(root, "amendment/amendment_number"),
+        # The measure an amendment is to ("S. 4668"), however deep the amendment
+        # is nested: a vote on an amendment records no document of its own.
+        "amendment_to_document_number": _text(root, "amendment/amendment_to_document_number"),
         "amendment_purpose": _text(root, "amendment/amendment_purpose"),
         "yeas": _text(root, "count/yeas"),
         "nays": _text(root, "count/nays"),

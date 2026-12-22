@@ -18,6 +18,21 @@ def test_fetches_missing_files(tmp_path):
     assert needs_fetch(tmp_path / "hr1.json", last_vote=dt.date(2025, 3, 1), today=TODAY)
 
 
+def test_a_bill_voted_on_only_through_a_senate_amendment_is_fetched(monkeypatch, tmp_path):
+    from pathlib import Path
+
+    from yan.ingest import congress_gov
+
+    fixture = Path(__file__).parent / "fixtures" / "senate_119_2_00249_amendment.xml"
+    vote_dir = tmp_path / "senate" / "119" / "2"
+    vote_dir.mkdir(parents=True)
+    (vote_dir / "vote_119_2_00249.xml").write_bytes(fixture.read_bytes())
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+
+    # The vote is on S.Amdt. 6835 to S.Amdt. 6776 to S. 4668, and records no document.
+    assert congress_gov.voted_bills() == {(119, "s", "4668"): dt.date(2026, 9, 28)}
+
+
 def test_refetches_bills_voted_on_recently_and_stale_files(tmp_path):
     path = tmp_path / "hr1.json"
     path.write_text("{}")
