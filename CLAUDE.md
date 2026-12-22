@@ -29,7 +29,7 @@ Nonpartisan data project that tracks recorded (roll call) votes in the U.S. Hous
 
 ### What's new entries
 
-`/whats-new/` is a hand-curated list of new pages and features (`site/_data/whats_new.yml`); the `/how/` hub shows the newest entries that link to an explainer. When a PR ships something readers can use or notice (a new page, list, chart or feature, not a fix or refactor), include an entry in that PR for Rachel to edit: date, title, a sentence or two, link and a short action label. Date it the day it goes live (Eastern), never a later day to move it up the list: same-day entries show in the file's order, so add it at the top. Only things worth announcing get one, not every merge. If a feature PR has no entry, say so in the PR description. Copy follows STYLE.md: facts only, neutral, and never names the news event that prompted the feature.
+`/whats-new/` is a hand-curated list of new pages and features, one file per entry in `site/_data/whats_new/` (its README has the format); the `/how/` hub shows the newest entries that link to an explainer. When a PR ships something readers can use or notice (a new page, list, chart or feature, not a fix or refactor), include an entry in that PR for Rachel to edit: a new file with date, title, a sentence or two, link and a short action label. Date it the day it goes live (Eastern), never a later day to move it up the list. Same-day entries show the highest `order` first, so give a new entry the next number above that day's highest. Only things worth announcing get one, not every merge. If a feature PR has no entry, say so in the PR description. Copy follows STYLE.md: facts only, neutral, and never names the news event that prompted the feature.
 
 ## Backlog
 
