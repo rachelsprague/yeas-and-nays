@@ -1,7 +1,8 @@
 {%- comment -%}
-  One site note (_data/notes.yml) on /notes/: date, chamber when it's for
-  one, text and its official source.
+  One site note (_data/notes.yml, or written from floor data) on /notes/:
+  date, chamber when it's for one, text, a pro forma link when it has one,
+  and its official source.
 {%- endcomment %}
       <li><span class="kicker soft nums">{{ include.note.date | ap_date }}{% if include.note.chamber %} · {% if include.note.chamber == "house" %}House{% else %}Senate{% endif %}{% endif %}</span>
-        <p>{{ include.note.text | escape }}</p>
+        <p>{{ include.note.text | escape }}{% if include.note.more_url %} <a href="{{ include.note.more_url | escape }}">What's a pro forma session?</a>{% endif %}</p>
         <span class="small soft">Source: <a href="{{ include.note.url | escape }}">{{ include.note.source | escape }}</a></span></li>
