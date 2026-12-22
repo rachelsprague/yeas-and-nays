@@ -964,7 +964,7 @@ class LayoutTest < Minitest::Test
     "/about/index.html" => nil, "/privacy/index.html" => nil,
     "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
-    "/votes/parties/index.html" => "/votes/",
+    "/votes/parties/index.html" => "/votes/", "/trends/index.html" => "/explore/",
     "/policy-areas/index.html" => "/explore/", "/explore/index.html" => "/explore/", "/bills/index.html" => "/explore/",
     "/supreme-court/index.html" => "/explore/", "/how/index.html" => "/how/", "/how/bills/index.html" => "/how/",
     "/how/dictionary/index.html" => "/how/"
@@ -1081,7 +1081,7 @@ class LayoutTest < Minitest::Test
     # The dictionary's term pages (/how/dictionary/{key}/) are listed on the dictionary, not here.
     explainers = pages.keys.grep(%r{\A/how/[^/]+/index\.html\z}).map { |path| path.delete_suffix("index.html") }
     assert_equal explainers.sort, how.map(&:first).sort
-    assert_equal %w[/activity/ /votes/parties/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
+    assert_equal %w[/activity/ /votes/parties/ /trends/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
     (how + hub.("/explore/index.html")).each do |url, title, description|
       page = pages.fetch("#{url}index.html")
       assert_includes page, "<title>#{title}", url
@@ -2963,6 +2963,87 @@ class PartyMajoritiesTest < Minitest::Test
   def test_nothing_before_the_export_carries_caucus_counts
     assert_nil Yan.party_majorities([])
     assert_nil Yan.party_majorities([{ "congress" => 119, "chamber" => "house", "vote_date" => "2026-11-10" }])
+  end
+end
+
+class TrendsTest < Minitest::Test
+  # One trends.json row: [opposed, agreed] roll calls with both majorities, and
+  # [Not Voting, all] member positions.
+  def month(chamber, ym, roll_calls, majorities, positions, congress: 119)
+    { "congress" => congress, "chamber" => chamber, "month" => "#{ym}-01", "roll_calls" => roll_calls,
+      "both_majorities_votes" => majorities.sum, "majorities_opposed_votes" => majorities[0],
+      "majorities_agreed_votes" => majorities[1],
+      "member_positions" => positions[1], "not_voting_positions" => positions[0] }
+  end
+
+  def chamber(doc, name)
+    doc["chambers"].find { |c| c["chamber"] == name }
+  end
+
+  def test_nothing_before_the_export
+    assert_nil Yan.trends(nil)
+    assert_nil Yan.trends([])
+  end
+
+  def test_house_comes_first_and_months_between_roll_calls_are_filled_in
+    doc = Yan.trends([
+      month("senate", "2025-01", 4, [1, 1], [10, 400]),
+      month("house", "2025-03", 2, [1, 1], [4, 870]),
+      month("house", "2025-01", 5, [3, 1], [20, 2175])
+    ])
+    assert_equal %w[house senate], doc["chambers"].map { |c| c["chamber"] }
+    house = chamber(doc, "house")
+    assert_equal ["Jan. 2025", "Feb. 2025", "March 2025"], house["months"].map { |r| r["name"] }
+    feb = house["months"][1]
+    assert_equal [0, 0, 0], feb.values_at("roll_calls", "both_majorities_votes", "member_positions")
+    assert_equal [0.0, 0.0, nil, 0.0], feb.values_at("opposed_pct", "agreed_pct", "not_voting_pct", "not_voting_height")
+    assert_equal "Feb. 2025: no roll calls with both majorities", feb["majority_tip"]
+    assert_equal "Feb. 2025: no roll calls", feb["not_voting_tip"]
+    assert_equal 7, house["totals"]["roll_calls"]
+    assert_equal ["Jan. 2025", "March 2025"], house.values_at("first", "last")
+  end
+
+  def test_majority_columns_are_full_height_shares
+    r = chamber(Yan.trends([month("house", "2025-01", 5, [3, 1], [20, 2175])]), "house")["months"].first
+    assert_equal [75.0, 25.0], r.values_at("opposed_pct", "agreed_pct")
+    assert_equal "Jan. 2025: 3 on opposite sides, 1 on the same side", r["majority_tip"]
+  end
+
+  def test_a_lone_roll_call_on_either_side_keeps_a_sliver
+    r = chamber(Yan.trends([month("house", "2025-01", 2001, [2000, 1], [0, 1])]), "house")["months"].first
+    assert_equal [99.9, 0.1], r.values_at("opposed_pct", "agreed_pct")
+    r = chamber(Yan.trends([month("house", "2025-01", 2001, [1, 2000], [0, 1])]), "house")["months"].first
+    assert_equal [0.1, 99.9], r.values_at("opposed_pct", "agreed_pct")
+    r = chamber(Yan.trends([month("house", "2025-01", 3, [3, 0], [0, 1])]), "house")["months"].first
+    assert_equal [100.0, 0.0], r.values_at("opposed_pct", "agreed_pct")
+  end
+
+  def test_not_voting_shares_one_scale_across_chambers
+    doc = Yan.trends([
+      month("house", "2025-01", 1, [1, 0], [87, 2175]),   # 4.0%
+      month("senate", "2025-01", 1, [1, 0], [9, 200])     # 4.5%: the highest, so the top is 5%
+    ])
+    assert_equal 5, doc["not_voting_top"]
+    house = chamber(doc, "house")["months"].first
+    assert_equal [4.0, 80.0], house.values_at("not_voting_pct", "not_voting_height")
+    assert_equal "Jan. 2025: 87 Not Voting of 2,175 positions (4.0%)", house["not_voting_tip"]
+    assert_equal [4.5, 90.0], chamber(doc, "senate")["months"].first.values_at("not_voting_pct", "not_voting_height")
+  end
+
+  def test_the_scale_tops_at_one_percent_or_more
+    assert_equal 1, Yan.trends([month("house", "2025-01", 1, [1, 0], [0, 435])])["not_voting_top"]
+  end
+
+  def test_a_month_two_congresses_share_is_counted_once_with_both
+    doc = Yan.trends([
+      month("house", "2027-01", 1, [0, 1], [5, 435], congress: 119),
+      month("house", "2027-01", 9, [6, 2], [40, 3915], congress: 120)
+    ])
+    rows = chamber(doc, "house")["months"]
+    assert_equal 1, rows.size
+    assert_equal [10, 9, 6, 3, 4350, 45],
+                 rows.first.values_at("roll_calls", "both_majorities_votes", "majorities_opposed_votes",
+                                      "majorities_agreed_votes", "member_positions", "not_voting_positions")
   end
 end
 
