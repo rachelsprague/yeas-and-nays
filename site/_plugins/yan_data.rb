@@ -1724,6 +1724,63 @@ module Yan
       "measure_votes" => { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) } }
   end
 
+  # The kinds of resolution _data/member_resolutions.yml may list, each with
+  # the explainer its member-page entry links (the censure page also defines
+  # a reprimand).
+  RESOLUTION_KINDS = {
+    "censure" => { "url" => "/how/censure/", "label" => "How censure works" },
+    "reprimand" => { "url" => "/how/censure/", "label" => "How censure works" },
+    "expulsion" => { "url" => "/how/expulsion/", "label" => "How expulsion works" }
+  }.freeze
+
+  # Resolutions about a member, from the hand-kept _data/member_resolutions.yml
+  # (each entry names a resolution and the member it is about), by bioguide ID:
+  # each resolution's label, title, bill page, explainer and every roll call on
+  # it in date order (Yan.measure_rows), newest resolution first. Call after
+  # each vote's url and view are set. A malformed or repeated entry stops the
+  # build. One whose resolution has no roll call in the export (a trimmed local
+  # export) is left out; the data check (data_test.rb) fails on it against the
+  # full export, as on a bioguide ID that isn't a member's.
+  def self.member_resolutions(entries, votes, views)
+    by_bill = votes.select { |v| v["bill_url"] }.group_by { |v| v["bill_url"] }
+    seen = {}
+    out = {}
+    (entries || []).each_with_index do |e, i|
+      url = member_resolution_url(e, i)
+      raise ArgumentError, "member_resolutions.yml entry #{i + 1}: listed twice" if seen[[url, e["bioguide_id"]]]
+
+      seen[[url, e["bioguide_id"]]] = true
+      list = by_bill[url] or next
+      newest = list.sort_by { |v| vote_order(v) }.reverse
+      title = newest.map { |v| v["measure_title"].to_s.strip }.find { |t| !t.empty? }
+      (out[e["bioguide_id"]] ||= []) << {
+        "url" => url, "label" => newest.first["measure_label"], "title" => title,
+        "more" => RESOLUTION_KINDS[e["kind"]], "rows" => measure_rows(list, views), "order" => vote_order(newest.first)
+      }
+    end
+    out.each_value do |rs|
+      rs.sort_by! { |r| r["order"] }.reverse!
+      rs.each { |r| r.delete("order") }
+    end
+  end
+
+  # An entry's bill page address (Yan.bill_url), or ArgumentError naming the
+  # entry (counted from 1) and the field that's wrong.
+  def self.member_resolution_url(e, i)
+    where = "member_resolutions.yml entry #{i + 1}"
+    raise ArgumentError, "#{where}: not a mapping" unless e.is_a?(Hash)
+
+    bad = []
+    bad << "congress" unless e["congress"].is_a?(Integer) && e["congress"].positive?
+    bad << "bill_type" unless %w[hres sres].include?(e["bill_type"])
+    bad << "bill_number" unless e["bill_number"].is_a?(Integer) && e["bill_number"].positive?
+    bad << "kind" unless RESOLUTION_KINDS.key?(e["kind"])
+    bad << "bioguide_id" unless e["bioguide_id"].is_a?(String) && e["bioguide_id"].match?(/\A[A-Z]\d{6}\z/)
+    raise ArgumentError, "#{where}: bad #{bad.join(", ")}" unless bad.empty?
+
+    bill_url(e)
+  end
+
   # "2026-03" for a vote.
   def self.month_of(v) = v["vote_date"].to_s[0, 7]
 
@@ -2398,6 +2455,7 @@ module Yan
       votes.select { |v| v["bill_url"] }.group_by { |v| v["bill_url"] }.each_value do |list|
         site.pages << BillPage.new(site, Yan.bill_page(list, views))
       end
+      resolutions = Yan.member_resolutions(site.data["member_resolutions"], votes, views)
 
       # Absent until the pipeline first exports it: then /committees/ says so and no committee pages are built.
       committees = Yan.committees_view((read_optional.call("committees.json") || {})["committees"], by_id)
@@ -2453,6 +2511,7 @@ module Yan
         lists["cosponsored_areas"] = Yan.member_areas(lists["cosponsored"])
         lists["bio"] = Yan.member_bio(bills["bio"])
         lists["committees"] = Yan.member_committees(bills["committees"], committees_by_id)
+        lists["resolutions"] = resolutions.fetch(m["bioguide_id"], [])
         # Current members only, and they hold seats in meta's Congress, whose map this is.
         lists["map"] = Yan.member_map(m, map_index)
         lists["map"]["congress"] = meta["congress"] if lists["map"]
