@@ -1,0 +1,37 @@
+{%- comment -%}
+  One chamber's report cards table on /members/report-cards/: a row per member
+  (Yan.report_cards), each count with its rank in the chamber, highest first.
+  include.card: site.data.report_cards[chamber].
+{%- endcomment -%}
+{%- assign card = include.card -%}
+{%- assign measures = site.data.report_cards_measures -%}
+<div style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
+{%- if card.rows.size == 0 %}
+  <p class="soft">No roll calls yet in the {{ site.data.meta.congress | ordinal }} Congress.</p>
+{%- else %}
+  <p class="small muted">{{ card.rows.size }} members{% if card.unranked > 0 %}, {{ card.unranked }} listed without ranks{% endif %}. Ranks run from 1st, the highest value.</p>
+  <div class="scroll">
+    <table class="roll nums report-cards">
+      <thead><tr><th scope="col">Member</th>{% for measure in measures %}<th scope="col" class="r">{{ measure.label | escape }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {%- for row in card.rows %}
+        {%- assign m = row.member %}
+        <tr data-row data-search="{{ m.name | downcase | escape }} {{ m.state | downcase | escape }} {{ m.state_name | downcase | escape }}">
+          <th scope="row"><a href="{{ m.url }}">{{ m.member_label | escape }}</a>
+            {%- unless m.is_current %}{% if m.served_to %}<br><span class="small muted">Served until {{ m.served_to | ap_date }}</span>{% endif %}{% endunless %}</th>
+          {%- for cell in row.cells %}
+          {%- assign measure = measures[forloop.index0] %}
+          <td class="r">
+            {%- if cell.value == nil %}<span class="muted" aria-label="Not available">–</span>
+            {%- else %}{{ cell.value }}{% if measure.pct %}%{% endif %}
+              {%- if cell.rank %}<br><span class="small muted rank">{% if cell.tied %}tied {% endif %}{{ cell.rank | ordinal }} of {{ card.out_of[forloop.index0] }}</span>{% endif %}
+            {%- endif -%}
+          </td>
+          {%- endfor %}
+        </tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+  </div>
+{%- endif %}
+</div>

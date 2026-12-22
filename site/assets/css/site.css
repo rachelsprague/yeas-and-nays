@@ -526,6 +526,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .roll td a { font-weight: 600; }
 .roll tbody th { white-space: nowrap; text-transform: none; letter-spacing: 0; font-size: 15px; line-height: 20px; color: var(--ink); padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); }
 .party { font-weight: 600; }
+/* /members/report-cards/: keep "tied 427th of 447" on one line under its count. */
+.report-cards .rank { white-space: nowrap; }
 .roll tr.is-current :is(th, td) { background: var(--surface-alt); }
 
 /* ---- Bill funnel (/bills/) ---------------------------------------------- */
