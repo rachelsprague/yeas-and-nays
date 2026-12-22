@@ -2855,6 +2855,97 @@ class ScheduleCalendarTest < Minitest::Test
   end
 end
 
+class PartyMajoritiesTest < Minitest::Test
+  # A roll call with each caucus's Yea-Nay split, as votes.json carries it.
+  def vote(chamber, key, d, r, carried: true, congress: 119, date: "2026-11-10")
+    { "congress" => congress, "chamber" => chamber, "vote_date" => date, "carried" => carried,
+      "procedure" => key && { "key" => key },
+      "d_caucus_yeas" => d[0], "d_caucus_nays" => d[1], "r_caucus_yeas" => r[0], "r_caucus_nays" => r[1] }
+  end
+
+  def row(doc, chamber, key)
+    doc["chambers"].find { |c| c["chamber"] == chamber }["rows"].find { |r| r["key"] == key }
+  end
+
+  def party(r, p)
+    r["parties"].find { |x| x["party"] == p }
+  end
+
+  def test_opposite_sides_count_whose_majority_matched_the_result
+    doc = Yan.party_majorities([
+      vote("house", "passage", [200, 10], [5, 210], carried: true),   # D Yea, R Nay, carried: D matched
+      vote("house", "passage", [200, 10], [5, 210], carried: false),  # same split, rejected: R matched
+      vote("house", "passage", [3, 200], [210, 1], carried: true),    # D Nay, R Yea, carried: R matched
+      vote("house", "passage", [200, 0], [200, 0], carried: true)     # both Yea: same side
+    ])
+    r = row(doc, "house", "passage")
+    assert_equal [4, 3, 1], [r["roll_calls"], r["opposed"], r["agreed"]]
+    assert_equal [1, 2], %w[D R].map { |p| party(r, p)["matched"] }
+    assert_equal [33.3, 66.7], %w[D R].map { |p| party(r, p)["matched_pct"] }
+    assert_equal %w[Democratic Republican].map { |n| "#{n} caucus" }, r["parties"].map { |x| x["name"] }
+  end
+
+  def test_unity_counts_votes_with_the_caucus_majority_where_it_had_one
+    doc = Yan.party_majorities([
+      vote("senate", "nomination", [40, 7], [50, 0]),
+      vote("senate", "nomination", [20, 20], [1, 49]) # D even split: none of D's votes count
+    ])
+    r = row(doc, "senate", "nomination")
+    d = party(r, "D")
+    assert_equal [40, 47, 85.1], [d["with"], d["cast"], d["with_pct"]]
+    rep = party(r, "R")
+    assert_equal [99, 100, 99.0], [rep["with"], rep["cast"], rep["with_pct"]]
+    # Both majorities voted Yea on the first; the even split leaves the second on neither side.
+    assert_equal [0, 1], [r["opposed"], r["agreed"]]
+  end
+
+  def test_no_yes_or_no_result_or_no_majority_counts_on_neither_side
+    doc = Yan.party_majorities([
+      vote("house", nil, [0, 0], [0, 0], carried: nil),           # a quorum call
+      vote("house", nil, [200, 10], [5, 210], carried: nil)       # no yes-or-no result
+    ])
+    r = row(doc, "house", "procedural")
+    assert_equal [2, 0, 0], [r["roll_calls"], r["opposed"], r["agreed"]]
+    assert_nil party(r, "D")["matched_pct"]
+    # Unity doesn't need a result: the second roll call still counts.
+    assert_equal [200, 210], [party(r, "D")["with"], party(r, "D")["cast"]]
+  end
+
+  def test_rows_are_all_roll_calls_then_kinds_with_any_in_order
+    doc = Yan.party_majorities([
+      vote("house", "cloture", [1, 0], [0, 1]),
+      vote("house", "passage", [1, 0], [0, 1]),
+      vote("senate", "amendment", [1, 0], [0, 1])
+    ])
+    house = doc["chambers"].first
+    assert_equal %w[all passage procedural], house["rows"].map { |r| r["key"] }
+    assert_equal ["All roll calls", "Passage", "Procedural and other"], house["rows"].map { |r| r["label"] }
+    assert_equal 2, house["rows"].first["opposed"]
+    assert_equal %w[House Senate], doc["chambers"].map { |c| c["name"] }
+  end
+
+  def test_only_the_newest_congress_and_a_chamber_with_none_is_left_out
+    doc = Yan.party_majorities([
+      vote("senate", "passage", [1, 0], [0, 1], congress: 119, date: "2026-12-01"),
+      vote("house", "passage", [1, 0], [0, 1], congress: 120, date: "2027-01-07"),
+      vote("house", "passage", [1, 0], [0, 1], congress: 120, date: "2027-01-09")
+    ])
+    assert_equal 120, doc["congress"]
+    assert_equal %w[house], doc["chambers"].map { |c| c["chamber"] }
+    assert_equal %w[2027-01-07 2027-01-09], [doc["first_date"], doc["last_date"]]
+  end
+
+  def test_with_commas_filter_groups_thousands
+    f = Object.new.extend(Yan::Filters)
+    assert_equal ["0", "999", "1,000", "280,512"], [0, 999, 1000, 280_512].map { |n| f.with_commas(n) }
+  end
+
+  def test_nothing_before_the_export_carries_caucus_counts
+    assert_nil Yan.party_majorities([])
+    assert_nil Yan.party_majorities([{ "congress" => 119, "chamber" => "house", "vote_date" => "2026-11-10" }])
+  end
+end
+
 class VoteVolumeTest < Minitest::Test
   include SiteBuild
 

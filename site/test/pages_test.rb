@@ -5,17 +5,41 @@
 # `make pagetest`. Builds a temporary copy of the site, so each case's data
 # files can differ from the committed ones: one build without the screenshot
 # date file, one with it, one with no What's new entries and one whose entries
-# link no explainer, once per run (about two minutes).
+# link no explainer, once per run (about two minutes). Every build reads a
+# copy of data/out with each caucus's Yeas and Nays filled in where the export
+# doesn't have them yet, for /votes/parties/.
 
 require "minitest/autorun"
 require "jekyll"
 require "tmpdir"
 require "fileutils"
 require "cgi"
+require "json"
 
 class PagesTest < Minitest::Test
   SITE = File.expand_path("..", __dir__)
   DATA_OUT = File.expand_path("../data/out", SITE)
+
+  # data/out, with each caucus's Yeas and Nays on every vote that doesn't have
+  # them yet (before the first data run that exports them): the Democratic
+  # caucus casting all the Yeas and the Republican caucus all the Nays, so
+  # /votes/parties/ has bars to check. Real counts are left as they are.
+  def self.data_with_caucus_counts
+    dir = Dir.mktmpdir("yan-pages-data")
+    Minitest.after_run { FileUtils.remove_entry(dir) }
+    FileUtils.cp_r(File.join(DATA_OUT, "."), dir)
+    path = File.join(dir, "votes.json")
+    doc = JSON.parse(File.read(path))
+    doc["votes"].each do |v|
+      next if v.key?("d_caucus_yeas")
+
+      v.merge!("d_caucus_yeas" => v["yea_count"].to_i, "d_caucus_nays" => 0,
+               "r_caucus_yeas" => 0, "r_caucus_nays" => v["nay_count"].to_i)
+    end
+    File.write(path, JSON.generate(doc))
+    dir
+  end
+  DATA = data_with_caucus_counts
 
   # Entries as _data/corrections.yml holds them, deliberately out of order.
   CORRECTIONS = <<~YAML.freeze
@@ -98,7 +122,7 @@ class PagesTest < Minitest::Test
       shots_date ? File.write(shots_file, shots_date) : FileUtils.rm_f(shots_file)
       Jekyll.logger.log_level = :error
       config = Jekyll.configuration("source" => source, "destination" => built, "quiet" => true,
-                                    "yan_data" => DATA_OUT)
+                                    "yan_data" => DATA)
       Jekyll::Site.new(config).process
       built
     end
@@ -382,5 +406,45 @@ class PagesTest < Minitest::Test
     note = "A vote on an amendment counts under the bill it would amend."
     assert_includes render_vote_areas([area_row("Health")], chamber: "senate"), note
     refute_includes render_vote_areas([area_row("Health")], chamber: "house"), note
+  end
+
+  # /votes/parties/: one section's chamber blocks, by their h3.
+  def party_chambers(section_id)
+    section = built_page("votes/parties")[%r{<section id="#{section_id}">.*?</section>}m]
+    refute_nil section
+    section.split("<h3>").drop(1).to_h { |part| [part[/\A[^<]+/], part] }
+  end
+
+  def test_party_majorities_give_each_kind_one_bar_per_caucus_in_party_order
+    %w[opposite-sides unity].each do |id|
+      chambers = party_chambers(id)
+      assert_equal %w[House Senate], chambers.keys
+      chambers.each_value do |html|
+        groups = html.scan(%r{<ul class="party-bars nums">(.*?)</ul>}m).flatten
+        refute_empty groups
+        groups.each do |g|
+          assert_equal ["Democratic caucus", "Republican caucus"], g.scan(%r{<li[^>]*>\s*<span>([^<]+)</span>}).flatten
+        end
+        assert_equal "All roll calls", html[%r{<span class="party-kind"><b>([^<]+)</b>}, 1]
+      end
+    end
+  end
+
+  def test_party_majorities_opposite_sides_shares_add_up_and_match_the_table
+    party_chambers("opposite-sides").each do |name, html|
+      html.scan(%r{<ul class="party-bars nums">(.*?)</ul>}m).flatten.each do |g|
+        pcts = g.scan(%r{<span class="party-n">([\d.]+)%}).flatten.map(&:to_f)
+        assert_in_delta 100.0, pcts.sum, 0.11, "#{name}: #{pcts}"
+      end
+      html.scan(%r{<tr><th scope="row">.*?</tr>}m).each do |tr|
+        _roll, opposed, d, r, = tr.scan(%r{<td class="r">([\d,]+)</td>}).flatten.map { |n| n.delete(",").to_i }
+        assert_equal opposed, d + r, "#{name}: #{tr}"
+      end
+    end
+  end
+
+  def test_party_majorities_are_linked_from_explore_and_votes
+    assert_includes built_page("explore"), '<a href="/votes/parties/">Party majorities</a>'
+    assert_includes built_page("votes"), '<a class="link" href="/votes/parties/">'
   end
 end

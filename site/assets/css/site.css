@@ -540,6 +540,24 @@ table.roll { border-collapse: collapse; width: 100%; }
   .funnel li { grid-template-columns: minmax(0, 1fr) auto; }
   .funnel-bar { grid-column: 1 / -1; grid-row: 2; }
 }
+
+/* ---- Party majorities (/votes/parties/) --------------------------------- */
+
+/* A group per kind of vote: its name and count, then one bar per caucus, the
+   same fill for each (told apart by label, never by color), on a 0-100% track. */
+.party-rows { list-style: none; margin: 0 0 16px; padding: 0; border-top: 1px solid var(--line); }
+.party-rows > li { display: grid; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.party-kind { font-size: 15px; line-height: 20px; }
+.party-bars { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.party-bars li { display: grid; grid-template-columns: 11em minmax(0, 1fr) 8em; align-items: center; gap: 12px; font-size: 14px; line-height: 20px; }
+.party-bar { height: 12px; background: var(--surface-alt); }
+.party-bar > span { display: block; height: 100%; background: var(--accent); }
+.party-n { text-align: right; }
+.party-rows .small.soft { margin: 0; }
+@media (max-width: 560px) {
+  .party-bars li { grid-template-columns: minmax(0, 1fr) auto; }
+  .party-bar { grid-column: 1 / -1; grid-row: 2; }
+}
 /* Roll calls on a measure: this vote's row tinted; the chamber under the date;
    date and split on one line, the question wide enough to read on phones. */
 .measure-votes tr.current td { background: var(--surface-alt); }
