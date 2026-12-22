@@ -125,15 +125,18 @@ module Yan
   end
 
   # The dictionary page's entries: every question, kind of measure and other
-  # floor term in procedures.yml, in A-Z order by term, each with its `see`
-  # keys resolved to [{ "key", "term" }] (an unknown key raises, so a typo
-  # stops the build rather than linking nowhere).
+  # floor term in procedures.yml, in A-Z order by term, each with its own
+  # page's url (/how/dictionary/{key}/, DictionaryTermPage) and its `see`
+  # keys resolved to [{ "key", "term", "url" }] (an unknown key raises, so a
+  # typo stops the build rather than linking nowhere). Keys are lowercase
+  # letters and underscores (yan_data_test), so each makes a plain path.
   def self.dictionary(procedures)
     entries = %w[questions measures terms].flat_map { |list| procedures[list] || [] }
     by_key = entries.to_h { |e| [e["key"], e] }
+    url = ->(k) { "/how/dictionary/#{k}/" }
     entries.sort_by { |e| e["term"].downcase }.map do |e|
-      see = (e["see"] || []).map { |k| { "key" => k, "term" => by_key.fetch(k)["term"] } }
-      e.slice("key", "term", "definition", "more").merge("see" => see)
+      see = (e["see"] || []).map { |k| { "key" => k, "term" => by_key.fetch(k)["term"], "url" => url.call(k) } }
+      e.slice("key", "term", "definition", "more").merge("see" => see, "url" => url.call(e["key"]))
     end
   end
 
@@ -2434,6 +2437,21 @@ module Yan
     end
   end
 
+  # /how/dictionary/{key}/ (Yan.dictionary): one floor term, so a search for it
+  # finds its definition ahead of the many votes that use the word.
+  class DictionaryTermPage < Jekyll::PageWithoutAFile
+    def initialize(site, entry)
+      super(site, site.source, entry["url"], "index.html")
+      data["layout"] = "dictionary_term"
+      data["title"] = "#{entry["term"]}: Dictionary of floor terms"
+      data["og_title"] = entry["term"]
+      data["description"] = entry["definition"].to_s.strip
+      data["search_type"] = "How it works"
+      data["nav"] = "how"
+      data["entry"] = entry
+    end
+  end
+
   # /activity/rollcalls.json (Yan.activity_votes), as plain JSON with no layout.
   class ActivityVotesFile < Jekyll::PageWithoutAFile
     def initialize(site, rows)
@@ -2643,6 +2661,7 @@ module Yan
 
       site.data["meta"] = meta
       site.data["dictionary"] = Yan.dictionary(site.data["procedures"] || {})
+      site.data["dictionary"].each { |e| site.pages << DictionaryTermPage.new(site, e) }
       site.data["members"] = members
       site.data["report_cards"] = Yan.report_cards(members, meta["congress"])
       site.data["report_cards_measures"] = Yan::REPORT_CARD_MEASURES

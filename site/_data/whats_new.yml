@@ -18,11 +18,17 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
-- date: 2026-12-31
+- date: 2027-01-01
   title: Schedule notes
   text: Short notices about when the House and Senate meet, such as a short week, a recess or a new Congress convening, each linked to its official source. Current notes also appear on the home page.
   href: /notes/
   cta: See the notes
+
+- date: 2026-12-31
+  title: A page for each dictionary term
+  text: Each term in the Dictionary of floor terms, such as cloture, filibuster and motion to table, now has its own page, so a site search for a term leads with its definition. Each vote page links to the page for its kind of vote.
+  href: /how/dictionary/
+  cta: Browse the terms
 
 - date: 2026-12-30
   title: Party majorities

@@ -1,0 +1,29 @@
+---
+layout: default
+---
+{%- comment -%}
+  One floor term from the dictionary (Yan.dictionary, DictionaryTermPage):
+  its own page, so a search for the term finds its definition first. The
+  definition is the same text as on /how/dictionary/, from procedures.yml.
+{%- endcomment -%}
+{%- assign e = page.entry -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <a class="back" href="/how/dictionary/" data-pagefind-ignore>← Dictionary of floor terms</a>
+    <span class="kicker muted">Dictionary of floor terms</span>
+    <h1 class="vote-h">{{ e.term | escape }}</h1>
+    {% include share.html title=e.term %}
+  </section>
+
+  <div class="prose">
+    <p>{{ e.definition }}</p>
+    {%- if e.more %}
+    <p><a href="{{ e.more.url | escape }}">{{ e.more.label | escape }}</a></p>
+    {%- endif %}
+    {%- if e.see.size > 0 %}
+    <p data-pagefind-ignore>See also: {% for s in e.see %}<a href="{{ s.url | escape }}">{{ s.term | escape }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}.</p>
+    {%- endif %}
+    <p data-pagefind-ignore>Every term is listed in the <a href="/how/dictionary/">Dictionary of floor terms</a>. How this site shows votes and results is explained in <a href="/about/#procedural-votes">How votes work</a>.</p>
+    <p class="small soft" data-pagefind-ignore>Definitions follow the House and Senate's own glossaries and rules. For more, see the <a href="https://www.congress.gov/help/legislative-glossary">Congress.gov legislative glossary</a>.</p>
+  </div>
+</main>
