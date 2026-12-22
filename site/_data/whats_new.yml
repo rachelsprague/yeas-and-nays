@@ -18,11 +18,17 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
-- date: 2026-12-29
+- date: 2026-12-30
   title: Schedule notes
   text: Short notices about when the House and Senate meet, such as a short week, a recess or a new Congress convening, each linked to its official source. Current notes also appear on the home page.
   href: /notes/
   cta: See the notes
+
+- date: 2026-12-29
+  title: Resolutions about a member
+  text: Member pages now list each censure, reprimand or expulsion resolution about the member that had a recorded vote, with every roll call on it and its result.
+  href: /members/
+  cta: Find a member
 
 - date: 2026-12-28
   title: How censure works
