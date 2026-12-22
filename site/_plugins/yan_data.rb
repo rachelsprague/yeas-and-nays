@@ -2041,7 +2041,7 @@ module Yan
       end
     end
     share = ->(c) { c["member_positions"].zero? ? nil : 100.0 * c["not_voting_positions"] / c["member_positions"] }
-    top = [sums.values.flat_map { |s| s.values.filter_map(&share) }.max.to_f.ceil, 1].max
+    top = [sums.slice(*CHAMBER_NAMES.keys).values.flat_map { |s| s.values.filter_map(&share) }.max.to_f.ceil, 1].max
 
     chambers = CHAMBER_NAMES.keys.filter_map do |chamber|
       next unless (s = sums[chamber])
@@ -2050,7 +2050,8 @@ module Yan
         c = s.fetch(ym, zero)
         both = c["both_majorities_votes"]
         opposed_pct = both.zero? ? 0.0 : (100.0 * c["majorities_opposed_votes"] / both).round(1)
-        # Either part keeps a sliver when it has any roll calls, so neither rounds away.
+        # Either part keeps a sliver when it has any roll calls, so neither rounds away. The table
+        # shows this value too: 1,999 of 2,000 reads 99.9%, not a 100.0% that hides the one.
         opposed_pct = opposed_pct.clamp(0.1, 99.9) if c["majorities_opposed_votes"].positive? && c["majorities_agreed_votes"].positive?
         nv = share.call(c)
         name = month_label(ym, i)["name"]

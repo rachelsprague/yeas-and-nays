@@ -16,9 +16,9 @@
   <div class="m-months-plot" role="img"
        aria-label="{{ c.name }}: {{ include.label }}, {{ c.first }} through {{ c.last }}. The table below lists each month.">
     {%- for r in c.months %}
-    {%- assign open = 0 %}{% if include.open %}{% assign open = r[include.open] %}{% endif %}
-    <span class="m-month" title="{{ r[include.tip] }}">
-      {%- if open > 0 %}<span class="against" style="height: {{ open }}%"></span>{% endif %}
+    {%- assign trend_open = 0 %}{% if include.open %}{% assign trend_open = r[include.open] %}{% endif %}
+    <span class="m-month" title="{{ r[include.tip] | escape }}">
+      {%- if trend_open > 0 %}<span class="against" style="height: {{ trend_open }}%"></span>{% endif %}
       {%- if r[include.solid] > 0 %}<span class="with" style="height: {{ r[include.solid] }}%"></span>{% endif %}
     </span>
     {%- endfor %}

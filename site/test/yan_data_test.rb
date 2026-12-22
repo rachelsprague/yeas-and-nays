@@ -3030,6 +3030,16 @@ class TrendsTest < Minitest::Test
     assert_equal [4.5, 90.0], chamber(doc, "senate")["months"].first.values_at("not_voting_pct", "not_voting_height")
   end
 
+  def test_a_whole_percent_tops_the_scale_at_itself
+    assert_equal 7, Yan.trends([month("house", "2025-01", 1, [1, 0], [7, 100])])["not_voting_top"]
+  end
+
+  def test_a_chamber_not_shown_doesnt_set_the_scale
+    doc = Yan.trends([month("house", "2025-01", 1, [1, 0], [2, 100]), month("joint", "2025-01", 1, [1, 0], [50, 100])])
+    assert_equal %w[house], doc["chambers"].map { |c| c["chamber"] }
+    assert_equal 2, doc["not_voting_top"]
+  end
+
   def test_the_scale_tops_at_one_percent_or_more
     assert_equal 1, Yan.trends([month("house", "2025-01", 1, [1, 0], [0, 435])])["not_voting_top"]
   end
