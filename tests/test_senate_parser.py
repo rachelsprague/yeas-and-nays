@@ -1,7 +1,8 @@
 from pathlib import Path
 
 from yan.ingest.senate import vote_numbers_from_menu
-from yan.stage.senate import parse_vote
+from yan.stage.run import with_bill
+from yan.stage.senate import measure_voted_on, parse_vote
 
 FIXTURES = Path(__file__).parent / "fixtures"
 
@@ -23,6 +24,26 @@ def test_parses_vote_metadata_and_members():
     assert (first["lis_member_id"], first["last_name"], first["party"], first["state"], first["vote_cast"]) == (
         "S428", "Alsobrooks", "D", "MD", "Yea",
     )
+
+
+def test_an_amendment_vote_is_on_the_measure_the_amendment_is_to():
+    vote, _ = parse_vote(
+        (FIXTURES / "senate_119_2_00249_amendment.xml").read_bytes(), "119/2/vote_119_2_00249.xml"
+    )
+
+    # An amendment to an amendment to S. 4668: the vote records no document of its own.
+    assert (vote["document_type"], vote["document_name"]) == ("S.Amdt.", None)
+    assert vote["amendment_to_document_number"] == "S. 4668"
+    assert measure_voted_on(vote) == "S. 4668"
+    assert with_bill([vote], measure_voted_on)[0]["bill_type"] == "s"
+    assert vote["bill_number"] == "4668"
+
+
+def test_a_vote_on_a_document_is_on_that_document():
+    vote, _ = parse_vote((FIXTURES / "senate_119_1_00001.xml").read_bytes(), "119/1/vote_119_1_00001.xml")
+
+    assert vote["amendment_to_document_number"] is None
+    assert measure_voted_on(vote) == "S. 5"
 
 
 def test_vote_menu_lists_vote_numbers_in_order():

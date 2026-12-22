@@ -45,6 +45,34 @@ unit_tests:
         - {bioguide_id: A1, website_url: "https://www.example.senate.gov", contact_form_url: null}
         - {bioguide_id: A2, website_url: null, contact_form_url: null}
 
+  - name: senate_amendment_votes_have_no_measure_title
+    description: >
+      On a vote on an amendment the Senate's document text is the amendment's
+      purpose, so it isn't taken as the title of the measure the amendment is
+      to. On other votes with no document title (a nomination) it is the title.
+    model: stg_senate__votes
+    given:
+      - input: source('staged', 'senate_votes')
+        format: sql
+        rows: |
+          select * from (values
+              ('249', 'S.Amdt.', null, 'To establish certain standards.', 'To establish certain standards.', 's', '4668'),
+              ('250', 'PN', 'PN12-3', 'Jane Doe, of Ohio, to be a Judge', null, null, null)
+          ) as t (vote_number, document_type, document_name, vote_document_text, amendment_purpose, bill_type, bill_number),
+          (select
+              'x.xml' as source_file, '119' as congress, '2' as session,
+              'September 28, 2026, 09:21 PM' as vote_date, null::varchar as modify_date,
+              null::varchar as vote_question_text, null::varchar as vote_result_text, null::varchar as question,
+              null::varchar as vote_title, null::varchar as majority_requirement, null::varchar as vote_result,
+              null::varchar as document_number, null::varchar as document_title,
+              null::varchar as document_short_title, null::varchar as amendment_number,
+              null::varchar as amendment_to_document_number, '50' as yeas, '49' as nays, null::varchar as present,
+              null::varchar as absent, null::varchar as tie_breaker_by_whom, null::varchar as tie_breaker_vote)
+    expect:
+      rows:
+        - {vote_id: s119-2-0249, measure_title: null, amendment_purpose: To establish certain standards., bill_type: s, bill_number: "4668"}
+        - {vote_id: s119-2-0250, measure_title: "Jane Doe, of Ohio, to be a Judge", amendment_purpose: null, bill_type: null, bill_number: null}
+
   - name: house_actions_split_out_decisions_without_a_roll_call
     description: >
       The question and outcome are read from lines that record a final decision by voice

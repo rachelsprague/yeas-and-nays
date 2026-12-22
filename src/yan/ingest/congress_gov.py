@@ -123,7 +123,7 @@ def voted_bills() -> dict[tuple[int, str, str], dt.date]:
     s_votes, _ = senate.parse_dir(RAW_DIR / "senate")
     rows = [(v["congress"], v["legis_num"], dt.datetime.strptime(v["action_date"], "%d-%b-%Y").date())
             for v in h_votes]
-    rows += [(v["congress"], v["document_name"],
+    rows += [(v["congress"], senate.measure_voted_on(v),
               dt.datetime.strptime(v["vote_date"], "%B %d, %Y, %I:%M %p").date()) for v in s_votes]
     for congress, measure, date in rows:
         bill = parse_measure(measure)

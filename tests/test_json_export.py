@@ -124,6 +124,11 @@ def test_votes_carry_measure_number_in_citation_form():
     assert with_measure_label({"chamber": "house", "measure_number": None})["measure_label"] is None
 
 
+def test_a_senate_amendment_vote_is_labeled_with_the_measure_it_amends():
+    vote = {"chamber": "senate", "measure_number": None, "bill_type": "sconres", "bill_number": "7"}
+    assert with_measure_label(vote)["measure_label"] == "S.Con.Res. 7"
+
+
 def test_votes_carry_whether_the_bot_posts_them():
     passage = {"chamber": "house", "question": "On Passage", "measure_number": "H R 2102",
                "measure_title": "Major Richard Star Act", "result": "Passed", "yea_count": 392}

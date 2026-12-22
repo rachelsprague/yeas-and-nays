@@ -806,8 +806,13 @@ def member_lists(bioguide_id: str, fetched: dict[str, list[int]], bills: dict) -
 
 
 def with_measure_label(vote: dict) -> dict:
-    """Add the measure number in citation form ("H RES 1655" -> "H.Res. 1655") for display."""
-    return {**vote, "measure_label": measure_label(vote)}
+    """Add the measure number in citation form ("H RES 1655" -> "H.Res. 1655") for display.
+    A Senate vote on an amendment records no measure number, only the measure the
+    amendment is to, which staging gives as its bill: that bill's citation is the label."""
+    label = measure_label(vote)
+    if not label and vote.get("bill_type") and vote.get("bill_number"):
+        label = bill_label(vote["bill_type"], vote["bill_number"])
+    return {**vote, "measure_label": label}
 
 
 def with_bot_posts(vote: dict) -> dict:

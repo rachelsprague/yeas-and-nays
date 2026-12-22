@@ -17,7 +17,14 @@ typed as (
         document_name as measure_number,
         bill_type,
         bill_number,
-        coalesce(document_title, vote_document_text) as measure_title,
+        {#- On a vote on an amendment, the Senate's document text is the
+            amendment's purpose (also in amendment_purpose), not the title of
+            the measure it amends (in bill_type and bill_number), so the title
+            is left null, as the House Clerk leaves it on its amendment votes. #}
+        case
+            when document_type = 'S.Amdt.' then document_title
+            else coalesce(document_title, vote_document_text)
+        end as measure_title,
         amendment_number,
         amendment_purpose,
         cast(yeas as integer) as yea_count,

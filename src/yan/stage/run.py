@@ -1,6 +1,8 @@
 """Parse everything under data/raw/ and write Parquet tables to data/staged/."""
 
 import logging
+from collections.abc import Callable
+from operator import itemgetter
 
 import pyarrow as pa
 import pyarrow.parquet as pq
@@ -30,8 +32,8 @@ STRING_COLUMNS = {
         "vote_question_text", "vote_document_text", "vote_result_text", "question",
         "vote_title", "majority_requirement", "vote_result", "document_type",
         "document_number", "document_name", "document_title", "document_short_title",
-        "amendment_number", "amendment_purpose", "yeas", "nays", "present", "absent",
-        "tie_breaker_by_whom", "tie_breaker_vote", "bill_type", "bill_number",
+        "amendment_number", "amendment_to_document_number", "amendment_purpose", "yeas", "nays",
+        "present", "absent", "tie_breaker_by_whom", "tie_breaker_vote", "bill_type", "bill_number",
     ],
     "senate_positions": [
         "source_file", "congress", "session", "vote_number", "lis_member_id", "member_full",
@@ -142,15 +144,18 @@ def write(name: str, rows: list[dict]) -> None:
     log.info("staged %s: %d rows", name, table.num_rows)
 
 
-def with_bill(votes: list[dict], measure_field: str, amended: bool = False) -> list[dict]:
+def with_bill(votes: list[dict], measure: str | Callable[[dict], str | None], amended: bool = False) -> list[dict]:
     """Add the Congress.gov bill type and number parsed from the recorded measure number
     (null for nominations and other non-bill questions). The recorded value is kept too.
+    `measure` names the field that holds it, or is a function that finds it in a row.
     With amended, "Senate amendment to H.R. 2347" gets H.R. 2347's: the House floor
     schedule lists the amendments between the houses it will take up that way."""
+    measure_of = measure if callable(measure) else itemgetter(measure)
     for vote in votes:
-        bill = parse_measure(vote[measure_field])
+        number = measure_of(vote)
+        bill = parse_measure(number)
         if amended and not bill:
-            bill = parse_amended_measure(vote[measure_field])
+            bill = parse_amended_measure(number)
         vote["bill_type"], vote["bill_number"] = bill or (None, None)
     return votes
 
@@ -161,7 +166,7 @@ def run() -> None:
     write("house_positions", h_positions)
 
     s_votes, s_positions = senate.parse_dir(RAW_DIR / "senate")
-    write("senate_votes", with_bill(s_votes, "document_name"))
+    write("senate_votes", with_bill(s_votes, senate.measure_voted_on))
     write("senate_positions", s_positions)
 
     bills, summaries = congress_gov.parse_dir(RAW_DIR / "congress_gov")
