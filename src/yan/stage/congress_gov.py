@@ -3,9 +3,22 @@ actions, and the bills each member sponsored and cosponsored."""
 
 import json
 import logging
+import re
 from pathlib import Path
 
 log = logging.getLogger(__name__)
+
+# Bill numbers go into URLs and file names downstream, so a response's number must be
+# plain ASCII digits (the same limit as measures.parse_measure).
+BILL_NUMBER = re.compile(r"[0-9]{1,6}")
+
+
+def bill_number(value) -> str:
+    """A Congress.gov bill number as text, or ValueError when it isn't one to six ASCII digits."""
+    text = str(value)
+    if not BILL_NUMBER.fullmatch(text):
+        raise ValueError(f"congress.gov bill number {text[:20]!r} is not one to six ASCII digits")
+    return text
 
 
 def parse_summaries(content: bytes, source_file: str) -> list[dict]:
@@ -16,7 +29,7 @@ def parse_summaries(content: bytes, source_file: str) -> list[dict]:
             "source_file": source_file,
             "congress": request["congress"],
             "bill_type": request["billType"],
-            "bill_number": request["billNumber"],
+            "bill_number": bill_number(request["billNumber"]),
             "version_code": s.get("versionCode"),
             "action_date": s.get("actionDate"),
             "action_desc": s.get("actionDesc"),
@@ -41,7 +54,7 @@ def parse_actions(content: bytes, source_file: str) -> list[dict]:
             "source_file": source_file,
             "congress": request["congress"],
             "bill_type": request["billType"].lower(),
-            "bill_number": request["billNumber"],
+            "bill_number": bill_number(request["billNumber"]),
             "action_date": a.get("actionDate"),
             "action_code": a.get("actionCode"),
             "action_type": a.get("type"),
@@ -69,7 +82,7 @@ def parse_bill(content: bytes, source_file: str) -> dict:
         "source_file": source_file,
         "congress": str(bill["congress"]),
         "bill_type": bill["type"].lower(),
-        "bill_number": str(bill["number"]),
+        "bill_number": bill_number(bill["number"]),
         "title": bill.get("title"),
         "introduced_date": bill.get("introducedDate"),
         "origin_chamber": bill.get("originChamber"),
@@ -91,7 +104,7 @@ def member_list_rows(doc: dict, source_file: str, list_key: str) -> list[dict]:
     seen = set()
     items = []
     for item in doc[list_key]:
-        bill = (str(item["congress"]), item["type"].lower(), str(item["number"]))
+        bill = (str(item["congress"]), item["type"].lower(), bill_number(item["number"]))
         if bill not in seen:
             seen.add(bill)
             items.append(item)
@@ -101,7 +114,7 @@ def member_list_rows(doc: dict, source_file: str, list_key: str) -> list[dict]:
             "bioguide_id": doc["bioguideId"],
             "congress": str(item["congress"]),
             "bill_type": item["type"].lower(),
-            "bill_number": str(item["number"]),
+            "bill_number": bill_number(item["number"]),
             "title": item.get("latestTitle") or item.get("title"),
             "introduced_date": item.get("introducedDate"),
             "latest_action_date": (item.get("latestAction") or {}).get("actionDate"),
