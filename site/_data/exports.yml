@@ -434,6 +434,38 @@ files:
       - name: "members[].with_party_majority_pct"
         type: number or null
         about: with_party_majority_votes as a percentage of party_majority_votes, to one decimal place. Null when party_majority_votes is 0.
+      - name: "members[].bills_sponsored"
+        type: integer or null
+        about: Bills and joint resolutions the member introduced in last_congress. This and the other bill counts are null until the member's sponsored list has been fetched from Congress.gov.
+        optional: true
+      - name: "members[].bills_past_committee"
+        type: integer or null
+        about: Of those, how many were reported or discharged from committee, or got further (the steps of the bill funnel, from the Library of Congress actions in GovInfo's bill status data).
+        optional: true
+      - name: "members[].bills_passed_one_chamber"
+        type: integer or null
+        about: Of those, how many passed the House or the Senate.
+        optional: true
+      - name: "members[].bills_passed_both_chambers"
+        type: integer or null
+        about: Of those, how many passed both chambers (or became law).
+        optional: true
+      - name: "members[].bills_became_law"
+        type: integer or null
+        about: Of those, how many became law.
+        optional: true
+      - name: "members[].cosponsors"
+        type: integer or null
+        about: Cosponsors of those bills who haven't withdrawn, counted once per bill.
+        optional: true
+      - name: "members[].cross_party_cosponsors"
+        type: integer or null
+        about: Of those cosponsors, how many caucused with a different party from the member's (each cosponsor on the date they signed on, the member on the date the bill was introduced; independents count with the party they caucus with).
+        optional: true
+      - name: "members[].cross_party_cosponsors_pct"
+        type: number or null
+        about: cross_party_cosponsors as a percentage of the cosponsors whose caucus is known, to one decimal place. Null when there are none.
+        optional: true
       - name: "members[].congresses"
         type: list
         about: The same dates and counts for each Congress on the site the member served in or is recorded in, newest first.
@@ -473,6 +505,38 @@ files:
       - name: "members[].congresses[].with_party_majority_pct"
         type: number or null
         about: As with_party_majority_pct above.
+      - name: "members[].congresses[].bills_sponsored"
+        type: integer or null
+        about: As bills_sponsored above, for this Congress.
+        optional: true
+      - name: "members[].congresses[].bills_past_committee"
+        type: integer or null
+        about: As bills_past_committee above.
+        optional: true
+      - name: "members[].congresses[].bills_passed_one_chamber"
+        type: integer or null
+        about: As bills_passed_one_chamber above.
+        optional: true
+      - name: "members[].congresses[].bills_passed_both_chambers"
+        type: integer or null
+        about: As bills_passed_both_chambers above.
+        optional: true
+      - name: "members[].congresses[].bills_became_law"
+        type: integer or null
+        about: As bills_became_law above.
+        optional: true
+      - name: "members[].congresses[].cosponsors"
+        type: integer or null
+        about: As cosponsors above.
+        optional: true
+      - name: "members[].congresses[].cross_party_cosponsors"
+        type: integer or null
+        about: As cross_party_cosponsors above.
+        optional: true
+      - name: "members[].congresses[].cross_party_cosponsors_pct"
+        type: number or null
+        about: As cross_party_cosponsors_pct above.
+        optional: true
       - name: "members[].website_url"
         type: string or null
         about: Official website, from congress-legislators. This and the other official links are null for members no longer in office.

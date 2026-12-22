@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-21
+  title: Report cards
+  text: A new page lists the same counts for every member of the House and Senate (votes missed, votes with their party's majority, bills introduced and how far they got, and the share of cosponsors from another party), each ranked within the member's chamber, with a definition of each count.
+  href: /members/report-cards/
+  cta: See the report cards
+
 - date: 2026-12-28
   title: How censure works
   text: A new explainer covers how the House and Senate censure a member, what censure does and doesn't do, and how a motion to table or refer a censure resolution differs from a vote on censure itself. Censure votes now link to it.

@@ -201,12 +201,67 @@ unit_tests:
           - {bioguide_id: S1, congress: 119, roll_calls: 10, missed_votes_pct: 0.0}
           # On a 120th roll call with no 120th term
           - {bioguide_id: M1, congress: 120, roll_calls: 1, missed_votes_pct: 100.0}
+      - input: ref('member_bill_stats')
+        rows:
+          - {bioguide_id: S1, congress: 119, bills_sponsored: 4}
     expect:
       rows:
-        - {bioguide_id: S1, congress: 119, served_in_congress: true, served_from: "2025-01-03", served_to: "2027-01-03", roll_calls: 10}
-        - {bioguide_id: S1, congress: 120, served_in_congress: true, served_from: "2027-01-03", served_to: "2029-01-03", roll_calls: null}
-        - {bioguide_id: M1, congress: 119, served_in_congress: true, served_from: "2025-01-03", served_to: "2027-01-03", roll_calls: null}
-        - {bioguide_id: M1, congress: 120, served_in_congress: false, served_from: null, served_to: null, roll_calls: 1}
+        - {bioguide_id: S1, congress: 119, served_in_congress: true, served_from: "2025-01-03", served_to: "2027-01-03", roll_calls: 10, bills_sponsored: 4}
+        - {bioguide_id: S1, congress: 120, served_in_congress: true, served_from: "2027-01-03", served_to: "2029-01-03", roll_calls: null, bills_sponsored: null}
+        - {bioguide_id: M1, congress: 119, served_in_congress: true, served_from: "2025-01-03", served_to: "2027-01-03", roll_calls: null, bills_sponsored: null}
+        - {bioguide_id: M1, congress: 120, served_in_congress: false, served_from: null, served_to: null, roll_calls: 1, bills_sponsored: null}
+
+  - name: member_bill_stats_count_steps_and_cross_party_cosponsors
+    description: >
+      Bills and joint resolutions only, each step counting bills that reached it or a later
+      one; a bill not yet in BILLSTATUS counts as introduced. A cosponsor is from another
+      party when their caucus on the date they signed on differs from the sponsor's on the
+      introduced date (an independent caucusing with the sponsor's party is not). A
+      cosponsor with no known caucus is left out of the share. A fetched list with no bills
+      gives zeros.
+    model: member_bill_stats
+    given:
+      - input: ref('sponsored_lists')
+        rows:
+          - {bioguide_id: A1, congress: 119, bill_count: 4}
+          - {bioguide_id: A2, congress: 119, bill_count: 0}
+      - input: ref('sponsored_bills')
+        rows:
+          - {bioguide_id: A1, congress: 119, bill_id: 119-hr-1, bill_type: hr, introduced_date: "2025-02-01"}
+          - {bioguide_id: A1, congress: 119, bill_id: 119-hr-2, bill_type: hr, introduced_date: "2025-02-01"}
+          # A simple resolution: left out
+          - {bioguide_id: A1, congress: 119, bill_id: 119-hres-3, bill_type: hres, introduced_date: "2025-02-01"}
+          # Not in BILLSTATUS yet
+          - {bioguide_id: A1, congress: 119, bill_id: 119-hjres-4, bill_type: hjres, introduced_date: "2026-12-01"}
+      - input: ref('bill_stages')
+        rows:
+          - {bill_id: 119-hr-1, past_committee_date: "2025-03-01", passed_one_chamber_date: "2025-04-01", passed_both_chambers_date: "2025-05-01", became_law_date: "2025-06-01"}
+          - {bill_id: 119-hr-2, past_committee_date: "2025-03-01"}
+          - {bill_id: 119-hres-3, past_committee_date: "2025-03-01", passed_one_chamber_date: "2025-04-01"}
+      - input: ref('int_member_periods')
+        rows:
+          - {bioguide_id: A1, caucus_party: D, period_start: "2025-01-03", period_end: "2027-01-03"}
+          - {bioguide_id: C1, caucus_party: R, period_start: "2025-01-03", period_end: "2027-01-03"}
+          - {bioguide_id: C2, caucus_party: D, period_start: "2025-01-03", period_end: "2027-01-03"}
+          # Independent caucusing with D
+          - {bioguide_id: C3, party: I, caucus_party: D, period_start: "2025-01-03", period_end: "2027-01-03"}
+          # Switched from R to D mid-Congress, after signing on
+          - {bioguide_id: C4, caucus_party: R, period_start: "2025-01-03", period_end: "2025-06-01"}
+          - {bioguide_id: C4, caucus_party: D, period_start: "2025-06-01", period_end: "2027-01-03"}
+      - input: ref('stg_billstatus__cosponsors')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "1", bioguide_id: C1, cosponsored_date: "2025-02-01"}
+          - {congress: 119, bill_type: hr, bill_number: "1", bioguide_id: C2, cosponsored_date: "2025-02-01"}
+          - {congress: 119, bill_type: hr, bill_number: "1", bioguide_id: C3, cosponsored_date: "2025-02-01"}
+          - {congress: 119, bill_type: hr, bill_number: "2", bioguide_id: C4, cosponsored_date: "2025-03-01"}
+          # No period on record: counted, but not in the share
+          - {congress: 119, bill_type: hr, bill_number: "2", bioguide_id: C5, cosponsored_date: "2025-03-01"}
+          # On the left-out resolution
+          - {congress: 119, bill_type: hres, bill_number: "3", bioguide_id: C1, cosponsored_date: "2025-02-01"}
+    expect:
+      rows:
+        - {bioguide_id: A1, congress: 119, bills_sponsored: 3, bills_past_committee: 2, bills_passed_one_chamber: 1, bills_passed_both_chambers: 1, bills_became_law: 1, cosponsors: 5, cross_party_cosponsors: 2, cross_party_cosponsors_pct: 50.0}
+        - {bioguide_id: A2, congress: 119, bills_sponsored: 0, bills_past_committee: 0, bills_passed_one_chamber: 0, bills_passed_both_chambers: 0, bills_became_law: 0, cosponsors: 0, cross_party_cosponsors: 0, cross_party_cosponsors_pct: null}
 
   - name: members_take_dates_from_the_last_congress
     description: >

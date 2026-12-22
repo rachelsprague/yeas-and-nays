@@ -1,0 +1,64 @@
+---
+layout: default
+title: Report cards
+nav: members
+description: Counts for each member of Congress from the official record (votes missed, votes with their party's majority, bills introduced and how far they got, cosponsors from another party), each ranked within their chamber.
+---
+{%- comment -%}
+  One row per member with roll calls in the site's Congress, by chamber
+  (Yan.report_cards). Counts come from members.json (member_stats and
+  member_bill_stats); ranks are computed in the plugin, highest first, among the
+  members the chamber medians count.
+{%- endcomment -%}
+{%- assign congress = site.data.meta.congress -%}
+<main id="main" class="wrap" data-filter-scope>
+  <section class="vote-head">
+    <span class="kicker muted">{{ congress | ordinal }} Congress</span>
+    <h1 class="vote-h">Report cards</h1>
+    <p class="soft intro">The same counts for every member of the House and Senate in the {{ congress | ordinal }} Congress, each ranked within the member's chamber. Every count comes from the official record and can be checked against it. There are no grades or scores.</p>
+    {% include share.html %}
+  </section>
+
+  {%- comment %}"wide": no "On this page" column, which would sit over the tables below.{% endcomment %}
+  <div class="prose wide">
+    <section id="counts">
+      <h2>What each count means</h2>
+      <dl>
+        <dt>Votes missed</dt>
+        <dd>Roll calls on which the member is recorded as Not Voting, as a share of the roll calls held in their chamber while they were in office. The record does not say why a member did not vote. See <a href="/how/missed-votes/">how missed votes work</a>.</dd>
+        <dt>With party majority</dt>
+        <dd>Yea or Nay votes that matched the majority of the member's party, as a share of the Yea or Nay votes on which their party had a majority. Independents are counted with the party they caucus with. See <a href="/about/#party-majority">party majority</a>.</dd>
+        <dt>Bills introduced</dt>
+        <dd>Bills and joint resolutions the member introduced as sponsor in this Congress, as listed on Congress.gov. These are the measures that can become law; simple and concurrent resolutions are not counted.</dd>
+        <dt>Past committee, Passed a chamber, Became law</dt>
+        <dd>Of those bills, how many were reported or discharged from committee, passed the House or the Senate, or became law, from the Library of Congress actions in GovInfo's bill status data. Each counts a bill that reached that step or a later one, so a bill passed without a committee report still counts as past committee. See <a href="/bills/">how far bills get</a>.</dd>
+        <dt>Cosponsors from another party</dt>
+        <dd>Of the cosponsors on the member's bills, the share who caucused with a different party from the member's: each cosponsor on the date they signed on, and the member on the date the bill was introduced. A member who cosponsors several of the bills counts once for each. Cosponsors who withdrew are not counted. Blank when the member's bills have no cosponsors.</dd>
+      </dl>
+    </section>
+
+    <section id="ranks">
+      <h2>How ranks work</h2>
+      <p>Each count is ranked within the chamber from the highest value down, so 1st is the highest. Members with the same value share a rank, and the next rank skips accordingly (two members at 3rd, then 5th). A rank is a position in the list and nothing more.</p>
+      <p>Members with fewer than a tenth as many roll calls as the member of their chamber with the most in this Congress are listed without ranks, so a few weeks in office are not compared with a full term. The same rule decides which members the chamber medians on member pages count. Counts not yet available from Congress.gov are blank and unranked.</p>
+    </section>
+  </div>
+
+  <section class="filters" aria-label="Filters" data-pinbar data-pagefind-ignore>
+    <div class="q">
+      <label for="rc-q" class="kicker">Filter by name or state</label>
+      <input id="rc-q" class="field" type="search" name="q" placeholder="e.g. Massie or Kentucky" data-filter="search" autocomplete="off">
+    </div>
+  </section>
+
+  <section id="house">
+    <h2>House</h2>
+    {% include report_card_table.html card=site.data.report_cards.house %}
+  </section>
+
+  <section id="senate">
+    <h2>Senate</h2>
+    {% include report_card_table.html card=site.data.report_cards.senate %}
+  </section>
+  <p class="small muted" data-empty hidden>No members match.</p>
+</main>

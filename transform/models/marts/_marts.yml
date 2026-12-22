@@ -316,12 +316,57 @@ models:
           Yes/no votes matching the caucus majority as a percentage of yes/no votes where the
           caucus had a majority, as in member_stats. Null when there are none.
 
+  - name: member_bill_stats
+    description: >
+      One row per member per Congress whose sponsored list has been fetched: bills and
+      joint resolutions they introduced, how many reached each step of the bill funnel, and
+      how many of their cosponsors were from another party. The model's comment has the
+      rules. Unique per member and Congress (tests/member_congress_rows_unique.sql).
+    columns:
+      - name: bioguide_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('members')
+                field: bioguide_id
+      - name: congress
+        data_tests: [not_null]
+      - name: bills_sponsored
+        description: Bills and joint resolutions the member introduced in this Congress.
+        data_tests: [not_null]
+      - name: bills_past_committee
+        description: Of those, how many were reported or discharged from committee, or got further.
+        data_tests: [not_null]
+      - name: bills_passed_one_chamber
+        description: Of those, how many passed the House or the Senate.
+        data_tests: [not_null]
+      - name: bills_passed_both_chambers
+        description: Of those, how many passed both chambers (or became law).
+        data_tests: [not_null]
+      - name: bills_became_law
+        description: Of those, how many became law.
+        data_tests: [not_null]
+      - name: cosponsors
+        description: Cosponsors of those bills who haven't withdrawn, counted once per bill.
+        data_tests: [not_null]
+      - name: cross_party_cosponsors
+        description: >
+          Of those cosponsors, how many caucused with a different party from the sponsor's
+          (each on the date they signed on and the sponsor on the introduced date).
+        data_tests: [not_null]
+      - name: cross_party_cosponsors_pct
+        description: >
+          cross_party_cosponsors as a percentage of the cosponsors whose caucus is known for
+          both sides, to one decimal place. Null when there are none.
+
   - name: member_congresses
     description: >
       One row per member per Congress on the site that they served in or are recorded on a
-      roll call in: dates of service and vote stats (the columns of member_stats, null when
-      they have no recorded position in that Congress). Unique per member and Congress
-      (tests/member_congress_rows_unique.sql).
+      roll call in: dates of service, vote stats (the columns of member_stats, null when
+      they have no recorded position in that Congress) and bill stats (the columns of
+      member_bill_stats, null until the member's sponsored list is fetched). Unique per
+      member and Congress (tests/member_congress_rows_unique.sql).
     columns:
       - name: bioguide_id
         data_tests:
