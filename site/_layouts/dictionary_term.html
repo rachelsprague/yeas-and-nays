@@ -20,6 +20,10 @@ layout: default
     {%- if e.more %}
     <p><a href="{{ e.more.url | escape }}">{{ e.more.label | escape }}</a></p>
     {%- endif %}
+    {%- assign video = site.data.videos | where: "key", e.key | first %}
+    {%- if video %}
+    <p data-pagefind-ignore>Video: <a href="https://youtu.be/{{ video.youtube_id | escape }}">{{ video.title | escape }}</a> (YouTube).</p>
+    {%- endif %}
     {%- if e.see.size > 0 %}
     <p data-pagefind-ignore>See also: {% for s in e.see %}<a href="{{ s.url | escape }}">{{ s.term | escape }}</a>{% unless forloop.last %}, {% endunless %}{% endfor %}.</p>
     {%- endif %}

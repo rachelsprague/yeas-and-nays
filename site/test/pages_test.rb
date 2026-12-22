@@ -442,6 +442,19 @@ class PagesTest < Minitest::Test
     assert_match(/<meta name="description" content="[^"]*filibuster/i, filibuster)
   end
 
+  # Each explainer video (videos.yml) is linked from its term's page, and its
+  # key is a real dictionary term.
+  def test_dictionary_term_pages_link_their_explainer_videos
+    videos = YAML.load_file(File.expand_path("../_data/videos.yml", __dir__))
+    refute_empty videos
+    videos.each do |v|
+      assert_match(/\A[\w-]{11}\z/, v["youtube_id"], v["key"])
+      html = built_page("how/dictionary/#{v["key"]}")
+      assert_includes html, %(href="https://youtu.be/#{v["youtube_id"]}"), v["key"]
+    end
+    refute_includes built_page("how/dictionary/filibuster"), "youtu.be"
+  end
+
   # A vote page's "in the dictionary" link goes to the term's own page.
   def test_vote_pages_link_the_terms_own_dictionary_page
     vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].find do |v|
