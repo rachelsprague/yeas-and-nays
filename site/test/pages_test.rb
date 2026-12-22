@@ -41,6 +41,16 @@ class PagesTest < Minitest::Test
     end
     File.write(path, JSON.generate(doc))
     write_trends(dir, doc["votes"])
+    # No next sittings, so the live floor data writes no notes beside the
+    # fixtures below (GeneratedNotesTest covers those notes).
+    schedule_path = File.join(dir, "floor_schedule.json")
+    if File.exist?(schedule_path)
+      schedule = JSON.parse(File.read(schedule_path))
+      schedule["floor_status"] = %w[house senate].to_h do |c|
+        [c, { "convened_at" => nil, "next_convene_at" => nil, "next_convene_pro_forma" => nil }]
+      end
+      File.write(schedule_path, JSON.generate(schedule))
+    end
     dir
   end
 
@@ -129,6 +139,7 @@ class PagesTest < Minitest::Test
   # Notes as _data/notes.yml holds them, dated around the build day: two
   # current (one for both chambers, one for the Senate) and one past, out of
   # order. Days apart, so a build just after midnight still splits them alike.
+  # The Senate one has the pro forma link the notes from floor data carry.
   TODAY = Date.today
   NOTES = <<~YAML.freeze
     - date: #{TODAY - 30}
@@ -148,6 +159,7 @@ class PagesTest < Minitest::Test
       text: A newer current note.
       source: Senate floor schedule
       url: https://www.senate.gov/legislative/schedule/floor_schedule.htm
+      more_url: /how/when-congress-meets/#pro-forma
   YAML
 
   # The file with every note removed, as committed: only its comments are left.
@@ -255,7 +267,8 @@ class PagesTest < Minitest::Test
   def test_notes_page_splits_current_and_past_newest_first
     html = built_page("notes")
     current = note_items(html, "current")
-    assert_equal ["A newer current note.", "An older current note."], current.map { |i| i[%r{<p>(.*?)</p>}, 1] }
+    assert_equal ["A newer current note.", "An older current note."],
+                 current.map { |i| i[%r{<p>(.*?)</p>}, 1].sub(/ <a .*/, "") }
     past = note_items(html, "past")
     assert_equal ["A past note."], past.map { |i| i[%r{<p>(.*?)</p>}, 1] }
     refute_includes html, "There are no current notes."
@@ -266,6 +279,9 @@ class PagesTest < Minitest::Test
     assert_includes current[0], Yan::Filters.ap_date(TODAY - 2) + " · Senate"
     assert_includes current[0],
                     %(Source: <a href="https://www.senate.gov/legislative/schedule/floor_schedule.htm">Senate floor schedule</a>)
+    # The pro forma link, as on the notes written from floor data.
+    assert_includes current[0], %(<a href="/how/when-congress-meets/#pro-forma">What's a pro forma session?</a>)
+    refute_includes current[1], "pro forma"
     # A note for both chambers names neither.
     refute_includes current[1], " · "
     assert_includes current[1], Yan::Filters.ap_date(TODAY - 10)
@@ -278,6 +294,7 @@ class PagesTest < Minitest::Test
     assert_equal 2, lines.size
     assert_includes lines[0], 'data-row data-chamber="senate"'
     assert_includes lines[0], "A newer current note."
+    assert_includes lines[0], %(<a href="/how/when-congress-meets/#pro-forma">What's a pro forma session?</a>)
     # For both chambers: no data-row, so the chamber tabs never hide it.
     refute_includes lines[1], "data-row"
     assert_includes lines[1], %(<a href="https://www.senate.gov/">Source: U.S. Senate</a>)
@@ -715,5 +732,70 @@ class SiteNotesTest < Minitest::Test
     assert_raises(ArgumentError) { SiteNotes.split({ "date" => DAY }, DAY) }
     error = assert_raises(ArgumentError) { split(NOTE, "a note") }
     assert_includes error.message, "entry 2"
+  end
+end
+
+# The notes _plugins/notes.rb writes from floor_status. DAY (Dec. 21, 2026) is
+# a Monday; the build time is its noon, Eastern.
+class GeneratedNotesTest < Minitest::Test
+  MONDAY_NOON = Time.new(2026, 12, 21, 12, 0, 0, "-05:00")
+
+  def status(chamber, next_at, pro_forma: nil, convened_at: nil)
+    { chamber => { "convened_at" => convened_at, "next_convene_at" => next_at,
+                   "next_convene_pro_forma" => pro_forma } }
+  end
+
+  def generated(*statuses, now: MONDAY_NOON) = SiteNotes.generated(statuses.reduce({}, :merge), now)
+
+  def test_a_pro_forma_next_sitting_this_week
+    note = generated(status("senate", "2026-12-24T07:00:00-05:00", pro_forma: true)).first
+    assert_equal "The Senate's next sitting, Thursday, Dec. 24, is a pro forma session, " \
+                 "which usually only opens and closes, with no recorded votes.", note["text"]
+    assert_equal "senate", note["chamber"]
+    assert_equal Date.new(2026, 12, 21), note["date"]
+    assert_equal Date.new(2026, 12, 24), note["until"]
+    assert_equal "/how/when-congress-meets/#pro-forma", note["more_url"]
+    assert_equal "https://www.senate.gov/legislative/floor_activity_pail.htm", note["url"]
+  end
+
+  def test_no_sitting_left_this_week
+    note = generated(status("house", "2027-01-04T12:00:00-05:00")).first
+    assert_equal "The House is not set to meet again this week. It next meets Monday, Jan. 4.", note["text"]
+    assert_equal Date.new(2027, 1, 4), note["until"]
+    assert_equal "https://clerk.house.gov/FloorSummary", note["url"]
+    refute note.key?("more_url")
+  end
+
+  def test_no_sitting_this_week_and_the_next_is_pro_forma
+    text = generated(status("senate", "2026-12-28T11:00:00-05:00", pro_forma: true)).first["text"]
+    assert_equal "The Senate is not set to meet again this week. Its next sitting, Monday, Dec. 28, " \
+                 "is a pro forma session, which usually only opens and closes, with no recorded votes.", text
+  end
+
+  def test_a_regular_sitting_this_week_needs_no_note
+    assert_empty generated(status("house", "2026-12-23T10:00:00-05:00"))
+    # Sunday ends the week: a sitting that day is still this week.
+    assert_empty generated(status("house", "2026-12-27T15:00:00-05:00"))
+  end
+
+  # On a weekend every sitting is next week's, so "not again this week" says nothing.
+  def test_no_week_note_on_a_weekend
+    saturday = Time.new(2026, 12, 26, 12, 0, 0, "-05:00")
+    assert_empty generated(status("house", "2026-12-28T12:00:00-05:00"), now: saturday)
+    assert_equal 1, generated(status("senate", "2026-12-28T12:00:00-05:00", pro_forma: true), now: saturday).size
+  end
+
+  def test_nothing_is_said_when_the_data_cannot_back_it
+    assert_empty generated(status("house", "2027-01-04T12:00:00-05:00", convened_at: "2026-12-21T09:00:00-05:00"))
+    assert_empty generated(status("house", "2026-12-21T09:00:00-05:00", pro_forma: true)) # already passed
+    assert_empty generated(status("house", nil, pro_forma: true))
+    assert_empty generated(status("house", "not a time", pro_forma: true))
+    assert_empty SiteNotes.generated(nil, MONDAY_NOON)
+  end
+
+  def test_one_note_per_chamber_senate_first
+    notes = generated(status("house", "2027-01-04T12:00:00-05:00"),
+                      status("senate", "2026-12-24T07:00:00-05:00", pro_forma: true))
+    assert_equal %w[senate house], notes.map { |n| n["chamber"] }
   end
 end
