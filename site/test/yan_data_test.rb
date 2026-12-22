@@ -960,6 +960,7 @@ class LayoutTest < Minitest::Test
     "/about/index.html" => nil, "/privacy/index.html" => nil,
     "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
+    "/votes/parties/index.html" => "/votes/",
     "/policy-areas/index.html" => "/explore/", "/explore/index.html" => "/explore/", "/bills/index.html" => "/explore/",
     "/supreme-court/index.html" => "/explore/", "/how/index.html" => "/how/", "/how/bills/index.html" => "/how/",
     "/how/dictionary/index.html" => "/how/"
@@ -1075,7 +1076,7 @@ class LayoutTest < Minitest::Test
     assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], how.first(4).map(&:first)
     explainers = pages.keys.grep(%r{\A/how/.+/index\.html\z}).map { |path| path.delete_suffix("index.html") }
     assert_equal explainers.sort, how.map(&:first).sort
-    assert_equal %w[/activity/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
+    assert_equal %w[/activity/ /votes/parties/ /policy-areas/ /bills/ /votes/laws/ /supreme-court/ /data/], hub.("/explore/index.html").map(&:first)
     (how + hub.("/explore/index.html")).each do |url, title, description|
       page = pages.fetch("#{url}index.html")
       assert_includes page, "<title>#{title}", url
@@ -2883,6 +2884,15 @@ class PartyMajoritiesTest < Minitest::Test
     assert_equal [1, 2], %w[D R].map { |p| party(r, p)["matched"] }
     assert_equal [33.3, 66.7], %w[D R].map { |p| party(r, p)["matched_pct"] }
     assert_equal %w[Democratic Republican].map { |n| "#{n} caucus" }, r["parties"].map { |x| x["name"] }
+  end
+
+  def test_a_tie_the_vice_president_broke_goes_by_the_official_result
+    # 50-50: the Vice President isn't on the roll, so the caucus counts tie overall;
+    # the result says the question carried, so the Yea majority's position matched.
+    doc = Yan.party_majorities([vote("senate", "nomination", [0, 47], [50, 3], carried: true)])
+    r = row(doc, "senate", "nomination")
+    assert_equal [1, 0], [r["opposed"], r["agreed"]]
+    assert_equal [0, 1], %w[D R].map { |p| party(r, p)["matched"] }
   end
 
   def test_unity_counts_votes_with_the_caucus_majority_where_it_had_one
