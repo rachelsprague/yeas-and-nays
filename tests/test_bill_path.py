@@ -258,6 +258,16 @@ def test_a_constitutional_amendment_stops_after_both_chambers():
     assert [s["key"] for s in path["steps"]] == ["introduced", "committee", "passed_house", "passed_senate"]
 
 
+def test_an_untitled_vote_takes_the_track_from_the_bill_title():
+    # A Senate amendment vote has no measure title of its own.
+    amendment_title = "Proposing an amendment to the Constitution of the United States"
+    untitled = vote(bill_type="sjres", chamber="senate", question="On the Amendment", title=None)
+    assert vote_path(untitled, {})["track"] == "law"
+    assert vote_path(untitled, {}, bill_title=amendment_title)["track"] == "amendment"
+    # The vote's own title, when it has one, decides.
+    assert vote_path(vote(bill_type="sjres", title="Providing for a review"), {}, bill_title=amendment_title)["track"] == "law"
+
+
 def test_a_vote_on_no_measure_has_no_path():
     assert vote_path(vote(bill_type=None), {}) is None
 

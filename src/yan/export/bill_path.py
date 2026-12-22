@@ -55,16 +55,19 @@ def _date(value) -> str | None:
     return value.isoformat() if isinstance(value, dt.date) else str(value)
 
 
-def vote_path(vote: dict, milestones: dict[str, tuple], senate_passage: dict | None = None) -> dict | None:
+def vote_path(vote: dict, milestones: dict[str, tuple], senate_passage: dict | None = None,
+              bill_title: str | None = None) -> dict | None:
     """The path of the vote's measure, or None for a vote on no measure. `milestones` maps
     each milestone the measure reached to its (first_date, last_date). `senate_passage`
     is the Senate's latest passage of it without a roll call ({"date", "method",
     "unamended"}), if any: its step gets the method ("unanimous_consent" or "voice_vote")
-    when the dates agree, and the date when Congress.gov hasn't recorded one yet."""
+    when the dates agree, and the date when Congress.gov hasn't recorded one yet.
+    `bill_title` is the measure's title from Congress.gov, for the track when the vote
+    has no title of its own (a Senate amendment vote)."""
     bill_type = vote.get("bill_type")
     if not bill_type:
         return None
-    kind = track(bill_type, vote.get("measure_title"))
+    kind = track(bill_type, vote.get("measure_title") or bill_title)
     first = "house" if bill_type.startswith("h") else "senate"
     second = "senate" if first == "house" else "house"
     passed = "Passed" if kind in ("law", "amendment") else "Agreed to in"

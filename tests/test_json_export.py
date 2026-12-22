@@ -170,6 +170,7 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    'An Act' as measure_title""")
     con.execute("""create table bill_milestones as select 119 as congress, 'hr' as bill_type, '1' as bill_number,
                    'passed_house' as milestone, date '2025-01-03' as first_date, date '2025-01-03' as last_date""")
+    con.execute("create table bills (congress integer, bill_type varchar, bill_number varchar, title varchar)")
     con.execute("""create table positions as select 'h119-1-0001' as vote_id, 'A000001' as bioguide_id,
                    'A (R-TX-1)' as member_label, 'house' as chamber, 'TX' as state, 1 as district,
                    'R' as party, 'R' as caucus_party, 'Yea' as position_raw,
@@ -500,6 +501,27 @@ def _senate_action(bill_type, bill_number, day, kind="passed", method="unanimous
             "method": method, "action_text": "Passed Senate without amendment by Unanimous Consent.",
             "title": title, "source": source,
             "congress_gov_url": f"https://www.congress.gov/bill/119th-congress/x/{bill_number}"}
+
+
+def test_run_gives_an_untitled_vote_the_amendment_track_from_the_bill_title(tmp_path):
+    # A Senate amendment vote has no measure title; the joint resolution's own title
+    # says it proposes a constitutional amendment.
+    import duckdb
+
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    con.execute("update votes set bill_type = 'sjres', bill_number = '4', measure_title = null")
+    con.execute("insert into bills values (119, 'sjres', '4', "
+                "'Proposing an amendment to the Constitution of the United States relative to a title.')")
+    con.close()
+    out = tmp_path / "out"
+    out.mkdir()
+    run(warehouse, out)
+
+    assert json.loads((out / "votes" / "h119-1-0001.json").read_text())["path"]["track"] == "amendment"
 
 
 def test_run_logs_senate_actions_without_a_roll_call_and_marks_the_vote_path(tmp_path):
