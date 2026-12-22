@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-30
+  title: Party majorities
+  text: A new page counts, by chamber and kind of vote, the roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides and how often each one's position matched the result, and how often each caucus's members voted with its majority.
+  href: /votes/parties/
+  cta: See the counts
+
 - date: 2026-12-29
   title: Resolutions about a member
   text: Member pages now list each censure, reprimand or expulsion resolution about the member that had a recorded vote, with every roll call on it and its result.

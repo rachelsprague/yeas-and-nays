@@ -1,0 +1,129 @@
+---
+layout: default
+title: Party majorities
+nav: votes
+description: On roll calls where the Democratic and Republican caucuses' majorities voted on opposite sides, how often each one's position matched the result, and how often each caucus's members voted with its majority, by chamber and kind of vote.
+---
+{%- comment -%} Marks Votes (it sits under /votes/), though /explore/ also lists it. {%- endcomment -%}
+{%- comment -%}
+  Each caucus's majority in the newest Congress, by chamber and kind of vote
+  (Yan.party_majorities, from votes.json's d_/r_caucus_yeas and _nays). Both
+  caucuses get the same treatment: the same fill, labeled by name, in the
+  site's party order (D, R). Until the export carries the caucus counts, the
+  sections say the counts aren't available yet. Section IDs and headings are
+  fixed text: the contents list reads them from this source (_includes/toc.html).
+{%- endcomment -%}
+{%- assign pm = site.data.party_majorities %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">{% if pm %}{{ pm.congress | ordinal }} Congress{% else %}Votes{% endif %}</span>
+    <h1 class="vote-h">Party majorities</h1>
+    <p class="soft intro">How the Democratic and Republican caucuses' majorities voted on each roll call, by chamber and kind of vote. Independents are counted with the caucus they belong to, as on vote pages. Each count is defined at the end of the page.</p>
+    {%- if pm %}
+    <p class="small soft nums">Roll calls from {{ pm.first_date | ap_date }} through {{ pm.last_date | ap_date }}.</p>
+    {%- endif %}
+    {% include share.html %}
+  </section>
+
+  {% include toc.html %}
+
+  <div class="prose">
+    <section id="opposite-sides">
+      <h2>When the majorities voted on opposite sides</h2>
+      <p>Roll calls on which one caucus's majority voted Yea and the other's voted Nay, and how often each caucus's majority position matched the result: Yea when the question carried, Nay when it didn't. On each such roll call one caucus's position matched, so the two shares add up to 100%.</p>
+      {%- if pm %}
+      {%- for c in pm.chambers %}
+      <h3>{{ c.name }}</h3>
+      <ul class="party-rows">
+        {%- for r in c.rows %}
+        <li>
+          <span class="party-kind"><b>{{ r.label }}</b> <span class="small soft nums">{{ r.opposed | with_commas }} on opposite sides</span></span>
+          {%- if r.opposed > 0 %}
+          <ul class="party-bars nums">
+            {%- for p in r.parties %}
+            <li title="{{ c.name }} · {{ r.label }}: {{ p.name }} majority matched the result on {{ p.matched | with_commas }} of {{ r.opposed | with_commas }}">
+              <span>{{ p.name }}</span>
+              <span class="party-bar" aria-hidden="true"><span style="width: {{ p.matched_pct }}%"></span></span>
+              <span class="party-n">{{ p.matched_pct }}% <span class="soft">({{ p.matched | with_commas }})</span></span>
+            </li>
+            {%- endfor %}
+          </ul>
+          {%- else %}
+          <p class="small soft">No roll calls on opposite sides.</p>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+      <div class="scroll">
+        <table class="roll nums">
+          <caption class="small soft">{{ c.name }}: roll calls by whether the caucus majorities voted on opposite sides</caption>
+          <thead><tr><th scope="col">Kind of vote</th><th scope="col" class="r">Roll calls</th><th scope="col" class="r">Opposite sides</th>{% for p in c.rows[0].parties %}<th scope="col" class="r">{{ p.party }} matched result</th>{% endfor %}<th scope="col" class="r">Same side</th></tr></thead>
+          <tbody>
+            {%- for r in c.rows %}
+            <tr><th scope="row">{{ r.label }}</th><td class="r">{{ r.roll_calls | with_commas }}</td><td class="r">{{ r.opposed | with_commas }}</td>{% for p in r.parties %}<td class="r">{{ p.matched | with_commas }}</td>{% endfor %}<td class="r">{{ r.agreed | with_commas }}</td></tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      {%- endfor %}
+      {%- else %}
+      <p class="empty">These counts aren't available yet.</p>
+      {%- endif %}
+    </section>
+
+    <section id="unity">
+      <h2>Members voting with their caucus majority</h2>
+      <p>Of each caucus's Yea and Nay votes on roll calls where it had a majority position, the share cast with that majority. This is the count behind "voted with party majority" on member pages, pooled across the caucus.</p>
+      {%- if pm %}
+      {%- for c in pm.chambers %}
+      <h3>{{ c.name }}</h3>
+      <ul class="party-rows">
+        {%- for r in c.rows %}
+        <li>
+          <span class="party-kind"><b>{{ r.label }}</b> <span class="small soft nums">{{ r.roll_calls | with_commas }} roll call{% if r.roll_calls != 1 %}s{% endif %}</span></span>
+          <ul class="party-bars nums">
+            {%- for p in r.parties %}
+            <li title="{{ c.name }} · {{ r.label }}: {{ p.with | with_commas }} of {{ p.cast | with_commas }} {{ p.name }} votes with its majority">
+              <span>{{ p.name }}</span>
+              <span class="party-bar" aria-hidden="true"><span style="width: {{ p.with_pct | default: 0 }}%"></span></span>
+              <span class="party-n">{% if p.with_pct %}{{ p.with_pct }}%{% else %}—{% endif %}</span>
+            </li>
+            {%- endfor %}
+          </ul>
+        </li>
+        {%- endfor %}
+      </ul>
+      <div class="scroll">
+        <table class="roll nums">
+          <caption class="small soft">{{ c.name }}: Yea and Nay votes cast with the caucus majority</caption>
+          <thead><tr><th scope="col">Kind of vote</th>{% for p in c.rows[0].parties %}<th scope="col" class="r">{{ p.party }} with majority</th><th scope="col" class="r">{{ p.party }} Yea or Nay</th>{% endfor %}</tr></thead>
+          <tbody>
+            {%- for r in c.rows %}
+            <tr><th scope="row">{{ r.label }}</th>{% for p in r.parties %}<td class="r">{{ p.with | with_commas }}</td><td class="r">{{ p.cast | with_commas }}</td>{% endfor %}</tr>
+            {%- endfor %}
+          </tbody>
+        </table>
+      </div>
+      {%- endfor %}
+      {%- else %}
+      <p class="empty">These counts aren't available yet.</p>
+      {%- endif %}
+    </section>
+
+    <section id="definitions">
+      <h2>What each count means</h2>
+      <dl>
+        <dt>Caucus</dt>
+        <dd>The members of a party in the chamber, with any independents who caucus with it, as of each vote's date.</dd>
+        <dt>Majority position</dt>
+        <dd>Yea or Nay, whichever more of the caucus's members voted. Present and Not Voting aren't counted. A caucus split evenly, or with no Yea or Nay votes (a quorum call, an Election of the Speaker), has no majority position on that roll call.</dd>
+        <dt>Opposite sides, same side</dt>
+        <dd>Counted only on roll calls with a yes-or-no result on which both caucuses had a majority position. Roll calls with neither are in the Roll calls column only.</dd>
+        <dt>Matched the result</dt>
+        <dd>The caucus's majority voted Yea and the question carried, or voted Nay and it didn't, read from the official result. Some questions need more than a majority of those voting, such as two-thirds to suspend the rules or three-fifths for Senate cloture, so the side with more Yeas doesn't always carry it.</dd>
+        <dt>Kind of vote</dt>
+        <dd>From the question voted on, using the same definitions as vote pages and the <a class="link" href="/activity/">Congress so far</a> charts. Passage includes suspensions, agreeing to the other chamber's amendments, veto overrides, expulsions and censures; Procedural and other covers the rest, such as rules, cloture and motions to table. See the <a class="link" href="/how/dictionary/">dictionary</a>.</dd>
+      </dl>
+    </section>
+  </div>
+</main>

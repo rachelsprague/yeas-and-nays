@@ -488,6 +488,22 @@ models:
         description: Number of members with a recorded position on the vote.
       - name: against_party_majority_count
         description: Members who voted yes/no opposite to their caucus's majority.
+      - name: d_caucus_yeas
+        description: >
+          Members of the Democratic caucus (independents who caucus with it included) who
+          voted yes. 0 when none did.
+        data_tests: [not_null]
+      - name: d_caucus_nays
+        description: Members of the Democratic caucus who voted no.
+        data_tests: [not_null]
+      - name: r_caucus_yeas
+        description: >
+          Members of the Republican caucus (independents who caucus with it included) who
+          voted yes.
+        data_tests: [not_null]
+      - name: r_caucus_nays
+        description: Members of the Republican caucus who voted no.
+        data_tests: [not_null]
 
   - name: bills
     description: >

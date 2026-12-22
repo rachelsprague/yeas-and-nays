@@ -107,6 +107,22 @@ files:
       - name: votes[].against_party_majority_count
         type: integer
         about: Members who voted Yea or Nay opposite their caucus's majority. Independents are counted with the party they caucus with.
+      - name: votes[].d_caucus_yeas
+        type: integer
+        optional: true
+        about: Members of the Democratic caucus who voted Yea (Aye, Guilty), independents who caucus with it included.
+      - name: votes[].d_caucus_nays
+        type: integer
+        optional: true
+        about: Members of the Democratic caucus who voted Nay (No, Not Guilty).
+      - name: votes[].r_caucus_yeas
+        type: integer
+        optional: true
+        about: Members of the Republican caucus who voted Yea, independents who caucus with it included.
+      - name: votes[].r_caucus_nays
+        type: integer
+        optional: true
+        about: Members of the Republican caucus who voted Nay.
       - name: votes[].vote_title
         type: string or null
         about: Senate only. The Senate's title for the vote, as recorded. Null for House votes.
