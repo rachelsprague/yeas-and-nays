@@ -3858,6 +3858,39 @@ class MemberChartsTest < Minitest::Test
     assert_equal [8, 3], Yan.member_areas(eleven, 8).values_at("shown", "more").map(&:size)
   end
 
+  def vote_area(area, kind = "policy_area", n = 1) = { "area" => area, "area_kind" => kind, "roll_calls" => n }
+
+  def test_vote_areas_take_the_congress_asked_for_link_each_row_and_put_unassigned_last
+    groups = [
+      { "congress" => 120, "areas" => [vote_area("Health")] },
+      { "congress" => 119, "areas" => [
+        vote_area("Not yet assigned by CRS", "unassigned", 9), vote_area("Rules for floor debate", "rules", 8),
+        vote_area("Health", "policy_area", 5), vote_area("Nominations", "nominations", 4),
+        vote_area("Taxation", "policy_area", 2)
+      ] }
+    ]
+    areas = Yan.member_vote_areas(groups, 119, %w[health])
+    assert_equal ["Rules for floor debate", "Health", "Nominations", "Taxation", "Not yet assigned by CRS"],
+                 areas["shown"].map { |a| a["area"] }
+    # Taxation has no page here, and the unassigned row has nowhere to go.
+    assert_equal ["/how/dictionary/#rule", "/policy-areas/health/", "/how/dictionary/#nomination", nil, nil],
+                 areas["shown"].map { |a| a["url"] }
+    assert_empty areas["more"]
+    assert areas["has_rules"]
+    assert areas["has_nominations"]
+    refute Yan.member_vote_areas(groups, 120, %w[health])["has_rules"]
+    assert_nil Yan.member_vote_areas(groups, 118, %w[health])
+    assert_nil Yan.member_vote_areas([{ "congress" => 119, "areas" => [] }], 119, [])
+    assert_nil Yan.member_vote_areas(nil, 119, [])
+  end
+
+  def test_vote_areas_fold_only_when_more_than_two_are_left
+    eleven = [{ "congress" => 119, "areas" => (1..11).map { |i| vote_area("Area #{i}") } }]
+    assert_equal [8, 3], Yan.member_vote_areas(eleven, 119, [], 8).values_at("shown", "more").map(&:size)
+    ten = [{ "congress" => 119, "areas" => (1..10).map { |i| vote_area("Area #{i}") } }]
+    assert_equal [10, 0], Yan.member_vote_areas(ten, 119, [], 8).values_at("shown", "more").map(&:size)
+  end
+
   def test_area_slug
     assert_equal "armed-forces-and-national-security", Yan.area_slug("Armed Forces and National Security")
     assert_equal "a-b-c", Yan.area_slug(%(A & "B" <c>))

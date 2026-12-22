@@ -236,6 +236,12 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    date '2026-02-20' as date_issued, 'of Town, AL; born in Town, AL' as opening,
                    'B.A., Example College' as education, 'teacher' as professional_history,
                    null::varchar as military_service""")
+    con.execute("""create table member_policy_area_stats as select * from (values
+                   ('A000001', 119, 'Rules for floor debate', 'rules', 3, 2, 1, 0, 0, 66.7::double),
+                   ('A000001', 119, 'Health', 'policy_area', 5, 4, 0, 0, 1, 100.0::double),
+                   ('A000001', 120, 'Nominations', 'nominations', 1, 1, 0, 0, 0, null))
+                   t(bioguide_id, congress, area, area_kind, roll_calls, yes_votes, no_votes, present_votes,
+                     missed_votes, with_party_majority_pct)""")
     con.close()
 
 
@@ -323,6 +329,7 @@ def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
     assert [(c["committee_id"], c["title"]) for c in a["committees"]] == [("HSXX", "Chair"), ("HSXX01", None)]
     assert json.loads((out / "members" / "B000002.json").read_text()) == {
         "bioguide_id": "B000002", "sponsored": None, "cosponsored": None, "bio": None, "committees": [],
+        "votes_by_area": [],
     }
     [committee] = json.loads((out / "committees.json").read_text())["committees"]
     assert committee["committee_id"] == "HSXX"
@@ -330,6 +337,24 @@ def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
     assert [s["committee_id"] for s in committee["subcommittees"]] == ["HSXX01"]
     assert sorted(p.name for p in (out / "members").iterdir()) == ["A000001.json", "B000002.json"]
     assert json.loads((out / "meta.json").read_text())["has_sponsored_bills"] is True
+
+
+def test_run_writes_a_member_votes_by_area_per_congress_newest_first_most_roll_calls_first(tmp_path):
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    run(warehouse, out)
+
+    a = json.loads((out / "members" / "A000001.json").read_text())
+    assert [(g["congress"], [x["area"] for x in g["areas"]]) for g in a["votes_by_area"]] == [
+        (120, ["Nominations"]), (119, ["Health", "Rules for floor debate"])]
+    assert a["votes_by_area"][1]["areas"][0] == {
+        "area": "Health", "area_kind": "policy_area", "roll_calls": 5, "yes_votes": 4, "no_votes": 0,
+        "present_votes": 0, "missed_votes": 1, "with_party_majority_pct": 100.0,
+    }
+    assert a["votes_by_area"][0]["areas"][0]["with_party_majority_pct"] is None
 
 
 def test_run_groups_a_member_bills_by_congress_newest_first(tmp_path):

@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2026-12-27
+  title: How each member voted, by policy area
+  text: Member pages now count each member's Yea, Nay, Present and Not Voting by the policy area of the measure voted on, as the Congressional Research Service assigns it, with House rules and nominations in rows of their own.
+  href: /members/
+  cta: Find a member
+
 - date: 2026-12-26
   title: Watch live
   text: One page links the official live video of the House and Senate floors, today's open committee hearings and markups, and the Senate's live stream of the U.S. Capitol, with when each chamber last met and next meets.

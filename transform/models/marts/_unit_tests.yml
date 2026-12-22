@@ -904,3 +904,51 @@ unit_tests:
         - {bioguide_id: H1, printed_name: "LINDA T. SÁNCHEZ"}
         - {bioguide_id: H2, printed_name: "PABLO JOSE HERNANDEZ"}
         - {bioguide_id: H3, printed_name: "SAM KAMLAGER-DOVE"}
+
+  - name: member_policy_area_stats_buckets_votes_by_the_measure_voted_on
+    description: >
+      CRS's area for the measure, except House rules (own row, whatever bills they cover),
+      nominations (own row) and measures with no area yet. A Senate amendment vote with no
+      bill takes the area of the bill its question names. Votes on no measure are left out.
+    model: member_policy_area_stats
+    given:
+      - input: ref('votes')
+        rows:
+          - {vote_id: h1, chamber: house, congress: 119, bill_type: hr, bill_number: "1", policy_area: Health, question: On Passage, measure_title: A bill}
+          - {vote_id: h2, chamber: house, congress: 119, bill_type: hr, bill_number: "1", policy_area: Health, question: On Motion to Recommit, measure_title: A bill}
+          # A rule, filed by CRS under Congress
+          - {vote_id: h3, chamber: house, congress: 119, bill_type: hres, bill_number: "5", policy_area: Congress, question: On Ordering the Previous Question, measure_title: "Providing for consideration of the bill (H.R. 1) and the bill (H.R. 2)"}
+          - {vote_id: h4, chamber: house, congress: 119, bill_type: hres, bill_number: "6", policy_area: Congress, question: On Agreeing to the Resolution, measure_title: "Providing for disposition of the Senate amendment to H.R. 3"}
+          # An H.Res. about Congress that isn't a rule
+          - {vote_id: h5, chamber: house, congress: 119, bill_type: hres, bill_number: "7", policy_area: Congress, question: On Agreeing to the Resolution, measure_title: "Adopting the Rules of the House"}
+          # A measure with no area yet
+          - {vote_id: h6, chamber: house, congress: 119, bill_type: hr, bill_number: "8", policy_area: null, question: On Passage, measure_title: Another bill}
+          - {vote_id: h7, chamber: house, congress: 119, bill_type: null, bill_number: null, policy_area: null, question: On Motion to Adjourn, measure_title: null}
+          - {vote_id: s1, chamber: senate, congress: 119, bill_type: null, bill_number: null, policy_area: null, question: On the Cloture Motion PN12-3, measure_title: null}
+          - {vote_id: s2, chamber: senate, congress: 119, bill_type: null, bill_number: null, policy_area: null, question: On the Nomination PN40, measure_title: null}
+          - {vote_id: s3, chamber: senate, congress: 119, bill_type: null, bill_number: null, policy_area: null, question: "On the Amendment S.Amdt. 3113 to S.Amdt. 3411 to H.R. 1 (No short title on file)", measure_title: null}
+          - {vote_id: s4, chamber: senate, congress: 119, bill_type: null, bill_number: null, policy_area: null, question: "On the Motion (Motion to Waive All Applicable Budgetary Discipline Re: Lee Amdt. No. 5804)", measure_title: null}
+      - input: ref('bills')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "1", policy_area: Health}
+      - input: ref('positions')
+        rows:
+          - {vote_id: h1, bioguide_id: H1, congress: 119, position: "yes", voted_against_party_majority: false}
+          - {vote_id: h2, bioguide_id: H1, congress: 119, position: "no", voted_against_party_majority: true}
+          - {vote_id: h3, bioguide_id: H1, congress: 119, position: "yes", voted_against_party_majority: false}
+          - {vote_id: h4, bioguide_id: H1, congress: 119, position: not_voting, voted_against_party_majority: null}
+          - {vote_id: h5, bioguide_id: H1, congress: 119, position: present, voted_against_party_majority: null}
+          - {vote_id: h6, bioguide_id: H1, congress: 119, position: "yes", voted_against_party_majority: null}
+          - {vote_id: h7, bioguide_id: H1, congress: 119, position: "no", voted_against_party_majority: false}
+          - {vote_id: s1, bioguide_id: S1, congress: 119, position: "yes", voted_against_party_majority: false}
+          - {vote_id: s2, bioguide_id: S1, congress: 119, position: "no", voted_against_party_majority: false}
+          - {vote_id: s3, bioguide_id: S1, congress: 119, position: "yes", voted_against_party_majority: false}
+          - {vote_id: s4, bioguide_id: S1, congress: 119, position: "yes", voted_against_party_majority: false}
+    expect:
+      rows:
+        - {bioguide_id: H1, area: Health, area_kind: policy_area, roll_calls: 2, yes_votes: 1, no_votes: 1, present_votes: 0, missed_votes: 0, with_party_majority_pct: 50.0}
+        - {bioguide_id: H1, area: Rules for floor debate, area_kind: rules, roll_calls: 2, yes_votes: 1, no_votes: 0, present_votes: 0, missed_votes: 1, with_party_majority_pct: 100.0}
+        - {bioguide_id: H1, area: Congress, area_kind: policy_area, roll_calls: 1, yes_votes: 0, no_votes: 0, present_votes: 1, missed_votes: 0, with_party_majority_pct: null}
+        - {bioguide_id: H1, area: Not yet assigned by CRS, area_kind: unassigned, roll_calls: 1, yes_votes: 1, no_votes: 0, present_votes: 0, missed_votes: 0, with_party_majority_pct: null}
+        - {bioguide_id: S1, area: Nominations, area_kind: nominations, roll_calls: 2, yes_votes: 1, no_votes: 1, present_votes: 0, missed_votes: 0, with_party_majority_pct: 100.0}
+        - {bioguide_id: S1, area: Health, area_kind: policy_area, roll_calls: 1, yes_votes: 1, no_votes: 0, present_votes: 0, missed_votes: 0, with_party_majority_pct: 100.0}

@@ -1,0 +1,2 @@
+{%- assign a = include.area -%}
+<tr><th scope="row">{% if a.url %}<a class="link" href="{{ a.url }}">{{ a.area | escape }}</a>{% else %}{{ a.area | escape }}{% endif %}</th><td class="r">{{ a.roll_calls }}</td><td class="r">{{ a.yes_votes }}</td><td class="r">{{ a.no_votes }}</td><td class="r">{{ a.present_votes }}</td><td class="r">{{ a.missed_votes }}</td><td class="r">{% if a.with_party_majority_pct %}{{ a.with_party_majority_pct }}%{% else %}—{% endif %}</td></tr>

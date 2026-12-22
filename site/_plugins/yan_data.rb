@@ -1585,6 +1585,36 @@ module Yan
     { "shown" => rows.first(n), "more" => rows.drop(n) }
   end
 
+  # The rows of our own in a member's votes by policy area (member_policy_area_stats),
+  # linked to their dictionary entries; CRS areas link to their policy area page.
+  VOTE_AREA_LINKS = { "rules" => "/how/dictionary/#rule", "nominations" => "/how/dictionary/#nomination" }.freeze
+
+  # How a member voted by policy area in one Congress (members/{id}.json
+  # votes_by_area): the export's rows, most roll calls first, with "Not yet assigned
+  # by CRS" moved last. Each row links its area's page (only when one exists: its
+  # slug is in area_slugs) or, for rules and nominations, the dictionary entry. The
+  # first n rows show and the rest sit under "more", as in member_areas. nil when
+  # the member has no such votes in that Congress.
+  def self.member_vote_areas(groups, congress, area_slugs, n = MEMBER_AREAS)
+    group = (groups || []).find { |g| g["congress"].to_i == congress.to_i }
+    return nil if group.nil? || group["areas"].empty?
+
+    rows = group["areas"].map do |a|
+      url = if a["area_kind"] == "policy_area"
+              policy_area_url(a["area"]) if area_slugs.include?(area_slug(a["area"]))
+            else
+              VOTE_AREA_LINKS[a["area_kind"]]
+            end
+      a.merge("url" => url)
+    end
+    rows = rows.reject { |a| a["area_kind"] == "unassigned" } + rows.select { |a| a["area_kind"] == "unassigned" }
+    kinds = rows.map { |a| a["area_kind"] }
+    n = rows.size if rows.size <= n + 2
+    # Which rows of our own there are, so the notes explain only those.
+    { "shown" => rows.first(n), "more" => rows.drop(n),
+      "has_rules" => kinds.include?("rules"), "has_nominations" => kinds.include?("nominations") }
+  end
+
   # ---- Policy area pages ----
 
   # "/policy-areas/health/", or nil for an area whose name has no letter or
@@ -2270,6 +2300,8 @@ module Yan
       views = {}
       vote_pages = {}
       measure_areas = Yan.measure_areas(votes)
+      # Slugs of the areas that get a page (Yan.policy_areas), for member pages' links.
+      area_slugs = measure_areas.values.map { |area, _| Yan.area_slug(area) }.uniq
       votes.each do |v|
         v["url"] = Yan.vote_url(v)
         v["source_url"] = Yan.web_url(v["source_url"])
@@ -2382,6 +2414,7 @@ module Yan
         lists["months"] = Yan.member_months(this_congress, months)
         lists["majority_months"] = Yan.member_majority_months(this_congress, months)
         lists["majority_basis"] = Yan.majority_basis(m, this_congress)
+        lists["vote_areas"] = Yan.member_vote_areas(bills["votes_by_area"], congress, area_slugs)
         lists["activity"] = Yan.member_activity(
           list, [*lists["sponsored"], *lists["sponsored_earlier"].flat_map { |g| g["bills"] }],
           [*lists["cosponsored"], *lists["cosponsored_earlier"].flat_map { |g| g["bills"] }]
