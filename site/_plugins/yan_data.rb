@@ -2097,6 +2097,16 @@ module Yan
     end
   end
 
+  # One member's report card for their own page: their row of a chamber's
+  # report_cards, with each measure's label and the number ranked in it, so the
+  # page shows the same counts and ranks as /members/report-cards/.
+  def self.member_report_card(card, row)
+    items = REPORT_CARD_MEASURES.each_with_index.map do |measure, i|
+      measure.slice("label", "pct").merge(row["cells"][i], "out_of" => card["out_of"][i])
+    end
+    { "chamber_name" => card["name"], "ranked" => row["ranked"], "items" => items }
+  end
+
   # The tags src/yan/export/summary_html.py keeps, always bare (no attributes).
   SUMMARY_TAGS = %w[p ul ol li strong em b i br sub sup].freeze
   SUMMARY_TOKEN = %r{</?(?:#{SUMMARY_TAGS.join("|")})>|[<>]}
@@ -2645,6 +2655,10 @@ module Yan
       site.data["dictionary"] = Yan.dictionary(site.data["procedures"] || {})
       site.data["members"] = members
       site.data["report_cards"] = Yan.report_cards(members, meta["congress"])
+      # Member pages render after this, so each listed member's page gets its row.
+      site.data["report_cards"].each_value do |card|
+        card["rows"].each { |row| row["member"]["report_card"] = Yan.member_report_card(card, row) }
+      end
       site.data["report_cards_measures"] = Yan::REPORT_CARD_MEASURES
       site.data["district_map"] = Yan.district_map(district_map, members)
       # The map's ZIP code lookup (scripts/build_zip_lookup.py), fetched by the browser on a search.

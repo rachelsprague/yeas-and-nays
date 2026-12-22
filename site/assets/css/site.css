@@ -528,6 +528,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .party { font-weight: 600; }
 /* /members/report-cards/: keep "tied 427th of 447" on one line under its count. */
 .report-cards .rank { white-space: nowrap; }
+/* A member page's report card: counts and ranks on one line; the labels wrap. */
+.report-card td { white-space: nowrap; }
 .roll tr.is-current :is(th, td) { background: var(--surface-alt); }
 
 /* ---- Bill funnel (/bills/) ---------------------------------------------- */

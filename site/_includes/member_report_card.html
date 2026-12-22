@@ -1,0 +1,24 @@
+{%- comment -%}
+  A member's report card on their page: their row of /members/report-cards/
+  (Yan.member_report_card), each count with its rank in the chamber.
+  include.card: page.member.report_card.
+{%- endcomment -%}
+{%- assign card = include.card -%}
+<table class="roll nums report-card">
+  <thead><tr><th scope="col">Count</th><th scope="col" class="r">Member</th><th scope="col" class="r">Rank in the {{ card.chamber_name }}</th></tr></thead>
+  <tbody>
+    {%- for item in card.items %}
+    <tr>
+      <th scope="row">{{ item.label | escape }}</th>
+      {%- if item.value == nil %}
+      <td class="r"><span class="muted" aria-label="Not available">–</span></td>
+      <td class="r"></td>
+      {%- else %}
+      <td class="r">{{ item.value }}{% if item.pct %}%{% endif %}</td>
+      <td class="r">{% if item.rank %}{% if item.tied %}tied {% endif %}{{ item.rank | ordinal }} of {{ item.out_of }}{% endif %}</td>
+      {%- endif %}
+    </tr>
+    {%- endfor %}
+  </tbody>
+</table>
+<p class="small soft">{% unless card.ranked %}Not ranked: fewer than a tenth as many roll calls as the {{ card.chamber_name }} member with the most. {% endunless %}Ranks run from 1st, the highest value, and are positions in a list, not grades. <a class="link" href="/members/report-cards/">What each count means, and every member's report card</a></p>
