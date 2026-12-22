@@ -111,7 +111,7 @@ STRING_COLUMNS = {
         "set_for_argument", "argued", "argued_with",
     ],
     "supreme_court_argument_lists": ["source_file", "list", "term", "docket", "case_name", "date_argued", "url"],
-    "billstatus_bills": ["source_file", "congress", "bill_type", "bill_number", "introduced_date"],
+    "billstatus_bills": ["source_file", "congress", "bill_type", "bill_number", "introduced_date", "policy_area"],
     "billstatus_actions": [
         "source_file", "congress", "bill_type", "bill_number", "action_date", "action_code", "action_type",
         "action_text",

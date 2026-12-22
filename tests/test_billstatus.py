@@ -23,13 +23,16 @@ def action(date, code, kind, text, source="9"):
 
 
 def bill_xml(congress, bill_type, number, *actions, introduced="2025-01-09", old_schema=False,
-             cosponsors=()):
+             cosponsors=(), policy_area=None):
     """A BILLSTATUS file; old_schema names the number and type as files not reissued in 3.0 do."""
     num, typ = ("billNumber", "billType") if old_schema else ("number", "type")
     intro = f"<introducedDate>{introduced}</introducedDate>" if introduced else ""
     acts = f"<actions>{''.join(actions)}</actions>" if actions else ""
+    # A measure CRS hasn't assigned an area yet has no area name.
+    area = f"<policyArea><name>{policy_area}</name></policyArea>" if policy_area else "<policyArea/>"
     return (f"<billStatus><bill><{num}>{number}</{num}><{typ}>{bill_type.upper()}</{typ}>{intro}"
-            f"<congress>{congress}</congress>{acts}<cosponsors>{''.join(cosponsors)}</cosponsors></bill></billStatus>").encode()
+            f"<congress>{congress}</congress>{acts}<cosponsors>{''.join(cosponsors)}</cosponsors>"
+            f"{area}</bill></billStatus>").encode()
 
 
 def cosponsor(bioguide_id, date, withdrawn=None):
@@ -61,7 +64,13 @@ def test_parse_bill_keeps_library_of_congress_actions_in_order():
         "actions": [["2025-03-01", "8000", "Floor", "Passed/agreed to in House: On passage Passed"],
                     ["2025-01-09", "1000", "IntroReferral", "Introduced in House"]],
         "cosponsors": [],
+        "policy_area": None,
     }
+
+
+def test_parse_bill_keeps_the_policy_area_for_a_congress_on_the_site():
+    assert ingest.parse_bill(bill_xml(119, "hr", 7, INTRO, policy_area=" Health "), 119, "hr")["policy_area"] == "Health"
+    assert "policy_area" not in ingest.parse_bill(bill_xml(110, "hr", 7, INTRO, policy_area="Health"), 110, "hr")
 
 
 def test_parse_bill_keeps_cosponsors_who_have_not_withdrawn():
@@ -79,7 +88,8 @@ def test_parse_bill_leaves_out_cosponsors_for_a_congress_not_on_the_site():
 
 def test_parse_bill_reads_a_reserved_number_with_no_actions():
     bill = ingest.parse_bill(bill_xml(119, "hr", 2, introduced="2025-01-03"), 119, "hr")
-    assert bill == {"number": "2", "introduced_date": "2025-01-03", "actions": [], "cosponsors": []}
+    assert bill == {"number": "2", "introduced_date": "2025-01-03", "actions": [], "cosponsors": [],
+                    "policy_area": None}
 
 
 def test_parse_bill_reads_the_old_schemas_number_and_type():
@@ -160,13 +170,17 @@ def raw(tmp_path, monkeypatch):
     return tmp_path
 
 
-def save(congress, bill_type, age_days=0, empty=False, cosponsors=True):
-    """A saved file, with one measure unless empty, last written age_days ago."""
+def save(congress, bill_type, age_days=0, empty=False, cosponsors=True, policy_area=True):
+    """A saved file, with one measure unless empty, last written age_days ago. cosponsors
+    and policy_area: whether it has those fields (a file written before they were kept
+    doesn't)."""
     path = ingest.path_for(congress, bill_type)
     path.parent.mkdir(parents=True, exist_ok=True)
     bills = [] if empty else [{"number": "1", "introduced_date": "2025-01-09", "actions": []}]
     if cosponsors and bills:
         bills[0]["cosponsors"] = []
+    if policy_area and bills:
+        bills[0]["policy_area"] = "Health"
     path.write_bytes(gzip.compress(json.dumps({"congress": congress, "bill_type": bill_type,
                                                "bills": bills}).encode()))
     then = time.time() - age_days * 86400
@@ -209,6 +223,14 @@ def test_to_fetch_refetches_a_file_saved_before_cosponsors_were_kept(raw):
             save(c, t, age_days=900, cosponsors=False)
     save(119, "sjres", empty=True)
     assert ingest.to_fetch(TODAY) == [(119, "s")]
+
+
+def test_to_fetch_refetches_a_file_saved_before_policy_areas_were_kept(raw):
+    for t in ingest.BILL_TYPES:
+        save(119, t, age_days=1, policy_area=t != "hres")
+        for c in (116, 117, 118):
+            save(c, t, age_days=900, cosponsors=False, policy_area=False)
+    assert ingest.to_fetch(TODAY) == [(119, "hres")]
 
 
 def test_to_fetch_after_the_next_congress_convenes(raw, monkeypatch):
@@ -324,7 +346,8 @@ def test_ingest_refuses_an_empty_zip_for_a_past_congress(raw, monkeypatch):
 def test_stage_reads_measures_and_actions(raw, monkeypatch):
     monkeypatch.setattr(ingest, "FIRST_CONGRESS", 119)
     zipped = zip_of({
-        "BILLSTATUS-119hr1.xml": bill_xml(119, "hr", 1, PASSED, INTRO, cosponsors=[cosponsor("A1", "2025-02-03")]),
+        "BILLSTATUS-119hr1.xml": bill_xml(119, "hr", 1, PASSED, INTRO, cosponsors=[cosponsor("A1", "2025-02-03")],
+                                          policy_area="Taxation"),
         "BILLSTATUS-119hr2.xml": bill_xml(119, "hr", 2, introduced="2025-01-03"),
     })
     mock, _ = transport({url(119, "hr"): httpx.Response(200, content=zipped)})
@@ -333,9 +356,9 @@ def test_stage_reads_measures_and_actions(raw, monkeypatch):
     bills, actions, cosponsors = stage.parse_dir(raw)
     assert bills == [
         {"source_file": "119/hr.json.gz", "congress": "119", "bill_type": "hr", "bill_number": "1",
-         "introduced_date": "2025-01-09"},
+         "introduced_date": "2025-01-09", "policy_area": "Taxation"},
         {"source_file": "119/hr.json.gz", "congress": "119", "bill_type": "hr", "bill_number": "2",
-         "introduced_date": "2025-01-03"},
+         "introduced_date": "2025-01-03", "policy_area": None},
     ]
     assert [(a["bill_number"], a["action_code"], a["action_date"]) for a in actions] == [
         ("1", "8000", "2025-03-01"), ("1", "1000", "2025-01-09")]
@@ -344,6 +367,6 @@ def test_stage_reads_measures_and_actions(raw, monkeypatch):
 
 
 def test_stage_reads_a_file_saved_without_cosponsors(raw):
-    save(118, "hr", cosponsors=False)
+    save(118, "hr", cosponsors=False, policy_area=False)
     bills, _, cosponsors = stage.parse_dir(raw)
-    assert len(bills) == 1 and cosponsors == []
+    assert len(bills) == 1 and cosponsors == [] and bills[0]["policy_area"] is None

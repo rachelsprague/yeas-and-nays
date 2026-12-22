@@ -31,6 +31,8 @@
 #                          (Yan.awaiting_president)
 #   site.data["bill_funnel"]  data/out/bill_funnel.json for /bills/: the newest Congress's steps and a table
 #                          per measure group (Yan.bill_funnel); nil until first exported
+#   site.data["policy_area_introduced"]  data/out/policy_area_introduced.json's Congresses, for
+#                          /policy-areas/: measures introduced and with a roll call, by area; [] until exported
 #   site.data["court"]     data/out/supreme_court_arguments.json: upcoming and this term's argued, by day
 #                          (Yan.court_arguments)
 #
@@ -2683,6 +2685,9 @@ module Yan
       site.data["awaiting_president"] = Yan.awaiting_president(laws_doc["awaiting"], votes_by_id, site.time)
       # Absent until the pipeline first exports it; /bills/ then says the counts aren't available yet.
       site.data["bill_funnel"] = Yan.bill_funnel(read_optional.call("bill_funnel.json"))
+      # Absent until the pipeline first exports it, and empty until the bill status data has
+      # policy areas; /policy-areas/ leaves its section out until a Congress is listed.
+      site.data["policy_area_introduced"] = (read_optional.call("policy_area_introduced.json") || {})["congresses"] || []
       chamber_months = Yan.chamber_months(votes)
       map_file = File.join(site.source, "_maps", "#{meta["congress"]}.json")
       district_map = File.exist?(map_file) && JSON.parse(File.read(map_file))

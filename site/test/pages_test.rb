@@ -8,8 +8,9 @@
 # with no What's new entries or notes and one whose entries link no explainer,
 # once per run (about two minutes). Every build reads a copy of data/out with
 # each caucus's Yeas and Nays filled in where the export doesn't have them
-# yet, for /votes/parties/, and a trends.json summed from those votes if the
-# export has none yet, for /trends/. SiteNotesTest at the end checks
+# yet, for /votes/parties/, a trends.json summed from those votes if the
+# export has none yet, for /trends/, and likewise a policy_area_introduced.json
+# from their policy areas, for /policy-areas/. SiteNotesTest at the end checks
 # _plugins/notes.rb's entry checks directly.
 
 require "minitest/autorun"
@@ -41,6 +42,7 @@ class PagesTest < Minitest::Test
     end
     File.write(path, JSON.generate(doc))
     write_trends(dir, doc["votes"])
+    write_policy_area_introduced(dir, doc["votes"])
     dir
   end
 
@@ -62,6 +64,29 @@ class PagesTest < Minitest::Test
         "not_voting_positions" => vs.sum { |v| v["not_voting_count"].to_i } }
     end
     File.write(path, JSON.generate("months" => months))
+  end
+
+  # policy_area_introduced.json, if the export doesn't have it yet (before the
+  # first data run that writes it), in the shape the policy_area_introduced mart
+  # exports: each area of the votes above, with ten times its measures
+  # introduced, and a "Not yet assigned" row with no roll calls.
+  def self.write_policy_area_introduced(dir, votes)
+    path = File.join(dir, "policy_area_introduced.json")
+    return if File.exist?(path)
+
+    measures = votes.select { |v| v["policy_area"] && v["bill_type"] }.group_by { |v| v["policy_area"] }
+                    .transform_values { |vs| vs.map { |v| [v["bill_type"], v["bill_number"]] }.uniq.size }
+    areas = measures.map do |area, n|
+      { "area" => area, "area_kind" => "policy_area", "introduced" => 10 * n, "with_roll_call" => n, "with_roll_call_pct" => 10.0 }
+    end
+    areas << { "area" => "Not yet assigned", "area_kind" => "unassigned", "introduced" => 7, "with_roll_call" => 0, "with_roll_call_pct" => 0.0 }
+    areas.sort_by! { |a| [a["area_kind"] == "unassigned" ? 1 : 0, -a["introduced"], a["area"]] }
+    introduced = areas.sum { |a| a["introduced"] }
+    with = areas.sum { |a| a["with_roll_call"] }
+    File.write(path, JSON.generate("congresses" => [{
+      "congress" => 119, "as_of_date" => "2026-12-20", "introduced" => introduced, "with_roll_call" => with,
+      "with_roll_call_pct" => (100.0 * with / introduced).round(1), "areas" => areas
+    }]))
   end
   DATA = data_with_caucus_counts
 
@@ -635,6 +660,23 @@ class PagesTest < Minitest::Test
       assert_equal roll, house + senate, tr
       assert_operator opposed + agreed, :<=, roll, tr
     end
+  end
+
+  def test_policy_areas_list_measures_introduced_and_with_a_roll_call
+    page = built_page("policy-areas")
+    section = page[%r{<section class="section" id="introduced".*?</section>}m]
+    refute_nil section
+    doc = JSON.parse(File.read(File.join(DATA, "policy_area_introduced.json")))["congresses"][0]
+    assert_includes section, "Of the #{Yan.with_commas(doc["introduced"])} bills and resolutions introduced in the 119th Congress"
+    rows = section.scan(%r{<tr class="introduced-row">.*?</tr>}m)
+    assert_equal doc["areas"].size, rows.size
+    rows.each do |tr|
+      introduced, with = tr.scan(%r{<td class="r">([\d,]+)</td>}).flatten.map { |n| n.delete(",").to_i }
+      assert_operator with, :<=, introduced, tr
+    end
+    # A CRS area with a page links to it; the unassigned row has none.
+    assert(rows.any? { |tr| tr.include?('<a class="link" href="/policy-areas/') })
+    assert(rows.any? { |tr| tr.include?('<th scope="row">Not yet assigned</th>') })
   end
 
   def test_party_majorities_are_linked_from_explore_and_votes

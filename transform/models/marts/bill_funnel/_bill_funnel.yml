@@ -84,3 +84,33 @@ models:
       - name: as_of_date
         description: The newest date any measure of the newest Congress reached a step of the funnel.
         data_tests: [not_null]
+
+  - name: policy_area_introduced
+    description: >
+      One row per Congress on the site and policy area: bills and resolutions introduced
+      in that area (as bill_stages counts them), and how many had at least one roll call
+      on this site. A Congress has no rows until its BILLSTATUS files are saved with policy
+      areas. Unique per Congress and area (tests/policy_area_introduced_rows_unique.sql).
+    columns:
+      - name: congress
+        data_tests: [not_null]
+      - name: area
+        description: The CRS policy area, or "Not yet assigned" for measures with none yet.
+        data_tests: [not_null]
+      - name: area_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [policy_area, unassigned]
+      - name: introduced
+        data_tests: [not_null]
+      - name: with_roll_call
+        description: Of those, the measures with at least one roll call recorded on them.
+        data_tests: [not_null]
+      - name: with_roll_call_pct
+        description: with_roll_call as a percent of introduced, to one decimal place.
+        data_tests: [not_null]
+      - name: as_of_date
+        description: The newest introduced date among the Congress's measures.
+        data_tests: [not_null]

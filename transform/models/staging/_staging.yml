@@ -251,6 +251,10 @@ models:
           - not_null:
               config:
                 severity: warn
+      - name: policy_area
+        description: >
+          The policy area the Congressional Research Service assigned, for the Congresses
+          on the site; null for other Congresses, and until CRS assigns one.
   - name: stg_billstatus__cosponsors
     description: >
       One row per cosponsor of a measure in stg_billstatus__bills, for the Congresses on the

@@ -1,6 +1,7 @@
 """Download every bill and resolution's status from GovInfo's BILLSTATUS bulk data, for
-the bill funnel (how many measures each Congress reached each step toward law) and the
-date each member signed on to the bills they cosponsored.
+the bill funnel (how many measures each Congress reached each step toward law), the
+date each member signed on to the bills they cosponsored, and how many measures were
+introduced in each policy area.
 
 The Government Publishing Office publishes one XML file per measure, the same data as
 Congress.gov, bundled into a zip per Congress and measure type, from the 108th Congress
@@ -9,11 +10,12 @@ a Congress's XML about 270 MB, too much to keep in the hourly run's raw cache. S
 step reads each zip as it arrives and keeps only what those need, gzipped, in
 data/raw/billstatus/{congress}/{type}.json.gz: each measure's number, introduced date
 and Library of Congress actions (source system 9, whose action codes mark milestones),
-and, for the Congresses on the site, its cosponsors with the date each signed on.
+and, for the Congresses on the site, its cosponsors with the date each signed on and its
+policy area (assigned by the Congressional Research Service; null until it is).
 
 The Congress in session, and one that ended less than REFRESH_AFTER_END ago, is
 refetched once its files are REFETCH_AFTER old, or right away if they were saved without
-cosponsors (before those were kept). Older Congresses don't change, so their
+cosponsors or policy areas (before those were kept). Older Congresses don't change, so their
 files are fetched once, newest Congress first, at most one Congress a run; the backfill
 to FIRST_CONGRESS takes about a dozen runs. A Congress whose zip isn't published yet
 (a new Congress, before its first measure of that type) is saved as empty, and checked
@@ -117,22 +119,27 @@ def saved_empty(path: Path) -> bool:
         return True
 
 
-def lacks_cosponsors(path: Path) -> bool:
-    """Whether a saved file has measures but was written before cosponsors were kept."""
+# What parse_bill keeps only for a Congress on the site.
+SITE_FIELDS = ("cosponsors", "policy_area")
+
+
+def lacks_site_fields(path: Path) -> bool:
+    """Whether a saved file has measures but was written before one of SITE_FIELDS was kept."""
     if saved_empty(path):
         return False
-    return "cosponsors" not in json.loads(gzip.decompress(path.read_bytes()))["bills"][0]
+    first = json.loads(gzip.decompress(path.read_bytes()))["bills"][0]
+    return any(f not in first for f in SITE_FIELDS)
 
 
 def to_fetch(today: dt.date) -> list[tuple[int, str]]:
     """The (congress, bill_type) files to fetch this run: a current Congress's files once
     they're REFETCH_AFTER old (EMPTY_REFETCH_AFTER if saved empty) or, on the site,
-    were saved without cosponsors, then the missing files of the newest past Congress that
-    has any."""
+    were saved without cosponsors or policy areas, then the missing files of the newest
+    past Congress that has any."""
     current = [c for c in range(FIRST_CONGRESS, CONGRESS + 1) if is_current(c, today)]
     stale = [(c, t) for c in current for t in BILL_TYPES
              if not newer_than(path_for(c, t), EMPTY_REFETCH_AFTER if saved_empty(path_for(c, t)) else REFETCH_AFTER)
-             or (c in CONGRESSES and lacks_cosponsors(path_for(c, t)))]
+             or (c in CONGRESSES and lacks_site_fields(path_for(c, t)))]
     for congress in range(CONGRESS, FIRST_CONGRESS - 1, -1):
         if congress in current:
             continue
@@ -207,7 +214,8 @@ def parse_bill(data: bytes, congress: int, bill_type: str) -> dict:
     reserved but never introduced, which has no actions either) and its Library of
     Congress actions as [date, code, type, text], in the file's order. For a Congress on
     the site, also its cosponsors as [bioguide ID, date signed on]; one who withdrew is
-    left out, as Congress.gov's lists of a member's cosponsored bills do."""
+    left out, as Congress.gov's lists of a member's cosponsored bills do. And its policy
+    area, null if CRS hasn't assigned one yet."""
     bill = ET.fromstring(data).find("bill")
     if bill is None:
         raise ValueError("BILLSTATUS file has no <bill>")
@@ -233,6 +241,7 @@ def parse_bill(data: bytes, congress: int, bill_type: str) -> dict:
             for item in bill.findall("cosponsors/item")
             if not (item.findtext("sponsorshipWithdrawnDate") or "").strip()
         ]
+        doc["policy_area"] = (bill.findtext("policyArea/name") or "").strip() or None
     return doc
 
 

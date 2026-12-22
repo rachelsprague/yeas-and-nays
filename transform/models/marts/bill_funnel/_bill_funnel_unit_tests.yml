@@ -89,3 +89,44 @@ unit_tests:
         - {funnel_id: "118-simple_resolutions:introduced", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
         - {funnel_id: "118-simple_resolutions:past_committee", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
         - {funnel_id: "118-simple_resolutions:passed_one_chamber", measures: 0, measures_at_same_point: 0, is_newest_congress: false, days_into_term: 57, as_of_date: 2025-03-01}
+
+  - name: policy_area_introduced_counts_measures_introduced_and_with_a_roll_call
+    description: >
+      The 119th is on the site and has areas; the 118th isn't on the site, and the 120th
+      has no area yet (files saved before areas were kept), so neither has rows. A
+      nomination vote (no bill) and a vote on a measure not introduced count nowhere.
+    model: policy_area_introduced
+    given:
+      - input: ref('congresses')
+        rows:
+          - {congress: 119}
+          - {congress: 120}
+      - input: ref('bill_stages')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "1", introduced_date: 2025-01-09}
+          - {congress: 119, bill_type: s, bill_number: "2", introduced_date: 2025-02-01}
+          - {congress: 119, bill_type: hres, bill_number: "3", introduced_date: 2025-03-01}
+          - {congress: 119, bill_type: hr, bill_number: "4", introduced_date: 2025-04-01}
+          - {congress: 118, bill_type: hr, bill_number: "1", introduced_date: 2023-01-09}
+          - {congress: 120, bill_type: hr, bill_number: "1", introduced_date: 2027-01-09}
+      - input: ref('stg_billstatus__bills')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "1", policy_area: Health}
+          - {congress: 119, bill_type: s, bill_number: "2", policy_area: Health}
+          - {congress: 119, bill_type: hres, bill_number: "3", policy_area: Congress}
+          - {congress: 119, bill_type: hr, bill_number: "4", policy_area: null}
+          - {congress: 118, bill_type: hr, bill_number: "1", policy_area: Health}
+          - {congress: 120, bill_type: hr, bill_number: "1", policy_area: null}
+      - input: ref('votes')
+        rows:
+          # Two roll calls on one measure count it once.
+          - {congress: 119, bill_type: hr, bill_number: "1"}
+          - {congress: 119, bill_type: hr, bill_number: "1"}
+          - {congress: 119, bill_type: hres, bill_number: "3"}
+          - {congress: 119, bill_type: null, bill_number: null}
+          - {congress: 119, bill_type: hr, bill_number: "99"}
+    expect:
+      rows:
+        - {congress: 119, area: Health, area_kind: policy_area, introduced: 2, with_roll_call: 1, with_roll_call_pct: 50.0, as_of_date: 2025-04-01}
+        - {congress: 119, area: Congress, area_kind: policy_area, introduced: 1, with_roll_call: 1, with_roll_call_pct: 100.0, as_of_date: 2025-04-01}
+        - {congress: 119, area: Not yet assigned, area_kind: unassigned, introduced: 1, with_roll_call: 0, with_roll_call_pct: 0.0, as_of_date: 2025-04-01}

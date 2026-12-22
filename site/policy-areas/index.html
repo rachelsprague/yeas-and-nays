@@ -46,8 +46,35 @@ description: Browse recorded votes in the House and Senate by policy area, the s
   <p class="empty">None listed yet.</p>
   {%- endif %}
 
+  {%- comment -%}
+    Every measure introduced, by area, and how many had a roll call here
+    (data/out/policy_area_introduced.json, policy_area_introduced mart): one
+    table per Congress, newest first. Left out until the export lists a Congress.
+  {%- endcomment -%}
+  {%- assign introduced = site.data.policy_area_introduced %}
+  {%- if introduced.size > 0 %}
+  <section class="section" id="introduced" aria-labelledby="introduced-h">
+    <h2 id="introduced-h" class="section-h sm">Introduced and voted on</h2>
+    {%- for c in introduced %}
+    <p class="nums">Of the {{ c.introduced | with_commas }} bills and resolutions introduced in the {{ c.congress | ordinal }} Congress through {{ c.as_of_date | ap_date }}, {{ c.with_roll_call | with_commas }} ({{ c.with_roll_call_pct }}%) had at least one roll call on this site.</p>
+    <div class="scroll">
+      <table class="roll nums" aria-label="Measures introduced and with a roll call by policy area, {{ c.congress | ordinal }} Congress">
+        <thead><tr><th scope="col">Policy area</th><th scope="col" class="r">Introduced</th><th scope="col" class="r">With a roll call</th><th scope="col" class="r">Share with a roll call</th></tr></thead>
+        <tbody>
+          {%- for a in c.areas %}
+          {%- assign url = site.data.policy_area_urls[a.area] %}
+          <tr class="introduced-row"><th scope="row">{% if url %}<a class="link" href="{{ url }}">{{ a.area | escape }}</a>{% else %}{{ a.area | escape }}{% endif %}</th><td class="r">{{ a.introduced | with_commas }}</td><td class="r">{{ a.with_roll_call | with_commas }}</td><td class="r">{{ a.with_roll_call_pct }}%</td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+    </div>
+    {%- endfor %}
+    <p class="small muted">Counts every kind of bill and resolution, including simple resolutions, as <a class="link" href="/bills/">How far bills get</a> does. A measure counts as having a roll call when either chamber recorded a vote on it (on passage, an amendment, a motion or another question); a Senate vote recorded under an amendment alone isn't counted for the measure it amends. Not yet assigned: measures the Congressional Research Service hasn't assigned a policy area yet.</p>
+  </section>
+  {%- endif %}
+
   <section class="section" aria-labelledby="source-h">
     <h2 id="source-h" class="section-h sm">Source</h2>
-    <p class="small soft">Policy areas as published on Congress.gov; an area can change if CRS updates it. Only measures with at least one recorded vote are listed.</p>
+    <p class="small soft">Policy areas as published on Congress.gov; an area can change if CRS updates it. The areas table lists only measures with at least one recorded vote. Measures introduced, by area, are from GovInfo's <a class="link" href="https://www.govinfo.gov/bulkdata/BILLSTATUS">bill status bulk data</a>, the same data as Congress.gov.</p>
   </section>
 </main>
