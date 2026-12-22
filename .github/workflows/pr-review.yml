@@ -52,6 +52,8 @@ jobs:
       # removed link in diff.patch.
       - name: Remove symlinks that leave the checkout
         run: |
+          # Fail, rather than keep links, if find stops partway.
+          set -o pipefail
           ws="$(realpath "$GITHUB_WORKSPACE")"
           find . -path ./.git -prune -o -type l -print0 |
             while IFS= read -r -d '' link; do
@@ -61,7 +63,9 @@ jobs:
                 "$ws/"*) continue ;;
               esac
               rm -f -- "$link"
-              echo "::warning::Removed symlink $link before the review: it points outside the checkout or into .git."
+              # %q keeps a name with a line break on one line, so it can't
+              # start a workflow command of its own.
+              printf '::warning::Removed symlink %q before the review: it points outside the checkout or into .git.\n' "$link"
             done
 
       # The reviewer gets no shell (see claude_args below), so fetch the PR
@@ -75,11 +79,13 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           OUT: ${{ runner.temp }}/pr
+          # Outside $OUT, the folder the reviewer can read.
+          ERR: ${{ runner.temp }}/pr-diff.err
         run: |
           mkdir -p "$OUT"
-          if ! gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" > "$OUT/diff.patch" 2> "$OUT/diff.err"; then
-            cat "$OUT/diff.err" >&2
-            if grep -q "exceeded the maximum" "$OUT/diff.err"; then
+          if ! gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" > "$OUT/diff.patch" 2> "$ERR"; then
+            cat "$ERR" >&2
+            if grep -q "exceeded the maximum" "$ERR"; then
               echo "::warning::GitHub won't return this PR's diff (too many lines or files), so it gets no review."
               echo "No review: GitHub won't return this PR's diff (over ~20,000 lines or 300 files)." >> "$GITHUB_STEP_SUMMARY"
               echo "skip=true" >> "$GITHUB_OUTPUT"
