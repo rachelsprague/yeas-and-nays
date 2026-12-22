@@ -16,6 +16,8 @@ from yan.stage.run import with_bill
     ("S.Con.Res. 7", ("sconres", "7")),
     ("S.Res. 412", ("sres", "412")),
     ("H.R. 999999", ("hr", "999999")),  # six digits is the longest accepted
+    ("H R 0001", ("hr", "1")),  # leading zeros dropped: same file name as "H R 1"
+    ("S. 007", ("s", "7")),
 ])
 def test_bills_and_resolutions(recorded, expected):
     assert parse_measure(recorded) == expected

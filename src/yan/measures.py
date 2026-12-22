@@ -29,7 +29,8 @@ def parse_measure(measure_number: str | None) -> tuple[str, str] | None:
     if not m:
         return None
     bill_type = BILL_TYPES.get(re.sub(r"[^A-Z]", "", m.group(1).upper()))
-    return (bill_type, m.group(2)) if bill_type else None
+    # No leading zeros: "H R 0001" is bill 1, and its file name must match "H R 1".
+    return (bill_type, str(int(m.group(2)))) if bill_type else None
 
 
 # "Senate amendment to ", "House amendment to the Senate amendment to ": what the
