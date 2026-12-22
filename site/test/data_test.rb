@@ -21,7 +21,9 @@ class DataTest < Minitest::Test
 
   # Every entry in _data/member_resolutions.yml names a member in the export
   # and a resolution with a roll call in it, which the build would otherwise
-  # leave off the member's page without a word (Yan.member_resolutions).
+  # leave off the member's page without a word (Yan.member_resolutions). The
+  # member has a position on some roll call, so the build makes them a member
+  # page to show it on (a Delegate has none on a resolution's own roll calls).
   def test_every_member_resolution_has_a_member_and_a_roll_call
     entries = YAML.load_file(File.expand_path("../_data/member_resolutions.yml", __dir__))
     votes = JSON.parse(File.read(File.join(OUT, "votes.json")))["votes"]
@@ -30,6 +32,8 @@ class DataTest < Minitest::Test
     entries.each_with_index { |e, i| Yan.member_resolution_url(e, i) }
     assert_empty entries.reject { |e| members.key?(e["bioguide_id"]) }.map { |e| e["bioguide_id"] }
     assert_empty entries.reject { |e| voted.include?(Yan.bill_url(e)) }.map { |e| Yan.bill_url(e) }
+    with_page = ->(m) { (m["congresses"] || []).any? { |c| c["roll_calls"].to_i.positive? } }
+    assert_empty entries.reject { |e| (m = members[e["bioguide_id"]]).nil? || with_page.call(m) }.map { |e| e["bioguide_id"] }
   end
 
   # Every current representative in the exported data has a seat on the map
