@@ -7,7 +7,8 @@
                                   until known), per Congress, newest first
                                   (each list is null until first fetched), their
                                   Congressional Directory biography (null if none),
-                                  and their current committee assignments
+                                  their current committee assignments, and how they
+                                  voted by policy area, per Congress, newest first
     data/out/committees.json      every current committee, with its members and its
                                   subcommittees and theirs (congress-legislators)
     data/out/floor_schedule.json  what may come up for a vote: the House's weekly
@@ -205,6 +206,12 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
                 from member_bios
             """)
         }
+        vote_areas = member_vote_areas(_rows(con, """
+            select bioguide_id, congress, area, area_kind, roll_calls, yes_votes, no_votes, present_votes,
+                   missed_votes, with_party_majority_pct
+            from member_policy_area_stats
+            order by bioguide_id, congress desc, roll_calls desc, area
+        """))
         sponsored_fetched = _fetched_lists(con, "sponsored_lists")
         cosponsored_fetched = _fetched_lists(con, "cosponsored_lists")
         floor_items = _rows(con, """
@@ -445,6 +452,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             # Current assignments only (congress-legislators publishes no others); empty
             # for former members and before committees are assigned.
             "committees": assignments_by.get(bioguide_id, []),
+            # How the member voted by policy area, one group per Congress, newest first.
+            "votes_by_area": vote_areas.get(bioguide_id, []),
         }
         changed += write_if_changed(member_dir / name, dumps(doc))
     for path in member_dir.glob("*.json"):
@@ -803,6 +812,20 @@ def member_lists(bioguide_id: str, fetched: dict[str, list[int]], bills: dict) -
     if bioguide_id not in fetched:
         return None
     return [{"congress": c, "bills": bills.get((bioguide_id, c), [])} for c in fetched[bioguide_id]]
+
+
+def member_vote_areas(rows: list[dict]) -> dict[str, list[dict]]:
+    """member_policy_area_stats rows (ordered by member, Congress newest first, then most roll
+    calls) as each member's groups: [{"congress": 119, "areas": [...]}, ...]."""
+    out: dict[str, list[dict]] = defaultdict(list)
+    for row in rows:
+        row = dict(row)
+        bioguide_id, congress = row.pop("bioguide_id"), int(row.pop("congress"))
+        groups = out[bioguide_id]
+        if not groups or groups[-1]["congress"] != congress:
+            groups.append({"congress": congress, "areas": []})
+        groups[-1]["areas"].append(row)
+    return dict(out)
 
 
 def with_measure_label(vote: dict) -> dict:

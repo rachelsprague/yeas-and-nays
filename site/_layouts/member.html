@@ -161,6 +161,10 @@ layout: default
     <h3 class="kicker soft">Voted with {% if m.party == "I" %}caucus{% else %}party{% endif %} majority by month</h3>
     {%- include member_majority_months.html months=page.majority_months %}
     {%- endif %}
+    {%- if page.vote_areas %}
+    <h3 class="kicker soft">How they voted, by policy area</h3>
+    {%- include member_vote_areas.html areas=page.vote_areas basis=page.majority_basis chamber=m.chamber %}
+    {%- endif %}
     {%- else %}
     <p class="empty">No roll calls {% if m.is_current %}yet {% endif %}in the {{ congress }} Congress.</p>
     {%- endif %}

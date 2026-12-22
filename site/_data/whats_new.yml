@@ -18,11 +18,17 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
-- date: 2026-12-27
+- date: 2026-12-28
   title: How censure works
   text: A new explainer covers how the House and Senate censure a member, what censure does and doesn't do, and how a motion to table or refer a censure resolution differs from a vote on censure itself. Censure votes now link to it.
   href: /how/censure/
   cta: Read the explainer
+
+- date: 2026-12-27
+  title: How each member voted, by policy area
+  text: Member pages now count each member's Yea, Nay, Present and Not Voting by the policy area of the measure voted on, as the Congressional Research Service assigns it, with House rules and nominations in rows of their own.
+  href: /members/
+  cta: Find a member
 
 - date: 2026-12-26
   title: Watch live

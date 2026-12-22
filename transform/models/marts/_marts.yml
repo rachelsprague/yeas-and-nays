@@ -271,6 +271,51 @@ models:
           Yes/no votes matching the caucus majority as a percentage of yes/no votes where
           the caucus had a majority. Null when the member cast no such vote.
 
+  - name: member_policy_area_stats
+    description: >
+      One row per member per Congress per policy area: how the member voted on roll calls
+      about measures in that area (CRS's policy area for the measure, plus rows for House
+      rules, nominations and measures CRS hasn't assigned). Votes on no measure or
+      nomination are left out. Unique per member, Congress and area
+      (tests/member_policy_area_rows_unique.sql); the model's comment has the rules.
+    columns:
+      - name: bioguide_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('members')
+                field: bioguide_id
+      - name: congress
+        data_tests: [not_null]
+      - name: area
+        description: >
+          CRS policy area, or "Rules for floor debate", "Nominations" or "Not yet assigned
+          by CRS".
+        data_tests: [not_null]
+      - name: area_kind
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["policy_area", "rules", "nominations", "unassigned"]
+      - name: roll_calls
+        description: Roll calls in the area the member is recorded on (Not Voting included).
+        data_tests: [not_null]
+      - name: yes_votes
+        data_tests: [not_null]
+      - name: no_votes
+        data_tests: [not_null]
+      - name: present_votes
+        data_tests: [not_null]
+      - name: missed_votes
+        description: Not Voting.
+        data_tests: [not_null]
+      - name: with_party_majority_pct
+        description: >
+          Yes/no votes matching the caucus majority as a percentage of yes/no votes where the
+          caucus had a majority, as in member_stats. Null when there are none.
+
   - name: member_congresses
     description: >
       One row per member per Congress on the site that they served in or are recorded on a
