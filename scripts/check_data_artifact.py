@@ -52,7 +52,7 @@ ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
 REQUIRED = ["out/bill_funnel.json", "out/closed_meetings.json", "out/committees.json", "out/corrections.json",
             "out/floor_schedule.json", "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
             "out/open_meetings.json", "out/senate_floor_actions.json", "out/senate_voice_confirmations.json",
-            "out/session_days.json", "out/supreme_court_arguments.json",
+            "out/session_days.json", "out/supreme_court_arguments.json", "out/trends.json",
             "out/votes.json", "bot/state.json"]
 
 # Today: largest file about 2 MB, about 120 MB and 2,200 files in all. The caps
@@ -757,11 +757,15 @@ def check_bill_funnel(path: Path) -> list[str]:
 # trends.json, {"months": [...]} (yan.export.json_export, from the vote_trends_monthly mart).
 TREND_FIELDS = (
     "congress", "chamber", "month", "roll_calls", "both_majorities_votes", "majorities_opposed_votes",
-    "majorities_agreed_votes", "member_positions", "not_voting_positions",
+    "majorities_agreed_votes", "member_positions", "not_voting_positions", "margin_votes", "margin_1_votes",
+    "margin_2_5_votes", "margin_6_10_votes", "margin_11_25_votes", "margin_over_25_votes",
 )
 TREND_COUNTS = TREND_FIELDS[3:]
 # Each part, and the whole it is counted from.
-TREND_PARTS = {"both_majorities_votes": "roll_calls", "not_voting_positions": "member_positions"}
+TREND_PARTS = {"both_majorities_votes": "roll_calls", "not_voting_positions": "member_positions",
+               "margin_votes": "roll_calls"}
+# The margin ranges, which add up to margin_votes.
+TREND_MARGINS = ("margin_1_votes", "margin_2_5_votes", "margin_6_10_votes", "margin_11_25_votes", "margin_over_25_votes")
 # Far above any month's member positions (about 30 roll calls a day for 31 days, 441 seats).
 MAX_TREND_COUNT = 1_000_000
 
@@ -788,6 +792,8 @@ def trend_month_problems(entry) -> list[str]:
     problems += [f"{part} is more than {whole}" for part, whole in TREND_PARTS.items() if entry[part] > entry[whole]]
     if entry["majorities_opposed_votes"] + entry["majorities_agreed_votes"] != entry["both_majorities_votes"]:
         problems.append("majorities_opposed_votes and majorities_agreed_votes don't add up to both_majorities_votes")
+    if sum(entry[k] for k in TREND_MARGINS) != entry["margin_votes"]:
+        problems.append("the margin ranges don't add up to margin_votes")
     return problems
 
 

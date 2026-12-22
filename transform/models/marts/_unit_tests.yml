@@ -898,6 +898,49 @@ unit_tests:
         - {vote_id: h2, carried: false, yeas_needed: 211}
         - {vote_id: h3, carried: null, yeas_needed: 1}
 
+  - name: votes_count_the_members_who_would_have_changed_the_result
+    description: >
+      Carried: Yeas less yeas_needed, plus one (215-209 needs 213 Yeas, so 3
+      switching leaves 212; a two-thirds vote 400-20 needs 280, so 121).
+      Failed: yeas_needed less Yeas (a 210-210 tie, 1; a 3/5 cloture vote with
+      1 Yea of the 3 needed, 2). A tie the Vice President broke turns on one
+      senator. Nothing when yeas_needed is dropped (a majority vote rejected
+      60-40), the result isn't a yes or no, or there were no Yeas or Nays.
+    model: votes
+    given:
+      - input: ref('int_votes_unioned')
+        rows:
+          - {vote_id: h1, chamber: house, result: Passed, yea_count: 215, nay_count: 209}
+          - {vote_id: h2, chamber: house, result: Failed, yea_count: 210, nay_count: 210}
+          - {vote_id: h3, chamber: house, question: "On Motion to Suspend the Rules and Pass", result: Passed, yea_count: 400, nay_count: 20}
+          - {vote_id: h4, chamber: house, result: Smith, yea_count: 1, nay_count: 0}
+          - {vote_id: h5, chamber: house, result: Agreed to, yea_count: null, nay_count: null}
+          - {vote_id: s1, chamber: senate, majority_requirement: "3/5", result: Cloture Motion Rejected, yea_count: 1, nay_count: 4}
+          - {vote_id: s2, chamber: senate, majority_requirement: "1/2", result: Nomination Confirmed, yea_count: 50, nay_count: 50, tie_breaker_by: Vice President of the United States}
+          - {vote_id: s3, chamber: senate, majority_requirement: "1/2", result: Amendment Rejected, yea_count: 60, nay_count: 40}
+      - input: ref('bills')
+        rows: []
+      # Five senators on the roll for s1: three-fifths is 3 Yeas.
+      - input: ref('positions')
+        rows:
+          - {vote_id: s1, bioguide_id: A}
+          - {vote_id: s1, bioguide_id: B}
+          - {vote_id: s1, bioguide_id: C}
+          - {vote_id: s1, bioguide_id: D}
+          - {vote_id: s1, bioguide_id: E}
+      - input: ref('int_positions_resolved')
+        rows: []
+    expect:
+      rows:
+        - {vote_id: h1, members_to_change_result: 3}
+        - {vote_id: h2, members_to_change_result: 1}
+        - {vote_id: h3, members_to_change_result: 121}
+        - {vote_id: h4, members_to_change_result: null}
+        - {vote_id: h5, members_to_change_result: null}
+        - {vote_id: s1, members_to_change_result: 2}
+        - {vote_id: s2, members_to_change_result: 1}
+        - {vote_id: s3, members_to_change_result: null}
+
   - name: votes_count_each_caucus_yeas_and_nays
     description: >
       Each caucus's Yeas and Nays, an independent counted with the caucus they
@@ -1048,20 +1091,26 @@ unit_tests:
     description: >
       Party majorities count only when both caucuses have one (an even split or
       a quorum call counts in neither). Not Voting is out of all member
-      positions. Months and chambers are separate rows.
+      positions. Margins fall in one range each (1, 2-5, 6-10, 11-25, over
+      25; both ends of a range inside it), and a roll call with none counts
+      in no range. Months and chambers are separate rows.
     model: vote_trends_monthly
     given:
       - input: ref('votes')
         rows:
           # House, March: opposed, agreed, D split evenly, quorum call
-          - {vote_id: h1, congress: 119, chamber: house, vote_date: 2026-03-02}
-          - {vote_id: h2, congress: 119, chamber: house, vote_date: 2026-03-03}
-          - {vote_id: h3, congress: 119, chamber: house, vote_date: 2026-03-31}
-          - {vote_id: h4, congress: 119, chamber: house, vote_date: 2026-03-04}
+          - {vote_id: h1, congress: 119, chamber: house, vote_date: 2026-03-02, members_to_change_result: 1}
+          - {vote_id: h2, congress: 119, chamber: house, vote_date: 2026-03-03, members_to_change_result: 5}
+          - {vote_id: h3, congress: 119, chamber: house, vote_date: 2026-03-31, members_to_change_result: 26}
+          - {vote_id: h4, congress: 119, chamber: house, vote_date: 2026-03-04, members_to_change_result: null}
           # House, April: a vote no position is joined to yet
-          - {vote_id: h5, congress: 119, chamber: house, vote_date: 2026-04-01}
+          - {vote_id: h5, congress: 119, chamber: house, vote_date: 2026-04-01, members_to_change_result: 2}
           # Senate, March: opposed
-          - {vote_id: s1, congress: 119, chamber: senate, vote_date: 2026-03-05}
+          - {vote_id: s1, congress: 119, chamber: senate, vote_date: 2026-03-05, members_to_change_result: 6}
+          # Senate, April: the ends of the two upper ranges
+          - {vote_id: s2, congress: 119, chamber: senate, vote_date: 2026-04-01, members_to_change_result: 10}
+          - {vote_id: s3, congress: 119, chamber: senate, vote_date: 2026-04-02, members_to_change_result: 11}
+          - {vote_id: s4, congress: 119, chamber: senate, vote_date: 2026-04-03, members_to_change_result: 25}
       - input: ref('int_caucus_majority')
         rows:
           - {vote_id: h1, caucus_party: D, majority_position: "no"}
@@ -1083,9 +1132,10 @@ unit_tests:
           - {vote_id: s1, position: not_voting}
     expect:
       rows:
-        - {congress: 119, chamber: house, month: 2026-03-01, roll_calls: 4, both_majorities_votes: 2, majorities_opposed_votes: 1, majorities_agreed_votes: 1, member_positions: 4, not_voting_positions: 1}
-        - {congress: 119, chamber: house, month: 2026-04-01, roll_calls: 1, both_majorities_votes: 0, majorities_opposed_votes: 0, majorities_agreed_votes: 0, member_positions: 0, not_voting_positions: 0}
-        - {congress: 119, chamber: senate, month: 2026-03-01, roll_calls: 1, both_majorities_votes: 1, majorities_opposed_votes: 1, majorities_agreed_votes: 0, member_positions: 1, not_voting_positions: 1}
+        - {congress: 119, chamber: house, month: 2026-03-01, roll_calls: 4, both_majorities_votes: 2, majorities_opposed_votes: 1, majorities_agreed_votes: 1, member_positions: 4, not_voting_positions: 1, margin_votes: 3, margin_1_votes: 1, margin_2_5_votes: 1, margin_6_10_votes: 0, margin_11_25_votes: 0, margin_over_25_votes: 1}
+        - {congress: 119, chamber: house, month: 2026-04-01, roll_calls: 1, both_majorities_votes: 0, majorities_opposed_votes: 0, majorities_agreed_votes: 0, member_positions: 0, not_voting_positions: 0, margin_votes: 1, margin_1_votes: 0, margin_2_5_votes: 1, margin_6_10_votes: 0, margin_11_25_votes: 0, margin_over_25_votes: 0}
+        - {congress: 119, chamber: senate, month: 2026-03-01, roll_calls: 1, both_majorities_votes: 1, majorities_opposed_votes: 1, majorities_agreed_votes: 0, member_positions: 1, not_voting_positions: 1, margin_votes: 1, margin_1_votes: 0, margin_2_5_votes: 0, margin_6_10_votes: 1, margin_11_25_votes: 0, margin_over_25_votes: 0}
+        - {congress: 119, chamber: senate, month: 2026-04-01, roll_calls: 3, both_majorities_votes: 0, majorities_opposed_votes: 0, majorities_agreed_votes: 0, member_positions: 0, not_voting_positions: 0, margin_votes: 3, margin_1_votes: 0, margin_2_5_votes: 0, margin_6_10_votes: 1, margin_11_25_votes: 2, margin_over_25_votes: 0}
 
   - name: senator_pair_agreement_counts_only_votes_both_cast
     description: >

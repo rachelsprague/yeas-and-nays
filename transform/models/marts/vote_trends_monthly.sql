@@ -12,10 +12,16 @@
 
   Not Voting: member positions recorded as Not Voting, out of all member
   positions recorded that month.
+
+  Margins: roll calls by how many members would have had to vote the other
+  way to change the result (votes.members_to_change_result), in five
+  ranges: 1, 2 to 5, 6 to 10, 11 to 25, more than 25. A roll call without
+  one (a quorum call, a Speaker election, Yeas needed unknown) counts in
+  none, so the ranges add up to margin_votes, not roll_calls.
 -#}
 
 with votes as (
-    select vote_id, congress, chamber, vote_date
+    select vote_id, congress, chamber, vote_date, members_to_change_result
     from {{ ref('votes') }}
 ),
 
@@ -44,6 +50,7 @@ per_vote as (
         date_trunc('month', votes.vote_date)::date as month,
         majorities.d_majority is not null and majorities.r_majority is not null as both_majorities,
         majorities.d_majority <> majorities.r_majority as majorities_opposed,
+        votes.members_to_change_result as margin,
         coalesce(positions.member_positions, 0) as member_positions,
         coalesce(positions.not_voting_positions, 0) as not_voting_positions
     from votes
@@ -60,6 +67,12 @@ select
     count(*) filter (where both_majorities and majorities_opposed) as majorities_opposed_votes,
     count(*) filter (where both_majorities and not majorities_opposed) as majorities_agreed_votes,
     sum(member_positions)::bigint as member_positions,
-    sum(not_voting_positions)::bigint as not_voting_positions
+    sum(not_voting_positions)::bigint as not_voting_positions,
+    count(margin) as margin_votes,
+    count(*) filter (where margin = 1) as margin_1_votes,
+    count(*) filter (where margin between 2 and 5) as margin_2_5_votes,
+    count(*) filter (where margin between 6 and 10) as margin_6_10_votes,
+    count(*) filter (where margin between 11 and 25) as margin_11_25_votes,
+    count(*) filter (where margin > 25) as margin_over_25_votes
 from per_vote
 group by congress, chamber, month

@@ -2977,12 +2977,40 @@ end
 
 class TrendsTest < Minitest::Test
   # One trends.json row: [opposed, agreed] roll calls with both majorities, and
-  # [Not Voting, all] member positions.
-  def month(chamber, ym, roll_calls, majorities, positions, congress: 119)
-    { "congress" => congress, "chamber" => chamber, "month" => "#{ym}-01", "roll_calls" => roll_calls,
-      "both_majorities_votes" => majorities.sum, "majorities_opposed_votes" => majorities[0],
-      "majorities_agreed_votes" => majorities[1],
-      "member_positions" => positions[1], "not_voting_positions" => positions[0] }
+  # [Not Voting, all] member positions; margins, roll calls in each of the five
+  # margin ranges, left out as before the export carried them.
+  def month(chamber, ym, roll_calls, majorities, positions, congress: 119, margins: nil)
+    row = { "congress" => congress, "chamber" => chamber, "month" => "#{ym}-01", "roll_calls" => roll_calls,
+            "both_majorities_votes" => majorities.sum, "majorities_opposed_votes" => majorities[0],
+            "majorities_agreed_votes" => majorities[1],
+            "member_positions" => positions[1], "not_voting_positions" => positions[0] }
+    return row unless margins
+
+    row.merge("margin_votes" => margins.sum).merge(Yan::TREND_MARGINS.map(&:first).zip(margins).to_h)
+  end
+
+  def test_margins_wait_for_the_export_to_carry_them
+    refute Yan.trends([month("house", "2025-01", 5, [3, 1], [20, 2175])])["margins"]
+    assert Yan.trends([month("house", "2025-01", 5, [3, 1], [20, 2175], margins: [1, 1, 1, 1, 1])])["margins"]
+  end
+
+  def test_margin_bands_are_shares_of_the_roll_calls_counted
+    doc = Yan.trends([
+      month("house", "2025-01", 9, [3, 1], [20, 2175], margins: [1, 3, 0, 2, 2]),
+      month("house", "2025-03", 2, [1, 1], [4, 870], margins: [0, 0, 0, 0, 1])
+    ])
+    house = chamber(doc, "house")
+    jan, feb, mar = house["months"]
+    assert_equal [1, 2, 3, 4, 5], jan["margin_bands"].map { |b| b["band"] }
+    assert_equal [12.5, 37.5, 0.0, 25.0, 25.0], jan["margin_bands"].map { |b| b["pct"] }
+    assert_equal "Jan. 2025: 1 by 1 member, 3 by 2 to 5 members, 0 by 6 to 10 members, " \
+                 "2 by 11 to 25 members, 2 by more than 25 members", jan["margin_tip"]
+    assert_equal [0.0] * 5, feb["margin_bands"].map { |b| b["pct"] }
+    assert_equal "Feb. 2025: no roll calls counted", feb["margin_tip"]
+    assert_equal [0, 0, 0, 0, 100.0], mar["margin_bands"].map { |b| b["pct"] }
+    assert_equal 9, house["totals"]["margin_votes"]
+    assert_equal [1, 3, 0, 2, 3], house["margin_totals"].map { |b| b["count"] }
+    assert_equal ["1 member", "More than 25 members"], house["margin_totals"].values_at(0, 4).map { |b| b["label"] }
   end
 
   def chamber(doc, name)

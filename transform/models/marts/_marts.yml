@@ -523,6 +523,13 @@ models:
                 # s119-1-0334: recorded as agreed to 51-48, 3/5 required (see votes.sql).
                 where: required_share is not null and member_count > 0 and vote_id != 's119-1-0334'
                 severity: warn
+      - name: members_to_change_result
+        description: >
+          The fewest members who, by voting the other way (Yea for Nay or Nay for Yea), would
+          have changed the result: Yeas minus yeas_needed plus one when the question carried,
+          yeas_needed minus Yeas when it failed, and one for a tie the Vice President broke.
+          Null when yeas_needed is null or the result isn't a yes or no (Speaker elections).
+          At least one (tests/votes_members_to_change_result_at_least_one.sql).
       - name: carried
         description: >
           Whether the question carried, read from the official result (Agreed to, Passed,
@@ -942,4 +949,24 @@ models:
         data_tests: [not_null]
       - name: not_voting_positions
         description: Of those, the positions recorded as Not Voting.
+        data_tests: [not_null]
+      - name: margin_votes
+        description: >
+          Roll calls with a members_to_change_result (see votes); the five margin ranges below
+          add up to it (tests/vote_trends_monthly_counts_add_up.sql).
+        data_tests: [not_null]
+      - name: margin_1_votes
+        description: Of those, the roll calls one member voting the other way would have changed.
+        data_tests: [not_null]
+      - name: margin_2_5_votes
+        description: Of those, the roll calls that needed 2 to 5 members to vote the other way.
+        data_tests: [not_null]
+      - name: margin_6_10_votes
+        description: Of those, the roll calls that needed 6 to 10 members to vote the other way.
+        data_tests: [not_null]
+      - name: margin_11_25_votes
+        description: Of those, the roll calls that needed 11 to 25 members to vote the other way.
+        data_tests: [not_null]
+      - name: margin_over_25_votes
+        description: Of those, the roll calls that needed more than 25 members to vote the other way.
         data_tests: [not_null]

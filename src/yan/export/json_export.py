@@ -70,7 +70,9 @@
                                   (bill_funnel mart, from GovInfo BILLSTATUS)
     data/out/trends.json          per Congress, chamber and month with roll calls:
                                   how often the two caucuses' majorities voted on
-                                  opposite sides, and Not Voting positions
+                                  opposite sides, Not Voting positions, and roll
+                                  calls by how many members would have had to vote
+                                  the other way to change the result
                                   (vote_trends_monthly mart)
 
 Each file and field is described on the site's /data/ page, from
@@ -350,7 +352,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         trends = _rows(con, """
             select congress, chamber, month, roll_calls, both_majorities_votes,
                    majorities_opposed_votes, majorities_agreed_votes, member_positions,
-                   not_voting_positions
+                   not_voting_positions, margin_votes, margin_1_votes, margin_2_5_votes,
+                   margin_6_10_votes, margin_11_25_votes, margin_over_25_votes
             from vote_trends_monthly
             order by congress desc, chamber, month
         """)

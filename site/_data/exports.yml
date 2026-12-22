@@ -95,6 +95,10 @@ files:
       - name: votes[].yeas_needed
         type: integer or null
         about: The fewest Yeas that carry the question under required_share, not counting a Vice President's tie-breaking vote. Null when it can't be worked out, or when it disagrees with the official result and no tie was broken.
+      - name: votes[].members_to_change_result
+        type: integer or null
+        optional: true
+        about: The fewest members who, by voting the other way (Yea for Nay or Nay for Yea), would have changed the result. A question that carried needed its Yeas brought below yeas_needed; one that failed needed them raised to it. 1 for a tie the Vice President broke. Null when yeas_needed is null or the result isn't a yes or no.
       - name: votes[].no_votes_against
         type: boolean
         about: True when at least one member voted Yea (Aye, Guilty) and none voted Nay (No, Not Guilty) on a question with a yes-or-no result, whether it carried or not. Present and Not Voting don't change it. False for quorum calls and Speaker elections.
@@ -1388,8 +1392,7 @@ files:
   - path: trends.json
     id: trends
     title: Monthly trends
-    pending: true
-    about: "For each Congress, chamber and calendar month with a roll call: how many roll calls there were; on how many the Democratic and Republican caucuses' majorities voted on opposite sides or the same side; and how many member positions were recorded as Not Voting. Independents count with the caucus they belong to. All counts, so any share can be computed from them."
+    about: "For each Congress, chamber and calendar month with a roll call: how many roll calls there were; on how many the Democratic and Republican caucuses' majorities voted on opposite sides or the same side; how many member positions were recorded as Not Voting; and how many roll calls fell in each range of members who would have had to vote the other way to change the result. Independents count with the caucus they belong to. All counts, so any share can be computed from them."
     fields:
       - name: months
         type: list
@@ -1421,6 +1424,30 @@ files:
       - name: "months[].not_voting_positions"
         type: integer
         about: Of those, the positions recorded as Not Voting.
+      - name: "months[].margin_votes"
+        type: integer
+        optional: true
+        about: Roll calls with a members_to_change_result (see votes.json). A quorum call, an Election of the Speaker, or a roll call whose Yeas needed can't be worked out isn't counted. The five ranges below add up to it.
+      - name: "months[].margin_1_votes"
+        type: integer
+        optional: true
+        about: Of those, the roll calls whose result one member voting the other way would have changed.
+      - name: "months[].margin_2_5_votes"
+        type: integer
+        optional: true
+        about: Of those, the roll calls whose result needed 2 to 5 members to vote the other way to change.
+      - name: "months[].margin_6_10_votes"
+        type: integer
+        optional: true
+        about: Of those, the roll calls whose result needed 6 to 10 members to vote the other way to change.
+      - name: "months[].margin_11_25_votes"
+        type: integer
+        optional: true
+        about: Of those, the roll calls whose result needed 11 to 25 members to vote the other way to change.
+      - name: "months[].margin_over_25_votes"
+        type: integer
+        optional: true
+        about: Of those, the roll calls whose result needed more than 25 members to vote the other way to change.
 
   - path: meta.json
     id: meta
