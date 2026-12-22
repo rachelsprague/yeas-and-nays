@@ -20,6 +20,12 @@
 # prompted a feature.
 
 - date: 2026-12-22
+  title: Members who would have had to vote the other way
+  text: The trends page now shows, month by month in each chamber, how many members would have had to vote the other way to change each roll call's result, grouped from 1 member to more than 25.
+  href: /trends/
+  cta: See the chart
+
+- date: 2026-12-22
   title: Caucus majorities by vote and policy area
   text: All votes can now be filtered to roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, and the policy areas table counts both for each area.
   href: /votes/

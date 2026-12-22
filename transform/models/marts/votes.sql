@@ -96,22 +96,43 @@ votes_needed as (
             when '3/5' then cast(ceil(3 * nullif(votes.member_count, 0) / 5) as integer)
         end as share_yeas
     from votes_counted as votes
+),
+
+votes_checked as (
+    select
+        votes.* exclude (share_yeas),
+        {#- Null when it disagrees with the official result, so the site never
+            shows a vote as carried short of the Yeas it needed, or failed with
+            them: the Senate recorded a 3/5 waiver as agreed to 51-48
+            (s119-1-0334). A tie the Vice President broke is the expected
+            exception (50-50 carried without the 51st Yea). #}
+        case
+            when votes.carried is not null
+                and votes.tie_breaker_by is null
+                and (votes.yea_count >= votes.share_yeas) != votes.carried
+                then null
+            else votes.share_yeas
+        end as yeas_needed
+    from votes_needed as votes
 )
 
 select
-    votes.* exclude (share_yeas),
-    {#- Null when it disagrees with the official result, so the site never
-        shows a vote as carried short of the Yeas it needed, or failed with
-        them: the Senate recorded a 3/5 waiver as agreed to 51-48
-        (s119-1-0334). A tie the Vice President broke is the expected
-        exception (50-50 carried without the 51st Yea). #}
+    votes.*,
+    {#- The fewest members who, by voting the other way (Yea for Nay or Nay
+        for Yea), would have changed the result. Switching keeps the total
+        voting the same, so yeas_needed stays put: a question that carried
+        needed its Yeas brought below yeas_needed, one that failed needed them
+        raised to it. A tie the Vice President broke turns on one senator.
+        Null when yeas_needed is, or the result isn't a yes or no, or no
+        number of switches could change it: a 3/5 vote that failed with more
+        Yeas short than there were Nays (55-4 with 41 senators absent). #}
     case
-        when votes.carried is not null
-            and votes.tie_breaker_by is null
-            and (votes.yea_count >= votes.share_yeas) != votes.carried
-            then null
-        else votes.share_yeas
-    end as yeas_needed,
+        when votes.yeas_needed is null or votes.carried is null then null
+        when votes.tie_breaker_by is not null then 1
+        when votes.carried then votes.yea_count - votes.yeas_needed + 1
+        when votes.yeas_needed - votes.yea_count > votes.nay_count then null
+        else votes.yeas_needed - votes.yea_count
+    end as members_to_change_result,
     {#- At least one Yea and no Nays, on a question with a yes-or-no result
         (not a quorum call or Speaker election). Members voting Present or
         not voting don't change it. #}
@@ -135,7 +156,7 @@ select
     coalesce(caucus_split.d_caucus_nays, 0) as d_caucus_nays,
     coalesce(caucus_split.r_caucus_yeas, 0) as r_caucus_yeas,
     coalesce(caucus_split.r_caucus_nays, 0) as r_caucus_nays
-from votes_needed as votes
+from votes_checked as votes
 left join bills
     on bills.congress = votes.congress
     and bills.bill_type = votes.bill_type

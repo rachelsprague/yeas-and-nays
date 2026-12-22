@@ -1,0 +1,27 @@
+{%- comment -%}
+  One chamber's margin columns on /trends/ (Yan.trends), in the month chart
+  style of trend_months.html. Each column is full height, one band per range
+  of members who would have had to vote the other way to change the result,
+  1 member at the bottom; the darkest band is the fewest members. include.c:
+  one of site.data.trends.chambers. The table under the chart, on the page,
+  is its text version.
+{%- endcomment -%}
+{%- assign c = include.c -%}
+<figure class="m-months">
+  <div class="m-months-plot" role="img"
+       aria-label="{{ c.name }}: share of roll calls by how many members would have had to vote the other way to change the result, per month, {{ c.first }} through {{ c.last }}. The table below lists each month.">
+    {%- for r in c.months %}
+    <span class="m-month" title="{{ r.margin_tip | escape }}">
+      {%- for b in r.margin_bands reversed %}{% if b.count > 0 %}<span class="band b{{ b.band }}" style="height: {{ b.pct }}%"></span>{% endif %}{% endfor %}
+    </span>
+    {%- endfor %}
+  </div>
+  <div class="m-months-x small muted nums" aria-hidden="true">
+    {%- for r in c.months %}<span>{% if r.year %}<b>{{ r.year }}</b>{% else %}<span class="ini">{{ r.initial }}</span>{% endif %}</span>{% endfor %}
+  </div>
+  <figcaption class="m-months-key small soft">
+    {%- for b in c.margin_totals %}
+    <span><i class="sw band b{{ b.band }}" aria-hidden="true"></i>{{ b.label }}</span>
+    {%- endfor %}
+  </figcaption>
+</figure>

@@ -9,7 +9,8 @@
 # once per run (about two minutes). Every build reads a copy of data/out with
 # each caucus's Yeas and Nays filled in where the export doesn't have them
 # yet, for /votes/parties/, and a trends.json summed from those votes if the
-# export has none yet, for /trends/. SiteNotesTest at the end checks
+# export has none yet (or its margin counts, if it has no margins yet), for
+# /trends/. SiteNotesTest at the end checks
 # _plugins/notes.rb's entry checks directly.
 
 require "minitest/autorun"
@@ -59,7 +60,7 @@ class PagesTest < Minitest::Test
   # vote_trends_monthly mart exports, so /trends/ has charts to check.
   def self.write_trends(dir, votes)
     path = File.join(dir, "trends.json")
-    return if File.exist?(path)
+    return write_trend_margins(path, votes) if File.exist?(path)
 
     side = ->(yeas, nays) { yeas > nays ? :yea : (nays > yeas ? :nay : nil) }
     months = votes.group_by { |v| [v["congress"].to_i, v["chamber"], "#{v["vote_date"][0, 7]}-01"] }.map do |(congress, chamber, month), vs|
@@ -72,6 +73,32 @@ class PagesTest < Minitest::Test
         "not_voting_positions" => vs.sum { |v| v["not_voting_count"].to_i } }
     end
     File.write(path, JSON.generate("months" => months))
+    write_trend_margins(path, votes)
+  end
+
+  # trends.json's margin counts, if the export doesn't have them yet, from each
+  # vote's yeas_needed as votes.members_to_change_result works them out.
+  def self.write_trend_margins(path, votes)
+    doc = JSON.parse(File.read(path))
+    return if doc["months"].all? { |m| m.key?("margin_votes") }
+
+    ranges = { "margin_1_votes" => 1..1, "margin_2_5_votes" => 2..5, "margin_6_10_votes" => 6..10,
+               "margin_11_25_votes" => 11..25, "margin_over_25_votes" => 26.. }
+    margins = votes.filter_map do |v|
+      next unless v["yeas_needed"] && !v["carried"].nil?
+
+      k = if v["tie_breaker_by"] then 1
+          elsif v["carried"] then v["yea_count"] - v["yeas_needed"] + 1
+          else v["yeas_needed"] - v["yea_count"]
+          end
+      [[v["congress"].to_i, v["chamber"], "#{v["vote_date"][0, 7]}-01"], k]
+    end.group_by(&:first).transform_values { |ks| ks.map(&:last) }
+    doc["months"].each do |m|
+      ks = margins.fetch([m["congress"], m["chamber"], m["month"]], [])
+      m["margin_votes"] = ks.size
+      ranges.each { |key, range| m[key] = ks.count { |k| range.cover?(k) } }
+    end
+    File.write(path, JSON.generate(doc))
   end
   DATA = data_with_caucus_counts
 
@@ -681,7 +708,7 @@ class PagesTest < Minitest::Test
   end
 
   def test_trends_give_each_chamber_a_column_and_a_table_row_per_month
-    %w[majorities not-voting].each do |id|
+    %w[majorities not-voting margins].each do |id|
       chambers = trend_chambers(id)
       assert_equal %w[House Senate], chambers.keys, id
       chambers.each do |name, html|
@@ -716,6 +743,23 @@ class PagesTest < Minitest::Test
       pcts = table_rows(html_c).filter_map { |r| r.last[/\A([\d.]+)%\z/, 1]&.to_f }
       refute_empty pcts, name
       assert_operator pcts.max, :<=, top, name
+    end
+  end
+
+  def test_trends_margin_counts_add_up_and_columns_are_full_height
+    trend_chambers("margins").each do |name, html|
+      n = ->(s) { s.delete(",").to_i }
+      rows = table_rows(html)
+      rows.each do |roll_calls, counted, *ranges|
+        assert_equal 5, ranges.size, name
+        assert_equal n.(counted), ranges.sum(&n), "#{name}: #{[counted, *ranges]}"
+        assert_operator n.(counted), :<=, n.(roll_calls), name
+      end
+      assert_operator rows.sum { |r| n.(r[1]) }, :>, 0, name
+      html.scan(%r{<span class="m-month" [^>]*>(.*?)</span>\s*(?=<span class="m-month"|</div>)}m).flatten.each do |col|
+        heights = col.scan(/height: ([\d.]+)%/).flatten.map(&:to_f)
+        assert_in_delta 100.0, heights.sum, 0.3, "#{name}: #{col}" unless heights.empty?
+      end
     end
   end
 

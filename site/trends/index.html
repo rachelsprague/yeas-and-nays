@@ -2,7 +2,7 @@
 layout: default
 title: Trends by month
 nav: explore
-description: Month by month in each chamber, how often the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, and what share of members' positions were Not Voting.
+description: Month by month in each chamber, how often the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, what share of members' positions were Not Voting, and how many members would have had to vote the other way to change each result.
 ---
 {%- comment -%}
   Monthly counts by chamber (Yan.trends, from trends.json's vote_trends_monthly
@@ -17,7 +17,7 @@ description: Month by month in each chamber, how often the Democratic and Republ
   <section class="vote-head">
     <span class="kicker muted">Explore</span>
     <h1 class="vote-h">Trends by month</h1>
-    <p class="soft intro">Two counts from every roll call, month by month in each chamber: whether the Democratic and Republican caucuses' majorities voted on opposite sides, and how many members' positions were recorded as Not Voting. Each count is defined at the end of the page.</p>
+    <p class="soft intro">Three counts from every roll call, month by month in each chamber: whether the Democratic and Republican caucuses' majorities voted on opposite sides, how many members' positions were recorded as Not Voting, and how many members would have had to vote the other way to change the result. Each count is defined at the end of the page.</p>
     {%- if t and site.data.meta.latest_vote_date %}
     <p class="small soft nums">Roll calls through {{ site.data.meta.latest_vote_date | ap_date }}, so the latest month may not be complete.</p>
     {%- endif %}
@@ -79,6 +79,33 @@ description: Month by month in each chamber, how often the Democratic and Republ
       {%- endif %}
     </section>
 
+    <section id="margins">
+      <h2>Members who would have had to vote the other way</h2>
+      <p>For each roll call, the fewest members who, by voting the other way (Yea instead of Nay, or Nay instead of Yea), would have changed the result, grouped in five ranges. It is counted against the Yeas the question needed: more than half of those voting Yea or Nay, two-thirds for questions such as suspending the rules, or three-fifths of senators for cloture. Each column is that month's share of the roll calls counted, and the table gives the counts. For the Yeas each question needed, see its vote page.</p>
+      {%- if t and t.margins %}
+      {%- for c in t.chambers %}
+      <h3>{{ c.name }}</h3>
+      <p class="small soft nums">{{ c.first }} through {{ c.last }}: {{ c.totals.margin_votes | with_commas }} roll calls counted. {% for b in c.margin_totals %}{{ b.label }}: {{ b.count | with_commas }} ({{ b.pct }}%){% unless forloop.last %}; {% endunless %}{% endfor %}.</p>
+      {% include trend_margins.html c=c %}
+      <details class="crs">
+        <summary class="small">Show the {{ c.name }} table by month</summary>
+        <div class="scroll">
+          <table class="roll nums">
+            <thead><tr><th scope="col">Month</th><th scope="col" class="r">Roll calls</th><th scope="col" class="r">Counted</th>{% for b in c.margin_totals %}<th scope="col" class="r">{{ b.label }}</th>{% endfor %}</tr></thead>
+            <tbody>
+              {%- for r in c.months reversed %}
+              <tr><th scope="row">{{ r.name }}</th><td class="r">{{ r.roll_calls | with_commas }}</td><td class="r">{{ r.margin_votes | with_commas }}</td>{% for b in r.margin_bands %}<td class="r">{{ b.count | with_commas }}</td>{% endfor %}</tr>
+              {%- endfor %}
+            </tbody>
+          </table>
+        </div>
+      </details>
+      {%- endfor %}
+      {%- else %}
+      <p class="empty">These counts aren't available yet.</p>
+      {%- endif %}
+    </section>
+
     <section id="definitions">
       <h2>What each count means</h2>
       <dl>
@@ -90,6 +117,8 @@ description: Month by month in each chamber, how often the Democratic and Republ
         <dd>Both majorities: roll calls on which both caucuses had a majority position. Of those, opposite sides: one caucus's majority voted Yea and the other's Nay; same side: both voted the same way. Other roll calls are in the Roll calls column only.</dd>
         <dt>Member positions, Not Voting</dt>
         <dd>Every position recorded for a member on the month's roll calls, Not Voting included, and of those, the ones recorded as Not Voting.</dd>
+        <dt>Members who would have had to vote the other way</dt>
+        <dd>A question that carried needed enough members switching from Yea to Nay to leave it short of the Yeas it needed; one that failed needed enough switching from Nay to Yea to reach them. Members who voted Present or Not Voting aren't counted. A tie the Vice President broke counts as 1. Counted: roll calls with a Yea-or-Nay result and a known number of Yeas needed. Quorum calls, Elections of the Speaker, the few roll calls whose recorded result doesn't match the Yeas needed, and any three-fifths vote that fell short by more Yeas than there were Nays (so that no members voting the other way could have changed it) aren't counted.</dd>
         <dt>Month</dt>
         <dd>The calendar month of the vote's date. A month with no roll calls in a chamber, such as during a recess, has an empty column. When a new Congress begins in January, that month counts both Congresses' roll calls.</dd>
       </dl>

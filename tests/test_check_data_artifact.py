@@ -72,7 +72,8 @@ FUNNEL = {"newest_congress": 119, "as_of_date": "2026-12-14", "days_into_term": 
 TREND_MONTH = {
     "congress": 119, "chamber": "house", "month": "2026-03-01", "roll_calls": 30, "both_majorities_votes": 28,
     "majorities_opposed_votes": 20, "majorities_agreed_votes": 8, "member_positions": 12900,
-    "not_voting_positions": 500,
+    "not_voting_positions": 500, "margin_votes": 29, "margin_1_votes": 3, "margin_2_5_votes": 10,
+    "margin_6_10_votes": 5, "margin_11_25_votes": 4, "margin_over_25_votes": 7,
 }
 TRENDS = {"months": [TREND_MONTH]}
 
@@ -923,6 +924,9 @@ def test_trends_with_no_months_pass(artifact, committed):
     (trend(both_majorities_votes=31, majorities_agreed_votes=11), "both_majorities_votes is more than roll_calls"),
     (trend(not_voting_positions=13000), "not_voting_positions is more than member_positions"),
     (trend(majorities_agreed_votes=7), "don't add up to both_majorities_votes"),
+    (trend(margin_votes=31, margin_over_25_votes=9), "margin_votes is more than roll_calls"),
+    (trend(margin_1_votes=4), "the margin ranges don't add up to margin_votes"),
+    (trend(margin_6_10_votes=-1), "margin_6_10_votes is out of range"),
     ({"months": [TREND_MONTH, TREND_MONTH]}, "listed more than once"),
 ])
 def test_malformed_trends_fail(artifact, committed, doc, problem):
