@@ -92,8 +92,8 @@ unit_tests:
 
   - name: policy_area_introduced_counts_measures_introduced_and_with_a_roll_call
     description: >
-      The 119th is on the site and has areas; the 118th isn't on the site, and the 120th
-      has no area yet (files saved before areas were kept), so neither has rows. A
+      The 119th is on the site and has areas; the 118th isn't on the site, and one of the
+      120th's files was saved before areas were kept, so neither has rows. A
       nomination vote (no bill) and a vote on a measure not introduced count nowhere.
     model: policy_area_introduced
     given:
@@ -109,14 +109,18 @@ unit_tests:
           - {congress: 119, bill_type: hr, bill_number: "4", introduced_date: 2025-04-01}
           - {congress: 118, bill_type: hr, bill_number: "1", introduced_date: 2023-01-09}
           - {congress: 120, bill_type: hr, bill_number: "1", introduced_date: 2027-01-09}
+          - {congress: 120, bill_type: s, bill_number: "1", introduced_date: 2027-01-09}
       - input: ref('stg_billstatus__bills')
         rows:
-          - {congress: 119, bill_type: hr, bill_number: "1", policy_area: Health}
-          - {congress: 119, bill_type: s, bill_number: "2", policy_area: Health}
-          - {congress: 119, bill_type: hres, bill_number: "3", policy_area: Congress}
-          - {congress: 119, bill_type: hr, bill_number: "4", policy_area: null}
-          - {congress: 118, bill_type: hr, bill_number: "1", policy_area: Health}
-          - {congress: 120, bill_type: hr, bill_number: "1", policy_area: null}
+          - {congress: 119, bill_type: hr, bill_number: "1", policy_area: Health, has_policy_areas: true}
+          - {congress: 119, bill_type: s, bill_number: "2", policy_area: Health, has_policy_areas: true}
+          - {congress: 119, bill_type: hres, bill_number: "3", policy_area: Congress, has_policy_areas: true}
+          # Saved with areas; CRS hasn't assigned this one yet.
+          - {congress: 119, bill_type: hr, bill_number: "4", policy_area: null, has_policy_areas: true}
+          - {congress: 118, bill_type: hr, bill_number: "1", policy_area: Health, has_policy_areas: true}
+          # The 120th's H.R. file was refetched with areas, its S. file not yet.
+          - {congress: 120, bill_type: hr, bill_number: "1", policy_area: Health, has_policy_areas: true}
+          - {congress: 120, bill_type: s, bill_number: "1", policy_area: null, has_policy_areas: false}
       - input: ref('votes')
         rows:
           # Two roll calls on one measure count it once.

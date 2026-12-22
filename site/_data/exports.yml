@@ -1423,7 +1423,7 @@ files:
         about: Measures introduced in the area.
       - name: "congresses[].areas[].with_roll_call"
         type: integer
-        about: Of those, the measures with at least one roll call recorded on them. A Senate vote recorded under an amendment alone doesn't count for the measure it amends.
+        about: Of those, the measures with at least one roll call recorded on them. A Senate vote whose record names only an amendment, not the measure, doesn't count.
       - name: "congresses[].areas[].with_roll_call_pct"
         type: number
         about: with_roll_call as a percent of introduced, to one decimal place.

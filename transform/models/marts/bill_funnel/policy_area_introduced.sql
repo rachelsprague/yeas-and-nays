@@ -13,13 +13,15 @@
     (its bill type and number). A Senate amendment vote recorded under the amendment
     alone isn't, as on the policy area pages.
 
-  A Congress's rows appear once its BILLSTATUS files were saved with policy areas: a
-  Congress where no measure has one yet (files saved before areas were kept) has no
-  rows, rather than every measure under "Not yet assigned".
+  A Congress's rows appear once all its BILLSTATUS files were saved with policy areas.
+  Until then (files saved before areas were kept, refetched one type at a time), it has
+  no rows, rather than the measures in those files under "Not yet assigned".
 -#}
 
 with introduced as (
-    select stages.congress, stages.bill_type, stages.bill_number, stages.introduced_date, bills.policy_area
+    select
+        stages.congress, stages.bill_type, stages.bill_number, stages.introduced_date,
+        bills.policy_area, bills.has_policy_areas
     from {{ ref('bill_stages') }} as stages
     inner join {{ ref('stg_billstatus__bills') }} as bills using (congress, bill_type, bill_number)
     where stages.congress in (select congress from {{ ref('congresses') }})
@@ -29,7 +31,7 @@ with_areas as (
     select congress
     from introduced
     group by congress
-    having count(policy_area) > 0
+    having bool_and(has_policy_areas)
 ),
 
 voted as (

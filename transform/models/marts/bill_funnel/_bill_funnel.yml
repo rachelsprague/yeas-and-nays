@@ -89,11 +89,16 @@ models:
     description: >
       One row per Congress on the site and policy area: bills and resolutions introduced
       in that area (as bill_stages counts them), and how many had at least one roll call
-      on this site. A Congress has no rows until its BILLSTATUS files are saved with policy
-      areas. Unique per Congress and area (tests/policy_area_introduced_rows_unique.sql).
+      on this site. A Congress has no rows until all its BILLSTATUS files are saved with
+      policy areas. Unique per Congress and area (tests/policy_area_introduced_rows_unique.sql).
     columns:
       - name: congress
-        data_tests: [not_null]
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('congresses')
+                field: congress
       - name: area
         description: The CRS policy area, or "Not yet assigned" for measures with none yet.
         data_tests: [not_null]

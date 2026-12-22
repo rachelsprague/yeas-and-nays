@@ -255,6 +255,14 @@ models:
         description: >
           The policy area the Congressional Research Service assigned, for the Congresses
           on the site; null for other Congresses, and until CRS assigns one.
+      - name: has_policy_areas
+        description: >
+          Whether the row's file was saved with policy areas, so a null policy_area means
+          CRS hasn't assigned one (not a file saved before areas were kept).
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
   - name: stg_billstatus__cosponsors
     description: >
       One row per cosponsor of a measure in stg_billstatus__bills, for the Congresses on the

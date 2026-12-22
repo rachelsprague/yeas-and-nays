@@ -16,8 +16,10 @@ def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
         congress, bill_type = str(doc["congress"]), doc["bill_type"]
         for bill in doc["bills"]:
             key = {"source_file": source, "congress": congress, "bill_type": bill_type, "bill_number": bill["number"]}
-            # policy_area is absent (null) for Congresses not on the site.
-            bills.append({**key, "introduced_date": bill["introduced_date"], "policy_area": bill.get("policy_area")})
+            # policy_area is absent for Congresses not on the site, and in a file saved before
+            # areas were kept; has_policy_areas tells those apart from a measure with none yet.
+            bills.append({**key, "introduced_date": bill["introduced_date"], "policy_area": bill.get("policy_area"),
+                          "has_policy_areas": "policy_area" in bill})
             for date, code, kind, text in bill["actions"]:
                 actions.append({**key, "action_date": date, "action_code": code, "action_type": kind,
                                 "action_text": text})

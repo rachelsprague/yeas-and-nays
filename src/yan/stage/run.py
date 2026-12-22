@@ -131,6 +131,7 @@ SCHEMAS["committee_memberships"] = SCHEMAS["committee_memberships"].append(pa.fi
 SCHEMAS["committee_meeting_witnesses"] = SCHEMAS["committee_meeting_witnesses"].append(
     pa.field("ordinal", pa.int64()))
 SCHEMAS["committee_meeting_videos"] = SCHEMAS["committee_meeting_videos"].append(pa.field("ordinal", pa.int64()))
+SCHEMAS["billstatus_bills"] = SCHEMAS["billstatus_bills"].append(pa.field("has_policy_areas", pa.bool_()))
 SCHEMAS["legislators"] = pa.schema([
     ("bioguide_id", pa.string()), ("lis_id", pa.string()), ("first_name", pa.string()),
     ("last_name", pa.string()), ("official_full_name", pa.string()), ("is_current", pa.bool_()),

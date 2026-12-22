@@ -173,14 +173,14 @@ def raw(tmp_path, monkeypatch):
 def save(congress, bill_type, age_days=0, empty=False, cosponsors=True, policy_area=True):
     """A saved file, with one measure unless empty, last written age_days ago. cosponsors
     and policy_area: whether it has those fields (a file written before they were kept
-    doesn't)."""
+    doesn't); policy_area=None writes the field as null (no area assigned yet)."""
     path = ingest.path_for(congress, bill_type)
     path.parent.mkdir(parents=True, exist_ok=True)
     bills = [] if empty else [{"number": "1", "introduced_date": "2025-01-09", "actions": []}]
     if cosponsors and bills:
         bills[0]["cosponsors"] = []
-    if policy_area and bills:
-        bills[0]["policy_area"] = "Health"
+    if policy_area is not False and bills:
+        bills[0]["policy_area"] = "Health" if policy_area else None
     path.write_bytes(gzip.compress(json.dumps({"congress": congress, "bill_type": bill_type,
                                                "bills": bills}).encode()))
     then = time.time() - age_days * 86400
@@ -231,6 +231,15 @@ def test_to_fetch_refetches_a_file_saved_before_policy_areas_were_kept(raw):
         for c in (116, 117, 118):
             save(c, t, age_days=900, cosponsors=False, policy_area=False)
     assert ingest.to_fetch(TODAY) == [(119, "hres")]
+
+
+def test_to_fetch_leaves_a_file_whose_measures_have_no_policy_area_yet(raw):
+    # Refetched with areas kept, but CRS hasn't assigned one: null, not missing.
+    for t in ingest.BILL_TYPES:
+        save(119, t, age_days=1, policy_area=None)
+        for c in (116, 117, 118):
+            save(c, t, age_days=900, cosponsors=False, policy_area=False)
+    assert ingest.to_fetch(TODAY) == []
 
 
 def test_to_fetch_after_the_next_congress_convenes(raw, monkeypatch):
@@ -356,9 +365,9 @@ def test_stage_reads_measures_and_actions(raw, monkeypatch):
     bills, actions, cosponsors = stage.parse_dir(raw)
     assert bills == [
         {"source_file": "119/hr.json.gz", "congress": "119", "bill_type": "hr", "bill_number": "1",
-         "introduced_date": "2025-01-09", "policy_area": "Taxation"},
+         "introduced_date": "2025-01-09", "policy_area": "Taxation", "has_policy_areas": True},
         {"source_file": "119/hr.json.gz", "congress": "119", "bill_type": "hr", "bill_number": "2",
-         "introduced_date": "2025-01-03", "policy_area": None},
+         "introduced_date": "2025-01-03", "policy_area": None, "has_policy_areas": True},
     ]
     assert [(a["bill_number"], a["action_code"], a["action_date"]) for a in actions] == [
         ("1", "8000", "2025-03-01"), ("1", "1000", "2025-01-09")]
@@ -369,4 +378,5 @@ def test_stage_reads_measures_and_actions(raw, monkeypatch):
 def test_stage_reads_a_file_saved_without_cosponsors(raw):
     save(118, "hr", cosponsors=False, policy_area=False)
     bills, _, cosponsors = stage.parse_dir(raw)
-    assert len(bills) == 1 and cosponsors == [] and bills[0]["policy_area"] is None
+    assert len(bills) == 1 and cosponsors == []
+    assert (bills[0]["policy_area"], bills[0]["has_policy_areas"]) == (None, False)
