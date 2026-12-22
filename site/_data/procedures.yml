@@ -38,6 +38,20 @@ questions:
       url: /how/expulsion/
       label: How expulsion works
 
+  - key: censure
+    term: Censure
+    match: '^On (Agreeing to )?the Resolution'
+    title: '^Censuring'
+    definition: >-
+      A vote on a resolution to censure a member of this chamber: a formal
+      statement of disapproval, adopted by majority vote. Censure does not
+      remove a member from office. A motion to table a censure resolution or
+      refer it to a committee is a separate vote, on setting the resolution
+      aside rather than on censure itself.
+    more:
+      url: /how/censure/
+      label: How censure works
+
   - key: previous_question
     term: Ordering the previous question (House)
     match: '^On Ordering the Previous Question'
