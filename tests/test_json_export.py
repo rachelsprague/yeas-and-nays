@@ -1069,6 +1069,26 @@ def test_run_keeps_open_meetings_the_warehouse_lost(tmp_path):
     assert (out / "open_meetings.json").read_text() == text
 
 
+def test_run_moves_a_logged_open_meeting_the_warehouse_now_calls_a_hearing(tmp_path):
+    # A House "Meeting" logged as an open meeting moves to hearings.json once its
+    # witnesses are listed: the warehouse has it, so the logged copy isn't kept.
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    out = tmp_path / "out"
+    out.mkdir()
+    logged = {**_logged_meeting("h-3", 119, "2026-11-01T10:00:00", title="Logged as a meeting"), "video_url": None}
+    del logged["closed_basis"]
+    (out / "open_meetings.json").write_text(dumps({"meetings": [logged]}))
+    run(warehouse, out)
+
+    meetings = json.loads((out / "open_meetings.json").read_text())["meetings"]
+    hearings = json.loads((out / "hearings.json").read_text())["hearings"]
+    assert "h-3" not in [m["meeting_id"] for m in meetings]
+    assert "h-3" in [h["meeting_id"] for h in hearings]
+
+
 def test_run_with_a_malformed_open_meetings_file_writes_nothing(tmp_path):
     from yan.export.json_export import run
 

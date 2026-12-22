@@ -17,16 +17,18 @@
   "Capitol Visitor Center (Senate side", where the Senate's own schedule has
   room SVC-217.
 
-  is_hearing marks an open hearing: a House meeting of type "Hearing" or a
-  Senate "Open Hearing", and not closed. Markups and business meetings aren't
-  hearings.
+  is_hearing marks an open hearing: a House meeting of type "Hearing", a House
+  meeting of type "Meeting" that lists witnesses, or a Senate "Open Hearing",
+  and not closed. Markups and business meetings aren't hearings.
 
   is_open_meeting marks an open markup or business meeting: a House meeting of
-  type "Markup" or "Meeting", or a Senate "Open Business Meeting", and not
-  closed. A meeting is never both a hearing and an open meeting. The House
-  type "Meeting" is broader than business meetings: Congress.gov also lists
-  some House hearings and Rules Committee meetings on bills under it, and they
-  count as open meetings here, not hearings.
+  type "Markup", a House "Meeting" with no witnesses listed, or a Senate "Open
+  Business Meeting", and not closed. A meeting is never both a hearing and an
+  open meeting. The House type "Meeting" is broader than business meetings:
+  Congress.gov also lists some House hearings under it, and those list
+  witnesses; business meetings and Rules Committee meetings on bills list none.
+  A hearing of type "Meeting" with no witnesses listed (not yet posted, or
+  dropped when it was canceled) counts as an open meeting.
 
   The committees meeting are in committee_meeting_committees, the witnesses
   (House only) in committee_meeting_witnesses, the video link once posted in
@@ -37,6 +39,11 @@
 with meetings as (
     select * from {{ ref('stg_congress_gov__committee_meetings') }}
     where chamber in ('house', 'senate')
+),
+
+with_witnesses as (
+    select distinct meeting_id
+    from {{ ref('stg_congress_gov__committee_meeting_witnesses') }}
 )
 
 select
@@ -60,11 +67,13 @@ select
     closed_basis,
     closed_basis is null and coalesce(
         (chamber = 'house' and regexp_full_match(trim(meeting_type), 'hearing', 'i'))
+        or (chamber = 'house' and has_witnesses and regexp_full_match(trim(meeting_type), 'meeting', 'i'))
         or (chamber = 'senate' and regexp_full_match(trim(meeting_type), 'open\s+hearing', 'i')),
         false
     ) as is_hearing,
     closed_basis is null and coalesce(
-        (chamber = 'house' and regexp_full_match(trim(meeting_type), 'markup|meeting', 'i'))
+        (chamber = 'house' and regexp_full_match(trim(meeting_type), 'markup', 'i'))
+        or (chamber = 'house' and not has_witnesses and regexp_full_match(trim(meeting_type), 'meeting', 'i'))
         or (chamber = 'senate' and regexp_full_match(trim(meeting_type), 'open\s+business\s+meeting', 'i')),
         false
     ) as is_open_meeting,
@@ -73,7 +82,8 @@ select
     updated_at
 from (
     select
-        *,
+        meetings.*,
+        with_witnesses.meeting_id is not null as has_witnesses,
         case
             when chamber = 'senate' and regexp_matches(meeting_type, '^\s*closed\b', 'i') then 'type'
             when chamber = 'house' and regexp_matches(
@@ -84,4 +94,5 @@ from (
             ) then 'title'
         end as closed_basis
     from meetings
+    left join with_witnesses using (meeting_id)
 )
