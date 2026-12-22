@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M001198","both_voted":937,"different_votes":16,"same_votes":921,"same_votes_pct":98.3,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., University of Kansas, Lawrence, KS, 1976; J.D., University of Kansas School of Law, Lawrence, KS, 1981; M.B.A., candidate, Fort Hays State University, Hays, KS","military_service":null,"opening":"of Hays, KS; born in Plainville, KS, May 29, 1954","professional_history":"banker; attorney; special assistant attorney general, Kansas State, 1982-85; deputy attorney, Rooks County, 1987-95; president, University of Kansas School of Law Board of Governors, 1994-95 (vice president, 1993-94); member, Kansas State Senate, 1989-97 (vice president, 1993-95, majority leader, 1995-97)"},
   "bioguide_id": "M000934",
   "committees": [

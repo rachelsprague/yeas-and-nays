@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"L000577","both_voted":947,"different_votes":38,"same_votes":909,"same_votes_pct":96.0,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business management, Brigham Young University, Provo, UT, 1985","military_service":null,"opening":"of Provo, UT; born in Salt Lake City, UT, May 10, 1960","professional_history":"mayor, City of Provo, 2010-17; COO / part-owner, Action Target, 1999-2010; manager, O.C. Tanner Co., 1989-99; overseas lead buyer, Brazil International, 1987-88; territory representative, Citizen Watch Co., 1984-86; missionary, Church of Jesus Christ of Latter-Day Saints, Taiwan, 1979-81"},
   "bioguide_id": "C001114",
   "committees": [

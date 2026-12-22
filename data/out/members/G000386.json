@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"E000295","both_voted":955,"different_votes":9,"same_votes":946,"same_votes_pct":99.1,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of Northern Iowa, Cedar Falls, IA, 1955; M.A., political science, University of Northern Iowa, Cedar Falls, IA, 1956","military_service":null,"opening":"of New Hartford, IA; born in New Hartford, IA, September 17, 1933","professional_history":"farmer; member, Iowa State Legislature, 1959-74"},
   "bioguide_id": "G000386",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"H001089","both_voted":948,"different_votes":51,"same_votes":897,"same_votes_pct":94.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Truman State University, Kirksville, MO, 1997; J.D., Saint Louis University School of Law, Saint Louis, MO, 2000","military_service":null,"opening":"of Glendale, MO; born in Bridgeton, MO, June 20, 1975","professional_history":"lawyer; alderman, Glendale, MO, 2005-08; member, Missouri State Senate, 2009-17; treasurer, State of Missouri, 2017-19; attorney general, State of Missouri, 2019-23"},
   "bioguide_id": "S001227",
   "committees": [

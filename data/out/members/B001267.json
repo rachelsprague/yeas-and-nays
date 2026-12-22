@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"H000273","both_voted":894,"different_votes":31,"same_votes":863,"same_votes_pct":96.5,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Wesleyan University, 1987; J.D., Yale Law School, 1993","military_service":null,"opening":"of Denver, CO; born in New Delhi, India, November 28, 1964","professional_history":"counsel to U.S. Deputy Attorney General, 1995-97; special assistant, U.S. Attorney, CT, 1997; managing director, Anschutz Investment Co., 1997-2003; chief of staff to mayor of Denver, Colorado, 2003-05; superintendent, Denver Public Schools, 2005-09"},
   "bioguide_id": "B001267",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"B001303","both_voted":919,"different_votes":76,"same_votes":843,"same_votes_pct":91.7,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Amherst College, Amherst, MA, 1985; M.A.R., Yale University, New Haven, CT, 1992; J.D., Yale University, 1992","military_service":null,"opening":"of Wilmington, DE; born in Greenwich, CT, September 9, 1963","professional_history":"associate (legal counsel), W.L. Gore & Associates, 1996-2004; president, New Castle County Council, 2000-04; county executive, New Castle County, 2005-10"},
   "bioguide_id": "C001088",
   "committees": [

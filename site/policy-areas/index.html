@@ -11,6 +11,8 @@ description: Browse recorded votes in the House and Senate by policy area, the s
 {%- endcomment -%}
 {%- assign areas = site.data.policy_areas %}
 {%- assign pv = site.data.policy_volume %}
+{%- comment -%} The caucus majority columns need each caucus's Yeas and Nays, as /votes/parties/ does. {%- endcomment -%}
+{%- assign sides = site.data.party_majorities %}
 <main id="main" class="wrap">
   <section class="vote-head">
     <h1 class="vote-h">Policy areas</h1>
@@ -22,10 +24,10 @@ description: Browse recorded votes in the House and Senate by policy area, the s
     <h2 id="areas-h" class="section-h sm">{{ areas.size }} policy area{% if areas.size != 1 %}s{% endif %} with roll calls</h2>
     <div class="scroll">
       <table class="roll nums">
-        <thead><tr><th scope="col">Policy area</th><th scope="col" class="r">Measures</th><th scope="col" class="r">House</th><th scope="col" class="r">Senate</th><th scope="col" class="r">Roll calls</th></tr></thead>
+        <thead><tr><th scope="col">Policy area</th><th scope="col" class="r">Measures</th><th scope="col" class="r">House</th><th scope="col" class="r">Senate</th><th scope="col" class="r">Roll calls</th>{% if sides %}<th scope="col" class="r">Caucus majorities on opposite sides</th><th scope="col" class="r">On the same side</th>{% endif %}</tr></thead>
         <tbody>
           {%- for a in areas %}
-          <tr><th scope="row"><a class="link" href="{{ a.url }}">{{ a.area | escape }}</a></th><td class="r">{{ a.measure_count }}</td><td class="r">{{ a.house }}</td><td class="r">{{ a.senate }}</td><td class="r">{{ a.roll_calls }}</td></tr>
+          <tr><th scope="row"><a class="link" href="{{ a.url }}">{{ a.area | escape }}</a></th><td class="r">{{ a.measure_count }}</td><td class="r">{{ a.house }}</td><td class="r">{{ a.senate }}</td><td class="r">{{ a.roll_calls }}</td>{% if sides %}<td class="r">{{ a.opposed }}</td><td class="r">{{ a.agreed }}</td>{% endif %}</tr>
           {%- endfor %}
         </tbody>
       </table>
@@ -33,6 +35,9 @@ description: Browse recorded votes in the House and Senate by policy area, the s
     {%- if pv and pv.other.size > 0 %}
     <p class="small">No policy area is recorded for these roll calls:
       {%- for o in pv.other %} {{ o.area | escape }} ({{ o.counts | escape }}){% if forloop.last %}.{% else %};{% endif %}{% endfor %} They are on <a class="link" href="/votes/">All votes</a>.</p>
+    {%- endif %}
+    {%- if sides %}
+    <p class="small muted">Caucus majorities: whether the Democratic and Republican caucuses' majorities (Yea or Nay, whichever more of each caucus's members voted) were on opposite sides or the same side. Counted only on roll calls with a yes-or-no result on which both caucuses had a majority position, so the two columns can add up to fewer than the roll calls. See <a class="link" href="/votes/parties/#definitions">how it is counted</a>.</p>
     {%- endif %}
     <p class="small muted">Congress.gov lists the House's rules (resolutions setting how a measure is debated) under the policy area Congress, as on <a class="link" href="https://www.congress.gov/bill/119th-congress/house-resolution/5">H.Res. 5</a>, so votes on a rule count there, not under the measure the rule brings up.</p>
     <p class="small soft" data-pagefind-ignore>See roll calls by policy area and kind of vote, by chamber, on <a class="link" href="/activity/#area-h">Congress so far</a>.</p>

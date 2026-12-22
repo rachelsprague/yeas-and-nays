@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"K000384","both_voted":937,"different_votes":100,"same_votes":837,"same_votes_pct":89.3,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, George Washington University, 1977; J.D., Harvard Law School, 1980","military_service":null,"opening":"of Alexandria, VA; born in Indianapolis, IN, December 15, 1954","professional_history":"governor, Virginia, 2002-06; chairman, National Governor's Association, 2004-05"},
   "bioguide_id": "W000805",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"W000437","both_voted":951,"different_votes":7,"same_votes":944,"same_votes_pct":99.3,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.A., Copiah-Lincoln Community College, Wesson, MS; B.A., University of Southern Mississippi, Hattiesburg, MS, 1981","military_service":null,"opening":"of Brookhaven, MS; born in Brookhaven, MS, May 10, 1959","professional_history":"cattle farmer; member, Mississippi State Senate, 2000-12; commissioner, Agriculture and Commerce, State of Mississippi, 2012-18"},
   "bioguide_id": "H001079",
   "committees": [

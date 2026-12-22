@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M001176","both_voted":971,"different_votes":27,"same_votes":944,"same_votes_pct":97.2,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Stanford University, Stanford, CA, 1971; J.D., University of Oregon Law School, Eugene, OR, 1974","military_service":null,"opening":"of Portland, OR; born in Wichita, KS, May 3, 1949","professional_history":"attorney; member, American Bar Association; director, Oregon Legal Services for the Elderly; public member, Oregon State Board of Examiners of Nursing Home Administrators; co-founder and co-director, Oregon Gray Panthers, 1974-80"},
   "bioguide_id": "W000779",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"D000622","both_voted":902,"different_votes":77,"same_votes":825,"same_votes_pct":91.5,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., foreign service and economics, Georgetown University, Washington, DC, 1966; J.D., Georgetown University Law Center, 1969","military_service":null,"opening":"of Springfield, IL; born in East St. Louis, IL, November 21, 1944","professional_history":"attorney (Illinois Bar 1969); legal counsel, Lieutenant Governor Paul Simon, 1969-72; legal counsel, Illinois Senate Judiciary Committee, 1972-82; parliamentarian, Illinois State Senate, 1969-82; adjunct professor, Southern Illinois University School of Medicine"},
   "bioguide_id": "D000563",
   "committees": [

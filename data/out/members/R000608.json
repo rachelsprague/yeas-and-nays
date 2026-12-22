@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"C001113","both_voted":962,"different_votes":54,"same_votes":908,"same_votes_pct":94.4,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., psychology, University of Minnesota, Twin Cities, Minneapolis, MN, 1979; A.A., computing and information technology, Clark County Community College, Las Vegas, NV, 1995","military_service":null,"opening":"of Henderson, NV; born in Chicago, IL, August 2, 1957","professional_history":"computer programmer / software developer, Summa Corporation; Citibank; Southwest Gas Company, 1990-93; president, Congregation Ner Tamid"},
   "bioguide_id": "R000608",
   "committees": [

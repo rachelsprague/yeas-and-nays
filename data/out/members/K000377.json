@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"G000574","both_voted":843,"different_votes":54,"same_votes":789,"same_votes_pct":93.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., marine engineering and nautical science, U.S. Merchant Marine Academy, Kingsport, NY, 1986; M.S., aeronautical engineering, U.S. Naval Postgraduate School, Monterey, CA, 1994","military_service":"aviator, U.S. Navy, 1986-2011 (retiring with the rank of Captain)","opening":"of Tucson, AZ; born in Orange, NJ, February 21, 1964","professional_history":"pilot, NASA Astronaut Corps, 1996-2011"},
   "bioguide_id": "K000377",
   "committees": [

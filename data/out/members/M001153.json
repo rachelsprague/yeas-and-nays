@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"S001198","both_voted":935,"different_votes":124,"same_votes":811,"same_votes_pct":86.7,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Willamette University, Salem, OR, 1975-77; B.A., economics, Georgetown University, Washington, DC, 1978-80; J.D., Willamette College of Law, Salem, OR, 1985","military_service":null,"opening":"of Anchorage, AK; born in Ketchikan, AK, May 22, 1957","professional_history":"attorney, Anchorage District Court, 1987-89; attorney, private law practice, 1989-98; member, Task Force on the Homeless, 1990-91; member, Alaska House of Representatives, 1999-2002"},
   "bioguide_id": "M001153",
   "committees": [

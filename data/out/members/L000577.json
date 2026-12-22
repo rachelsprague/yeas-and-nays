@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"C001114","both_voted":947,"different_votes":38,"same_votes":909,"same_votes_pct":96.0,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Brigham Young University, Provo, UT, 1994; J.D., Brigham Young University, Provo, UT, 1997","military_service":null,"opening":"of Alpine, UT; born in Mesa, AZ, June 4, 1971","professional_history":"law clerk, Judge Dee Benson, U.S. District Court for the District of Utah; law clerk, Judge Samuel A. Alito, Jr., U.S. Court of Appeals for the Third Circuit Court; attorney, Sidley & Austin; Assistant U.S. Attorney in Salt Lake City; general counsel, Governor of Utah; law clerk, Supreme Court Justice Samuel A. Alito; partner, Howrey law firm"},
   "bioguide_id": "L000577",
   "committees": [

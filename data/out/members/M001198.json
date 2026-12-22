@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M000934","both_voted":937,"different_votes":16,"same_votes":921,"same_votes_pct":98.3,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.S., Butler Community College, El Dorado, KS, 1980; B.S., biochemistry, Kansas State University, Manhattan, KS; M.D., University of Kansas School of Medicine, Kansas City, KS, 1987","military_service":"officer, U.S. Army Reserves (retiring with the rank of Captain)","opening":"of Great Bend, KS; born in El Dorado, KS, August 9, 1960","professional_history":"doctor, OB / GYN; board chairman, Great Bend Regional Hospital; board vice chairman, Farmers Bank and Trust; Rotary district governor"},
   "bioguide_id": "M001198",
   "committees": [

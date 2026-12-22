@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"K000383","both_voted":974,"different_votes":635,"same_votes":339,"same_votes_pct":34.8,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., magna cum laude, Phi Beta Kappa, St. Lawrence University, Canton, NY, 1975","military_service":null,"opening":"of Bangor, ME; born in Caribou, ME, December 7, 1952","professional_history":"staff director, U.S. Senate Subcommittee on the Oversight of Government Management, 1981-87; principal advisor on business issues, U.S. Senator William S. Cohen; Commissioner of Professional and Financial Regulation, Maine Governor John R. McKernan, Jr., 1987; New England regional director, Small Business Administration, 1992-93; deputy treasurer, State of Massachusetts, 1993; executive director, Husson College Center for Family Business, 1994-96"},
   "bioguide_id": "C001035",
   "committees": [

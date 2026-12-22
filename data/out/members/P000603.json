@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M000355","both_voted":789,"different_votes":133,"same_votes":656,"same_votes_pct":83.1,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Baylor University, Waco, TX, 1981-84; M.D., Duke University School of Medicine, 1988","military_service":null,"opening":"of Bowling Green, KY; born in Pittsburgh, PA, January 7, 1963","professional_history":"ophthalmologist"},
   "bioguide_id": "P000603",
   "committees": [

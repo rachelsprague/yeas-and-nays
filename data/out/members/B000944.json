@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M001242","both_voted":33,"different_votes":28,"same_votes":5,"same_votes_pct":15.2,"shared_roll_calls":33}],"congress":119}
+  ],
   "bio": null,
   "bioguide_id": "B000944",
   "committees": [],

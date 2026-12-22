@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"W000800","both_voted":869,"different_votes":50,"same_votes":819,"same_votes_pct":94.2,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., political science, University of Chicago, 1964","military_service":null,"opening":"of Burlington, VT; born in Brooklyn, NY, September 8, 1941","professional_history":"carpenter; writer; college professor; mayor, City of Burlington, 1981-89"},
   "bioguide_id": "S000033",
   "committees": [

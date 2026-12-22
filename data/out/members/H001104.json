@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M001242","both_voted":953,"different_votes":13,"same_votes":940,"same_votes_pct":98.6,"shared_roll_calls":958}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., education, University of Dayton, Dayton, OH, 1989; M.A., communications; University of Dayton, Dayton, OH, 1992","military_service":null,"opening":"of Columbus, OH; born in Royal Oak, MI, August 25, 1967","professional_history":"vice president for economic development, Dayton area Chamber of Commerce; member, Ohio House of Representatives, 2001-09 (speaker of the House, 2005-09); member, Ohio State Senate, 2009-11; Ohio Secretary of State, 2011-19; lieutenant governor, Ohio, 2019-25"},
   "bioguide_id": "H001104",
   "committees": [],

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"H001076","both_voted":937,"different_votes":59,"same_votes":878,"same_votes_pct":93.7,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Shippensburg University, Shippensburg, PA, 1969; M.S.S., University of Mississippi, Oxford, MS, 1973","military_service":null,"opening":"of Madbury, NH; born in Saint Charles, MO, January 28, 1947","professional_history":"high school teacher; small business owner; consultant; member, New Hampshire State Senate, 1991-96; governor, New Hampshire, 1996-2002; director, Institute of Politics, Harvard University"},
   "bioguide_id": "S001181",
   "committees": [

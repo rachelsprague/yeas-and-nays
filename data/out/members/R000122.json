@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"W000802","both_voted":946,"different_votes":61,"same_votes":885,"same_votes_pct":93.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"La Salle Academy, Providence, RI, 1967; B.S., U.S. Military Academy, West Point, NY, 1971; M.P.P., Kennedy School of Government, Harvard University, 1973; J.D., Harvard Law School, 1982","military_service":"officer, U.S. Army, 1971-79 (resigning with the rank of Captain); officer, U.S. Army Reserves, 1979-91 (retiring with the rank of Major)","opening":"of Jamestown, RI; born in Providence, RI, November 12, 1949","professional_history":"associate professor, Department of Social Sciences, U.S. Military Academy, West Point, NY, 1978-79; lawyer, admitted to the Washington, DC Bar, 1983; member, Rhode Island State Senate, 1985-90"},
   "bioguide_id": "R000122",
   "committees": [

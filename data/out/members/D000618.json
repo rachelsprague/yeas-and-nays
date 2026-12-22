@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"S001232","both_voted":954,"different_votes":5,"same_votes":949,"same_votes_pct":99.5,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., chemical engineering, Montana State University, Bozeman, MT, 1984","military_service":null,"opening":"of Bozeman, MT; born in Van Nuys, CA, August 20, 1962","professional_history":"businessman"},
   "bioguide_id": "D000618",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"S001217","both_voted":976,"different_votes":26,"same_votes":950,"same_votes_pct":97.3,"shared_roll_calls":991}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., accounting, University of Florida, Gainesville, FL, 1996; M.A., accounting, University of Florida, Gainesville, FL, 2000; J.D., University of Florida College of Law, Gainesville, FL, 2000; LL.M., international law, Stetson University College of Law, Gulfport, FL, 2010","military_service":null,"opening":"of Tampa, FL; born in Plant City, FL, March 28, 1975","professional_history":"lawyer, adjunct professor; assistant U.S. attorney for the Middle District of Florida, 2004-06; circuit court judge, Hillsborough County, FL, 2007-17; attorney general, Florida, 2019-25"},
   "bioguide_id": "M001244",
   "committees": [

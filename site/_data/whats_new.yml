@@ -20,6 +20,12 @@
 # prompted a feature.
 
 - date: 2026-12-22
+  title: Caucus majorities by vote and policy area
+  text: All votes can now be filtered to roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, and the policy areas table counts both for each area.
+  href: /votes/
+  cta: Filter the votes
+
+- date: 2026-12-22
   title: Senators from the same state, compared
   text: Each senator's profile now shows how many roll calls they and the other senator from their state both voted Yea or Nay on, and how many of those the two voted the same way.
   href: /members/

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"S001150","both_voted":938,"different_votes":42,"same_votes":896,"same_votes_pct":95.5,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., mechanical engineering, Massachusetts Institute of Technology, Cambridge, MA, 1994","military_service":null,"opening":"of Los Angeles, CA; born in Panorama City, CA, March 22, 1973","professional_history":"member, Los Angeles City Council, 1999-2006 (President, 2001-06); member, California State Senate, 2006-14; California Secretary of State, 2015-21"},
   "bioguide_id": "P000145",
   "committees": [

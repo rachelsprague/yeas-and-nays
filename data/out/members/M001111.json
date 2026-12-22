@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"C000127","both_voted":946,"different_votes":30,"same_votes":916,"same_votes_pct":96.8,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Washington State University, Pullman, WA, 1972","military_service":null,"opening":"of Seattle, WA; born in Seattle, WA, October 11, 1950","professional_history":"teacher, Shoreline Community College; citizen activist for environmental and educational issues, 1983-88; parent education instructor, Crystal Springs, 1984-87; school board member, 1985-89; elected board of directors, Shoreline School District, 1985-89; member, Washington State Senate, 1988-92 (Democratic Whip, 1990-92)"},
   "bioguide_id": "M001111",
   "committees": [
