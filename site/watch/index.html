@@ -1,0 +1,83 @@
+---
+layout: default
+title: Watch live
+nav: schedule
+description: Links to official live video of the House and Senate floors, today's open committee hearings and markups, and the Senate's live stream of the U.S. Capitol.
+---
+{%- comment -%}
+  Every official live stream in one place, all linking out (no embeds: no
+  third-party player or cookies). The floor: the floor band while a chamber
+  is in session (live_band.html), each chamber's last and next sitting
+  (Yan.meeting_lines) and its official pages (Yan::LIVE_FLOOR, plus
+  live.house.gov). Committees: today's lines from Yan.hearings' "week", whose
+  first day is today when there are any (the build date, Eastern). The
+  Senate's Capitol camera last.
+{%- endcomment -%}
+{%- assign today = site.time | date: "%Y-%m-%d" -%}
+{%- assign first_day = site.data.hearings.week | first -%}
+{%- if first_day and first_day.hearings.first.date == today %}{% assign hearings_today = first_day.hearings %}{% endif -%}
+{%- assign meetings = site.data.meetings -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">Schedule</span>
+    <h1 class="vote-h">Watch live</h1>
+    <p class="soft">Official live video of the House and Senate floors, today's open committee hearings and markups, and the Senate's live stream of the U.S. Capitol. Each link goes to the official source; nothing plays on this site.</p>
+  </section>
+
+  {%- include live_band.html %}
+
+  <section id="floor" class="section" aria-labelledby="floor-h">
+    <h2 id="floor-h" class="section-h sm">The floor</h2>
+    <p class="soft">Floor video runs while a chamber is in session. The floor proceedings and floor summary pages list each chamber&rsquo;s actions.</p>
+    {%- assign senate = meetings | where: "chamber", "senate" | first %}
+    <h3 class="kicker">Senate</h3>
+    {%- if senate %}
+    <p class="meet-line small nums">
+      {%- if senate.last %}<span>Last met {{ senate.last | escape }}</span>{% endif %}
+      {%- if senate.next %}<span>Next meets {{ senate.next | escape }}</span>{% endif %}
+    </p>
+    {%- endif %}
+    <ul class="ruled">
+      <li><a class="link" href="https://www.senate.gov/floor/">Floor webcast</a> <span class="small soft">senate.gov</span></li>
+      <li><a class="link" href="https://www.senate.gov/legislative/floor_activity_pail.htm">Floor proceedings</a> <span class="small soft">senate.gov</span></li>
+    </ul>
+    {%- assign house = meetings | where: "chamber", "house" | first %}
+    <h3 class="kicker">House</h3>
+    {%- if house %}
+    <p class="meet-line small nums">
+      {%- if house.last %}<span>Last met {{ house.last | escape }}</span>{% endif %}
+      {%- if house.next %}<span>Next meets {{ house.next | escape }}</span>{% endif %}
+    </p>
+    {%- endif %}
+    <ul class="ruled">
+      <li><a class="link" href="https://www.youtube.com/USHouseClerk/live">Floor video</a> <span class="small soft">the Clerk&rsquo;s YouTube channel</span></li>
+      <li><a class="link" href="https://live.house.gov/">live.house.gov</a> <span class="small soft">the Clerk&rsquo;s live floor page</span></li>
+      <li><a class="link" href="https://clerk.house.gov/FloorSummary">Floor summary</a> <span class="small soft">clerk.house.gov</span></li>
+    </ul>
+    <p class="small soft">Each chamber&rsquo;s session and the day&rsquo;s floor results also appear on the status board&rsquo;s <a class="link" href="/board/?screen=today">day on the floor</a> screen, a large-type view for a wall display.</p>
+  </section>
+
+  <section id="committees" class="section" aria-labelledby="committees-h">
+    <h2 id="committees-h" class="section-h sm">Committee hearings and markups today</h2>
+    {%- if hearings_today %}
+    <p class="soft">Open House and Senate committee meetings listed on Congress.gov for {{ first_day.day }}. Each title links to the meeting&rsquo;s page there. &ldquo;Video&rdquo; links to the committee&rsquo;s own video once one is listed.</p>
+    <ul class="ruled">
+      {%- for h in hearings_today %}{% include hearing.html hearing=h short=true %}{% endfor %}
+    </ul>
+    <p class="small muted">From the Congress.gov API. Times are Eastern.</p>
+    {%- else %}
+    <p class="soft">No open committee hearings or markups are listed on Congress.gov for {{ site.time | date: "%A" }}, {{ today | ap_date }}.</p>
+    {%- endif %}
+    <p class="small soft">The rest of the week&rsquo;s are on the <a class="link" href="/schedule/#committees">schedule</a>.</p>
+  </section>
+
+  <section id="capitol" class="section" aria-labelledby="capitol-h">
+    <h2 id="capitol-h" class="section-h sm">U.S. Capitol camera</h2>
+    <p class="soft">The Senate&rsquo;s live stream of the U.S. Capitol: a camera view of the building, not floor proceedings.</p>
+    <ul class="ruled">
+      <li><a class="link" href="https://www.senate.gov/general/capcam.htm">Capitol Camera</a> <span class="small soft">senate.gov</span></li>
+    </ul>
+  </section>
+
+  <p class="small muted">This page is rebuilt every hour, so session times and the hearings listed can be up to an hour behind the official sources.</p>
+</main>
