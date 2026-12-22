@@ -465,6 +465,10 @@ class PagesTest < Minitest::Test
 end
 
 # The checks _plugins/notes.rb makes on each entry, and where `until` falls.
+# Loaded here too, so these run without the builds above (the builds load the
+# temporary copy's plugin; loading it twice only redefines its constants).
+require_relative "../_plugins/notes"
+
 class SiteNotesTest < Minitest::Test
   DAY = Date.new(2026, 12, 21)
   NOTE = { "date" => DAY - 1, "until" => DAY, "text" => "A note.", "source" => "U.S. Senate",
@@ -494,8 +498,25 @@ class SiteNotesTest < Minitest::Test
     assert_raises(ArgumentError) { split(NOTE.merge("until" => DAY - 2)) }
     assert_raises(ArgumentError) { split(NOTE.merge("url" => "http://www.senate.gov/")) }
     assert_raises(ArgumentError) { split(NOTE.merge("url" => "javascript:alert(1)")) }
+    assert_raises(ArgumentError) { split(NOTE.merge("url" => "https://")) }
+    assert_raises(ArgumentError) { split(NOTE.merge("url" => "https:///path")) }
     assert_raises(ArgumentError) { split(NOTE.merge("chamber" => "House")) }
     assert_equal 1, split(NOTE.merge("chamber" => "house"))["current"].size
+  end
+
+  # A `chamber:` line left blank loads as nil: both chambers, as leaving it out.
+  def test_a_blank_chamber_means_both
+    [nil, " "].each do |blank|
+      note = split(NOTE.merge("chamber" => blank))["current"].first
+      refute note.key?("chamber")
+    end
+  end
+
+  def test_notes_with_the_same_date_come_out_in_a_set_order
+    a = NOTE.merge("text" => "A note.")
+    b = NOTE.merge("text" => "B note.")
+    assert_equal ["B note.", "A note."], split(a, b)["current"].map { |n| n["text"] }
+    assert_equal ["B note.", "A note."], split(b, a)["current"].map { |n| n["text"] }
   end
 
   def test_the_file_and_each_entry_must_have_the_right_shape

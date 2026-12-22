@@ -14,6 +14,7 @@ require "date"
 module SiteNotes
   CHAMBERS = %w[house senate].freeze
   REQUIRED = %w[date until text source url].freeze
+  URL = %r{\Ahttps://[^/\s?#]+}
 
   module_function
 
@@ -41,7 +42,9 @@ module SiteNotes
       raise ArgumentError, "#{where}: #{k} must be a date (YYYY-MM-DD)" unless entry[k].is_a?(Date)
     end
     raise ArgumentError, "#{where}: until is before date" if entry["until"] < entry["date"]
-    raise ArgumentError, "#{where}: url must start with https://" unless entry["url"].to_s.start_with?("https://")
+    raise ArgumentError, "#{where}: url must be an https:// link" unless entry["url"].to_s.match?(URL)
+    # A blank chamber line means both chambers, as leaving it out does.
+    entry = entry.reject { |k, v| k == "chamber" && !present?(v) }
     if entry.key?("chamber") && !CHAMBERS.include?(entry["chamber"])
       raise ArgumentError, "#{where}: chamber must be house or senate (leave it out for both)"
     end
