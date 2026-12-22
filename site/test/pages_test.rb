@@ -11,6 +11,7 @@ require "minitest/autorun"
 require "jekyll"
 require "tmpdir"
 require "fileutils"
+require "cgi"
 
 class PagesTest < Minitest::Test
   SITE = File.expand_path("..", __dir__)
@@ -244,6 +245,45 @@ class PagesTest < Minitest::Test
       refute_nil roll, v["vote_id"]
       assert_includes roll, "data-pagefind-ignore", v["vote_id"]
     end
+  end
+
+  # A Senate vote's search title names its measure by the official title, else the
+  # Senate's vote title (vote_title.html), after the question; escaped once.
+  def test_senate_vote_search_titles_use_the_vote_title_when_the_measure_has_no_title
+    votes = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"]
+    senate = votes.select { |v| v["chamber"] == "senate" && !v["vote_title"].to_s.strip.empty? }
+    refute_empty senate, "no Senate vote with a vote title in the export"
+    untitled = senate.find { |v| v["measure_title"].to_s.strip.empty? }
+    v = untitled || senate.first
+    expected = untitled ? v["vote_title"].strip : v["measure_title"].to_s.strip
+    expected = v["vote_title"].strip if expected.empty?
+    html = built_page("votes/#{v["congress"]}/senate/#{v["session"]}/#{v["roll_number"]}")
+    title = html[/data-pagefind-meta="title\[data-title\]" data-title="([^"]*)"/, 1]
+    refute_nil title
+    question = v["question"].strip
+    prefix = expected == question ? question : "#{question}: #{expected}"
+    assert_equal true, CGI.unescapeHTML(title).start_with?("#{prefix} (Senate, "), title
+    refute_match(/&amp;(amp|lt|gt|quot|#39);/, title, "escaped twice")
+  end
+
+  # The "Show" filter on results: one label per page, and explainers outweigh
+  # the many votes and members that reuse their terms (default.html).
+  def test_pages_carry_one_search_filter_and_only_explainers_are_weighted
+    vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first
+    {
+      "votes/#{vote["congress"]}/#{vote["chamber"]}/#{vote["session"]}/#{vote["roll_number"]}" => ["Votes", false],
+      "how/vetoes" => ["How it works", true],
+      "about" => ["About this site", true]
+    }.each do |rel, (label, weighted)|
+      html = built_page(rel)
+      assert_equal [label], html.scan(/data-pagefind-filter="Show:([^"]*)"/).flatten, rel
+      assert_equal weighted, html.include?('data-pagefind-weight="4"'), rel
+    end
+    member = Dir.glob(File.join(self.class.built, "members", "*", "index.html")).first
+    refute_nil member
+    mhtml = File.read(member)
+    assert_equal ["Members"], mhtml.scan(/data-pagefind-filter="Show:([^"]*)"/).flatten
+    refute_includes mhtml, "data-pagefind-weight"
   end
 
   # The build copy in this test already leaves node_modules out; this guards the
