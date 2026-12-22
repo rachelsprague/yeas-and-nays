@@ -6,6 +6,10 @@ name: PR review
 #
 # pull_request only, never pull_request_target: the job gets the repo's
 # secrets, so it must not run code or prompts from a fork.
+#
+# GitHub doesn't start pull_request workflows while a PR has a merge
+# conflict, so a PR opened with one gets no review. Merge main into the
+# branch, push, then close and reopen the PR to get one.
 on:
   pull_request:
     types: [opened, ready_for_review, reopened]
@@ -39,21 +43,54 @@ jobs:
         with:
           persist-credentials: false
 
+      # A symlink committed in the PR could point the reviewer's file tools
+      # at .git/config (the action's token) or /proc (the environment). The
+      # deny rules below check a symlink's target too, but Claude Code applies
+      # them to Grep and Glob only "best-effort", so also delete every symlink
+      # that resolves outside the checkout, to its root, or into .git. Links
+      # within the repo (site/assets/brand) stay. The reviewer still sees a
+      # removed link in diff.patch.
+      - name: Remove symlinks that leave the checkout
+        run: |
+          ws="$(realpath "$GITHUB_WORKSPACE")"
+          find . -path ./.git -prune -o -type l -print0 |
+            while IFS= read -r -d '' link; do
+              target="$(realpath -m -- "$link")"
+              case "$target" in
+                "$ws" | "$ws/.git" | "$ws/.git/"*) ;;
+                "$ws/"*) continue ;;
+              esac
+              rm -f -- "$link"
+              echo "::warning::Removed symlink $link before the review: it points outside the checkout or into .git."
+            done
+
       # The reviewer gets no shell (see claude_args below), so fetch the PR
       # for it here. The number comes in through env, never into the script.
-      # GitHub won't return a diff over ~20k lines or 300 files, so a PR that
-      # big fails here with no review.
+      # GitHub won't return a diff over ~20k lines or 300 files: a PR that
+      # big gets a warning and no review, rather than a failed job. Any other
+      # error still fails.
       - name: Save the PR diff and description
+        id: pr
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           OUT: ${{ runner.temp }}/pr
         run: |
           mkdir -p "$OUT"
-          gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" > "$OUT/diff.patch"
+          if ! gh pr diff "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" > "$OUT/diff.patch" 2> "$OUT/diff.err"; then
+            cat "$OUT/diff.err" >&2
+            if grep -q "exceeded the maximum" "$OUT/diff.err"; then
+              echo "::warning::GitHub won't return this PR's diff (too many lines or files), so it gets no review."
+              echo "No review: GitHub won't return this PR's diff (over ~20,000 lines or 300 files)." >> "$GITHUB_STEP_SUMMARY"
+              echo "skip=true" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+            exit 1
+          fi
           gh pr view "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --json title,body > "$OUT/pr.json"
 
       - id: review
+        if: steps.pr.outputs.skip != 'true'
         uses: anthropics/claude-code-action@d305b0f28abc435c6c13fb5a49abec683fbfc74f # v1.0.296
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
