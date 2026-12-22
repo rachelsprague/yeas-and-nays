@@ -58,6 +58,9 @@ html { background: var(--surface); }
 .board-vote .kicker { font-size: 0.7em; }
 /* A vote's CRS policy area (board_area.html): an outlined label above its kicker. */
 .board-vote .board-area { align-self: flex-start; padding: 0.2em 0.6em; border: 1px solid var(--line); color: var(--ink-soft); }
+/* "New" on a vote a refresh brought in (board.js): a filled label, the
+   kicker's size, above the vote's other kickers. */
+.board .board-new { align-self: flex-start; padding: 0.2em 0.6em; background: var(--accent); color: var(--on-accent); font-weight: 600; }
 .board-vote .question { font-size: 0.85em; color: var(--ink-soft); }
 .board-title {
   margin: 0; font-family: var(--font-display); font-weight: 500; font-size: 1.9em; line-height: 1.15;

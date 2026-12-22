@@ -8,7 +8,10 @@
 // and, if the screens' markup changed, swaps the new screens in place,
 // staying on the screen it was on, and draws any vote maps in them
 // (vote-map.js). The header's "Updated" time ([data-board-updated]) is taken
-// from each read. Every SHIFT_MS the board's contents move a
+// from each read. A vote ([data-board-vote], its page's address) that a swap
+// brings in, not on the board before it, is labeled New wherever it shows,
+// until a later swap brings in another vote; a board just opened labels none,
+// having seen no vote arrive. Every SHIFT_MS the board's contents move a
 // pixel or two (a few positions in turn) so nothing sits still on a wall display, and
 // it asks to keep the screen awake where the browser allows.
 // From 900px wide (FIT_MEDIA, where the board turns two-column for a wall
@@ -207,6 +210,29 @@
       });
     }
 
+    // The votes a swap brought in, by address: labeled New until a later
+    // swap brings in others.
+    var arrived = {};
+
+    function votes() {
+      var seen = {};
+      holder.querySelectorAll("[data-board-vote]").forEach(function (el) { seen[el.dataset.boardVote] = true; });
+      return seen;
+    }
+
+    // Labels each arrived vote New, before its first kicker (its policy
+    // area or its chamber and roll call line).
+    function labelNew() {
+      holder.querySelectorAll("[data-board-vote]").forEach(function (el) {
+        if (!arrived[el.dataset.boardVote]) return;
+        var first = el.querySelector(".kicker");
+        var label = document.createElement("span");
+        label.className = "kicker board-new";
+        label.textContent = "New";
+        (first ? first.parentNode : el).insertBefore(label, first);
+      });
+    }
+
     function refresh() {
       return fetch(location.pathname, { cache: "no-store" })
         .then(function (r) { if (!r.ok) throw new Error(r.status); return r.text(); })
@@ -219,7 +245,14 @@
           if (!fresh || fresh.innerHTML === built) return;
           built = fresh.innerHTML;
           keepLive(fresh);
+          var before = votes();
           holder.innerHTML = fresh.innerHTML;
+          var added = Object.keys(votes()).filter(function (v) { return !before[v]; });
+          if (added.length) {
+            arrived = {};
+            added.forEach(function (v) { arrived[v] = true; });
+          }
+          labelNew();
           // A pinned screen that's gone (an earlier vote's screen, the next
           // day) unpins the board, so it cycles instead of sitting on the first.
           if (pin && !has(pinned)) pin = false;

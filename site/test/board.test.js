@@ -301,6 +301,58 @@ test("vote maps swapped in by a refresh are drawn; the old page's markup compare
   assert.deepEqual(drawn, ["1", "2"]);
 });
 
+// The New label. A vote as the board shows it: an article (Latest votes, a
+// breakdown screen) with a policy area, or a Recent roll calls row.
+const voteCard = (url, area = true) =>
+  `<article data-board-vote="${url}">${area ? '<span class="kicker board-area">Health</span>' : ""}<div class="kicker">${url}</div><h3>t</h3></article>`;
+const voteRow = (url) => `<li data-board-vote="${url}"><a href="${url}"><span class="kicker">${url}</span><span class="t">t</span></a></li>`;
+const labeled = (page) => [...page.document.querySelectorAll(".board-new")].map((l) => l.closest("[data-board-vote]").dataset.boardVote);
+
+test("a board just opened labels no vote New", async () => {
+  const page = await load(screen("votes", voteCard("/v/1")) + screen("recent", `<ul>${voteRow("/v/1")}</ul>`));
+  assert.deepEqual(labeled(page), []);
+});
+
+test("a vote a refresh brings in is labeled New wherever it shows, before its first kicker", async () => {
+  const page = await load(screen("votes", voteCard("/v/1")) + screen("recent", `<ul>${voteRow("/v/1")}</ul>`), {
+    served: board(
+      screen("votes", voteCard("/v/2")) + screen("house-2", voteCard("/v/2", false)) + screen("recent", `<ul>${voteRow("/v/2")}${voteRow("/v/1")}</ul>`),
+    ),
+  });
+  await page.tick(REFRESH);
+  assert.deepEqual(labeled(page), ["/v/2", "/v/2", "/v/2"]);
+  for (const label of page.document.querySelectorAll(".board-new")) {
+    assert.equal(label.textContent, "New");
+    assert.ok(label.classList.contains("kicker"));
+    assert.ok(label.nextElementSibling.classList.contains("kicker"), "sits right before the vote's first kicker");
+  }
+  const row = page.document.querySelector('li[data-board-vote="/v/2"] .board-new');
+  assert.equal(row.parentNode.tagName, "A", "a row's label is inside its link, before its kicker");
+});
+
+test("the New label stays through a swap that brings no vote in, and moves to the next vote that arrives", async () => {
+  const page = await load(screen("votes", voteCard("/v/1")) + screen("floor"), { served: board(screen("votes", voteCard("/v/2")) + screen("floor")) });
+  await page.tick(REFRESH);
+  assert.deepEqual(labeled(page), ["/v/2"]);
+  page.served = board(screen("votes", voteCard("/v/2")) + screen("floor", "new floor"));
+  await page.tick(REFRESH);
+  assert.equal(page.document.querySelector('[data-screen="floor"]').textContent, "new floor");
+  assert.deepEqual(labeled(page), ["/v/2"]);
+  page.served = board(screen("votes", voteCard("/v/3") + voteCard("/v/2")) + screen("floor", "new floor"));
+  await page.tick(REFRESH);
+  assert.deepEqual(labeled(page), ["/v/3"]);
+});
+
+test("an unchanged page leaves the New label in place, and a labeled board still compares as built", async () => {
+  const served = board(screen("votes", voteCard("/v/2")));
+  const page = await load(screen("votes", voteCard("/v/1")), { served });
+  await page.tick(REFRESH);
+  const before = page.document.querySelector('[data-screen="votes"]');
+  await page.tick(REFRESH);
+  assert.equal(page.document.querySelector('[data-screen="votes"]'), before);
+  assert.deepEqual(labeled(page), ["/v/2"]);
+});
+
 // Fit by height. jsdom lays nothing out, so each test gives screens a height:
 // `base` px plus `item` px per list item showing, all times the screen's
 // --fit. The room is the window's height less the script's 4px slack (the

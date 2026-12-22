@@ -12,6 +12,8 @@ stylesheet: board.css
   A full-screen board for a wall display: one screen at a time, in the order
   below. board.js cycles them (?screen=<name> pins one) and re-reads this
   page every few minutes, swapping in new screens after the hourly rebuild.
+  Each vote ([data-board-vote], its page's address) that a refresh brings in
+  is labeled New by board.js.
   Without JS, every screen shows, one after another. No masthead or footer
   (bare: true): the site name links home and the address links /keep-up/,
   which explains the board. Out of the sitemap, the search index and search engines,
@@ -104,7 +106,7 @@ stylesheet: board.css
         {%- assign view = leads[chamber] %}
         {%- if view %}
         {%- assign v = view.vote %}
-        <article class="board-vote">
+        <article class="board-vote" data-board-vote="{{ v.url }}">
           <div class="board-vote-head">
             {%- include board_area.html vote=v %}
             {% include vote_kicker.html vote=v %}
@@ -229,7 +231,8 @@ stylesheet: board.css
       <h2 id="b-recent-h" class="board-h">Recent roll calls</h2>
       <ul class="ruled board-list">
         {%- for v in site.data.votes limit: 6 %}
-          {%- include vote_item.html vote=v %}
+          {%- capture vote_attrs %} data-board-vote="{{ v.url }}"{% endcapture %}
+          {%- include vote_item.html vote=v attrs=vote_attrs %}
         {%- endfor %}
       </ul>
     </section>
@@ -249,7 +252,7 @@ stylesheet: board.css
     <section class="board-screen" data-screen="{{ sid }}" aria-labelledby="b-{{ sid }}-h">
       <h2 id="b-{{ sid }}-h" class="board-h">How the {{ v.chamber_name }} voted</h2>
       <div class="board-cols board-breakdown">
-        <article class="board-vote">
+        <article class="board-vote" data-board-vote="{{ v.url }}">
           {%- include board_area.html vote=v %}
           {% include vote_kicker.html vote=v %}
           <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>
