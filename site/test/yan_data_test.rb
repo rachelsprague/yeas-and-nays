@@ -3294,6 +3294,93 @@ class BillPagesTest < Minitest::Test
   end
 end
 
+# Resolutions about a member, from _data/member_resolutions.yml (Yan.member_resolutions).
+class MemberResolutionsTest < Minitest::Test
+  include SiteBuild
+
+  ENTRY = { "congress" => 119, "bill_type" => "hres", "bill_number" => 10, "kind" => "censure",
+            "bioguide_id" => "A000001" }.freeze
+
+  def vote(id, number, roll, date, question, result, title: "Censuring Representative A")
+    { "vote_id" => id, "congress" => 119, "chamber" => "house", "session" => 1, "roll_number" => roll,
+      "vote_date" => date, "bill_type" => "hres", "bill_number" => number.to_s, "measure_label" => "H.Res. #{number}",
+      "measure_title" => title, "question" => question, "result" => result,
+      "url" => "/votes/119/house/1/#{roll}/", "bill_url" => "/bills/119/hres-#{number}/" }
+  end
+
+  # Every roll call on a listed resolution, oldest first; resolutions newest
+  # first; a resolution no entry names, or one with no roll call, is left out.
+  def test_groups_roll_calls_by_resolution_for_each_member
+    table = vote("h1", 10, 5, "2025-03-05", "On Motion to Table", "Failed")
+    adopt = vote("h2", 10, 6, "2025-03-06", "On Agreeing to the Resolution", "Passed", title: " ")
+    later = vote("h3", 20, 9, "2025-09-03", "On Motion to Refer", "Passed", title: "Censuring Representative A again")
+    other = vote("h4", 30, 12, "2025-10-01", "On Agreeing to the Resolution", "Passed")
+    entries = [ENTRY, ENTRY.merge("bill_number" => 20), ENTRY.merge("bill_number" => 40, "bioguide_id" => "B000002")]
+    out = Yan.member_resolutions(entries, [other, adopt, later, table], {})
+    assert_equal ["A000001"], out.keys
+    rs = out["A000001"]
+    assert_equal ["/bills/119/hres-20/", "/bills/119/hres-10/"], rs.map { |r| r["url"] }
+    assert_equal ["H.Res. 20", "Censuring Representative A again"], rs[0].values_at("label", "title")
+    # The title from the newest roll call that has one.
+    assert_equal "Censuring Representative A", rs[1]["title"]
+    assert_equal [%w[h1 On\ Motion\ to\ Table Failed], %w[h2 On\ Agreeing\ to\ the\ Resolution Passed]],
+                 rs[1]["rows"].map { |r| r.values_at("vote_id", "question", "result") }
+    assert_equal({ "url" => "/how/censure/", "label" => "How censure works" }, rs[1]["more"])
+    refute rs[1].key?("order")
+    assert_equal({}, Yan.member_resolutions(nil, [table], {}))
+  end
+
+  def test_each_kind_links_its_explainer
+    v = vote("h1", 10, 5, "2025-03-05", "On Agreeing to the Resolution", "Passed")
+    more = ->(kind) { Yan.member_resolutions([ENTRY.merge("kind" => kind)], [v], {})["A000001"][0]["more"]["url"] }
+    assert_equal ["/how/censure/", "/how/censure/", "/how/expulsion/"], %w[censure reprimand expulsion].map(&more)
+  end
+
+  # A typo stops the build, naming the entry and the field, rather than
+  # dropping a resolution from a member's page.
+  def test_a_malformed_or_repeated_entry_stops_the_build
+    bad = {
+      "congress" => "119", "bill_type" => "hr", "bill_number" => "10", "kind" => "condemn", "bioguide_id" => "a000001"
+    }
+    bad.each do |field, value|
+      e = assert_raises(ArgumentError) { Yan.member_resolutions([ENTRY, ENTRY.merge(field => value)], [], {}) }
+      assert_equal "member_resolutions.yml entry 2: bad #{field}", e.message
+    end
+    assert_raises(ArgumentError) { Yan.member_resolutions(["G000553"], [], {}) }
+    e = assert_raises(ArgumentError) { Yan.member_resolutions([ENTRY, ENTRY.dup], [], {}) }
+    assert_equal "member_resolutions.yml entry 2: listed twice", e.message
+    # The same resolution about two members is fine.
+    Yan.member_resolutions([ENTRY, ENTRY.merge("bioguide_id" => "B000002")], [], {})
+  end
+
+  # The committed file lists H.Res. 189 (119th) about G000553; the export
+  # here has its two roll calls, under a title with HTML's special characters.
+  def test_member_page_lists_the_resolution_and_its_roll_calls
+    member = EscapingTest::MEMBER.merge("bioguide_id" => "G000553")
+    base = EscapingTest::VOTE.merge("bill_type" => "hres", "bill_number" => "189", "measure_label" => "H.Res. 189",
+                                    "measure_title" => %q(Censuring "A" <b> & O'B), "sponsor_bioguide_id" => nil)
+    table = base.merge("vote_id" => "h119-1-0060", "roll_number" => 60, "vote_date" => "2025-03-05",
+                       "question" => "On Motion to Table", "result" => "Failed")
+    adopt = base.merge("vote_id" => "h119-1-0062", "roll_number" => 62, "vote_date" => "2025-03-06",
+                       "question" => "On Agreeing to the Resolution", "result" => "Passed")
+    doc = EscapingTest::DOC.merge("positions" => { "G000553" => "Nay" },
+                                  "against_party_majority" => [{ "bioguide_id" => "G000553", "position" => "Nay" }])
+    other = EscapingTest::MEMBER.merge("bioguide_id" => "Z000002")
+    built = build_site([member, other], [[adopt, doc], [table, doc.merge("positions" => doc["positions"].merge("Z000002" => "Yea"))]])
+    page = built.fetch("/members/G000553/index.html")
+    section = page[%r{<section aria-labelledby="resolutions-h".*?</section>}m]
+    refute_nil section
+    assert_includes section, %(<a class="link" href="/bills/119/hres-189/">H.Res. 189</a> · Censuring &quot;A&quot; &lt;b&gt; &amp; O&#39;B)
+    refute_includes section, "<b>"
+    rows = section.scan(%r{<li class="small">(.*?)</li>}m).flatten
+    assert_equal 2, rows.size
+    assert_includes rows[0], %(March 5, 2025</span> · <a class="link" href="/votes/119/house/1/60/">On Motion to Table</a>: Failed)
+    assert_includes rows[1], %(<a class="link" href="/votes/119/house/1/62/">On Agreeing to the Resolution</a>: Passed)
+    assert_includes section, %(<a class="link" href="/how/censure/">How censure works</a>)
+    refute_includes built.fetch("/members/Z000002/index.html"), "resolutions-h"
+  end
+end
+
 class ActivityListTest < Minitest::Test
   include SiteBuild
 
