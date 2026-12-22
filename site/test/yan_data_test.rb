@@ -1089,11 +1089,31 @@ class LayoutTest < Minitest::Test
     end
   end
 
-  # Each What's new entry (_data/whats_new.yml, hand-kept) links a page this
-  # site builds, by a path on this site.
+  # The What's new entries (_data/whats_new/, one hand-kept file each), by
+  # file name.
+  def whats_new_entries
+    Dir.glob(File.join(SOURCE, "_data", "whats_new", "*.yml")).to_h do |path|
+      [File.basename(path, ".yml"), YAML.safe_load_file(path, permitted_classes: [Date])]
+    end
+  end
+
+  # Each file holds one entry with the fields the pages show, and nothing
+  # else (a stray key is likely a typo, such as `oder:`).
+  def test_whats_new_files_each_hold_one_entry
+    entries = whats_new_entries
+    refute_empty entries
+    entries.each do |name, e|
+      assert_kind_of Hash, e, name
+      assert_equal [], %w[date title text href cta] - e.keys, name
+      assert_equal [], e.keys - %w[date order title text href cta], name
+    end
+  end
+
+  # Each What's new entry links a page this site builds, by a path on this
+  # site.
   def test_whats_new_links_resolve
     pages = build
-    entries = YAML.safe_load_file(File.join(SOURCE, "_data", "whats_new.yml"), permitted_classes: [Date])
+    entries = whats_new_entries.values
     refute_empty entries
     entries.each do |e|
       assert_match %r{\A/}, e["href"], e["title"]
@@ -1105,9 +1125,9 @@ class LayoutTest < Minitest::Test
   end
 
   # Each entry carries the day it went live, never a later date to move it up
-  # the list: entries from the same day show in the file's order instead.
+  # the list: entries from the same day are placed by their order field instead.
   def test_whats_new_has_no_future_dates
-    entries = YAML.safe_load_file(File.join(SOURCE, "_data", "whats_new.yml"), permitted_classes: [Date])
+    entries = whats_new_entries.values
     # Eastern daylight time, so an entry dated today in Eastern always passes.
     today = Time.now.getlocal("-04:00").to_date
     entries.each { |e| assert_operator e["date"], :<=, today, e["title"] }

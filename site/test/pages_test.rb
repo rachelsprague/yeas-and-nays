@@ -1,6 +1,6 @@
 # Checks of built pages that depend on hand-kept data files: /corrections/
 # (_data/corrections.yml), /whats-new/ and the /how/ hub's "New explainers"
-# (_data/whats_new.yml), /notes/ and the home page's notes (_data/notes.yml),
+# (_data/whats_new/), /notes/ and the home page's notes (_data/notes.yml),
 # and /keep-up/ (_data/board_screenshots.yml, and the Senate card that shows
 # when the export has a Senate breakdown). Run with `make pagetest`. Builds a
 # temporary copy of the site, so each case's data files can differ from the
@@ -138,58 +138,77 @@ class PagesTest < Minitest::Test
       change: A date was off by one day. It is fixed.
   YAML
 
-  # Entries as _data/whats_new.yml holds them, out of order: four explainers
-  # (the /how/ hub shows the newest three) and two other pages that went live
-  # the same day, so the file's order places them.
-  WHATS_NEW = <<~YAML.freeze
-    - date: 2026-11-01
+  # Files as _data/whats_new/ holds them, by file name: four explainers (the
+  # /how/ hub shows the newest three) and two other pages that went live the
+  # same day, so their order field places them (the file names alone would
+  # put them the other way round).
+  WHATS_NEW = {
+    "a-oldest" => <<~YAML,
+      date: 2026-11-01
       title: Oldest explainer
       text: The oldest one.
       href: /how/voting/
       cta: Read it
-    - date: 2026-11-20
-      title: A list page
-      text: Not an explainer.
-      href: /votes/laws/
-      cta: See the list
-    - date: 2026-11-20
+    YAML
+    "b-another-page" => <<~YAML,
+      date: 2026-11-20
+      order: 1
       title: Another page that day
       text: Not an explainer either.
       href: /schedule/
       cta: See the page
-    - date: 2026-11-10
-      title: Second explainer
-      text: The second one.
-      href: /how/bills/
-      cta: Read it
-    - date: 2026-11-15
-      title: Third explainer
-      text: The third one.
-      href: /how/leaders/
-      cta: Read it
-    - date: 2026-11-18
-      title: Newest explainer
-      text: The newest one.
-      href: /how/caucuses/
-      cta: Read the explainer
-  YAML
-
-  # The file with every entry removed: only its comments are left.
-  WHATS_NEW_EMPTY = "# New pages and features.\n".freeze
-
-  # Entries, but none under /how/ (the hub itself isn't an explainer).
-  WHATS_NEW_NO_EXPLAINERS = <<~YAML.freeze
-    - date: 2026-11-20
+    YAML
+    "c-list-page" => <<~YAML,
+      date: 2026-11-20
+      order: 2
       title: A list page
       text: Not an explainer.
       href: /votes/laws/
       cta: See the list
-    - date: 2026-11-21
+    YAML
+    "d-second" => <<~YAML,
+      date: 2026-11-10
+      title: Second explainer
+      text: The second one.
+      href: /how/bills/
+      cta: Read it
+    YAML
+    "e-third" => <<~YAML,
+      date: 2026-11-15
+      title: Third explainer
+      text: The third one.
+      href: /how/leaders/
+      cta: Read it
+    YAML
+    "f-newest" => <<~YAML
+      date: 2026-11-18
+      title: Newest explainer
+      text: The newest one.
+      href: /how/caucuses/
+      cta: Read the explainer
+    YAML
+  }.freeze
+
+  # The folder with every entry removed: only its README is left.
+  WHATS_NEW_EMPTY = {}.freeze
+
+  # Entries, but none under /how/ (the hub itself isn't an explainer).
+  WHATS_NEW_NO_EXPLAINERS = {
+    "list-page" => <<~YAML,
+      date: 2026-11-20
+      title: A list page
+      text: Not an explainer.
+      href: /votes/laws/
+      cta: See the list
+    YAML
+    "hub" => <<~YAML
+      date: 2026-11-21
       title: The hub
       text: Not an explainer either.
       href: /how/
       cta: See the hub
-  YAML
+    YAML
+  }.freeze
 
   # The date file as scripts/board_screenshots.py writes it.
   SHOTS_DATE = "taken: 2026-12-07\n".freeze
@@ -238,7 +257,9 @@ class PagesTest < Minitest::Test
       # assets/brand is a relative symlink to the repo's brand/, dangling in the copy.
       FileUtils.rm_f(File.join(source, "assets", "brand"))
       File.write(File.join(source, "_data", "corrections.yml"), CORRECTIONS)
-      File.write(File.join(source, "_data", "whats_new.yml"), whats_new)
+      news_dir = File.join(source, "_data", "whats_new")
+      Dir.glob(File.join(news_dir, "*.yml")).each { |f| File.delete(f) }
+      whats_new.each { |name, yaml| File.write(File.join(news_dir, "#{name}.yml"), yaml) }
       File.write(File.join(source, "_data", "notes.yml"), notes)
       shots_file = File.join(source, "_data", "board_screenshots.yml")
       shots_date ? File.write(shots_file, shots_date) : FileUtils.rm_f(shots_file)
@@ -279,7 +300,7 @@ class PagesTest < Minitest::Test
 
   def test_whats_new_lists_every_entry_newest_first
     items = built_page("whats-new")[%r{<ul class="hub-list news-list">.*?</ul>}m].scan(%r{<li>(.*?)</li>}m).flatten
-    # The two from Nov. 20 in the file's order.
+    # The two from Nov. 20 by their order, highest first.
     assert_equal ["A list page", "Another page that day", "Newest explainer", "Third explainer", "Second explainer",
                   "Oldest explainer"],
                  items.map { |i| i[%r{<strong>(.*?)</strong>}, 1] }
@@ -881,30 +902,51 @@ class SiteNotesTest < Minitest::Test
   end
 end
 
-# _plugins/whats_new.rb's order: newest first, the file's order within a day.
+# _plugins/whats_new.rb's order: newest first, then by order within a day
+# (highest first), then by file name. Entries come keyed by file name, as
+# Jekyll loads _data/whats_new/.
 require_relative "../_plugins/whats_new"
 
 class WhatsNewSortTest < Minitest::Test
-  def entry(title, date) = { "title" => title, "date" => date }
-
-  def test_newest_first_and_same_day_in_file_order
-    a = entry("A", Date.new(2026, 12, 21))
-    b = entry("B", Date.new(2026, 12, 22))
-    c = entry("C", Date.new(2026, 12, 21))
-    d = entry("D", Date.new(2026, 12, 22))
-    assert_equal %w[B D A C], WhatsNew.sorted([a, b, c, d]).map { |e| e["title"] }
-    assert_equal %w[D B C A], WhatsNew.sorted([d, c, b, a]).map { |e| e["title"] }
+  def entry(title, date, order = nil)
+    { "title" => title, "date" => date }.merge(order ? { "order" => order } : {})
   end
 
-  def test_a_file_with_only_comments_means_no_entries
-    [nil, false].each { |empty| assert_equal [], WhatsNew.sorted(empty) }
+  def titles(entries) = WhatsNew.sorted(entries).map { |e| e["title"] }
+
+  def test_newest_first_and_same_day_by_order
+    entries = { "a" => entry("A", Date.new(2026, 12, 21), 1), "b" => entry("B", Date.new(2026, 12, 22), 1),
+                "c" => entry("C", Date.new(2026, 12, 21), 2), "d" => entry("D", Date.new(2026, 12, 22), 2) }
+    assert_equal %w[D B C A], titles(entries)
+    # The order files are read in doesn't matter.
+    assert_equal %w[D B C A], titles(entries.to_a.reverse.to_h)
+  end
+
+  # No order counts as 0; the same date and order fall back to the file name.
+  def test_missing_order_and_ties
+    day = Date.new(2026, 12, 21)
+    entries = { "z" => entry("Z", day), "m" => entry("M", day, 0), "a" => entry("A", day), "q" => entry("Q", day, 1) }
+    assert_equal %w[Q A M Z], titles(entries)
+  end
+
+  # Jekyll gives an empty folder as {} and no folder as nil.
+  def test_no_files_means_no_entries
+    [nil, {}].each { |empty| assert_equal [], WhatsNew.sorted(empty) }
   end
 
   def test_each_entry_needs_a_date
     good = entry("A", Date.new(2026, 12, 21))
-    [entry("B", "2026-12-2x"), entry("B", nil), { "title" => "B" }, "an entry"].each do |bad|
-      error = assert_raises(ArgumentError) { WhatsNew.sorted([good, bad]) }
-      assert_includes error.message, "entry 2 needs a date"
+    [entry("B", "2026-12-2x"), entry("B", nil), { "title" => "B" }, "an entry", nil].each do |bad|
+      error = assert_raises(ArgumentError) { WhatsNew.sorted({ "good" => good, "2026-12-21-bad" => bad }) }
+      assert_includes error.message, "whats_new/2026-12-21-bad.yml needs a date"
+    end
+  end
+
+  def test_order_must_be_a_whole_number
+    ["2", 1.5, nil].each do |bad|
+      entries = { "bad" => { "title" => "B", "date" => Date.new(2026, 12, 21), "order" => bad } }
+      error = assert_raises(ArgumentError) { WhatsNew.sorted(entries) }
+      assert_includes error.message, "whats_new/bad.yml: order must be a whole number"
     end
   end
 end
