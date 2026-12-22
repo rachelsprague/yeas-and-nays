@@ -24,7 +24,8 @@ def parse_measure(measure_number: str | None) -> tuple[str, str] | None:
     """("hres", "1655") for "H RES 1655"; None when the measure isn't a bill or resolution."""
     if not measure_number:
         return None
-    m = re.fullmatch(r"([A-Za-z. ]+?)\s*(\d+)", measure_number.strip())
+    # ASCII digits only, at most six: the number goes into URLs and file paths.
+    m = re.fullmatch(r"([A-Za-z. ]+?)\s*([0-9]{1,6})", measure_number.strip())
     if not m:
         return None
     bill_type = BILL_TYPES.get(re.sub(r"[^A-Z]", "", m.group(1).upper()))
