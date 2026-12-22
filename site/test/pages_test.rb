@@ -87,7 +87,8 @@ class PagesTest < Minitest::Test
   YAML
 
   # Entries as _data/whats_new.yml holds them, out of order: four explainers
-  # (the /how/ hub shows the newest three) and one other page.
+  # (the /how/ hub shows the newest three) and two other pages that went live
+  # the same day, so the file's order places them.
   WHATS_NEW = <<~YAML.freeze
     - date: 2026-11-01
       title: Oldest explainer
@@ -99,6 +100,11 @@ class PagesTest < Minitest::Test
       text: Not an explainer.
       href: /votes/laws/
       cta: See the list
+    - date: 2026-11-20
+      title: Another page that day
+      text: Not an explainer either.
+      href: /schedule/
+      cta: See the page
     - date: 2026-11-10
       title: Second explainer
       text: The second one.
@@ -221,11 +227,13 @@ class PagesTest < Minitest::Test
 
   def test_whats_new_lists_every_entry_newest_first
     items = built_page("whats-new")[%r{<ul class="hub-list news-list">.*?</ul>}m].scan(%r{<li>(.*?)</li>}m).flatten
-    assert_equal ["A list page", "Newest explainer", "Third explainer", "Second explainer", "Oldest explainer"],
+    # The two from Nov. 20 in the file's order.
+    assert_equal ["A list page", "Another page that day", "Newest explainer", "Third explainer", "Second explainer",
+                  "Oldest explainer"],
                  items.map { |i| i[%r{<strong>(.*?)</strong>}, 1] }
-    assert_includes items[1], "Nov. 18, 2026"
-    assert_includes items[1], "<p>The newest one.</p>"
-    assert_includes items[1], %(<a href="/how/caucuses/">Read the explainer</a>)
+    assert_includes items[2], "Nov. 18, 2026"
+    assert_includes items[2], "<p>The newest one.</p>"
+    assert_includes items[2], %(<a href="/how/caucuses/">Read the explainer</a>)
   end
 
   def test_how_hub_shows_the_three_newest_explainer_entries
