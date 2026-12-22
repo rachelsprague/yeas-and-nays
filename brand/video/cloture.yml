@@ -1,0 +1,59 @@
+# Explainer video: what is cloture? Rendered by scripts/explainer_video.py.
+#
+# Text slides only, in the trailer's look (aubergine and paper, Newsreader and
+# IBM Plex Sans). Definitions are never typed here: a `from` block names an
+# entry in site/_data/procedures.yml (`key`), its field, and which sentences
+# to show (counted from 0), so the video and the site use the same words.
+# Each slide stays up long enough to read at about 150 words a minute.
+#
+# STYLE.md applies: how the procedure works, never a particular vote.
+
+youtube:
+  title: "What is cloture? How the Senate limits debate"
+  category: Education
+  description: |-
+    Cloture is a Senate vote to limit further debate so the Senate can move to a vote. This video gives the definitions Yeas & Nays uses on every vote page, and the timing set by Senate Rule XXII.
+
+    Definitions: https://yeasandnaysdata.com/how/dictionary/
+    Sources:
+    Standing Rules of the Senate, Rule XXII (https://www.rules.senate.gov/rules-of-the-senate)
+    U.S. Senate, About Filibusters and Cloture (https://www.senate.gov/about/powers-procedures/filibusters-cloture.htm)
+
+slides:
+  - kind: title
+    heading: What is cloture?
+    note: A Senate procedure, explained
+
+  - kind: text
+    heading: Filibuster (Senate)
+    from: {key: filibuster, field: definition, sentences: [0]}
+
+  - kind: text
+    heading: Filibuster (Senate)
+    from: {key: filibuster, field: definition, sentences: [1, 2]}
+
+  - kind: text
+    heading: Cloture (Senate)
+    from: {key: cloture, field: definition, sentences: [0]}
+
+  - kind: text
+    heading: How many votes it takes
+    from: {key: cloture, field: definition, sentences: [1]}
+
+  - kind: text
+    heading: What it decides
+    from: {key: cloture, field: definition, sentences: [2]}
+
+  - kind: text
+    heading: When the vote happens
+    from: {key: cloture, field: timing}
+
+  - kind: sources
+    heading: Sources
+    lines:
+      - "Standing Rules of the Senate, Rule XXII: rules.senate.gov"
+      - "U.S. Senate, About Filibusters and Cloture: senate.gov"
+      - "Definitions: yeasandnaysdata.com/how/dictionary/"
+
+  - kind: end
+    note: yeasandnaysdata.com
