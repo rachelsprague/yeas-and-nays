@@ -3508,11 +3508,28 @@ class WatchPageTest < Minitest::Test
       "committees" => [], "witnesses" => [] }.merge(rest.transform_keys(&:to_s))
   end
 
-  def build(hearings: nil)
+  def build(hearings: nil, status: MeetingLinesTest::STATUS, days: MeetingLinesTest::DAYS)
     build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "watch/index.html",
-               schedule: { "items" => [], "floor_status" => MeetingLinesTest::STATUS },
-               session_days: MeetingLinesTest::DAYS, hearings: hearings,
+               schedule: { "items" => [], "floor_status" => status },
+               session_days: days, hearings: hearings,
                time: "2026-12-21 12:00:00 -0500").fetch("/watch/index.html")
+  end
+
+  # No floor status or session days yet: the links still show, with no sittings or band.
+  def test_the_floor_without_session_data
+    html = build(status: nil, days: nil)
+    floor = section(html, "floor")
+    assert_includes floor, 'href="https://www.senate.gov/floor/"'
+    refute_includes floor, "meet-line"
+    refute_includes html, "live-band"
+  end
+
+  def test_a_canceled_hearing_today_is_listed_and_labeled
+    html = build(hearings: [hearing("h-1", "house", "2026-12-21T10:00:00", meeting_status: "canceled")])
+    committees = section(html, "committees")
+    assert_includes committees, "Hearing h-1"
+    assert_includes committees, "· Canceled"
+    assert_includes committees, "Canceled ones are labeled."
   end
 
   def section(html, id) = html[%r{<section id="#{id}".*?</section>}m]
