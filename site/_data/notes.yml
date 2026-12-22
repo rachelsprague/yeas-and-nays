@@ -1,0 +1,21 @@
+# Short notices that don't fit elsewhere on the site, listed on /notes/ and,
+# until their `until` date, on the home page under "Last met / Next meets":
+# a short week, a recess, a schedule change, a new Congress convening, House
+# rules not yet adopted. The plugin (_plugins/notes.rb) sorts them by date and
+# fails the build on a malformed entry.
+#
+#   - date: 2026-12-21            # the day the note went up (YYYY-MM-DD)
+#     until: 2027-01-03           # last day it shows on the home page (required)
+#     chamber: house              # house or senate; leave it out for both
+#     text: The House is not scheduled to meet the week of Dec. 28.
+#     source: House majority leader's floor schedule   # who says so
+#     url: https://...            # the official page (https)
+#
+# Every note cites an official source: the House or Senate, the Clerk, the
+# Secretary of the Senate, a party leader's floor schedule, Congress.gov. A
+# news story can be the tip, but link the official page it points to.
+#
+# Wording (STYLE.md): facts only, neutral, one or two sentences, dates in AP
+# style.
+
+[]

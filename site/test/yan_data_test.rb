@@ -961,7 +961,7 @@ class LayoutTest < Minitest::Test
     "/members/index.html" => "/members/", "/members/Z000001/index.html" => "/members/", "/find/index.html" => "/members/",
     "/committees/index.html" => "/members/", "/members/report-cards/index.html" => "/members/",
     "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
-    "/about/index.html" => nil, "/privacy/index.html" => nil,
+    "/notes/index.html" => "/schedule/", "/about/index.html" => nil, "/privacy/index.html" => nil,
     "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
     "/votes/parties/index.html" => "/votes/", "/trends/index.html" => "/explore/",
@@ -1065,7 +1065,7 @@ class LayoutTest < Minitest::Test
     assert_equal ["What's happening", "Your members", "How it works", "Explore", "About"],
                  footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
     links = ->(id) { footer[%r{<ul aria-labelledby="foot-#{id}">.*?</ul>}m].scan(/href="([^"]+)"/).flatten }
-    assert_equal %w[/votes/ /votes/laws/ /schedule/ /watch/ /board/ /keep-up/], links.("happening")
+    assert_equal %w[/votes/ /votes/laws/ /schedule/ /notes/ /watch/ /board/ /keep-up/], links.("happening")
     assert_equal %w[/find/ /members/ /committees/], links.("members")
     assert_equal %w[/explore/ /activity/ /policy-areas/ /bills/ /supreme-court/ /data/], links.("explore")
     assert_equal "/about/", links.("about").first
@@ -4391,6 +4391,61 @@ class MemberChartsTest < Minitest::Test
     assert_includes ames, %(0.0%<br><span class="small muted rank">2nd of 2</span>)
     assert_equal 5, ames.scan(%(aria-label="Not available")).size
     assert_includes html, "No roll calls yet in the 119th Congress."
+  end
+
+  def test_member_report_card_labels_a_row_with_its_ranks
+    members = [
+      report_card_member("A", 100, 2.0, 5, cross: 10.0),
+      report_card_member("B", 100, 7.5, 5),
+      report_card_member("N", 9, 50.0, 1)
+    ]
+    cards = Yan.report_cards(members, 119)
+    house = cards["house"]
+    a = Yan.member_report_card(house, house["rows"][0])
+    assert_equal "House", a["chamber_name"]
+    assert a["ranked"]
+    assert_equal Yan::REPORT_CARD_MEASURES.size, a["items"].size
+    assert_equal({ "label" => "Votes missed", "pct" => true, "value" => 2.0, "rank" => 2, "tied" => false, "out_of" => 2 },
+                 a["items"].first)
+    assert_equal({ "label" => "Bills introduced", "value" => 5, "rank" => 1, "tied" => true, "out_of" => 2 },
+                 a["items"][2])
+    # Under the minimum: counts, no ranks.
+    n = Yan.member_report_card(house, house["rows"][2])
+    refute n["ranked"]
+    assert_equal({ "label" => "Votes missed", "pct" => true, "value" => 50.0, "out_of" => 2 }, n["items"].first)
+  end
+
+  def test_member_page_shows_report_card_ranks_and_blanks
+    stats = { "roll_calls" => 10, "votes_cast" => 9, "missed_votes" => 1, "missed_votes_pct" => 10.0,
+              "party_majority_votes" => 9, "with_party_majority_pct" => 88.9 }
+    jane = EscapingTest::MEMBER.merge(stats, "bills_sponsored" => 3, "bills_past_committee" => 1,
+                                      "bills_passed_one_chamber" => 1, "bills_became_law" => 0,
+                                      "cross_party_cosponsors_pct" => nil)
+    ann = EscapingTest::MEMBER.merge(stats, "bioguide_id" => "Z000002", "last_name" => "Ames", "missed_votes_pct" => 0.0)
+    pages = build_site([jane, ann], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    html = pages.fetch("/members/Z000001/index.html")
+    card = html[%r{<table class="roll nums report-card">.*?</table>}m]
+    assert_includes card, "Rank in the House"
+    assert_includes card, %(<th scope="row">Votes missed</th>\n      <td class="r">10.0%</td>\n      <td class="r">1st of 2</td>)
+    assert_includes card, %(<td class="r">88.9%</td>\n      <td class="r">tied 1st of 2</td>)
+    assert_includes card, %(<td class="r">3</td>\n      <td class="r">1st of 1</td>)
+    assert_equal 1, card.scan(%(aria-label="Not available")).size
+    assert_includes html, %(href="/members/report-cards/")
+    refute_includes html, "Not ranked:"
+  end
+
+  def test_member_page_report_card_without_ranks_under_the_minimum
+    stats = { "votes_cast" => 9, "missed_votes" => 1, "missed_votes_pct" => 10.0,
+              "party_majority_votes" => 9, "with_party_majority_pct" => 88.9, "bills_sponsored" => 2 }
+    # Under a tenth of the most roll calls in the chamber (Ames, 100).
+    jane = EscapingTest::MEMBER.merge(stats, "roll_calls" => 9)
+    ann = EscapingTest::MEMBER.merge(stats, "bioguide_id" => "Z000002", "last_name" => "Ames", "roll_calls" => 100)
+    html = build_site([jane, ann], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/members/Z000001/index.html")
+    card = html[%r{<table class="roll nums report-card">.*?</table>}m]
+    assert_includes card, %(<td class="r">10.0%</td>\n      <td class="r"></td>)
+    assert_includes card, %(<td class="r">2</td>\n      <td class="r"></td>)
+    refute_match(/\d of \d/, card)
+    assert_includes html, "Not ranked: fewer than a tenth as many roll calls as the House member with the most."
   end
 
   def test_member_page_shows_medians_months_and_area_filters
