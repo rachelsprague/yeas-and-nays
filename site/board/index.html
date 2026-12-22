@@ -106,7 +106,7 @@ stylesheet: board.css
         {%- assign view = leads[chamber] %}
         {%- if view %}
         {%- assign v = view.vote %}
-        <article class="board-vote" data-board-vote="{{ v.url }}">
+        <article class="board-vote" data-board-vote="{{ v.url | escape }}">
           <div class="board-vote-head">
             {%- include board_area.html vote=v %}
             {% include vote_kicker.html vote=v %}
@@ -231,7 +231,7 @@ stylesheet: board.css
       <h2 id="b-recent-h" class="board-h">Recent roll calls</h2>
       <ul class="ruled board-list">
         {%- for v in site.data.votes limit: 6 %}
-          {%- capture vote_attrs %} data-board-vote="{{ v.url }}"{% endcapture %}
+          {%- capture vote_attrs %} data-board-vote="{{ v.url | escape }}"{% endcapture %}
           {%- include vote_item.html vote=v attrs=vote_attrs %}
         {%- endfor %}
       </ul>
@@ -252,7 +252,7 @@ stylesheet: board.css
     <section class="board-screen" data-screen="{{ sid }}" aria-labelledby="b-{{ sid }}-h">
       <h2 id="b-{{ sid }}-h" class="board-h">How the {{ v.chamber_name }} voted</h2>
       <div class="board-cols board-breakdown">
-        <article class="board-vote" data-board-vote="{{ v.url }}">
+        <article class="board-vote" data-board-vote="{{ v.url | escape }}">
           {%- include board_area.html vote=v %}
           {% include vote_kicker.html vote=v %}
           <h3 class="board-title"><a class="headline-link" href="{{ v.url }}">{% include vote_title.html vote=v %}</a></h3>

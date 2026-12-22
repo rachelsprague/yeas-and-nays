@@ -343,6 +343,16 @@ test("the New label stays through a swap that brings no vote in, and moves to th
   assert.deepEqual(labeled(page), ["/v/3"]);
 });
 
+test("a pinned board labels each of several votes a refresh brings in at once", async () => {
+  const page = await load(screen("votes", voteCard("/v/1")) + screen("floor"), {
+    search: "?screen=votes",
+    served: board(screen("votes", voteCard("/v/3") + voteCard("/v/2")) + screen("floor")),
+  });
+  await page.tick(REFRESH);
+  assert.deepEqual(page.current(), ["votes"]);
+  assert.deepEqual(labeled(page), ["/v/3", "/v/2"]);
+});
+
 test("an unchanged page leaves the New label in place, and a labeled board still compares as built", async () => {
   const served = board(screen("votes", voteCard("/v/2")));
   const page = await load(screen("votes", voteCard("/v/1")), { served });
