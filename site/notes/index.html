@@ -1,0 +1,45 @@
+---
+layout: default
+title: Schedule notes
+nav: schedule
+description: Short notices about when the House and Senate meet, such as a short week, a recess or a new Congress convening, each with a link to its official source.
+---
+{%- comment -%}
+  Notes kept by hand in _data/notes.yml, split by _plugins/notes.rb into
+  current (shown until their `until` date, also on the home page) and past,
+  each newest first.
+{%- endcomment -%}
+{%- assign notes = site.data.site_notes %}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">Schedule</span>
+    <h1 class="vote-h">Schedule notes</h1>
+    <p class="soft intro">Short notices about when the House and Senate meet: a short week, a recess, a change to the schedule, a new Congress convening. Each links to the official source it comes from. Current notes also appear on the home page. For what may come up for a vote, see the <a href="/schedule/">schedule</a>.</p>
+  </section>
+
+  <div class="prose">
+    <section id="current" aria-labelledby="current-h">
+      <h2 id="current-h">Current</h2>
+      {%- if notes.current.size > 0 %}
+      <ul class="hub-list news-list notes-list">
+        {%- for n in notes.current %}
+        {%- include note_item.html note=n %}
+        {%- endfor %}
+      </ul>
+      {%- else %}
+      <p class="empty">There are no current notes.</p>
+      {%- endif %}
+    </section>
+
+    {%- if notes.past.size > 0 %}
+    <section id="past" aria-labelledby="past-h">
+      <h2 id="past-h">Past notes</h2>
+      <ul class="hub-list news-list notes-list">
+        {%- for n in notes.past %}
+        {%- include note_item.html note=n %}
+        {%- endfor %}
+      </ul>
+    </section>
+    {%- endif %}
+  </div>
+</main>

@@ -73,6 +73,22 @@ nav: votes
     {%- endfor %}
   </section>
   {%- endif %}
+  {%- comment -%}
+    Current schedule notes (_data/notes.yml, _plugins/notes.rb), until their
+    `until` date. A note for one chamber is filtered by the chamber tabs; one
+    for both always shows.
+  {%- endcomment %}
+  {%- assign notes = site.data.site_notes.current %}
+  {%- if notes.size > 0 %}
+  <section class="note-band" aria-label="Schedule notes">
+    {%- for n in notes %}
+    <p class="note-line small"{% if n.chamber %} data-row data-chamber="{{ n.chamber | escape }}"{% endif %}>
+      <a class="kicker" href="/notes/">Note</a>
+      <span>{{ n.text | escape }} <a href="{{ n.url | escape }}">Source: {{ n.source | escape }}</a></span>
+    </p>
+    {%- endfor %}
+  </section>
+  {%- endif %}
   <h1 class="module-h">Latest recorded votes</h1>
 
   <div class="front{% if home.week %} has-side{% endif %}">
