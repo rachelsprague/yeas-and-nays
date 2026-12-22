@@ -14,7 +14,7 @@
       <td class="r"><span class="muted" aria-label="Not available">–</span></td>
       <td class="r"></td>
       {%- else %}
-      <td class="r">{{ item.value }}{% if item.pct %}%{% endif %}</td>
+      <td class="r">{{ item.value | escape }}{% if item.pct %}%{% endif %}</td>
       <td class="r">{% if item.rank %}{% if item.tied %}tied {% endif %}{{ item.rank | ordinal }} of {{ item.out_of }}{% endif %}</td>
       {%- endif %}
     </tr>

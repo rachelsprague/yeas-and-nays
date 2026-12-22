@@ -4334,6 +4334,20 @@ class MemberChartsTest < Minitest::Test
     refute_includes html, "Not ranked:"
   end
 
+  def test_member_page_report_card_without_ranks_under_the_minimum
+    stats = { "votes_cast" => 9, "missed_votes" => 1, "missed_votes_pct" => 10.0,
+              "party_majority_votes" => 9, "with_party_majority_pct" => 88.9, "bills_sponsored" => 2 }
+    # Under a tenth of the most roll calls in the chamber (Ames, 100).
+    jane = EscapingTest::MEMBER.merge(stats, "roll_calls" => 9)
+    ann = EscapingTest::MEMBER.merge(stats, "bioguide_id" => "Z000002", "last_name" => "Ames", "roll_calls" => 100)
+    html = build_site([jane, ann], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/members/Z000001/index.html")
+    card = html[%r{<table class="roll nums report-card">.*?</table>}m]
+    assert_includes card, %(<td class="r">10.0%</td>\n      <td class="r"></td>)
+    assert_includes card, %(<td class="r">2</td>\n      <td class="r"></td>)
+    refute_match(/\d of \d/, card)
+    assert_includes html, "Not ranked: fewer than a tenth as many roll calls as the House member with the most."
+  end
+
   def test_member_page_shows_medians_months_and_area_filters
     member = EscapingTest::MEMBER.merge("roll_calls" => 1, "votes_cast" => 1, "missed_votes" => 0, "missed_votes_pct" => 0.0,
                                         "party_majority_votes" => 1, "with_party_majority_pct" => 0.0)
