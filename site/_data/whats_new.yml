@@ -18,11 +18,17 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
-- date: 2026-12-30
+- date: 2026-12-31
   title: A page for each dictionary term
   text: Each term in the Dictionary of floor terms, such as cloture, filibuster and motion to table, now has its own page, so a site search for a term leads with its definition. Each vote page links to the page for its kind of vote.
   href: /how/dictionary/
   cta: Browse the terms
+
+- date: 2026-12-30
+  title: Party majorities
+  text: A new page counts, by chamber and kind of vote, the roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides and how often each one's position matched the result, and how often each caucus's members voted with its majority.
+  href: /votes/parties/
+  cta: See the counts
 
 - date: 2026-12-29
   title: Resolutions about a member

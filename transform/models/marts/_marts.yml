@@ -488,6 +488,22 @@ models:
         description: Number of members with a recorded position on the vote.
       - name: against_party_majority_count
         description: Members who voted yes/no opposite to their caucus's majority.
+      - name: d_caucus_yeas
+        description: >
+          Members of the Democratic caucus (independents who caucus with it included) who
+          voted yes. 0 when none did.
+        data_tests: [not_null]
+      - name: d_caucus_nays
+        description: Members of the Democratic caucus who voted no.
+        data_tests: [not_null]
+      - name: r_caucus_yeas
+        description: >
+          Members of the Republican caucus (independents who caucus with it included) who
+          voted yes.
+        data_tests: [not_null]
+      - name: r_caucus_nays
+        description: Members of the Republican caucus who voted no.
+        data_tests: [not_null]
 
   - name: bills
     description: >
@@ -804,3 +820,39 @@ models:
         description: >
           True when the member voted yes/no opposite to their caucus majority; false when
           with it; null when the member did not vote yes/no or the caucus had no majority.
+
+  - name: vote_trends_monthly
+    description: >
+      One row per Congress, chamber and calendar month with at least one roll call: counts
+      for the /trends/ page (how often the two caucuses' majorities voted on opposite sides,
+      and the share of member positions recorded as Not Voting). Unique per Congress, chamber
+      and month (tests/vote_trends_monthly_rows_unique.sql); the model's comment has the rules.
+    columns:
+      - name: congress
+        data_tests: [not_null]
+      - name: chamber
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["house", "senate"]
+      - name: month
+        description: The first day of the calendar month.
+        data_tests: [not_null]
+      - name: roll_calls
+        data_tests: [not_null]
+      - name: both_majorities_votes
+        description: Roll calls on which both the D and the R caucus had a majority position.
+        data_tests: [not_null]
+      - name: majorities_opposed_votes
+        description: Of those, the roll calls where one caucus's majority voted yes and the other's no.
+        data_tests: [not_null]
+      - name: majorities_agreed_votes
+        description: Of those, the roll calls where both caucuses' majorities voted the same way.
+        data_tests: [not_null]
+      - name: member_positions
+        description: Member positions recorded on the month's roll calls, Not Voting included.
+        data_tests: [not_null]
+      - name: not_voting_positions
+        description: Of those, the positions recorded as Not Voting.
+        data_tests: [not_null]

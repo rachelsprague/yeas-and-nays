@@ -8,6 +8,8 @@
 #   site.data["leads"]     the newest vote overall and per chamber, prepared for display
 #   site.data["vote_volume"]  roll calls per week by chamber and kind of vote (Yan.vote_volume)
 #   site.data["policy_volume"]  roll calls by policy area, chamber and kind of vote (Yan.policy_volume)
+#   site.data["party_majorities"]  each caucus's majority by chamber and kind of vote, for /votes/parties/
+#                          (Yan.party_majorities); nil until the export carries each caucus's Yeas and Nays
 #   site.data["policy_areas"]  each policy area's measures, for /policy-areas/ and a page per area (Yan.policy_areas)
 #   site.data["policy_area_urls"]  each policy area's page, by area name
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
@@ -1345,6 +1347,88 @@ module Yan
     }
   end
 
+  # The caucuses, in the site's party order, and the prefix of their Yea and
+  # Nay counts in votes.json (d_caucus_yeas).
+  PARTY_KEYS = { "D" => "d", "R" => "r" }.freeze
+
+  # A caucus's majority position from its Yeas and Nays: "yes", "no", or nil
+  # on an even split (0-0 included), as int_caucus_majority decides it.
+  def self.caucus_majority(yeas, nays)
+    yeas > nays ? "yes" : nays > yeas ? "no" : nil
+  end
+
+  def self.share(part, whole)
+    whole.positive? ? (100.0 * part / whole).round(1) : nil
+  end
+
+  # One row of the party majorities page: the roll calls given, counted for
+  # both caucuses (independents with the caucus they belong to, as the export
+  # counts them).
+  # - opposed / agreed: roll calls with a yes-or-no result on which both
+  #   caucuses had a majority position, on opposite sides or the same side.
+  # - matched: of the opposed ones, those where the caucus's majority
+  #   position matched the result (Yea when the question carried, Nay when it
+  #   didn't). Exactly one caucus matches on each, so the two add up to opposed.
+  # - with / cast: of the caucus's Yea and Nay votes on roll calls where it had
+  #   a majority position, those cast with that majority (the basis of member
+  #   pages' with_party_majority_pct).
+  def self.party_row(kind, votes)
+    opposed = agreed = 0
+    matched = Hash.new(0)
+    with = Hash.new(0)
+    cast = Hash.new(0)
+    votes.each do |v|
+      maj = PARTY_KEYS.to_h do |p, key|
+        yeas = v["#{key}_caucus_yeas"].to_i
+        nays = v["#{key}_caucus_nays"].to_i
+        m = caucus_majority(yeas, nays)
+        if m
+          with[p] += [yeas, nays].max
+          cast[p] += yeas + nays
+        end
+        [p, m]
+      end
+      next if v["carried"].nil? || maj.values.any?(&:nil?)
+
+      if maj["D"] == maj["R"]
+        agreed += 1
+      else
+        opposed += 1
+        won = v["carried"] ? "yes" : "no"
+        matched[maj.key(won)] += 1
+      end
+    end
+    { "key" => kind["key"], "label" => kind["label"], "roll_calls" => votes.size,
+      "opposed" => opposed, "agreed" => agreed,
+      "parties" => PARTY_KEYS.keys.map do |p|
+        { "party" => p, "name" => "#{CAUCUS_NAMES[p]} caucus",
+          "matched" => matched[p], "matched_pct" => share(matched[p], opposed),
+          "with" => with[p], "cast" => cast[p], "with_pct" => share(with[p], cast[p]) }
+      end }
+  end
+
+  # /votes/parties/: for the newest Congress with roll calls, by chamber, a row
+  # for all its roll calls and one per kind of vote that has any (VOTE_KINDS
+  # order). Nil with no votes, or before the export carries each caucus's Yeas
+  # and Nays.
+  def self.party_majorities(votes)
+    return nil unless votes.any? { |v| v.key?("d_caucus_yeas") }
+
+    congress = votes.map { |v| v["congress"].to_i }.max
+    list = votes.select { |v| v["congress"].to_i == congress }
+    chambers = CHAMBER_NAMES.filter_map do |chamber, name|
+      cv = list.select { |v| v["chamber"] == chamber }
+      next if cv.empty?
+
+      by_kind = cv.group_by { |v| vote_kind(v.dig("procedure", "key")) }
+      rows = [party_row({ "key" => "all", "label" => "All roll calls" }, cv)] +
+             VOTE_KINDS.filter_map { |k| party_row(k, by_kind[k["key"]]) if by_kind[k["key"]] }
+      { "chamber" => chamber, "name" => name, "rows" => rows }
+    end
+    dates = list.map { |v| v["vote_date"] }
+    { "congress" => congress, "first_date" => dates.min, "last_date" => dates.max, "chambers" => chambers }
+  end
+
   # Every roll call, newest first, in the short form /activity/
   # fetches (/activity/rollcalls.json) to list a clicked bar's roll calls:
   # week ("w", a Monday), chamber, policy area row ("a", nil before the export
@@ -2539,6 +2623,7 @@ module Yan
       site.data["vote_kinds"] = Yan::VOTE_KINDS.map { |k| k.slice("key", "label") }
       site.data["vote_volume"] = Yan.vote_volume(votes)
       site.data["policy_volume"] = Yan.policy_volume(votes)
+      site.data["party_majorities"] = Yan.party_majorities(votes)
       site.data["policy_areas"] = Yan.policy_areas(measure_areas)
       site.data["policy_areas"].each { |a| site.pages << PolicyAreaPage.new(site, a) }
       # Each area's page, by name, for the /activity/ table and the home page's list:
@@ -2579,6 +2664,9 @@ module Yan
 
     # 4 -> "4th"
     def self.ordinal(n) = Object.new.extend(self).ordinal(n)
+
+    # 280000 -> "280,000"
+    def with_commas(n) = Yan.with_commas(n.to_i)
 
     def ordinal(n)
       n = n.to_i

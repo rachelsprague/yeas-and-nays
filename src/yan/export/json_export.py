@@ -68,6 +68,10 @@
                                   toward law, how many measures reached it, in all and
                                   by the same point in the term as the newest Congress
                                   (bill_funnel mart, from GovInfo BILLSTATUS)
+    data/out/trends.json          per Congress, chamber and month with roll calls:
+                                  how often the two caucuses' majorities voted on
+                                  opposite sides, and Not Voting positions
+                                  (vote_trends_monthly mart)
 
 Each file and field is described on the site's /data/ page, from
 site/_data/exports.yml; `make datatest` fails when a field here isn't listed
@@ -338,6 +342,13 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             from bill_funnel
             order by congress desc, measure_group, stage_order
         """)
+        trends = _rows(con, """
+            select congress, chamber, month, roll_calls, both_majorities_votes,
+                   majorities_opposed_votes, majorities_agreed_votes, member_positions,
+                   not_voting_positions
+            from vote_trends_monthly
+            order by congress desc, chamber, month
+        """)
         court_arguments = _rows(con, """
             select docket, case_name, case_name_source, argument_date, is_argued, term, lower_court,
                    docket_url, question_presented_url, transcript_url, audio_url, argued_with
@@ -390,6 +401,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
                                        "awaiting": awaiting_document(awaiting, latest_votes)}))
     changed += write_if_changed(out_dir / "supreme_court_arguments.json", dumps({"arguments": court_arguments}))
     changed += write_if_changed(out_dir / "bill_funnel.json", dumps(bill_funnel_document(funnel)))
+    changed += write_if_changed(out_dir / "trends.json", dumps({"months": trends}))
     passages = senate_passages(senate_actions, senate_log)
 
     vote_dir = out_dir / "votes"

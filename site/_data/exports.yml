@@ -107,6 +107,22 @@ files:
       - name: votes[].against_party_majority_count
         type: integer
         about: Members who voted Yea or Nay opposite their caucus's majority. Independents are counted with the party they caucus with.
+      - name: votes[].d_caucus_yeas
+        type: integer
+        optional: true
+        about: Members of the Democratic caucus who voted Yea (Aye, Guilty), independents who caucus with it included.
+      - name: votes[].d_caucus_nays
+        type: integer
+        optional: true
+        about: Members of the Democratic caucus who voted Nay (No, Not Guilty).
+      - name: votes[].r_caucus_yeas
+        type: integer
+        optional: true
+        about: Members of the Republican caucus who voted Yea, independents who caucus with it included.
+      - name: votes[].r_caucus_nays
+        type: integer
+        optional: true
+        about: Members of the Republican caucus who voted Nay.
       - name: votes[].vote_title
         type: string or null
         about: Senate only. The Senate's title for the vote, as recorded. Null for House votes.
@@ -1277,6 +1293,43 @@ files:
       - name: "stages[].same_point_date"
         type: string
         about: The date as many days into this Congress's term as as_of_date is into the newest Congress's.
+
+  - path: trends.json
+    id: trends
+    title: Monthly trends
+    pending: true
+    about: "For each Congress, chamber and calendar month with a roll call: how many roll calls there were; on how many the Democratic and Republican caucuses' majorities voted on opposite sides or the same side; and how many member positions were recorded as Not Voting. Independents count with the caucus they belong to. All counts, so any share can be computed from them."
+    fields:
+      - name: months
+        type: list
+        about: One entry per Congress, chamber and month with at least one roll call, newest Congress first, then by chamber and month.
+      - name: "months[].congress"
+        type: integer
+        about: The Congress.
+      - name: "months[].chamber"
+        type: string
+        about: house or senate.
+      - name: "months[].month"
+        type: string
+        about: The first day of the month.
+      - name: "months[].roll_calls"
+        type: integer
+        about: Roll calls in the month.
+      - name: "months[].both_majorities_votes"
+        type: integer
+        about: "Roll calls on which both caucuses had a majority position: more of the caucus's members voted Yea than Nay, or Nay than Yea. A caucus split evenly, or a roll call with no Yea or Nay votes (a quorum call, an Election of the Speaker), isn't counted."
+      - name: "months[].majorities_opposed_votes"
+        type: integer
+        about: Of those, the roll calls on which one caucus's majority voted Yea and the other's Nay.
+      - name: "months[].majorities_agreed_votes"
+        type: integer
+        about: Of those, the roll calls on which both caucuses' majorities voted the same way.
+      - name: "months[].member_positions"
+        type: integer
+        about: Member positions recorded on the month's roll calls, Not Voting included.
+      - name: "months[].not_voting_positions"
+        type: integer
+        about: Of those, the positions recorded as Not Voting.
 
   - path: meta.json
     id: meta

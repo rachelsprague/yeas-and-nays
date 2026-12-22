@@ -838,6 +838,37 @@ unit_tests:
         - {vote_id: h2, carried: false, yeas_needed: 211}
         - {vote_id: h3, carried: null, yeas_needed: 1}
 
+  - name: votes_count_each_caucus_yeas_and_nays
+    description: >
+      Each caucus's Yeas and Nays, an independent counted with the caucus they
+      belong to; Present, Not Voting and members with no caucus aren't counted.
+      A vote with no positions has zeros.
+    model: votes
+    given:
+      - input: ref('int_votes_unioned')
+        rows:
+          - {vote_id: h1, chamber: house, result: Passed, yea_count: 4, nay_count: 2}
+          - {vote_id: h2, chamber: house, result: Agreed to, yea_count: null, nay_count: null}
+      - input: ref('bills')
+        rows: []
+      - input: ref('positions')
+        rows: []
+      - input: ref('int_positions_resolved')
+        rows:
+          - {vote_id: h1, bioguide_id: A, caucus_party: D, position: "yes"}
+          - {vote_id: h1, bioguide_id: B, caucus_party: D, position: "no"}
+          - {vote_id: h1, bioguide_id: C, caucus_party: D, position: present}
+          - {vote_id: h1, bioguide_id: I, caucus_party: D, position: "yes"}
+          - {vote_id: h1, bioguide_id: E, caucus_party: R, position: "yes"}
+          - {vote_id: h1, bioguide_id: F, caucus_party: R, position: "yes"}
+          - {vote_id: h1, bioguide_id: G, caucus_party: R, position: "no"}
+          - {vote_id: h1, bioguide_id: H, caucus_party: R, position: not_voting}
+          - {vote_id: h1, bioguide_id: X, caucus_party: null, position: "yes"}
+    expect:
+      rows:
+        - {vote_id: h1, d_caucus_yeas: 2, d_caucus_nays: 1, r_caucus_yeas: 2, r_caucus_nays: 1}
+        - {vote_id: h2, d_caucus_yeas: 0, d_caucus_nays: 0, r_caucus_yeas: 0, r_caucus_nays: 0}
+
   - name: votes_flag_no_votes_against
     description: >
       A vote with Yeas and no Nays is flagged, Present votes or not, and
@@ -952,3 +983,46 @@ unit_tests:
         - {bioguide_id: H1, area: Not yet assigned by CRS, area_kind: unassigned, roll_calls: 1, yes_votes: 1, no_votes: 0, present_votes: 0, missed_votes: 0, with_party_majority_pct: null}
         - {bioguide_id: S1, area: Nominations, area_kind: nominations, roll_calls: 2, yes_votes: 1, no_votes: 1, present_votes: 0, missed_votes: 0, with_party_majority_pct: 100.0}
         - {bioguide_id: S1, area: Health, area_kind: policy_area, roll_calls: 1, yes_votes: 1, no_votes: 0, present_votes: 0, missed_votes: 0, with_party_majority_pct: 100.0}
+
+  - name: vote_trends_monthly_counts_majorities_and_not_voting
+    description: >
+      Party majorities count only when both caucuses have one (an even split or
+      a quorum call counts in neither). Not Voting is out of all member
+      positions. Months and chambers are separate rows.
+    model: vote_trends_monthly
+    given:
+      - input: ref('votes')
+        rows:
+          # House, March: opposed, agreed, D split evenly, quorum call
+          - {vote_id: h1, congress: 119, chamber: house, vote_date: 2026-03-02}
+          - {vote_id: h2, congress: 119, chamber: house, vote_date: 2026-03-03}
+          - {vote_id: h3, congress: 119, chamber: house, vote_date: 2026-03-31}
+          - {vote_id: h4, congress: 119, chamber: house, vote_date: 2026-03-04}
+          # House, April: a vote no position is joined to yet
+          - {vote_id: h5, congress: 119, chamber: house, vote_date: 2026-04-01}
+          # Senate, March: opposed
+          - {vote_id: s1, congress: 119, chamber: senate, vote_date: 2026-03-05}
+      - input: ref('int_caucus_majority')
+        rows:
+          - {vote_id: h1, caucus_party: D, majority_position: "no"}
+          - {vote_id: h1, caucus_party: R, majority_position: "yes"}
+          - {vote_id: h2, caucus_party: D, majority_position: "yes"}
+          - {vote_id: h2, caucus_party: R, majority_position: "yes"}
+          - {vote_id: h3, caucus_party: D, majority_position: null}
+          - {vote_id: h3, caucus_party: R, majority_position: "yes"}
+          - {vote_id: h4, caucus_party: D, majority_position: null}
+          - {vote_id: h4, caucus_party: R, majority_position: null}
+          - {vote_id: s1, caucus_party: D, majority_position: "no"}
+          - {vote_id: s1, caucus_party: R, majority_position: "yes"}
+      - input: ref('positions')
+        rows:
+          - {vote_id: h1, position: "yes"}
+          - {vote_id: h1, position: not_voting}
+          - {vote_id: h2, position: "no"}
+          - {vote_id: h3, position: present}
+          - {vote_id: s1, position: not_voting}
+    expect:
+      rows:
+        - {congress: 119, chamber: house, month: 2026-03-01, roll_calls: 4, both_majorities_votes: 2, majorities_opposed_votes: 1, majorities_agreed_votes: 1, member_positions: 4, not_voting_positions: 1}
+        - {congress: 119, chamber: house, month: 2026-04-01, roll_calls: 1, both_majorities_votes: 0, majorities_opposed_votes: 0, majorities_agreed_votes: 0, member_positions: 0, not_voting_positions: 0}
+        - {congress: 119, chamber: senate, month: 2026-03-01, roll_calls: 1, both_majorities_votes: 1, majorities_opposed_votes: 1, majorities_agreed_votes: 0, member_positions: 1, not_voting_positions: 1}

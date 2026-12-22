@@ -68,6 +68,14 @@ FUNNEL_STAGE = {
 }
 FUNNEL = {"newest_congress": 119, "as_of_date": "2026-12-14", "days_into_term": 710, "stages": [FUNNEL_STAGE]}
 
+# One month in trends.json, and the file, as export writes them.
+TREND_MONTH = {
+    "congress": 119, "chamber": "house", "month": "2026-03-01", "roll_calls": 30, "both_majorities_votes": 28,
+    "majorities_opposed_votes": 20, "majorities_agreed_votes": 8, "member_positions": 12900,
+    "not_voting_positions": 500,
+}
+TRENDS = {"months": [TREND_MONTH]}
+
 
 def laws_doc(outcomes=(), awaiting=()):
     """laws_and_vetoes.json's document, as export writes it."""
@@ -112,6 +120,7 @@ def artifact(tmp_path):
         (root / "out" / f"{name}.json").write_text("{}")
     (root / "out" / "session_days.json").write_text(json.dumps({"house": [SITTING], "senate": [CONFIRMATION_DAY_SITTING, SITTING]}))
     (root / "out" / "bill_funnel.json").write_text(json.dumps(FUNNEL))
+    (root / "out" / "trends.json").write_text(json.dumps(TRENDS))
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
     (root / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": [confirmation_day("2026-11-10")]}))
     (root / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([OUTCOME])))
@@ -884,6 +893,40 @@ def test_a_bill_funnel_from_before_the_first_download_passes(artifact, committed
 ])
 def test_a_malformed_bill_funnel_fails(artifact, committed, doc, problem):
     (artifact / "out" / "bill_funnel.json").write_text(json.dumps(doc))
+    assert any(problem in p for p in cda.check(artifact, committed))
+
+
+def trend(**changes):
+    return {**TRENDS, "months": [{**TREND_MONTH, **changes}]}
+
+
+def test_trends_with_no_months_pass(artifact, committed):
+    (artifact / "out" / "trends.json").write_text(json.dumps({"months": []}))
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ([], 'must be {"months": [...]}'),
+    ({**TRENDS, "extra": 1}, 'must be {"months": [...]}'),
+    ({"months": {}}, 'must be {"months": [...]}'),
+    ({"months": [None]}, "month 0: keys must be exactly"),
+    (trend(roll_calls="30"), "roll_calls has the wrong type"),
+    (trend(congress=True), "congress has the wrong type"),
+    (trend(month=202603), "month has the wrong type"),
+    (trend(chamber="both"), "chamber must be house or senate"),
+    (trend(month="2026-03-02"), "month isn't the first day of a month"),
+    (trend(month="2026-13-01"), "month isn't the first day of a month"),
+    (trend(not_voting_positions=-1), "not_voting_positions is out of range"),
+    (trend(member_positions=10**400), "member_positions is out of range"),
+    (trend(roll_calls=0, both_majorities_votes=0, majorities_opposed_votes=0, majorities_agreed_votes=0),
+     "roll_calls must be at least 1"),
+    (trend(both_majorities_votes=31, majorities_agreed_votes=11), "both_majorities_votes is more than roll_calls"),
+    (trend(not_voting_positions=13000), "not_voting_positions is more than member_positions"),
+    (trend(majorities_agreed_votes=7), "don't add up to both_majorities_votes"),
+    ({"months": [TREND_MONTH, TREND_MONTH]}, "listed more than once"),
+])
+def test_malformed_trends_fail(artifact, committed, doc, problem):
+    (artifact / "out" / "trends.json").write_text(json.dumps(doc))
     assert any(problem in p for p in cda.check(artifact, committed))
 
 
