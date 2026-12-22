@@ -185,6 +185,10 @@ layout: default
     <h3 class="kicker soft">How they voted, by policy area</h3>
     {%- include member_vote_areas.html areas=page.vote_areas basis=page.majority_basis chamber=m.chamber %}
     {%- endif %}
+    {%- if m.report_card %}
+    <h3 class="kicker soft">Report card</h3>
+    {%- include member_report_card.html card=m.report_card %}
+    {%- endif %}
     {%- else %}
     <p class="empty">No roll calls {% if m.is_current %}yet {% endif %}in the {{ congress }} Congress.</p>
     {%- endif %}

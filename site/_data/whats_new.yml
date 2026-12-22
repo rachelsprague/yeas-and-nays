@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2027-01-02
+  title: Report cards on member pages
+  text: Each member's page now shows their report card, the counts on the report cards page with their rank in the House or Senate for each.
+  href: /members/report-cards/
+  cta: See the report cards
+
 - date: 2027-01-01
   title: Schedule notes
   text: Short notices about when the House and Senate meet, such as a short week, a recess or a new Congress convening, each linked to its official source. Current notes also appear on the home page.
