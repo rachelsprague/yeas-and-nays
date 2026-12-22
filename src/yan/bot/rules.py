@@ -42,7 +42,7 @@ def measure_label(vote: dict) -> str | None:
     if not number:
         return None
     if vote["chamber"] == "house":
-        m = re.fullmatch(r"([A-Z ]+?) (\d+)", number)
+        m = re.fullmatch(r"([A-Z ]+?) ([0-9]+)", number)
         if m and m.group(1) in _HOUSE_MEASURE_PREFIXES:
             return f"{_HOUSE_MEASURE_PREFIXES[m.group(1)]} {m.group(2)}"
     return number
