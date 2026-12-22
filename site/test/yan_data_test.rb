@@ -3394,6 +3394,9 @@ class PolicyAreasTest < Minitest::Test
     assert_includes built.fetch("/activity/index.html"), %(href="/policy-areas/arts-culture-x/")
     assert_includes built.fetch("/index.html"), '<li><a href="/policy-areas/">'
     assert_includes built.fetch("/votes/index.html"), 'href="/policy-areas/"'
+    # No caucus Yeas and Nays in this export: no caucus majority filter or columns.
+    refute_includes built.fetch("/votes/index.html"), 'id="v-sides"'
+    refute_includes index, "Caucus majorities"
     assert_includes built.fetch("/votes/119/house/1/1/index.html"),
                     %(Policy area: <a class="link" href="/policy-areas/arts-culture-x/">Arts &amp; &quot;Culture&quot; &lt;x&gt;</a>)
   end

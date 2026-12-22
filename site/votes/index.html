@@ -102,7 +102,7 @@ nav: votes
       {%- for v in site.data.votes %}
         {%- capture text %}{{ v.measure_label }} {{ v.measure_title }} {{ v.vote_title }} {{ v.question }} roll {{ v.roll_number }}{% endcapture -%}
         {%- if v.carried == true %}{% assign outcome = "passed" %}{% elsif v.carried == false %}{% assign outcome = "failed" %}{% else %}{% assign outcome = "" %}{% endif -%}
-        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}" data-month="{{ v.vote_date | slice: 0, 7 | escape }}" data-kind="{{ v.kind | escape }}" data-outcome="{{ outcome }}" data-area="{{ v.area_row | escape }}" data-sides="{{ v.caucus_sides }}"{% endcapture -%}
+        {%- capture attrs %} data-text="{{ text | downcase | escape }}" data-against="{% if v.no_votes_against %}none{% else %}some{% endif %}" data-month="{{ v.vote_date | slice: 0, 7 | escape }}" data-kind="{{ v.kind | escape }}" data-outcome="{{ outcome }}" data-area="{{ v.area_row | escape }}" data-sides="{{ v.caucus_sides | escape }}"{% endcapture -%}
         {%- include vote_item.html vote=v attrs=attrs %}
       {%- endfor %}
     </ul>
