@@ -122,6 +122,8 @@ Each vote page's map (By district on House votes, By state on Senate votes; each
 
 Every page has Open Graph and Twitter card tags for link previews. A vote page's card image shows its official title, result and tally, drawn by `yan cards` (`src/yan/cards.py`, with Pillow and the brand fonts in `src/yan/fonts/`) into `site/assets/cards/{vote_id}.png` before each build; the cards aren't committed. Quorum calls and Speaker elections, which have no Yea or Nay, use the brand card `brand/social/og-card-1200x630.png`, as every other page does.
 
+Explainer videos for the YouTube channel ("What is cloture?") are text slides rendered from a script in `brand/video/<name>.yml` by `uv run python scripts/explainer_video.py <name>` (needs ffmpeg). A slide that defines a procedure names its entry in `site/_data/procedures.yml` rather than carrying its own text, so the video uses the site's wording, and each slide stays up long enough to read at about 150 words a minute. The script writes the MP4, an `.srt` caption file and the upload title and description to `build/video/<name>/`, which isn't committed.
+
 ```
 make site-serve   # build and serve at http://localhost:4000 (needs Ruby and Bundler)
 make site-search  # same, plus the search index, so /search/ works (also needs Node)
