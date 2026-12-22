@@ -2931,6 +2931,15 @@ class PartyMajoritiesTest < Minitest::Test
     assert_equal [200, 210], [party(r, "D")["with"], party(r, "D")["cast"]]
   end
 
+  def test_caucus_sides_one_definition_for_the_filter_and_the_page
+    assert_equal "opposite", Yan.caucus_sides(vote("house", nil, [200, 10], [5, 210]))
+    assert_equal "same", Yan.caucus_sides(vote("house", nil, [200, 0], [190, 20], carried: false))
+    assert_nil Yan.caucus_sides(vote("house", nil, [100, 100], [5, 210]))           # D even split
+    assert_nil Yan.caucus_sides(vote("house", nil, [0, 0], [0, 0]))                 # a quorum call
+    assert_nil Yan.caucus_sides(vote("house", nil, [200, 10], [5, 210], carried: nil)) # no yes-or-no result
+    assert_nil Yan.caucus_sides({ "carried" => true })                               # before the export has the counts
+  end
+
   def test_rows_are_all_roll_calls_then_kinds_with_any_in_order
     doc = Yan.party_majorities([
       vote("house", "cloture", [1, 0], [0, 1]),
@@ -3325,6 +3334,19 @@ class PolicyAreasTest < Minitest::Test
     areas = Yan.policy_areas(Yan.measure_areas(votes))
     assert_equal [["Taxation", 1, 3]], areas.map { |a| a.values_at("area", "measure_count", "roll_calls") }
     assert_equal "h3", areas.first["congresses"].first["measures"].first["latest"]["vote_id"]
+  end
+
+  def test_caucus_majority_sides_count_every_roll_call_in_the_area
+    split = { "carried" => true, "d_caucus_yeas" => 200, "d_caucus_nays" => 5, "r_caucus_yeas" => 3, "r_caucus_nays" => 210 }
+    same = split.merge("r_caucus_yeas" => 210, "r_caucus_nays" => 3)
+    votes = [vote("h1", "house", "Health", 1, "2026-11-01", 10).merge(split),
+             vote("s1", "senate", "Health", 1, "2026-11-02", 3).merge(same),
+             vote("h2", "house", "Health", 2, "2026-11-03", 11).merge(split),
+             vote("h3", "house", "Health", 3, "2026-11-04", 12).merge(split, "carried" => nil), # neither side
+             vote("h4", "house", "Taxation", 4, "2026-11-05", 13)]                             # no caucus counts
+    areas = Yan.policy_areas(Yan.measure_areas(votes))
+    assert_equal [["Health", 4, 2, 1], ["Taxation", 1, 0, 0]],
+                 areas.map { |a| a.values_at("area", "roll_calls", "opposed", "agreed") }
   end
 
   def test_ties_go_by_chamber_then_vote_id_and_congresses_run_newest_first

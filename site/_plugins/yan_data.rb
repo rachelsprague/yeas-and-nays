@@ -1358,6 +1358,19 @@ module Yan
     yeas > nays ? "yes" : nays > yeas ? "no" : nil
   end
 
+  # Where the two caucuses' majorities stood on a roll call: "opposite" or
+  # "same", or nil without a yes-or-no result or when either caucus had no
+  # majority position (an even split, no Yea or Nay votes). The one definition
+  # behind /votes/parties/, the /votes/ filter and the /policy-areas/ table.
+  def self.caucus_sides(v)
+    return nil if v["carried"].nil?
+
+    d, r = PARTY_KEYS.values.map { |key| caucus_majority(v["#{key}_caucus_yeas"].to_i, v["#{key}_caucus_nays"].to_i) }
+    return nil unless d && r
+
+    d == r ? "same" : "opposite"
+  end
+
   def self.share(part, whole)
     whole.positive? ? (100.0 * part / whole).round(1) : nil
   end
@@ -1389,9 +1402,10 @@ module Yan
         end
         [p, m]
       end
-      next if v["carried"].nil? || maj.values.any?(&:nil?)
+      sides = caucus_sides(v)
+      next unless sides
 
-      if maj["D"] == maj["R"]
+      if sides == "same"
         agreed += 1
       else
         opposed += 1
@@ -1735,7 +1749,9 @@ module Yan
   # latest roll call first. Votes with no area (nominations, votes that record
   # no bill, bills CRS hasn't assigned yet) have no page. Areas run
   # alphabetically, for the index; areas whose names share a slug share a page,
-  # under the name on its latest roll call.
+  # under the name on its latest roll call. "opposed" and "agreed" count its
+  # roll calls on which the caucus majorities voted on opposite sides or the
+  # same side (Yan.caucus_sides).
   def self.policy_areas(measure_areas)
     measure_areas.values.group_by { |area, _| area_slug(area) }.map do |slug, pairs|
       measures = pairs.map { |area, list| policy_area_measure(list).merge("area" => area) }
@@ -1744,11 +1760,13 @@ module Yan
         { "congress" => c, "measures" => ms }
       end
       house, senate = %w[house senate].map { |c| measures.sum { |m| m[c] } }
+      sides = pairs.flat_map { |_, list| list }.filter_map { |v| caucus_sides(v) }.tally
       area = measures.first["area"]
       measures.each { |m| m.delete("sort"); m.delete("area") }
       { "area" => area, "slug" => slug, "url" => "/policy-areas/#{slug}/",
         "measure_count" => measures.size, "roll_calls" => house + senate,
-        "house" => house, "senate" => senate, "congresses" => congresses }
+        "house" => house, "senate" => senate, "congresses" => congresses,
+        "opposed" => sides.fetch("opposite", 0), "agreed" => sides.fetch("same", 0) }
     end.sort_by { |a| a["area"].downcase }
   end
 
@@ -2588,6 +2606,7 @@ module Yan
         # What /votes/ filters by (the groupings of the /activity/ charts).
         v["kind"] = Yan.vote_kind(v.dig("procedure", "key"))
         v["area_row"] = Yan.policy_row(v)
+        v["caucus_sides"] = Yan.caucus_sides(v)
         # Its measure's policy area and that area's page (Yan.measure_areas), when it has one.
         if (area = measure_areas.dig(Yan.measure_key(v), 0))
           v["policy_area_page"] = { "area" => area, "url" => Yan.policy_area_url(area) }

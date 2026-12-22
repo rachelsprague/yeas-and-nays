@@ -594,6 +594,28 @@ class PagesTest < Minitest::Test
     end
   end
 
+  def test_votes_list_filters_by_caucus_majority_sides
+    page = built_page("votes")
+    assert_includes page, '<select id="v-sides" class="field" name="sides" data-filter="sides">'
+    assert_includes page, '<option value="opposite">On opposite sides</option><option value="same">On the same side</option>'
+    sides = page.scan(/data-sides="([^"]*)"/).flatten
+    assert_equal page.scan(/data-area="/).size, sides.size
+    assert_empty sides.uniq - ["opposite", "same", ""]
+    assert_includes sides, "opposite"
+  end
+
+  def test_policy_areas_caucus_sides_fit_within_the_roll_calls
+    page = built_page("policy-areas")
+    assert_includes page, '<th scope="col" class="r">Caucus majorities on opposite sides</th><th scope="col" class="r">On the same side</th>'
+    rows = page.scan(%r{<tr><th scope="row">.*?</tr>}m)
+    refute_empty rows
+    rows.each do |tr|
+      _m, house, senate, roll, opposed, agreed = tr.scan(%r{<td class="r">(\d+)</td>}).flatten.map(&:to_i)
+      assert_equal roll, house + senate, tr
+      assert_operator opposed + agreed, :<=, roll, tr
+    end
+  end
+
   def test_party_majorities_are_linked_from_explore_and_votes
     assert_includes built_page("explore"), '<a href="/votes/parties/">Party majorities</a>'
     assert_includes built_page("votes"), '<a class="link" href="/votes/parties/">'
