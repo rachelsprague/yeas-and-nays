@@ -20,7 +20,12 @@ def test_bills_and_resolutions(recorded, expected):
     assert parse_measure(recorded) == expected
 
 
-@pytest.mark.parametrize("recorded", ["PN1129", "PN11-22", "QUORUM", "ADJOURN", "", None])
+@pytest.mark.parametrize("recorded", [
+    "PN1129", "PN11-22", "QUORUM", "ADJOURN", "", None,
+    "H R ١٢٣",  # Arabic-Indic digits
+    "H.R. １２３",  # full-width digits
+    "H.R. 1234567",  # longer than any bill number
+])
 def test_nominations_and_non_measures_have_no_bill(recorded):
     assert parse_measure(recorded) is None
 
