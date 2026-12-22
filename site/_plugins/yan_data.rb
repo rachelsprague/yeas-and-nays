@@ -10,6 +10,7 @@
 #   site.data["policy_volume"]  roll calls by policy area, chamber and kind of vote (Yan.policy_volume)
 #   site.data["party_majorities"]  each caucus's majority by chamber and kind of vote, for /votes/parties/
 #                          (Yan.party_majorities); nil until the export carries each caucus's Yeas and Nays
+#   site.data["trends"]    data/out/trends.json by chamber and month, for /trends/ (Yan.trends); nil until exported
 #   site.data["policy_areas"]  each policy area's measures, for /policy-areas/ and a page per area (Yan.policy_areas)
 #   site.data["policy_area_urls"]  each policy area's page, by area name
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
@@ -2018,6 +2019,63 @@ module Yan
     { "month" => ym, "name" => "#{name} #{year}", "initial" => name[0], "year" => (month == 1 || i.zero?) ? year : nil }
   end
 
+  TREND_COUNTS = %w[roll_calls both_majorities_votes majorities_opposed_votes majorities_agreed_votes
+                    member_positions not_voting_positions].freeze
+
+  # trends.json's months (the vote_trends_monthly mart), for /trends/; nil before
+  # the first export. One series per chamber, House first: every month from its
+  # first roll call to its last, months with none included, each month's counts
+  # summed across Congresses (January of a new Congress can have the old one's
+  # roll calls too). Party majorities: each column is full height, the opposite-
+  # sides share solid and the same-side share an open box on top, so months compare
+  # by share. Not Voting: each column's height is that month's share of member
+  # positions, out of "top", the highest month of either chamber rounded up to a
+  # whole percent, so both chambers' charts share one scale.
+  def self.trends(months)
+    return nil if months.nil? || months.empty?
+
+    zero = TREND_COUNTS.to_h { |k| [k, 0] }
+    sums = months.group_by { |m| m["chamber"] }.transform_values do |rows|
+      rows.group_by { |m| m["month"].to_s[0, 7] }.transform_values do |ms|
+        TREND_COUNTS.to_h { |k| [k, ms.sum { |m| m[k].to_i }] }
+      end
+    end
+    share = ->(c) { c["member_positions"].zero? ? nil : 100.0 * c["not_voting_positions"] / c["member_positions"] }
+    top = [sums.slice(*CHAMBER_NAMES.keys).values.flat_map { |s| s.values.filter_map(&share) }.max.to_f.ceil, 1].max
+
+    chambers = CHAMBER_NAMES.keys.filter_map do |chamber|
+      next unless (s = sums[chamber])
+
+      rows = month_span(s.keys).each_with_index.map do |ym, i|
+        c = s.fetch(ym, zero)
+        both = c["both_majorities_votes"]
+        opposed_pct = both.zero? ? 0.0 : (100.0 * c["majorities_opposed_votes"] / both).round(1)
+        # Either part keeps a sliver when it has any roll calls, so neither rounds away. The table
+        # shows this value too: 1,999 of 2,000 reads 99.9%, not a 100.0% that hides the one.
+        opposed_pct = opposed_pct.clamp(0.1, 99.9) if c["majorities_opposed_votes"].positive? && c["majorities_agreed_votes"].positive?
+        nv = share.call(c)
+        name = month_label(ym, i)["name"]
+        majority_tip = if both.zero? then "#{name}: no roll calls with both majorities"
+                       else "#{name}: #{with_commas(c["majorities_opposed_votes"])} on opposite sides, " \
+                            "#{with_commas(c["majorities_agreed_votes"])} on the same side"
+                       end
+        not_voting_tip = if nv.nil? then "#{name}: no roll calls"
+                         else "#{name}: #{with_commas(c["not_voting_positions"])} Not Voting of " \
+                              "#{with_commas(c["member_positions"])} positions (#{nv.round(1)}%)"
+                         end
+        month_label(ym, i).merge(c).merge(
+          "majority_tip" => majority_tip, "not_voting_tip" => not_voting_tip,
+          "opposed_pct" => opposed_pct, "agreed_pct" => both.zero? ? 0.0 : (100 - opposed_pct).round(1),
+          "not_voting_pct" => nv&.round(1), "not_voting_height" => nv ? (100.0 * nv / top).round(1) : 0.0
+        )
+      end
+      { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber], "months" => rows,
+        "first" => rows.first["name"], "last" => rows.last["name"],
+        "totals" => TREND_COUNTS.to_h { |k| [k, rows.sum { |r| r[k] }] } }
+    end
+    { "chambers" => chambers, "not_voting_top" => top }
+  end
+
   # The median of a list of numbers, to one decimal; nil for none.
   def self.median(xs)
     return nil if xs.empty?
@@ -2688,6 +2746,8 @@ module Yan
       site.data["vote_volume"] = Yan.vote_volume(votes)
       site.data["policy_volume"] = Yan.policy_volume(votes)
       site.data["party_majorities"] = Yan.party_majorities(votes)
+      # Absent until the pipeline first exports it; /trends/ then says the counts aren't available yet.
+      site.data["trends"] = Yan.trends((read_optional.call("trends.json") || {})["months"])
       site.data["policy_areas"] = Yan.policy_areas(measure_areas)
       site.data["policy_areas"].each { |a| site.pages << PolicyAreaPage.new(site, a) }
       # Each area's page, by name, for the /activity/ table and the home page's list:

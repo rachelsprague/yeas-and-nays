@@ -1,0 +1,35 @@
+{%- comment -%}
+  One chamber's month columns on /trends/ (Yan.trends), in the member pages'
+  month chart style (.m-months). include.c: one of site.data.trends.chambers.
+  include.solid and include.open: the row fields with each part's height, in
+  percent (open may be left out); include.tip: the row field with the column's
+  title; include.key_solid and include.key_open: the key's labels;
+  include.label: the chart's description, for screen readers; include.top: the
+  top of the scale, shown above the plot when the columns aren't full height.
+  The table under each chart, on the page, is its text version.
+{%- endcomment -%}
+{%- assign c = include.c -%}
+<figure class="m-months">
+  {%- if include.top %}
+  <div class="small muted nums" aria-hidden="true">Top of scale: {{ include.top }}%</div>
+  {%- endif %}
+  <div class="m-months-plot" role="img"
+       aria-label="{{ c.name }}: {{ include.label }}, {{ c.first }} through {{ c.last }}. The table below lists each month.">
+    {%- for r in c.months %}
+    {%- assign trend_open = 0 %}{% if include.open %}{% assign trend_open = r[include.open] %}{% endif %}
+    <span class="m-month" title="{{ r[include.tip] | escape }}">
+      {%- if trend_open > 0 %}<span class="against" style="height: {{ trend_open }}%"></span>{% endif %}
+      {%- if r[include.solid] > 0 %}<span class="with" style="height: {{ r[include.solid] }}%"></span>{% endif %}
+    </span>
+    {%- endfor %}
+  </div>
+  <div class="m-months-x small muted nums" aria-hidden="true">
+    {%- for r in c.months %}<span>{% if r.year %}<b>{{ r.year }}</b>{% else %}<span class="ini">{{ r.initial }}</span>{% endif %}</span>{% endfor %}
+  </div>
+  <figcaption class="m-months-key small soft">
+    <span><i class="sw with" aria-hidden="true"></i>{{ include.key_solid }}</span>
+    {%- if include.key_open %}
+    <span><i class="sw against" aria-hidden="true"></i>{{ include.key_open }}</span>
+    {%- endif %}
+  </figcaption>
+</figure>

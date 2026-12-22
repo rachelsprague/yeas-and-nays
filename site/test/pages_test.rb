@@ -8,8 +8,9 @@
 # with no What's new entries or notes and one whose entries link no explainer,
 # once per run (about two minutes). Every build reads a copy of data/out with
 # each caucus's Yeas and Nays filled in where the export doesn't have them
-# yet, for /votes/parties/. SiteNotesTest at the end checks _plugins/notes.rb's
-# entry checks directly.
+# yet, for /votes/parties/, and a trends.json summed from those votes if the
+# export has none yet, for /trends/. SiteNotesTest at the end checks
+# _plugins/notes.rb's entry checks directly.
 
 require "minitest/autorun"
 require "jekyll"
@@ -39,7 +40,28 @@ class PagesTest < Minitest::Test
                "r_caucus_yeas" => 0, "r_caucus_nays" => v["nay_count"].to_i)
     end
     File.write(path, JSON.generate(doc))
+    write_trends(dir, doc["votes"])
     dir
+  end
+
+  # trends.json, if the export doesn't have it yet (before the first data run
+  # that writes it), summed from the votes above in the shape the
+  # vote_trends_monthly mart exports, so /trends/ has charts to check.
+  def self.write_trends(dir, votes)
+    path = File.join(dir, "trends.json")
+    return if File.exist?(path)
+
+    side = ->(yeas, nays) { yeas > nays ? :yea : (nays > yeas ? :nay : nil) }
+    months = votes.group_by { |v| [v["congress"].to_i, v["chamber"], "#{v["vote_date"][0, 7]}-01"] }.map do |(congress, chamber, month), vs|
+      sides = vs.map { |v| [side.(v["d_caucus_yeas"], v["d_caucus_nays"]), side.(v["r_caucus_yeas"], v["r_caucus_nays"])] }
+      both = sides.select { |d, r| d && r }
+      { "congress" => congress, "chamber" => chamber, "month" => month, "roll_calls" => vs.size,
+        "both_majorities_votes" => both.size, "majorities_opposed_votes" => both.count { |d, r| d != r },
+        "majorities_agreed_votes" => both.count { |d, r| d == r },
+        "member_positions" => vs.sum { |v| %w[yea_count nay_count present_count not_voting_count].sum { |k| v[k].to_i } },
+        "not_voting_positions" => vs.sum { |v| v["not_voting_count"].to_i } }
+    end
+    File.write(path, JSON.generate("months" => months))
   end
   DATA = data_with_caucus_counts
 
@@ -562,6 +584,62 @@ class PagesTest < Minitest::Test
   def test_party_majorities_are_linked_from_explore_and_votes
     assert_includes built_page("explore"), '<a href="/votes/parties/">Party majorities</a>'
     assert_includes built_page("votes"), '<a class="link" href="/votes/parties/">'
+  end
+
+  # /trends/: one section's chamber blocks, by their h3.
+  def trend_chambers(section_id)
+    section = built_page("trends")[%r{<section id="#{section_id}">.*?</section>}m]
+    refute_nil section
+    section.split("<h3>").drop(1).to_h { |part| [part[/\A[^<]+/], part] }
+  end
+
+  def table_rows(html)
+    html.scan(%r{<tr><th scope="row">.*?</tr>}m).map do |tr|
+      tr.scan(%r{<td class="r">([^<]*)</td>}).flatten
+    end
+  end
+
+  def test_trends_give_each_chamber_a_column_and_a_table_row_per_month
+    %w[majorities not-voting].each do |id|
+      chambers = trend_chambers(id)
+      assert_equal %w[House Senate], chambers.keys, id
+      chambers.each do |name, html|
+        columns = html.scan(/<span class="m-month" /).size
+        assert_operator columns, :>, 0, "#{id} #{name}"
+        assert_equal columns, table_rows(html).size, "#{id} #{name}"
+      end
+    end
+  end
+
+  def test_trends_majority_counts_add_up
+    trend_chambers("majorities").each do |name, html|
+      table_rows(html).each do |roll_calls, both, opposed, agreed, _pct|
+        n = ->(s) { s.delete(",").to_i }
+        assert_equal n.(both), n.(opposed) + n.(agreed), "#{name}: #{[both, opposed, agreed]}"
+        assert_operator n.(both), :<=, n.(roll_calls), name
+      end
+      # Each column with roll calls is full height: its two parts add up to 100%.
+      html.scan(%r{<span class="m-month" [^>]*>(.*?)</span>\s*(?=<span class="m-month"|</div>)}m).flatten.each do |col|
+        heights = col.scan(/height: ([\d.]+)%/).flatten.map(&:to_f)
+        assert_in_delta 100.0, heights.sum, 0.11, "#{name}: #{col}" unless heights.empty?
+      end
+    end
+  end
+
+  def test_trends_not_voting_columns_share_one_scale
+    html = built_page("trends")[%r{<section id="not-voting">.*?</section>}m]
+    tops = html.scan(/Top of scale: (\d+)%/).flatten.uniq
+    assert_equal 1, tops.size
+    top = tops.first.to_f
+    trend_chambers("not-voting").each do |name, html_c|
+      pcts = table_rows(html_c).filter_map { |r| r.last[/\A([\d.]+)%\z/, 1]&.to_f }
+      refute_empty pcts, name
+      assert_operator pcts.max, :<=, top, name
+    end
+  end
+
+  def test_trends_are_linked_from_explore
+    assert_includes built_page("explore"), '<a href="/trends/">Trends by month</a>'
   end
 end
 

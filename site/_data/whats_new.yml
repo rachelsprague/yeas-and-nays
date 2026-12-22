@@ -18,6 +18,12 @@
 # Wording (STYLE.md): facts only, neutral, no naming the news event that
 # prompted a feature.
 
+- date: 2027-01-03
+  title: Trends by month
+  text: A new page shows, month by month in each chamber, the share of roll calls on which the Democratic and Republican caucuses' majorities voted on opposite sides or the same side, and the share of members' positions recorded as Not Voting.
+  href: /trends/
+  cta: See the trends
+
 - date: 2027-01-02
   title: Report cards on member pages
   text: Each member's page now shows their report card, the counts on the report cards page with their rank in the House or Senate for each.
