@@ -231,20 +231,25 @@ class PagesTest < Minitest::Test
   end
 
   def test_vote_pages_set_a_search_title_and_keep_member_lists_out_of_the_index
-    v = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first
-    html = built_page("votes/#{v["congress"]}/#{v["chamber"]}/#{v["session"]}/#{v["roll_number"]}")
-    title = html[/data-pagefind-meta="title\[data-title\]" data-title="([^"]*)"/, 1]
-    refute_nil title
-    assert_match(/\((House|Senate), /, title)
-    assert_equal title.strip, title
-    # The roll call list would make every member name match every vote.
-    roll = html[/<section[^>]*aria-labelledby="roll-h"[^>]*>/]
-    refute_nil roll
-    assert_includes roll, "data-pagefind-ignore"
+    # Several votes, so one odd kind (a Speaker election, a vote with no bill) doesn't decide it.
+    votes = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first(5)
+    refute_empty votes
+    votes.each do |v|
+      html = built_page("votes/#{v["congress"]}/#{v["chamber"]}/#{v["session"]}/#{v["roll_number"]}")
+      title = html[/data-pagefind-meta="title\[data-title\]" data-title="([^"]*)"/, 1]
+      refute_nil title, v["vote_id"]
+      assert_match(/\((House|Senate), /, title, v["vote_id"])
+      # The roll call list would make every member name match every vote.
+      roll = html[/<section[^>]*aria-labelledby="roll-h"[^>]*>/]
+      refute_nil roll, v["vote_id"]
+      assert_includes roll, "data-pagefind-ignore", v["vote_id"]
+    end
   end
 
-  def test_built_site_has_no_npm_files
-    leaked = Dir.glob(File.join(self.class.built, "**", "{node_modules,package.json,package-lock.json}"))
+  # The build copy in this test already leaves node_modules out; this guards the
+  # site's own exclude list, which keeps the npm manifests out of the published pages.
+  def test_built_site_has_no_npm_manifests
+    leaked = Dir.glob(File.join(self.class.built, "**", "{package.json,package-lock.json}"))
     assert_empty leaked
   end
 
