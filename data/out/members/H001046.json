@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"L000570","both_voted":950,"different_votes":42,"same_votes":908,"same_votes_pct":95.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., mechanical engineering, University of Missouri, Columbia, MO, 1995","military_service":null,"opening":"of Albuquerque, NM; born in Fallon, NV, October 17, 1971","professional_history":"executive director, Cottonwood Gulch Foundation, 1996-2001; member, Albuquerque City Council, 2003-07; State of New Mexico Natural Resources Trustee, 2006-07"},
   "bioguide_id": "H001046",
   "committees": [

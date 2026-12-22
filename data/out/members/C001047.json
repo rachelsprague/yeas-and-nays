@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"J000312","both_voted":941,"different_votes":9,"same_votes":932,"same_votes_pct":99.0,"shared_roll_calls":997}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Duke University, Durham, NC; M.Ed., University of Virginia, Charlottesville, VA","military_service":null,"opening":"of Charleston, WV; born in Glen Dale, WV, November 26, 1953","professional_history":"career counselor, West Virginia State College, director, Educational Information Center, West Virginia Board of Regents"},
   "bioguide_id": "C001047",
   "committees": [

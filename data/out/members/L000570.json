@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"H001046","both_voted":950,"different_votes":42,"same_votes":908,"same_votes_pct":95.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.B.A., New Mexico Highlands University, Las Vegas, NM, 2007","military_service":null,"opening":"of Nambe, NM; born in Santa Fe, NM, June 7, 1972","professional_history":"member, New Mexico Public Regulation Commission, 2005-08"},
   "bioguide_id": "L000570",
   "committees": [

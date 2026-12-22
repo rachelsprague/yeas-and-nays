@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"H001079","both_voted":951,"different_votes":7,"same_votes":944,"same_votes_pct":99.3,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., University of Mississippi, Oxford, MS, 1973; J.D., University of Mississippi, 1975 (president, Associated Student Body, 1972-73)","military_service":"officer, U.S. Air Force, 1976-80; U.S. Air Force Reserve, 1980-2004 (retiring with rank of Lieutenant Colonel)","opening":"of Tupelo, MS; born in Pontotoc, MS, July 5, 1951","professional_history":"staffer, U.S. House of Representatives Rules Committee1980-82; private law practice, 1982-94; Lee County Public Defender, 1984-87; Tupelo City Judge Pro Tempore, 1986-87; member, Mississippi State Senate, 1988-94; deacon, adult choir of First Baptist Church, Tupelo, MS"},
   "bioguide_id": "W000437",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"B001319","both_voted":905,"different_votes":17,"same_votes":888,"same_votes_pct":98.1,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., physical education, Southern Arkansas University, Magnolia, AR, 1976","military_service":null,"opening":"of Auburn, AL; born in Camden, AR, September 18, 1954","professional_history":"assistant and head football coach, Hermitage High School, Hermitage, AR, 1976-79; assistant football coach, Arkansas State University, Jonesboro, AR, 1980-84; football assistant and defensive coordinator, University of Miami, Coral Gables, FL, 1986-93; defensive football coordinator, Texas A&M, College Station, TX, 1994; head football coach, University of Mississippi, Oxford, MS, 1995-98; head football coach, Auburn University, Auburn, AL, 1999-2008; commentator, ESPN and ESPNU, 2008; head football coach, Texas Tech University, Lubbock, TX, 2010-12; head football coach, University of Cincinnati, Cincinnati, OH, 2013-16; broadcast analyst, ESPN, 2017"},
   "bioguide_id": "T000278",
   "committees": [

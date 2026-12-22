@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"B001243","both_voted":915,"different_votes":4,"same_votes":911,"same_votes_pct":99.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Vanderbilt University, Nashville, TN, 1981; J.D., Vanderbilt University, Nashville, TN, 1984","military_service":null,"opening":"of Nashville, TN; born in Gallatin, TN, August 14, 1959","professional_history":"management consultant; White House Fellow / staff member, George H.W. Bush administration; co-founder / managing director, private equity investment firm; commissioner, Tennessee Department of Economic and Community Development, 2011-14; U.S. Ambassador to Japan, 2017-19"},
   "bioguide_id": "H000601",
   "committees": [

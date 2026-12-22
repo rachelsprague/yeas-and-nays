@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"C001096","both_voted":959,"different_votes":7,"same_votes":952,"same_votes_pct":99.3,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Dartmouth College, Hanover, NH, 1979; M.B.A., Northwestern University, Chicago, IL, 1981","military_service":null,"opening":"of Bismarck, ND; born in Bismarck, ND, March 13, 1957","professional_history":"executive vice president, First Western Bank, Minot, ND, 1986-93; president and CEO, Bank of North Dakota, 1993-2000; governor, North Dakota, 2000-10"},
   "bioguide_id": "H001061",
   "committees": [

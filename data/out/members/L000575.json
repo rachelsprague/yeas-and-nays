@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M001190","both_voted":679,"different_votes":6,"same_votes":673,"same_votes_pct":99.1,"shared_roll_calls":723},{"bioguide_id":"A000383","both_voted":212,"different_votes":2,"same_votes":210,"same_votes_pct":99.1,"shared_roll_calls":214},{"bioguide_id":"H001082","both_voted":61,"different_votes":0,"same_votes":61,"same_votes_pct":100.0,"shared_roll_calls":61}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., secondary education, University of Texas, Austin, TX, 1990; master of divinity, Southwestern Baptist Theological Seminary, Fort Worth, TX, 1994","military_service":null,"opening":"of Oklahoma City, OK; born in Dallas, TX, March 4, 1968","professional_history":"youth ministry specialist, Baptist General Convention of Oklahoma, 1995-2009; director, Falls Creek Youth Camp, 1995-2009"},
   "bioguide_id": "L000575",
   "committees": [

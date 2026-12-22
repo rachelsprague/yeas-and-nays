@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"P000595","both_voted":943,"different_votes":50,"same_votes":893,"same_votes_pct":94.7,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.B., rural sociology, Cornell University, Ithaca, NY, 1998; M.A., international affairs, Columbia University, New York, NY, 2003","military_service":null,"opening":"of Holly, MI; born in New York, NY, July 10, 1976","professional_history":"analyst, Central Intelligence Agency; director for Iraq, National Security Council, The White House; senior advisor on Iraq, U.S. Department of State; senior advisor on Middle East Transition, Office of the Undersecretary of Defense for Policy; Acting Assistant Secretary of Defense for International Security Affairs, Office of the Secretary of Defense"},
   "bioguide_id": "S001208",
   "committees": [

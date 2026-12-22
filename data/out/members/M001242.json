@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"H001104","both_voted":953,"different_votes":13,"same_votes":940,"same_votes_pct":98.6,"shared_roll_calls":958},{"bioguide_id":"B000944","both_voted":33,"different_votes":28,"same_votes":5,"same_votes_pct":15.2,"shared_roll_calls":33},{"bioguide_id":"V000137","both_voted":1,"different_votes":0,"same_votes":1,"same_votes_pct":100.0,"shared_roll_calls":1}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., business, University of Michigan, Ann Arbor, MI, 1989","military_service":null,"opening":"of Cleveland, OH, born in Bogota, Columbia; February 14, 1967","professional_history":"car dealership and technology company founder and chief executive officer"},
   "bioguide_id": "M001242",
   "committees": [

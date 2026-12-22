@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"P000145","both_voted":938,"different_votes":42,"same_votes":896,"same_votes_pct":95.5,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Stanford University, Stanford, CA, 1982; J.D., Harvard University, Cambridge, MA, 1985","military_service":null,"opening":"of Burbank, CA; born in Framingham, MA, June 22, 1960","professional_history":"attorney; criminal prosecutor, U.S. Attorney's Office, 1987-93; member, California State Senate, 1996-2000"},
   "bioguide_id": "S001150",
   "committees": [

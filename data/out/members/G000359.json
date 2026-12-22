@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"S001184","both_voted":773,"different_votes":7,"same_votes":766,"same_votes_pct":99.1,"shared_roll_calls":851}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., University of South Carolina, Columbia, SC, 1977; J.D., University of South Carolina, Columbia, SC, 1981","military_service":"officer, Judge Advocate General's Corps, U.S. Air Force, 1982-88, South Carolina Air National Guard, 1989-95, U.S. Air Force Reserves 1995-2015 (retiring with the rank of Colonel)","opening":"of Seneca, SC; born in Seneca, SC, July 9, 1955","professional_history":"attorney, private practice, 1988; Assistant County Attorney for Oconee County, 1988-92; member, South Carolina House of Representatives, 1992-94; City Attorney for Central, SC, 1990-94"},
   "bioguide_id": "G000359",
   "committees": [],

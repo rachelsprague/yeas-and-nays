@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"B001261","both_voted":965,"different_votes":11,"same_votes":954,"same_votes_pct":98.9,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., animal science, University of Wyoming, Laramie, WY, 1976; B.S., biology, University of Wyoming, 1978; J.D., University of Wyoming, 1985","military_service":null,"opening":"of Cheyenne, WY; born in Cheyenne, WY, September 10, 1954","professional_history":"attorney; rancher; member, Wyoming House of Representatives, 1979-82 and 1985-93; clerk, Wyoming Supreme Court, 1985; member, Wyoming State Senate, 1993-94; interim director of state lands, Wyoming, 1997-98; general counsel, Office of the Governor, 1995-97; treasurer, Wyoming, 1998-2006"},
   "bioguide_id": "L000571",
   "committees": [

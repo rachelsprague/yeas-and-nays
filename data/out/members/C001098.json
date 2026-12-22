@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"C001056","both_voted":919,"different_votes":17,"same_votes":902,"same_votes_pct":98.2,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., cum laude, Woodrow Wilson School of Public and International Affairs, Princeton University, Princeton, NJ, 1992; J.D., magna cum laude, Harvard Law School, Cambridge, MA, 1995","military_service":null,"opening":"of Houston, TX; born in Calgary, Alberta, Canada, December 22, 1970","professional_history":"domestic policy advisor, George W. Bush presidential campaign, 2000; director, Office of Policy Planning, U.S. Federal Trade Commission; associate deputy attorney general, U.S. Department of Justice; adjunct professor, University of Texas School of Law; solicitor general, Texas, 2003-08; partner, Morgan, Lewis & Bockius LLP, 2008-12"},
   "bioguide_id": "C001098",
   "committees": [

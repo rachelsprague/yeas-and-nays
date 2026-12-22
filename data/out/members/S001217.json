@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M001244","both_voted":976,"different_votes":26,"same_votes":950,"same_votes_pct":97.3,"shared_roll_calls":991},{"bioguide_id":"R000595","both_voted":8,"different_votes":0,"same_votes":8,"same_votes_pct":100.0,"shared_roll_calls":8}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business administration, University of Missouri-Kansas City, Kansas City, MO; J.D., Southern Methodist University, Dallas, TX","military_service":"enlisted officer, U.S. Navy, 1971-74 (retired with the rank of Petty Officer Third Class)","opening":"of Naples, FL; born in Bloomington, IL, December 1, 1952","professional_history":"attorney, Johnson & Swanson, Dallas, TX; founder, Columbia Hospital Corporation; governor, Florida, 2011-19"},
   "bioguide_id": "S001217",
   "committees": [

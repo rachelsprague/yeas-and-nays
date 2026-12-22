@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"B001305","both_voted":862,"different_votes":40,"same_votes":822,"same_votes_pct":95.4,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., University of Maryland University College, Adelphi, MD, 1997","military_service":null,"opening":"of Huntersville, NC; born in Jacksonville, FL, August 30, 1960","professional_history":"partner, IBM Global Business Services, 2002-09; partner, PricewaterhouseCoopers, 1990-2002; member, North Carolina House of Representatives, 2009-15 (House Speaker, 2011-15)"},
   "bioguide_id": "T000476",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"M001111","both_voted":946,"different_votes":30,"same_votes":916,"same_votes_pct":96.8,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Miami University, Miami, OH, 1980","military_service":null,"opening":"of Edmonds, WA; born in Indianapolis, IN, October 13, 1958","professional_history":"businesswoman; member, Washington House of Representatives, 1987-92"},
   "bioguide_id": "C000127",
   "committees": [

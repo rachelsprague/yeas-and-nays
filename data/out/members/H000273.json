@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"B001267","both_voted":894,"different_votes":31,"same_votes":863,"same_votes_pct":96.5,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., English, Wesleyan University, Middletown, CT, 1974; M.A., geology, Wesleyan University, Middletown, CT, 1980","military_service":null,"opening":"of Denver, CO; born in Narberth, PA, February 7, 1952","professional_history":"geologist; entrepreneur; mayor, City of Denver, 2003-11; governor, Colorado, 2011-19"},
   "bioguide_id": "H000273",
   "committees": [

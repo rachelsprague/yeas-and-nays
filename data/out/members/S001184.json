@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"G000359","both_voted":773,"different_votes":7,"same_votes":766,"same_votes_pct":99.1,"shared_roll_calls":851},{"bioguide_id":"G000608","both_voted":135,"different_votes":2,"same_votes":133,"same_votes_pct":98.5,"shared_roll_calls":146}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Charleston Southern University, Charleston, SC, 1988","military_service":null,"opening":"of North Charleston, SC; born in North Charleston, SC, September 19, 1965","professional_history":"owner, Tim Scott Allstate; partner, Pathway Real Estate Group; member, Charleston County Council, 1995-2008 (four terms as chair); member, South Carolina House of Representatives, 2009-10"},
   "bioguide_id": "S001184",
   "committees": [

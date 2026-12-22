@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"L000571","both_voted":965,"different_votes":11,"same_votes":954,"same_votes_pct":98.9,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., biology, Georgetown University, Washington, DC, 1974; M.D., Georgetown University, Washington, DC, 1978","military_service":null,"opening":"of Casper, WY; born in Reading, PA, July 21, 1952","professional_history":"Casper Orthopedic Associates, 1983-2007; chief of staff, Wyoming Medical Center, 2003-05; president, Wyoming Medical Society; president, National Association of Physician Broadcasters, 1988-89; member, Wyoming State Senate, 2002-06"},
   "bioguide_id": "B001261",
   "committees": [

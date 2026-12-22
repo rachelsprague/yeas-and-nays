@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"W000790","both_voted":921,"different_votes":36,"same_votes":885,"same_votes_pct":96.1,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Georgetown University School of Foreign Service, Washington, DC, 2009; M.Sc., London School of Economics, London, United Kingdom, 2013","military_service":null,"opening":"of Atlanta, GA; born in Atlanta, GA, February 16, 1987","professional_history":"national security aide, U.S. Representative Hank Johnson, 2007-12; managing director / chief executive officer, Insight: The World Investigates, 2013-21"},
   "bioguide_id": "O000174",
   "committees": [

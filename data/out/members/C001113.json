@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"R000608","both_voted":962,"different_votes":54,"same_votes":908,"same_votes_pct":94.4,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., finance, University of Nevada, Reno, NV, 1986; J.D., Gonzaga University, Spokane, WA, 1990","military_service":null,"opening":"of Las Vegas, NV; born in Las Vegas, NV, March 29, 1964","professional_history":"attorney; chief of staff, Governor Bob Miller; criminal prosecutor, U.S. Attorney's Office, Washington, DC; attorney general, Nevada, 2007-15; executive vice chancellor, Nevada System of Higher Education"},
   "bioguide_id": "C001113",
   "committees": [

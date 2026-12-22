@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"W000805","both_voted":937,"different_votes":100,"same_votes":837,"same_votes_pct":89.3,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., University of Missouri, Columbia, MO, 1979; J.D., Harvard University, Cambridge, MA, 1983","military_service":null,"opening":"of Richmond, VA; born in St. Paul, MN, February 26, 1958","professional_history":"Jesuit missionary, Honduras, 1980-81; civil rights lawyer, 1984-2001; professor, University of Richmond, 1987-1993, 2010-13; member, Richmond City Council, 1994-98; mayor, Richmond, 1998-2001; lieutenant governor, Virginia, 2002-06; governor, Virginia, 2006-10"},
   "bioguide_id": "K000384",
   "committees": [

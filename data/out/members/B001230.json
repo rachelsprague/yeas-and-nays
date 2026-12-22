@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"J000293","both_voted":983,"different_votes":913,"same_votes":70,"same_votes_pct":7.1,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"graduated, Madison West High School, Madison, WI, 1980; A.B., Smith College, Northampton, MA, 1984; J.D., University of Wisconsin Law School, Madison, WI, 1989","military_service":null,"opening":"of Madison, WI; born in Madison, WI, February 11, 1962","professional_history":"member, Madison Common Council, Madison, WI, 1986; member, Dane County Board of Supervisors, 1986-94; member, Wisconsin State Assembly, 1992-98; secretary, Democratic Conference, 2017-present"},
   "bioguide_id": "B001230",
   "committees": [

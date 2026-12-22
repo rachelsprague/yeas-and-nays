@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"T000476","both_voted":862,"different_votes":40,"same_votes":822,"same_votes_pct":95.4,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business management, Appalachian State University, Boone, NC, 1994; M.A., educational leadership and family life, Dallas Theological Seminary, Dallas, TX, 1998; M.B.A., Wake Forest University, Winston-Salem, NC, 2007","military_service":null,"opening":"of Advance, NC; born in Winston-Salem, NC, October 21, 1971","professional_history":"executive vice president, The Budd Group; owner, ProShots Indoor Range & Training"},
   "bioguide_id": "B001305",
   "committees": [

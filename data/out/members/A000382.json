@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"V000128","both_voted":968,"different_votes":37,"same_votes":931,"same_votes_pct":96.2,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., public policy and Afro-American studies, Duke University, Durham, NC, 1993; J.D., University of Maryland School of Law, Baltimore MD, 1996","military_service":null,"opening":"of Prince George's County, MD; born in Suitland, MD, February 23, 1971","professional_history":"law clerk to Judge William D. Quarles, Jr., Baltimore City Circuit Court, 1996-97; assistant state's attorney, Prince George's County, 1997-2002; education liaison, Prince George's County, 2002-04; executive director, Revenue Authority of Prince George's County, 2004-10; state's attorney, Prince George's County, 2010-18; county executive, Prince George's County, 2018-24"},
   "bioguide_id": "A000382",
   "committees": [

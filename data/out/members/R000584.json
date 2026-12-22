@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"C000880","both_voted":955,"different_votes":3,"same_votes":952,"same_votes_pct":99.7,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., forestry, University of Idaho, Moscow, ID, 1965; J.D., University of Idaho, Moscow, ID, 1968","military_service":null,"opening":"of Boise, ID; born in Milwaukee, WI, May 3, 1943","professional_history":"prosecuting attorney, Ada County, 1970-74; president, Idaho Prosecuting Attorneys Association, 1973; Idaho State Senate, 1974-88, 1995-2003 (Assistant Majority Leader, 1996 / Majority Leader, 1976-82, 1997-2002; President Pro Tempore, 1983-88); lieutenant governor, Idaho, 2003-06, 2007-09; governor, Idaho, 2006-07; small business owner; rancher / farmer; former partner, Risch, Goss, Insinger, Gustavel law firm"},
   "bioguide_id": "R000584",
   "committees": [

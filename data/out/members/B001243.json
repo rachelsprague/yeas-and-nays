@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"H000601","both_voted":915,"different_votes":4,"same_votes":911,"same_votes_pct":99.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Mississippi State University, Starkville, MS, 1973","military_service":null,"opening":"of Brentwood, TN; born in Laurel, MS, June 6, 1952","professional_history":"retail marketing; executive director, Tennessee Film, Entertainment, and Music Commission; chairman, Governor's Prayer Breakfast; member, Tennessee State Senate, 1998-2002 (eventually serving as Minority Whip)"},
   "bioguide_id": "B001243",
   "committees": [

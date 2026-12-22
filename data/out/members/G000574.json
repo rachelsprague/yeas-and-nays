@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"K000377","both_voted":843,"different_votes":54,"same_votes":789,"same_votes_pct":93.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.B., Harvard University, Cambridge, MA, 2004","military_service":"enlisted, U.S. Marine Corps, 2000-06 (retired with the rank of Corporal)","opening":"of Phoenix, AZ; born in Chicago, IL, November 20, 1979","professional_history":"public affairs consultant, 2007-08; delegate, Democratic National Convention, 2008; member, Arizona House of Representatives, 2011-14, assistant minority leader, 2012-14"},
   "bioguide_id": "G000574",
   "committees": [

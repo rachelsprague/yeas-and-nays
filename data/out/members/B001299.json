@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"Y000064","both_voted":979,"different_votes":21,"same_votes":958,"same_votes_pct":97.9,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Indiana University, Bloomington, IN, 2004; M.B.A, Grace College, Winona Lake, IN, 2013","military_service":"supply corps officer, U.S. Navy Reserve, 2012-15 (retired with the rank of Lieutenant)","opening":"of Columbia City, IN; born in Columbia City, IN, July 16, 1979","professional_history":"business development director, Hagerman Group, 2008-13; member, Whitley County Council, 2008-10; member, Indiana State Senate, 2010-16; broker, Bradley Company, 2013-16"},
   "bioguide_id": "B001299",
   "committees": [

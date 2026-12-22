@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"D000618","both_voted":954,"different_votes":5,"same_votes":949,"same_votes_pct":99.5,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., United States Naval Academy, 2008","military_service":"U.S. Navy SEAL officer, combat veteran of Iraq and Afghanistan Wars; Mini Submarine Pilot and graduate of Army Ranger School","opening":"of Bozeman, MT; born in St. Paul, MN, November 18, 1985","professional_history":"aerial firefighter, commercial pilot, entrepreneur, rancher"},
   "bioguide_id": "S001232",
   "committees": [

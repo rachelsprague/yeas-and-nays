@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"R000122","both_voted":946,"different_votes":61,"same_votes":885,"same_votes_pct":93.6,"shared_roll_calls":999}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Yale University, New Haven, CT, 1978; J.D., University of Virginia, Charlottesville, VA, 1982","military_service":null,"opening":"of Newport, RI; born in New York, NY, October 20, 1955","professional_history":"director, Rhode Island Department of Business Regulation, 1992-94; United States Attorney, 1994-98; attorney general, Rhode Island, 1999-2003"},
   "bioguide_id": "W000802",
   "committees": [

@@ -1,4 +1,7 @@
 {
+  "agreement": [
+    {"colleagues":[{"bioguide_id":"L000575","both_voted":679,"different_votes":6,"same_votes":673,"same_votes_pct":99.1,"shared_roll_calls":723}],"congress":119}
+  ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.A.S., Oklahoma State University Institute of Technology, Okmulgee, OK, 2010","military_service":null,"opening":"of Westville, OK; born in Tulsa, OK, July 26, 1977","professional_history":"business owner; plumber; rancher"},
   "bioguide_id": "M001190",
   "committees": [],
