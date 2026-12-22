@@ -1,0 +1,18 @@
+{%- comment -%}
+  How often a senator voted the same way as each senator from their state who
+  served at the same time, in one Congress (Yan.member_agreement): one row per
+  colleague, most roll calls both voted on first. Counts come from
+  senator_pair_agreement.
+  include.colleagues: Yan.member_agreement. include.name: the member's name.
+{%- endcomment -%}
+<div class="scroll">
+  <table class="roll nums m-agreement">
+    <thead><tr><th scope="col">Senator</th><th scope="col" class="r">Both voted Yea or Nay</th><th scope="col" class="r">Same way</th><th scope="col" class="r">Different ways</th><th scope="col" class="r">Same way share</th></tr></thead>
+    <tbody>
+      {%- for c in include.colleagues %}
+      <tr><th scope="row"><a class="link" href="{{ c.url }}">{{ c.name | escape }}</a> <span class="soft">({{ c.party | escape }})</span></th><td class="r">{{ c.both_voted }}</td><td class="r">{{ c.same_votes }}</td><td class="r">{{ c.different_votes }}</td><td class="r">{% if c.same_votes_pct %}{{ c.same_votes_pct }}%{% else %}—{% endif %}</td></tr>
+      {%- endfor %}
+    </tbody>
+  </table>
+</div>
+<p class="small soft">Counts only roll calls where both {{ include.name | escape }} and the other senator voted Yea or Nay. If either voted Present or did not vote, the roll call is left out. When a seat changes hands during a Congress, each senator who held it is listed, with only the roll calls they served together.</p>

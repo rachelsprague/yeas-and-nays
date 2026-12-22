@@ -1703,6 +1703,22 @@ module Yan
       "has_rules" => kinds.include?("rules"), "has_nominations" => kinds.include?("nominations") }
   end
 
+  # How often a senator voted the same way as each senator from their state who
+  # served at the same time, in one Congress (members/{id}.json agreement): the
+  # export's colleagues, most roll calls both voted on first, each with the
+  # colleague's name, party and page. A colleague not on the site is left out. nil
+  # when there is none (House members, or a senator with no shared roll calls).
+  def self.member_agreement(groups, congress, members_by_id)
+    group = (groups || []).find { |g| g["congress"].to_i == congress.to_i }
+    rows = (group ? group["colleagues"] : []).filter_map do |c|
+      colleague = members_by_id[c["bioguide_id"]]
+      next unless colleague
+
+      c.merge("name" => colleague["name"], "party" => colleague["party"], "url" => colleague["url"])
+    end
+    rows.empty? ? nil : rows
+  end
+
   # ---- Policy area pages ----
 
   # "/policy-areas/health/", or nil for an area whose name has no letter or
@@ -2692,6 +2708,7 @@ module Yan
         lists["majority_months"] = Yan.member_majority_months(this_congress, months)
         lists["majority_basis"] = Yan.majority_basis(m, this_congress)
         lists["vote_areas"] = Yan.member_vote_areas(bills["votes_by_area"], congress, area_slugs)
+        lists["agreement"] = Yan.member_agreement(bills["agreement"], congress, by_id)
         lists["activity"] = Yan.member_activity(
           list, [*lists["sponsored"], *lists["sponsored_earlier"].flat_map { |g| g["bills"] }],
           [*lists["cosponsored"], *lists["cosponsored_earlier"].flat_map { |g| g["bills"] }]
