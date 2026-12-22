@@ -77,6 +77,8 @@ def procedure_entries(procedures: dict) -> dict[str, dict]:
     entries = {}
     for items in procedures.values():
         for item in items or []:
+            if item["key"] in entries:
+                raise ValueError(f"procedures.yml has two entries with key {item['key']!r}")
             entries[item["key"]] = item
     return entries
 
@@ -110,6 +112,10 @@ def load_slides(script: dict, procedures: dict) -> list[Slide]:
             raise ValueError(f"slide {n}: kind must be one of {sorted(KINDS)}, not {kind!r}")
         if "from" in raw and "body" in raw:
             raise ValueError(f"slide {n}: give `from` or `body`, not both")
+        if kind != "text" and ("from" in raw or "body" in raw):
+            raise ValueError(f"slide {n}: only a text slide takes `from` or `body`")
+        if kind == "text" and "from" not in raw and "body" not in raw:
+            raise ValueError(f"slide {n}: a text slide needs `from` or `body`")
         body = resolve(raw["from"], entries) if "from" in raw else raw.get("body")
         lines = tuple(raw.get("lines", ()))
         heading, note = raw.get("heading"), raw.get("note")
@@ -232,15 +238,17 @@ def concat_list(pngs: list[Path], slides: list[Slide]) -> str:
 
 def youtube_text(script: dict, slides: list[Slide]) -> str:
     yt = script["youtube"]
-    total = sum(s.seconds for s in slides)
-    return (f"Title: {yt['title']}\nCategory: {yt['category']}\nLength: {int(total // 60)}:{round(total % 60):02}\n\n"
+    minutes, seconds = divmod(round(sum(s.seconds for s in slides)), 60)
+    return (f"Title: {yt['title']}\nCategory: {yt['category']}\nLength: {minutes}:{seconds:02}\n\n"
             f"{yt['description'].strip()}\n")
 
 
-def render(name: str, video: bool = True) -> Path:
-    script = yaml.safe_load((SCRIPTS / f"{name}.yml").read_text())
+def render(name: str, video: bool = True, scripts: Path = SCRIPTS, out_root: Path = OUT) -> Path:
+    if not re.fullmatch(r"[a-z0-9_-]+", name):
+        raise ValueError(f"script name must be lowercase letters, digits, - or _, not {name!r}")
+    script = yaml.safe_load((scripts / f"{name}.yml").read_text())
     slides = load_slides(script, yaml.safe_load(PROCEDURES.read_text()))
-    out = OUT / name
+    out = out_root / name
     out.mkdir(parents=True, exist_ok=True)
 
     pngs = []
