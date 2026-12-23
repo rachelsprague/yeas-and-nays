@@ -413,6 +413,23 @@ def test_stage_refuses_a_saved_file_that_disagrees_with_its_path_and_names_it(ra
         stage.parse_dir(raw)
 
 
+def test_stage_names_the_file_when_a_later_bill_has_a_bad_number(raw):
+    path = raw / "119" / "hr.json.gz"
+    path.parent.mkdir()
+    bills = [{"number": number, "introduced_date": "2025-01-09", "actions": []} for number in ("1", "1/2")]
+    path.write_bytes(gzip.compress(json.dumps({"congress": "119", "bill_type": "hr", "bills": bills}).encode()))
+    with pytest.raises(ValueError, match=r"119/hr\.json\.gz: .*bill number '1/2'"):
+        stage.parse_dir(raw)
+
+
+def test_stage_refuses_a_file_whose_name_is_not_its_lowercase_type(raw):
+    path = raw / "119" / "HR.json.gz"
+    path.parent.mkdir()
+    path.write_bytes(gzip.compress(json.dumps({"congress": "119", "bill_type": "hr", "bills": []}).encode()))
+    with pytest.raises(ValueError, match=r"119/HR\.json\.gz: holds congress"):
+        stage.parse_dir(raw)
+
+
 def test_stage_reads_a_file_saved_without_cosponsors(raw):
     save(118, "hr", cosponsors=False, policy_area=False)
     bills, _, cosponsors = stage.parse_dir(raw)
