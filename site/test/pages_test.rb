@@ -130,13 +130,20 @@ class PagesTest < Minitest::Test
   DATA = data_with_caucus_counts
 
   # A copy of DATA for a build that needs a different export, with the block
-  # given each copy of votes.json's document to change in place.
+  # given the copy's votes to change in place. Each chamber keeps only its
+  # newest VARIANT_VOTES roll calls: a vote page is built per roll call, so
+  # these extra builds would otherwise each take as long as a full one.
+  VARIANT_VOTES = 40
+
   def self.data_variant(prefix)
     dir = Dir.mktmpdir(prefix)
     Minitest.after_run { FileUtils.remove_entry(dir) }
     FileUtils.cp_r(File.join(DATA, "."), dir)
     path = File.join(dir, "votes.json")
     doc = JSON.parse(File.read(path))
+    doc["votes"] = doc["votes"].group_by { |v| v["chamber"] }.values.flat_map do |vs|
+      vs.sort_by { |v| [v["vote_date"], v["roll_number"].to_i] }.last(VARIANT_VOTES)
+    end
     yield doc["votes"], dir
     File.write(path, JSON.generate(doc))
     dir
