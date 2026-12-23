@@ -362,7 +362,7 @@ class VotePageTest < Minitest::Test
 
     # Ten rows show as they are; eleven collapse.
     ten = build_site([member("A000001", "AL", 1)], (1..10).map { |r| [on_hr[r], yea] })
-    refute_includes ten.fetch("/votes/119/house/1/10/index.html"), "Show all"
+    refute_includes ten.fetch("/votes/119/house/1/10/index.html"), '<summary class="small">Show all'
     many = build_site([member("A000001", "AL", 1)], (1..11).map { |r| [on_hr[r], yea] })
     assert_includes many.fetch("/votes/119/house/1/11/index.html"), '<summary class="small">Show all 11</summary>'
   end
