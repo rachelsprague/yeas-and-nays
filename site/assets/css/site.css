@@ -317,7 +317,9 @@ main.home { gap: 20px; padding-top: 20px; }
 /* ---- Vote header ------------------------------------------------------- */
 
 .procedure { max-width: 680px; display: flex; flex-direction: column; gap: 4px; font-size: 15px; line-height: 22px; color: var(--ink-soft); border-left: 1.5px solid var(--ink); padding-left: 12px; }
-.procedure .kicker { margin-right: 6px; }
+.procedure-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+.procedure-term { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink); border: 1px solid var(--line); padding: 0 8px; }
+.procedure-head .link { align-self: center; padding: 4px 0; }
 .procedure a { align-self: flex-start; padding: 4px 0; }
 
 /* ---- Bill path (vote page) --------------------------------------------- */

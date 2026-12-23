@@ -1,12 +1,16 @@
-{%- comment -%} What the question voted on means, in fixed neutral wording from _data/procedures.yml. {%- endcomment -%}
+{%- comment -%} What kind of question was voted on, in fixed neutral wording from _data/procedures.yml. The label names the kind of vote (not this vote) and links to its dictionary entry. {%- endcomment -%}
 {%- assign p = include.vote.procedure -%}
 {%- if p %}
 <div class="procedure">
-  <p><span class="kicker soft">About this vote</span> {{ p.definition }}{% if p.measure_note %} {{ p.measure_note }}{% endif %}</p>
+  <p class="procedure-head">
+    <span class="kicker soft">Kind of vote</span>
+    <span class="procedure-term">{{ p.term | escape }}</span>
+    <a class="link small" href="/how/dictionary/{{ p.key | escape }}/" aria-label="What is {{ p.term | escape }}? Dictionary entry" data-pagefind-ignore>What's this?</a>
+  </p>
+  <p>{{ p.definition }}{% if p.measure_note %} {{ p.measure_note }}{% endif %}</p>
   {%- if p.more %}
   <a class="link small" href="{{ p.more.url | escape }}" data-pagefind-ignore>{{ p.more.label | escape }}</a>
   {%- endif %}
-  <a class="link small" href="/how/dictionary/{{ p.key | escape }}/" data-pagefind-ignore>{{ p.term | escape }} in the dictionary</a>
   <a class="link small" href="/about/#procedural-votes" data-pagefind-ignore>How votes work</a>
   {%- if include.vote.bill_type %}
   <a class="link small" href="/how/bills/" data-pagefind-ignore>How a bill becomes law</a>

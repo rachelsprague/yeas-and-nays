@@ -570,6 +570,20 @@ class PagesTest < Minitest::Test
     refute_includes built_page("how/dictionary/filibuster"), "youtu.be"
   end
 
+  # A vote page's "What's this?" link goes to the term's own page, and the
+  # label names the kind of vote rather than reading as about this vote.
+  # (test_vote_pages_link_the_terms_own_dictionary_page checks the link.)
+  def test_vote_page_labels_the_kind_of_vote
+    vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].find do |v|
+      v["chamber"] == "senate" && v["question"].to_s.match?(/cloture/i)
+    end
+    html = built_page("votes/#{vote["congress"]}/senate/#{vote["session"]}/#{vote["roll_number"]}")
+    assert_includes html, "Kind of vote"
+    assert_includes html, %(<span class="procedure-term">Cloture (Senate)</span>)
+    assert_includes html, "What's this?"
+    refute_includes html, "About this vote"
+  end
+
   # A vote page's "in the dictionary" link goes to the term's own page.
   def test_vote_pages_link_the_terms_own_dictionary_page
     vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].find do |v|
