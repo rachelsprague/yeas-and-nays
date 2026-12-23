@@ -44,20 +44,17 @@ Changes under `data/out/` from a local export are safe to restore
 - New or changed dependencies in `uv.lock` and `site/Gemfile.lock`, and
   where they come from.
 
-## Backlog and board
+## Backlog
 
-Filed findings go in `BOARD.md` from the main checkout, after leaving the
-worktree (neither file exists in a worktree): one per line, starting with
-a `P0`-`P5` priority (`CLAUDE.md` > Backlog), each line 150
-characters or fewer as filed (not counting the prefix), before any claim or PR note (Later, or Next
-if it matters soon), with any detail in `backlog/<slug>.md` linked from
-the line. Once the PR is open, leave the
-worktree (keep it) and in the main checkout's `BOARD.md` add
-` — PR #N, awaiting merge` to the item's line in Now, and to each bundled
-item still in the PR, keeping the claims (`CLAUDE.md` > Claiming items).
+Filed findings become tasks: `task add yeas-and-nays "<title>" -p N`, a
+title of 150 characters or fewer (status later, or `--status next` if it
+matters soon), with any detail in `--details`. Once the PR is open,
+`task pr ID N --branch <branch>` for the task and each bundled task still
+in the PR; the claims stay (`CLAUDE.md` > Claiming tasks). Nothing from
+the task db goes in the PR text.
 
 ## After merge
 
 From the main checkout: `git pull --ff-only` on main, `git worktree remove`
-the worktree, `git branch -D` the branch, then move the board item (and each
-bundled item, on its own line) to Done with the PR number.
+the worktree, `git branch -D` the branch, then `task done ID --note "PR #N"`
+for the task and each bundled task.

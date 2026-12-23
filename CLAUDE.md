@@ -33,24 +33,22 @@ Nonpartisan data project that tracks recorded (roll call) votes in the U.S. Hous
 
 ## Backlog
 
-Tracked locally, not in GitHub Issues: `BOARD.md` (one line per item, 150 characters or fewer as filed, before any claim or PR note) and `backlog/<slug>.md` for details. Both are gitignored because this repo is public. Don't create GitHub issues for this project.
+The backlog lives in a local task database outside this repo, read and written only through the `task` command (project `yeas-and-nays`; `task --help`). Nothing about it goes in the repo or on GitHub: this repo is public. Don't create GitHub issues for this project, and don't recreate `BOARD.md` or `backlog/` (they stay gitignored).
 
-Start every open item with its priority, `P0` (highest) to `P5`, as in `- P3 Dictionary page: ...`; the board dashboard shows it as a badge. The prefix doesn't count toward the 150 characters. Drop it when an item moves to Done.
+A task's title is one line of 150 characters or fewer, its priority `P0` (highest) to `P5`, and its details hold the write-up. Findings not fixed right away become `task add yeas-and-nays "..."`. Because the db is outside the repo, a session in a worktree can use it directly.
 
-Being gitignored, they exist only in the main checkout, and a session isolated in a worktree can't edit them. So board edits bracket worktree work: claim from the main checkout before entering the worktree, and update the board after leaving it.
+`/pick` (a global skill) works from the db. When it maps work in flight, ignore `data/out/`: the hourly pipeline regenerates it, so changes there never mean another session is in that area.
 
-`/pick` (a global skill) works from this board. When it maps work in flight, ignore `data/out/`: the hourly pipeline regenerates it, so changes there never mean another session is in that area.
+### Claiming tasks
 
-### Claiming items
+Several sessions may work in this repo at once. Claim a task before starting it so no other session picks it up:
 
-Several sessions may work in this repo at once. Claim an item before starting it so no other session picks it up:
-
-- **Alias:** at your first claim, pick one short lowercase word as your alias, not one already used in a claim on the board, tell the user, and use it for the rest of the session.
-- **Claim:** re-read `BOARD.md` right before editing it, then move the item to Now and append ` — claimed by **<alias>** (YYYY-MM-DD HH:MM local, from <column>)`, naming the column it came from. Claim only what you're about to start. Claim at the end of the line, never as a leading `[word]` (the board dashboard reads that as a role).
-- **Respect claims:** never work on an item another alias has claimed. If a claim looks abandoned, ask the user before taking it over.
-- **PR open:** once the item's PR is open, keep it in Now with the claim and add the PR number (` — PR #N, awaiting merge`), so no other session picks it up while it waits.
-- **Release:** the work ships when its PR is merged. Then move the item to Done per the usual one-line note, with the PR number, without the claim. Whichever session sees a merged PR first (or the user) does this. If you stop before finishing, remove the claim, put the item back in the column it came from, and add a short note of where it stands.
-- **Subagents** work under the claim of the session that spawned them; they don't claim items themselves.
+- **Alias:** at your first claim, pick one short lowercase word as your alias, not one already holding a claim, tell the user, and use it for the rest of the session.
+- **Claim:** `task claim ID <alias> --branch <alias>/<short-slug>`. It's atomic: exit code 2 means another session has it, so pick another. Claim only what you're about to start.
+- **Respect claims:** never work on a task another alias has claimed. If a claim looks abandoned (`task stale`), ask the user before taking it over.
+- **PR open:** `/pre-push` records the PR (`task pr ID N`); the task stays claimed while the PR waits.
+- **Release:** the work ships when its PR is merged. Then `task done ID --note "PR #N"`. Whichever session sees a merged PR first (or the user) does this. If you stop before finishing, `task release ID --note "<where it stands>"`.
+- **Subagents** work under the claim of the session that spawned them; they don't claim tasks themselves.
 
 ## Landing work: branches and pull requests
 
@@ -58,9 +56,9 @@ Each session works on its own branch in a worktree (`<alias>/<short-slug>`) and 
 
 1. Work and commit on the branch. Never commit to `main` locally; it only moves by `git pull --ff-only` after a merge.
 2. Before the first push, rebase the branch on `origin/main`. After it's pushed, bring in new `main` commits with `git merge origin/main` instead (no force pushes).
-3. Run `/pre-push`: it reviews the branch, pushes it (`git push -u origin <branch>`), opens the PR (`gh pr create --body-file`), and marks the board item ` — PR #N, awaiting merge`.
+3. Run `/pre-push`: it reviews the branch, pushes it (`git push -u origin <branch>`), opens the PR (`gh pr create --body-file`), and records the PR on the task.
 4. Stop there. Rachel reviews and squash-merges the PR on GitHub; agents never merge (`gh pr merge` is denied) and never push `main`. The hook also denies `gh pr update-branch` and `gh repo sync`, which move branches on GitHub, and `gh workflow run`, which can start the pipeline (it commits to `main`).
-5. After the merge: `git pull --ff-only` on `main` in the main checkout, remove the worktree, `git branch -D` the branch (a squash merge leaves its commits off `main`, so `-d` refuses), and move the item to Done.
+5. After the merge: `git pull --ff-only` on `main` in the main checkout, remove the worktree, `git branch -D` the branch (a squash merge leaves its commits off `main`, so `-d` refuses), and `task done ID --note "PR #N"`.
 
 While a session is in its worktree, Claude Code refuses commands it can't verify stay inside that worktree, and the auto-mode classifier blocks chained commits. So run each git command on its own, from the worktree root: no `cd`, no `git -C` into another worktree or the main checkout, and no `&&`/`;` chains or subshells around git. Create or append to files with Write/Edit, not `cat >> file <<EOF`, and commit with `git commit -F <file in the scratchpad>`. `/pre-push`'s command that records the review is allowed as is: run it exactly as the skill gives it, and only after the review has run. From the main checkout (before entering a worktree or after leaving it), `git -C` to read other worktrees is fine, as `/pick` does.
 
@@ -83,7 +81,7 @@ Subagents get the cheapest model that can do the job. Always pass `model` when s
 - **Haiku:** file and code search with no judgment calls (`Explore`, "where is X used").
 - **Opus (inherit, no override):** agents that write or change code, and anything where a wrong answer ships unseen.
 
-Long sessions cost more per turn as context grows: start a new session (`/clear`) when switching to an unrelated board item.
+Long sessions cost more per turn as context grows: start a new session (`/clear`) when switching to an unrelated task.
 
 ## Public repo: review before every push
 
