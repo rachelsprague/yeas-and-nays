@@ -17,6 +17,19 @@ Yeas & Nays reports recorded votes in the U.S. House and Senate. It states what 
 - **No emoji, hashtags, or calls to action** ("contact your rep," "share this").
 - **No commentary from the account.** It does not reply, quote-post, or repost others. Its one kind of reply is a correction under its own post (see Corrections below).
 
+## Campaign finance and lobbying (site only)
+
+The site may show what members' campaigns report to the Federal Election Commission and what organizations report under the Lobbying Disclosure Act. These figures are facts, but a figure placed next to a vote suggests the vote followed the money. These rules keep the two apart. The bot doesn't post money figures.
+
+- **Never next to a vote.** Campaign money appears only on a member's page, and lobbying reports only on a measure's page, each in its own section with its own heading. Neither shares a table, card, or list with votes, tallies, or positions, and neither appears on a vote page or in a party breakdown.
+- **Official categories and wording.** Use the FEC's labels as they appear in its data for sources of money (such as individual contributions, other committee contributions, party committee contributions, candidate contributions and loans) and for committee types, with the formal name beside a common one where they differ (connected PAC, which the FEC calls a separate segregated fund; Super PAC, an independent expenditure-only committee). No industry or interest-group labels, and no size labels ("large," "major," "big-money"). A PAC's own reported totals may appear as plain figures.
+- **Contributors listed in full, alphabetically.** When a member's page names the committees that gave, it lists every one, in alphabetical order, each with its amount. Never a selection or an order by amount.
+- **Every figure dated and sourced.** State the period or election cycle it covers and when it was filed, and link the FEC or LDA.gov record.
+- **Context by median, not rank.** A member's figure may be shown beside the median for members of the same chamber in the same cycle (for senators, those up in the same election), never broken out by party. No percentiles, rankings, or "top" lists of recipients, donors, or lobbying organizations.
+- **No dollars per bill.** A lobbying report states one income or expense total for everything it covers, not an amount for each bill. Report how many filings name a measure, by quarter, and link them. A filing's total appears only as reported (filers round to the nearest $10,000, or report less than $5,000), labeled as covering every issue in that filing.
+- **No sides.** Lobbying reports don't say whether an organization supported or opposed a measure; never say or imply which side it took.
+- **No cause.** Never say or suggest that money led to a vote, a sponsorship, or a position ("after receiving," "funded by," "bankrolled," "bought").
+
 ## Post rules (Bluesky bot)
 
 ### Which votes get posted
