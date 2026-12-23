@@ -10,6 +10,15 @@ from pathlib import Path
 from yan.stage import congress_gov
 
 
+def _require(item, keys: tuple[str, ...], source: str, what: str) -> None:
+    """Raise a ValueError naming the file when `item` isn't a dict holding every key in `keys`."""
+    if not isinstance(item, dict):
+        raise ValueError(f"{source}: {what} is not an object")
+    missing = [key for key in keys if key not in item]
+    if missing:
+        raise ValueError(f"{source}: {what} is missing {', '.join(missing)}")
+
+
 def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
     bills, actions, cosponsors = [], [], []
     for path in sorted(raw_dir.glob("*/*.json.gz")):
@@ -17,6 +26,7 @@ def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
         doc = json.loads(gzip.decompress(path.read_bytes()))
         # Ingest matches these against the file it fetched before saving; check their
         # format again so staging doesn't depend on ingest having been the only writer.
+        _require(doc, ("congress", "bill_type", "bills"), source, "the file")
         try:
             congress = congress_gov.congress_number(doc["congress"])
             bill_type = congress_gov.bill_type(doc["bill_type"])
@@ -26,6 +36,7 @@ def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
         if (congress, bill_type) != (path.parent.name, path.name.removesuffix(".json.gz")):
             raise ValueError(f"{source}: holds congress {congress} {bill_type}, not what its path says")
         for bill in doc["bills"]:
+            _require(bill, ("number", "introduced_date", "actions"), source, "a bill")
             try:
                 number = congress_gov.bill_number(bill["number"])
             except ValueError as error:
