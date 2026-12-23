@@ -19,6 +19,16 @@ def _require(item, keys: tuple[str, ...], source: str, what: str) -> None:
         raise ValueError(f"{source}: {what} is missing {', '.join(missing)}")
 
 
+def _require_list(value, source: str, what: str, length: int | None = None) -> None:
+    """Raise a ValueError naming the file when `value` isn't a list, or an entry isn't a list of `length`."""
+    if not isinstance(value, list):
+        raise ValueError(f"{source}: {what} is not a list")
+    if length is not None:
+        for entry in value:
+            if not isinstance(entry, list) or len(entry) != length:
+                raise ValueError(f"{source}: {what} has an entry that is not a list of {length} values")
+
+
 def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
     bills, actions, cosponsors = [], [], []
     for path in sorted(raw_dir.glob("*/*.json.gz")):
@@ -35,8 +45,11 @@ def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
         # The path says which file this is; a file whose content disagrees was misplaced or edited.
         if (congress, bill_type) != (path.parent.name, path.name.removesuffix(".json.gz")):
             raise ValueError(f"{source}: holds congress {congress} {bill_type}, not what its path says")
+        _require_list(doc["bills"], source, "bills")
         for bill in doc["bills"]:
             _require(bill, ("number", "introduced_date", "actions"), source, "a bill")
+            _require_list(bill["actions"], source, "a bill's actions", 4)
+            _require_list(bill.get("cosponsors", []), source, "a bill's cosponsors", 2)
             try:
                 number = congress_gov.bill_number(bill["number"])
             except ValueError as error:
