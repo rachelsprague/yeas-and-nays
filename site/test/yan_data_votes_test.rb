@@ -286,6 +286,19 @@ class VotePageTest < Minitest::Test
     assert_includes other, 'id="part-members-h"'
   end
 
+  # A vote whose measure has a path but no summary, other roll calls or policy area
+  # shows the path on its own, with no empty measure part.
+  def test_a_path_alone_has_no_measure_part
+    v = vote(1, "On Passage").merge("measure_number" => "H R 1", "measure_label" => "H.R. 1")
+    html = build_site([member("A000001", "AL", 1)], [[v, path_doc]]).fetch("/votes/119/house/1/1/index.html")
+    assert_includes html, 'id="path-h"'
+    toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
+    assert_includes toc, %(<li><a href="#path-h">Path of H.R. 1</a></li>)
+    refute_includes toc, "toc-part\">H.R. 1"
+    refute_includes html, "part-measure-h"
+    assert_equal %w[path-h state-h roll-h], assert_vote_toc_resolves(html)
+  end
+
   # A House vote on a renamed bill shows the floor schedule's name under the heading.
   def test_a_vote_page_shows_the_floor_schedule_name
     listed = { "measure" => "Senate amendment to H.R. 1", "title" => "New Name Act", "week_date" => "2025-01-03" }
