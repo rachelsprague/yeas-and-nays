@@ -15,6 +15,7 @@ the post's numbers right. Each correction is replied to once, by its ID.
 import datetime as dt
 
 from yan.bot.format import MAX_GRAPHEMES, display_url, grapheme_length, party_line, tally_line, vote_page_url
+from yan.bot.laws import one_line
 from yan.bot.rules import decide
 from yan.cards import AP_MONTHS
 
@@ -39,6 +40,10 @@ def skip_reason(correction: dict, vote_doc: dict | None, today: dt.date) -> str 
     """Why the correction is marked handled without a reply, or None to look for the vote's post."""
     if not correction["fields"]:
         return "positions only; the post's result and counts still stand"
+    if any(value is None for values in correction["fields"].values() for value in values):
+        return "a value is missing from the old or new record"
+    if "result" in correction["fields"] and not all(one_line(v) for v in correction["fields"]["result"]):
+        return "result isn't one line of text"
     if vote_doc is None:
         return "no vote file"
     if decide(vote_doc["vote"]).kind == "speaker_election":
@@ -51,7 +56,8 @@ def skip_reason(correction: dict, vote_doc: dict | None, today: dt.date) -> str 
 def format_reply(correction: dict, vote_doc: dict) -> str | None:
     """The reply, or None if it doesn't fit in a post (it always should: no line is cut)."""
     vote, positions = vote_doc["vote"], vote_doc["positions"]
-    old = {**vote, **{f: values[0] for f, values in correction["fields"].items()}}
+    # The vote file holds only the current tie-break, so the old tally leaves it out.
+    old = {**vote, "tie_breaker_vote": None, **{f: values[0] for f, values in correction["fields"].items()}}
     new = {**vote, **{f: values[1] for f, values in correction["fields"].items()}}
     lines = [f"Correction to the official record of this vote, seen {seen_label(correction['seen_on'])}"]
     if "result" in correction["fields"]:

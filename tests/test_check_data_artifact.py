@@ -380,6 +380,9 @@ def test_notes_handled_are_checked_for_shape_and_drops_only(artifact, committed)
     votes = state("h119-2-0324", "s119-2-0262")
     path.write_text(json.dumps(with_handled(votes, "notes", [NOTE_ID])))
     assert cda.check(artifact, committed) == []
+    # The site accepts any characters after the host, so a note's URL may have them too.
+    path.write_text(json.dumps(with_handled(votes, "notes", ["2026-12-21:both:https://example.gov/café a"])))
+    assert cda.check(artifact, committed) == []
     committed.write_text(json.dumps(with_handled(state("h119-2-0323", "s119-2-0262"), "notes", [NOTE_ID])))
     path.write_text(json.dumps(with_handled(votes, "notes", [])))
     assert cda.check(artifact, committed) == [f"state.json: notes drops 1 handled (e.g. {NOTE_ID})"]
@@ -392,7 +395,8 @@ def test_notes_handled_are_checked_for_shape_and_drops_only(artifact, committed)
     ("corrections", ["s119-2-0262:2026-11-28", "h119-2-0300:2026-11-01"], "correction IDs"),  # not sorted
     ("notes", ["2026-12-21:house:http://example.test/"], "note IDs"),
     ("notes", ["2026-12-21:congress:https://example.test/"], "note IDs"),
-    ("notes", ["2026-12-21:both:https://example.test/a b"], "note IDs"),
+    ("notes", ["2026-12-21:both:https://example.test/a\nb"], "note IDs"),
+    ("notes", ["2026-12-21:both:https:// example.test/"], "note IDs"),
 ])
 def test_malformed_corrections_or_notes_state_fails(artifact, committed, kind, handled, called):
     (artifact / "bot" / "state.json").write_text(json.dumps(

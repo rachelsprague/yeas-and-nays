@@ -69,8 +69,10 @@ VOTE_ID = re.compile(r"([hs])(\d+)-(\d+)-(\d+)", re.ASCII)
 OUTCOME_ID = re.compile(r"\d+-[a-z]+-\d+:(became_law|vetoed|pocket_vetoed)", re.ASCII)
 # A correction the bot handled, e.g. s119-1-0201:2026-11-28 (yan.bot.corrections.correction_id).
 CORRECTION_ID = re.compile(r"[hs]\d+-\d+-\d+:\d{4}-\d{2}-\d{2}", re.ASCII)
-# A note the bot handled, e.g. 2026-12-21:house:https://... (yan.bot.notes.note_id).
-NOTE_ID = re.compile(r"\d{4}-\d{2}-\d{2}:(house|senate|both):https://[!-~]+", re.ASCII)
+# A note the bot handled, e.g. 2026-12-21:house:https://... (yan.bot.notes.note_id). The URL is
+# the note's as written, which the site accepts with any characters after the host (notes.rb),
+# so only control characters are refused: the ID is compared, never fetched.
+NOTE_ID = re.compile(r"\d{4}-\d{2}-\d{2}:(house|senate|both):https://[^\x00-\x20\x7f][^\x00-\x1f\x7f]*", re.ASCII)
 # The kinds of post the bot tracks by the IDs handled (yan.bot.state.HANDLED): each one's ID
 # pattern, what its IDs are called, and the file they come from.
 HANDLED = {

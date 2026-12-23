@@ -1504,6 +1504,15 @@ def test_correction_reply_shows_a_changed_result_and_only_nonzero_present_and_no
     assert lines[2] == "204 Yea · 211 Nay · 1 Not Voting (previously 211 Yea · 204 Nay)"
 
 
+def test_correction_reply_leaves_the_current_tie_break_out_of_the_old_tally():
+    from yan.bot.corrections import format_reply
+
+    fix = correction(vote_id="s119-1-0015", fields={"yea_count": [49, 50], "nay_count": [51, 50]})
+    tally = format_reply(fix, doc(senate_vote())).split("\n")[1]
+    assert tally == ("50 Yea · 50 Nay · Vice President voted Yea to break the tie "
+                     "(previously 49 Yea · 51 Nay)")
+
+
 def test_correction_skips_positions_only_speaker_ballots_and_old_ones():
     import datetime as dt
 
@@ -1517,6 +1526,10 @@ def test_correction_skips_positions_only_speaker_ballots_and_old_ones():
     assert skip_reason(correction(fields={}), doc(house_vote()), today) == (
         "positions only; the post's result and counts still stand")
     assert skip_reason(correction(), None, today) == "no vote file"
+    assert skip_reason(correction(fields={"yea_count": [None, 211]}), doc(house_vote()), today) == (
+        "a value is missing from the old or new record")
+    assert skip_reason(correction(fields={"result": ["Passed", "Failed\nExtra line"]}), doc(house_vote()), today) == (
+        "result isn't one line of text")
     ballot = speaker_doc("One", {"R": {"One": 220}, "D": {"Two": 210}})
     assert skip_reason(correction(), ballot, today) == "Speaker ballot; its post is tallied by candidate"
 
