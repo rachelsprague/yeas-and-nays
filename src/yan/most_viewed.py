@@ -1,7 +1,7 @@
 """The most viewed vote pages of the past week, read at build time (`yan most-viewed`).
 
 The site counts page views with Umami Cloud (see /privacy/), and its dashboard
-has a public share link, SHARE_URL. The site build runs this before Jekyll: it
+has a public share link (SHARE_ID; /privacy/ links it). The site build runs this before Jekyll: it
 reads the page views per address over the last WINDOW_DAYS days through the
 share link, the same two requests the shared dashboard makes, adds up the views
 of each vote page, and writes the vote pages with at least MIN_VIEWS views,
@@ -27,13 +27,12 @@ from yan.http import get_on_host, write_atomic
 log = logging.getLogger(__name__)
 
 SHARE_ID = "1gKo8khw51hGTUy1"
-SHARE_URL = f"https://cloud.umami.is/analytics/us/share/{SHARE_ID}"
 GATEWAY = "https://gateway-us.umami.is/api"
 DATA_PATH = REPO_ROOT / "site" / "_data" / "most_viewed.json"
 WINDOW_DAYS = 7
 MIN_VIEWS = 10
-# Votes written to the file; the home page shows the first five that match the
-# chamber tab, so a few more than five let each tab fill its list.
+# Votes written to the file; the home page shows the first three that match the
+# chamber tab, so more than three let each tab fill its list.
 MAX_VOTES = 15
 # Addresses asked for per request. A week has had a few hundred.
 PATH_LIMIT = 5000

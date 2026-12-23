@@ -335,6 +335,22 @@ def test_get_on_host_stops_at_a_redirect_off_the_host(monkeypatch):
     assert seen == ["https://a.test/", "https://a.test/moved"]
 
 
+def test_get_on_host_sends_extra_headers_on_same_host_hops_only(monkeypatch):
+    sent = []
+
+    def fake_get(url, **kwargs):
+        sent.append((url, kwargs["headers"].get("x-token"), kwargs["headers"]["User-Agent"]))
+        location = {"https://a.test/": "/moved", "https://a.test/moved": "https://b.test/elsewhere"}.get(url)
+        return httpx.Response(302 if location else 200, headers={"location": location} if location else {},
+                              request=httpx.Request("GET", url))
+
+    monkeypatch.setattr(httpx, "get", fake_get)
+    resp = get_on_host("https://a.test/", headers={"x-token": "t", "User-Agent": "other"})
+    # The redirect to b.test comes back unfollowed, so the token never goes there.
+    assert redirect_target(resp).host == "b.test"
+    assert sent == [("https://a.test/", "t", http.USER_AGENT), ("https://a.test/moved", "t", http.USER_AGENT)]
+
+
 def test_get_on_host_does_not_follow_https_to_http(monkeypatch):
     seen = fake_hops(monkeypatch, {"https://a.test/": "http://a.test/plain"})
     resp = get_on_host("https://a.test/")
