@@ -3,8 +3,9 @@
 The update job runs third-party code (ingest, dbt, the bot's dependencies);
 the commit job holds the only write token. This check stands between them, so
 a compromised or broken update job can't push arbitrary files to main, empty
-the site, move the bot's state backwards (which would repost old votes) or
-past every vote still to come (which would stop posts), or rewrite the
+the site, move the bot's state backwards (which would repost old votes, or a
+law, correction or note it handled) or past every vote still to come (which
+would stop posts), or rewrite the
 history of corrections (or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
@@ -66,6 +67,17 @@ LAWS = "laws"
 VOTE_ID = re.compile(r"([hs])(\d+)-(\d+)-(\d+)", re.ASCII)
 # A laws_and_vetoes.json outcome ID, e.g. 119-hr-185:became_law (bill_milestones' milestone_id).
 OUTCOME_ID = re.compile(r"\d+-[a-z]+-\d+:(became_law|vetoed|pocket_vetoed)", re.ASCII)
+# A correction the bot handled, e.g. s119-1-0201:2026-11-28 (yan.bot.corrections.correction_id).
+CORRECTION_ID = re.compile(r"[hs]\d+-\d+-\d+:\d{4}-\d{2}-\d{2}", re.ASCII)
+# A note the bot handled, e.g. 2026-12-21:house:https://... (yan.bot.notes.note_id).
+NOTE_ID = re.compile(r"\d{4}-\d{2}-\d{2}:(house|senate|both):https://[!-~]+", re.ASCII)
+# The kinds of post the bot tracks by the IDs handled (yan.bot.state.HANDLED): each one's ID
+# pattern, what its IDs are called, and the file they come from.
+HANDLED = {
+    LAWS: (OUTCOME_ID, "outcome IDs", "out/laws_and_vetoes.json"),
+    "corrections": (CORRECTION_ID, "correction IDs", "out/corrections.json"),
+    "notes": (NOTE_ID, "note IDs", "site/_data/notes.yml"),
+}
 MEMBER_ID = re.compile(r"[A-Z]\d{6}", re.ASCII)
 DATE = re.compile(r"\d{4}-\d{2}-\d{2}", re.ASCII)
 # A correction's keys, and the vote fields it can change with their types (yan.export.corrections).
@@ -138,23 +150,27 @@ def check_json(root: Path, files: list[Path]) -> list[str]:
 
 
 def read_state(path: Path) -> tuple[dict | None, list[str]]:
-    """The last vote ID per chamber and the laws and vetoes handled (None when the file
-    has no "laws" key), or None and the problems if the file isn't exactly the shape
-    yan.bot.state.save writes."""
+    """The last vote ID per chamber and the IDs handled of each kind in HANDLED (None
+    when the file has no key for it), or None and the problems if the file isn't exactly
+    the shape yan.bot.state.save writes."""
     try:
         doc = load_json(path)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError) as e:
         return None, [f"{path.name}: can't be read ({type(e).__name__})"]
-    if not isinstance(doc, dict) or set(doc) - {LAWS} != set(CHAMBERS):
-        return None, [f"{path.name}: keys must be exactly {', '.join(CHAMBERS)}, and optionally {LAWS}"]
-    state, problems = {LAWS: None}, []
-    if LAWS in doc:
-        handled = doc[LAWS].get("handled") if isinstance(doc[LAWS], dict) and set(doc[LAWS]) == {"handled"} else None
-        if not (isinstance(handled, list) and all(isinstance(i, str) and OUTCOME_ID.fullmatch(i) for i in handled)
+    if not isinstance(doc, dict) or set(doc) - set(HANDLED) != set(CHAMBERS):
+        return None, [f"{path.name}: keys must be exactly {', '.join(CHAMBERS)}, and optionally "
+                      f"{', '.join(HANDLED)}"]
+    state, problems = {kind: None for kind in HANDLED}, []
+    for kind, (pattern, called, _) in HANDLED.items():
+        if kind not in doc:
+            continue
+        entry = doc[kind]
+        handled = entry.get("handled") if isinstance(entry, dict) and set(entry) == {"handled"} else None
+        if not (isinstance(handled, list) and all(isinstance(i, str) and pattern.fullmatch(i) for i in handled)
                 and handled == sorted(set(handled))):
-            problems.append(f'{path.name}: {LAWS} must be {{"handled": [...]}}, sorted outcome IDs')
+            problems.append(f'{path.name}: {kind} must be {{"handled": [...]}}, sorted {called}')
         else:
-            state[LAWS] = handled
+            state[kind] = handled
     for chamber in CHAMBERS:
         entry = doc[chamber]
         if not isinstance(entry, dict) or set(entry) != {"last_vote_id"}:
@@ -170,17 +186,20 @@ def read_state(path: Path) -> tuple[dict | None, list[str]]:
     return (state if not problems else None), problems
 
 
-def check_state(new_path: Path, committed_path: Path, vote_ids: set[str], outcome_ids: set[str] | None = None) -> list[str]:
+def check_state(new_path: Path, committed_path: Path, vote_ids: set[str], outcome_ids: set[str] | None = None,
+                correction_ids: set[str] | None = None) -> list[str]:
     """The new state is well formed, no chamber's last vote moves backwards, and
     a last vote that moved is one of the exported votes (`vote_ids`), so it
-    can't jump past every vote still to come. Likewise the laws and vetoes handled
-    keep every committed one (dropping one would post it again), and each one added is
-    in laws_and_vetoes.json (`outcome_ids`), so none can be marked handled before it
-    happens."""
+    can't jump past every vote still to come. Likewise the IDs handled of each other
+    kind keep every committed one (dropping one would post it again), and for laws and
+    vetoes (`outcome_ids`) and corrections (`correction_ids`), each one added is in its
+    file, so none can be marked handled before it happens. Notes come from the repo's
+    site/_data/notes.yml, which this check doesn't read (it has no YAML parser), so only
+    their shape and that none is dropped are checked."""
     new, problems = read_state(new_path)
     if new is None:
         return problems
-    old = {**{chamber: None for chamber in CHAMBERS}, LAWS: None}
+    old = {**{chamber: None for chamber in CHAMBERS}, **{kind: None for kind in HANDLED}}
     if committed_path.exists():
         old, old_problems = read_state(committed_path)
         if old is None:
@@ -191,20 +210,22 @@ def check_state(new_path: Path, committed_path: Path, vote_ids: set[str], outcom
             problems.append(f"state.json: {chamber} last_vote_id goes back from {before} to {after}")
         elif after is not None and after != before and after not in vote_ids:
             problems.append(f"state.json: {chamber} last_vote_id {after} has no out/votes/{after}.json")
-    before, after = set(old[LAWS] or []), new[LAWS]
-    if old[LAWS] is not None and after is None:
-        problems.append(f"state.json: {LAWS} dropped")
-    elif old[LAWS] is None and after is not None:
-        # The bot's first run with laws marks exactly those on file handled; any other list
-        # would post (or silence) outcomes already on file.
-        if set(after) != (outcome_ids or set()):
-            problems.append(f"state.json: {LAWS} first set must be every outcome in out/laws_and_vetoes.json")
-    elif after is not None:
-        if dropped := sorted(before - set(after)):
-            problems.append(f"state.json: {LAWS} drops {len(dropped)} handled (e.g. {dropped[0]})")
-        if unknown := sorted(set(after) - before - (outcome_ids or set())):
-            problems.append(f"state.json: {LAWS} adds {len(unknown)} not in out/laws_and_vetoes.json "
-                            f"(e.g. {unknown[0]})")
+    on_file = {LAWS: outcome_ids or set(), "corrections": correction_ids or set(), "notes": None}
+    for kind, (_, _, source) in HANDLED.items():
+        known = on_file[kind]
+        before, after = set(old[kind] or []), new[kind]
+        if old[kind] is not None and after is None:
+            problems.append(f"state.json: {kind} dropped")
+        elif old[kind] is None and after is not None:
+            # The bot's first run with a kind marks exactly those on file handled; any other
+            # list would post (or silence) items already on file.
+            if known is not None and set(after) != known:
+                problems.append(f"state.json: {kind} first set must be every one in {source}")
+        elif after is not None:
+            if dropped := sorted(before - set(after)):
+                problems.append(f"state.json: {kind} drops {len(dropped)} handled (e.g. {dropped[0]})")
+            if known is not None and (unknown := sorted(set(after) - before - known)):
+                problems.append(f"state.json: {kind} adds {len(unknown)} not in {source} (e.g. {unknown[0]})")
     return problems
 
 
@@ -923,7 +944,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         if awaiting:
             problems += check_measure_votes(root, vote_files, awaiting, f"{outcomes_path.name} awaiting", vote_rows)
     if state in files:
-        problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []})
+        logged, _ = read_corrections(corrections) if corrections in files else (None, [])
+        problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []},
+                                {f"{c['vote_id']}:{c['seen_on']}" for c in logged or []})
     senate_actions = root / "out" / "senate_floor_actions.json"
     if senate_actions in files:
         problems += check_senate_actions(senate_actions, committed_senate_actions)

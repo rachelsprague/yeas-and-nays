@@ -11,6 +11,16 @@ from yan.bot.rules import decide, measure_label
 from yan.config import SITE_URL
 
 FIXTURES = Path(__file__).parent / "fixtures"
+# Bot state for the kinds tracked by ID, before the bot first runs with their files.
+UNSET = {"laws": None, "corrections": None, "notes": None}
+
+
+@pytest.fixture(autouse=True)
+def no_site_notes(tmp_path, monkeypatch):
+    """Runs read the notes in tmp_path, none unless a test writes them, never the site's."""
+    from yan.bot import notes as bot_notes
+
+    monkeypatch.setattr(bot_notes, "NOTES_PATH", tmp_path / "notes.yml")
 
 
 def house_vote(**overrides):
@@ -610,7 +620,7 @@ def out_dir(tmp_path):
 
 def test_init_marks_latest_vote_per_chamber_and_nothing_is_pending(out_dir, tmp_path):
     state_path = tmp_path / "state.json"
-    assert bot.init(state_path, out_dir) == {"house": "h119-2-0317", "senate": "s119-2-0257", "laws": None}
+    assert bot.init(state_path, out_dir) == {"house": "h119-2-0317", "senate": "s119-2-0257", **UNSET}
     assert bot.pending(bot_state.load(state_path), out_dir) == []
 
 
@@ -636,11 +646,14 @@ def test_dry_run_does_not_advance_state(out_dir, tmp_path, capsys):
 # --- publishing (fake publisher; nothing leaves the test) ----------------
 
 class FakePublisher:
-    def __init__(self, already=(), headlines=()):
+    def __init__(self, already=(), headlines=(), vote_posts=None, texts=()):
         self.posts = []
         self.cards = []
+        self.replies = []
         self.already = set(already)
         self.headlines = set(headlines)
+        self.vote_posts = vote_posts or {}  # link line -> (uri, cid) of the vote's post
+        self.texts = set(texts)
 
     def recent_links(self):
         return self.already
@@ -648,17 +661,26 @@ class FakePublisher:
     def recent_headlines(self):
         return self.headlines
 
+    def recent_texts(self):
+        return self.texts
+
+    def find_vote_post(self, links):
+        return next((ref for link, ref in self.vote_posts.items() if link in links), None)
+
     def post(self, text, url, card=None):
         self.posts.append((text, url))
         self.cards.append(card)
 
+    def reply(self, text, url, parent):
+        self.replies.append((text, url, parent))
+
 
 def publish_run(out_dir, state_path, publisher, today="2026-11-11", sleeps=None, page_live=lambda url: True,
-                page_missing=lambda url: False, link_card=lambda url: None):
+                page_missing=lambda url: False, link_card=lambda url: None, page_shows=lambda url, text: True):
     bot.run(state_path, out_dir, publish=True, publisher=publisher,
             sleep=(sleeps.append if sleeps is not None else lambda s: None),
             today=__import__("datetime").date.fromisoformat(today), page_live=page_live,
-            page_missing=page_missing, link_card=link_card)
+            page_missing=page_missing, link_card=link_card, page_shows=page_shows)
 
 
 def test_publish_posts_in_order_and_advances_state(out_dir, tmp_path):
@@ -673,7 +695,7 @@ def test_publish_posts_in_order_and_advances_state(out_dir, tmp_path):
         "https://yeasandnaysdata.com/votes/119/house/2/317/",
     ]
     assert sleeps == [bot.POST_INTERVAL_SECONDS] * 2  # between posts, not before the first
-    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257", "laws": None}
+    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257", **UNSET}
 
     # A second run has nothing left to post.
     again = FakePublisher()
@@ -748,7 +770,7 @@ def test_publish_does_not_repost_when_state_was_lost_after_posting(out_dir, tmp_
     publish_run(out_dir, state_path, BlueskyPublisher(client=account))
 
     assert len(account.texts) == 3
-    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257", "laws": None}
+    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257", **UNSET}
 
 
 def test_publish_recognizes_earlier_posts_that_linked_the_official_record(out_dir, tmp_path):
@@ -778,7 +800,7 @@ def test_publish_waits_for_a_vote_page_that_is_not_live_and_keeps_order(out_dir,
         "https://yeasandnaysdata.com/votes/119/house/2/316/",
         "https://yeasandnaysdata.com/votes/119/house/2/317/",
     ]
-    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257", "laws": None}
+    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257", **UNSET}
     assert "page not live yet" in capsys.readouterr().out
 
     # Once the page is live, the next run picks up where this one stopped.
@@ -817,7 +839,7 @@ def test_a_house_page_not_live_holds_back_a_later_senate_vote_not_yet_deployed(o
         "https://yeasandnaysdata.com/votes/119/house/2/317/",
         "https://yeasandnaysdata.com/votes/119/senate/2/258/",
     ]
-    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257", "laws": None}
+    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257", **UNSET}
 
 
 def test_a_page_missing_after_a_later_vote_deployed_is_skipped(out_dir, tmp_path, capsys):
@@ -837,7 +859,7 @@ def test_a_page_missing_after_a_later_vote_deployed_is_skipped(out_dir, tmp_path
 
     assert [url for _, url in publisher.posts] == ["https://yeasandnaysdata.com/votes/119/senate/2/258/"]
     assert checked == ["https://yeasandnaysdata.com/votes/119/house/2/317/"]
-    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0258", "laws": None}
+    assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0258", **UNSET}
     out = capsys.readouterr().out
     assert "h119-2-0317  page missing" in out
     assert "::warning::Bot skipped h119-2-0317" in out
@@ -856,7 +878,7 @@ def test_a_page_check_that_fails_without_a_404_is_held_not_skipped(out_dir, tmp_
                 page_missing=lambda url: False)
 
     assert publisher.posts == []
-    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257", "laws": None}
+    assert bot_state.load(state_path) == {"house": "h119-2-0316", "senate": "s119-2-0257", **UNSET}
 
 
 def test_the_newest_vote_page_never_going_live_stalls_the_bot_until_the_backlog_is_too_old(out_dir, tmp_path):
@@ -944,7 +966,7 @@ def test_publish_stops_at_post_limit_and_leaves_rest_for_next_run(out_dir, tmp_p
     publisher = FakePublisher()
     publish_run(out_dir, state_path, publisher)
     assert len(publisher.posts) == 1
-    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257", "laws": None}
+    assert bot_state.load(state_path) == {"house": "h119-2-0300", "senate": "s119-2-0257", **UNSET}
 
 
 def test_publish_skips_a_vote_too_long_to_post_and_keeps_going(out_dir, tmp_path, capsys):
@@ -1298,7 +1320,7 @@ VOTED = {"house": "h119-2-0317", "senate": "s119-2-0257"}
 def test_state_keeps_the_laws_handled_and_reads_a_file_without_them(tmp_path):
     path = tmp_path / "state.json"
     path.write_text(json.dumps({"house": {"last_vote_id": "h119-2-0317"}, "senate": {"last_vote_id": None}}))
-    assert bot_state.load(path) == {"house": "h119-2-0317", "senate": None, "laws": None}
+    assert bot_state.load(path) == {"house": "h119-2-0317", "senate": None, **UNSET}
     bot_state.save({**VOTED, "laws": ["b", "a", "a"]}, path)
     assert json.loads(path.read_text())["laws"] == {"handled": ["a", "b"]}
     assert bot_state.load(path)["laws"] == ["a", "b"]
@@ -1349,7 +1371,8 @@ def test_a_new_law_posts_after_the_votes_and_is_handled(out_dir, tmp_path):
     assert [url for _, url in publisher.posts][1:] == ["https://yeasandnaysdata.com/votes/119/house/2/316/", LAW_URL]
     assert sleeps == [bot.POST_INTERVAL_SECONDS] * 2
     assert bot_state.load(state_path) == {"house": "h119-2-0317", "senate": "s119-2-0257",
-                                          "laws": ["119-hr-9:vetoed", "119-hres-1655:became_law"]}
+                                          "laws": ["119-hr-9:vetoed", "119-hres-1655:became_law"],
+                                          "corrections": None, "notes": None}
     again = FakePublisher()
     publish_run(out_dir, state_path, again)
     assert again.posts == []
@@ -1441,3 +1464,317 @@ def test_publisher_reads_the_feed_once_for_links_and_headlines(monkeypatch):
     assert publisher.recent_links() == {"example.test/x"}
     assert publisher.recent_headlines() == {"H.R. 1 became law on Nov. 1, 2026"}
     assert FeedClient.reads == 1
+
+
+# --- corrections -----------------------------------------------------------
+
+VOTE_317_LINK = "yeasandnaysdata.com/votes/119/house/2/317/"
+VOTE_317_POST = ("at://did:plc:bot/app.bsky.feed.post/317", "bafy317")
+
+
+def correction(**overrides):
+    """A correction to h119-2-0317, whose file (out_dir) has the new values: Passed, 211-204."""
+    entry = {"vote_id": "h119-2-0317", "seen_on": "2026-11-11",
+             "fields": {"yea_count": [212, 211], "nay_count": [203, 204]}, "positions": {"A000001": ["Nay", "Yea"]}}
+    return {**entry, **overrides}
+
+
+def write_corrections(out_dir, entries):
+    (out_dir / "corrections.json").write_text(json.dumps({"corrections": entries}))
+
+
+def test_correction_reply_gives_the_new_tally_with_the_old_and_the_party_line():
+    from yan.bot.corrections import format_reply
+
+    assert format_reply(correction(), doc(house_vote())) == (
+        "Correction to the official record of this vote, seen Nov. 11\n"
+        "211 Yea · 204 Nay (previously 212 Yea · 203 Nay)\n"
+        "D 0–1 · R 1–0\n"
+        "yeasandnaysdata.com/votes/119/house/2/317/")
+
+
+def test_correction_reply_shows_a_changed_result_and_only_nonzero_present_and_not_voting():
+    from yan.bot.corrections import format_reply
+
+    vote = house_vote(result="Failed", yea_count=204, nay_count=211, not_voting_count=1)
+    fix = correction(fields={"result": ["Passed", "Failed"], "yea_count": [211, 204], "nay_count": [204, 211],
+                             "not_voting_count": [0, 1]})
+    lines = format_reply(fix, doc(vote)).split("\n")
+    assert lines[1] == "Result: Failed (previously Passed)"
+    assert lines[2] == "204 Yea · 211 Nay · 1 Not Voting (previously 211 Yea · 204 Nay)"
+
+
+def test_correction_skips_positions_only_speaker_ballots_and_old_ones():
+    import datetime as dt
+
+    from yan.bot.corrections import skip_reason
+
+    today = dt.date(2026, 11, 11)
+    assert skip_reason(correction(), doc(house_vote()), today) is None
+    assert skip_reason(correction(seen_on="2026-11-08"), doc(house_vote()), today) is None  # 3 days
+    assert skip_reason(correction(seen_on="2026-11-07"), doc(house_vote()), today) == (
+        "first seen more than 3 days ago")
+    assert skip_reason(correction(fields={}), doc(house_vote()), today) == (
+        "positions only; the post's result and counts still stand")
+    assert skip_reason(correction(), None, today) == "no vote file"
+    ballot = speaker_doc("One", {"R": {"One": 220}, "D": {"Two": 210}})
+    assert skip_reason(correction(), ballot, today) == "Speaker ballot; its post is tallied by candidate"
+
+
+def test_a_correction_replies_under_the_votes_post_once(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "corrections": []}, state_path)
+    write_corrections(out_dir, [correction()])
+    publisher = FakePublisher(vote_posts={VOTE_317_LINK: VOTE_317_POST})
+    publish_run(out_dir, state_path, publisher)
+
+    [(text, url, parent)] = publisher.replies
+    assert text.startswith("Correction to the official record of this vote, seen Nov. 11\n")
+    assert (url, parent) == (LAW_URL, VOTE_317_POST)
+    assert publisher.posts == []
+    assert bot_state.load(state_path)["corrections"] == ["h119-2-0317:2026-11-11"]
+
+    again = FakePublisher(vote_posts={VOTE_317_LINK: VOTE_317_POST})
+    publish_run(out_dir, state_path, again)
+    assert again.replies == []
+
+
+def test_a_correction_with_no_post_found_or_already_replied_is_handled_without_a_reply(out_dir, tmp_path):
+    from yan.bot.corrections import format_reply
+
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "corrections": []}, state_path)
+    write_corrections(out_dir, [correction()])
+    publisher = FakePublisher()  # the vote was never posted, or is too far back
+    publish_run(out_dir, state_path, publisher)
+    assert publisher.replies == []
+    assert bot_state.load(state_path)["corrections"] == ["h119-2-0317:2026-11-11"]
+
+    bot_state.save({**VOTED, "corrections": []}, state_path)
+    reply = format_reply(correction(), doc(house_vote()))
+    publisher = FakePublisher(vote_posts={VOTE_317_LINK: VOTE_317_POST}, texts={reply})
+    publish_run(out_dir, state_path, publisher)
+    assert publisher.replies == []
+    assert bot_state.load(state_path)["corrections"] == ["h119-2-0317:2026-11-11"]
+
+
+def test_corrections_share_the_runs_post_limit_and_pacing(out_dir, tmp_path, monkeypatch):
+    monkeypatch.setattr(bot, "MAX_POSTS_PER_RUN", 1)
+    state_path = tmp_path / "state.json"
+    bot_state.save({"house": "h119-2-0316", "senate": "s119-2-0257", "corrections": []}, state_path)
+    write_corrections(out_dir, [correction()])
+    publisher = FakePublisher(vote_posts={VOTE_317_LINK: VOTE_317_POST})
+    publish_run(out_dir, state_path, publisher)
+    assert len(publisher.posts) == 1 and publisher.replies == []  # the vote's post first
+    assert bot_state.load(state_path)["corrections"] == []
+
+    monkeypatch.setattr(bot, "MAX_POSTS_PER_RUN", 5)
+    bot_state.save({"house": "h119-2-0316", "senate": "s119-2-0257", "corrections": []}, state_path)
+    publisher, sleeps = FakePublisher(vote_posts={VOTE_317_LINK: VOTE_317_POST}), []
+    publish_run(out_dir, state_path, publisher, sleeps=sleeps)
+    assert len(publisher.posts) == 1 and len(publisher.replies) == 1
+    assert sleeps == [bot.POST_INTERVAL_SECONDS]
+
+
+def test_first_run_with_corrections_marks_those_on_file_handled_and_dry_runs_save_nothing(out_dir, tmp_path, capsys):
+    state_path = tmp_path / "state.json"
+    bot_state.save(VOTED, state_path)
+    write_corrections(out_dir, [correction()])
+    before = state_path.read_text()
+    bot.run(state_path, out_dir, today=__import__("datetime").date(2026, 11, 11))
+    assert "publishing would mark the 1 corrections on file as handled" in capsys.readouterr().out
+    assert state_path.read_text() == before
+
+    publisher = FakePublisher(vote_posts={VOTE_317_LINK: VOTE_317_POST})
+    publish_run(out_dir, state_path, publisher)
+    assert publisher.replies == []
+    assert bot_state.load(state_path)["corrections"] == ["h119-2-0317:2026-11-11"]
+
+
+def test_dry_run_prints_a_correction_reply(out_dir, tmp_path, capsys):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "corrections": []}, state_path)
+    write_corrections(out_dir, [correction()])
+    bot.run(state_path, out_dir, today=__import__("datetime").date(2026, 11, 11))
+    assert "211 Yea · 204 Nay (previously 212 Yea · 203 Nay)" in capsys.readouterr().out
+    assert bot_state.load(state_path)["corrections"] == []
+
+
+def feed_post(text, uri, reply=None):
+    from types import SimpleNamespace
+
+    return SimpleNamespace(post=SimpleNamespace(uri=uri, cid=uri + "-cid",
+                                                record=SimpleNamespace(text=text, reply=reply)))
+
+
+def test_publisher_finds_the_votes_own_post_and_replies_under_it(monkeypatch):
+    from types import SimpleNamespace
+
+    from yan.bot.publish import BlueskyPublisher
+
+    link = VOTE_317_LINK
+    feed = [  # newest first
+        feed_post(f"Correction to the official record of this vote, seen Nov. 11\n211 Yea · 204 Nay\n{link}",
+                  "at://reply", reply=object()),
+        feed_post(f"H.R. 185 became law on Nov. 10, 2026\n{link}", "at://law"),
+        feed_post(f"House passes H.R. 185\n211 Yea · 204 Nay\nD 0–1 · R 1–0\n{link}", "at://vote"),
+    ]
+
+    class Client:
+        def login(self, handle, password):
+            pass
+
+        def get_author_feed(self, actor, limit):
+            return SimpleNamespace(feed=feed)
+
+        def send_post(self, builder, langs, **kwargs):
+            self.text, self.kwargs = builder.build_text(), kwargs
+
+    monkeypatch.setenv("BLUESKY_HANDLE", "example.test")
+    monkeypatch.setenv("BLUESKY_APP_PASSWORD", "x")
+    client = Client()
+    publisher = BlueskyPublisher(client=client)
+    parent = publisher.find_vote_post({link})
+    assert parent == ("at://vote", "at://vote-cid")
+    assert publisher.find_vote_post({"yeasandnaysdata.com/votes/119/house/2/1/"}) is None
+
+    publisher.reply(f"Correction\n211 Yea · 204 Nay\n{link}", LAW_URL, parent)
+    reply_to = client.kwargs["reply_to"]
+    assert (reply_to.parent.uri, reply_to.parent.cid) == parent
+    assert (reply_to.root.uri, reply_to.root.cid) == parent
+    assert "embed" not in client.kwargs
+
+
+# --- notes -------------------------------------------------------------------
+
+NOTE = {"date": "2026-11-11", "until": "2026-11-30", "chamber": "house",
+        "text": "The House is not scheduled to meet the week of Nov. 23.",
+        "source": "House majority leader's floor schedule", "url": "https://www.majorityleader.gov/schedule"}
+
+
+def write_notes(tmp_path, notes):
+    import yaml
+
+    (tmp_path / "notes.yml").write_text(yaml.safe_dump(notes))
+
+
+def load_note(**overrides):
+    import datetime as dt
+
+    note = {**NOTE, **overrides}
+    return {**note, "date": dt.date.fromisoformat(note["date"]), "until": dt.date.fromisoformat(note["until"])}
+
+
+def test_note_post_follows_the_template():
+    from yan.bot.notes import format_note_post
+
+    assert format_note_post(load_note()) == (
+        "The House is not scheduled to meet the week of Nov. 23.\n"
+        "Source: House majority leader's floor schedule\n"
+        "yeasandnaysdata.com/notes/")
+    assert format_note_post(load_note(text="x" * 260)) is None
+
+
+def test_notes_load_dates_and_leave_out_malformed_entries(tmp_path):
+    from yan.bot.notes import load_notes
+
+    assert load_notes(tmp_path / "missing.yml") is None
+    (tmp_path / "notes.yml").write_text("# only comments\n")
+    assert load_notes(tmp_path / "notes.yml") == []
+    write_notes(tmp_path, [{**NOTE, "date": "2026-11-12"}, NOTE, {**NOTE, "source": " "},
+                           {**NOTE, "until": "soon"}, "text"])
+    assert [n["date"].isoformat() for n in load_notes(tmp_path / "notes.yml")] == ["2026-11-11", "2026-11-12"]
+
+
+def test_note_id_leaves_out_the_text_so_a_fixed_typo_is_not_posted_again():
+    from yan.bot.notes import note_id
+
+    assert note_id(load_note()) == "2026-11-11:house:https://www.majorityleader.gov/schedule"
+    assert note_id(load_note(text="Fixed.")) == note_id(load_note())
+    assert note_id(load_note(chamber=None)) == "2026-11-11:both:https://www.majorityleader.gov/schedule"
+
+
+def test_note_skips_when_old_past_until_or_not_one_line_and_waits_before_its_date():
+    import datetime as dt
+
+    from yan.bot.notes import skip_reason, waiting
+
+    today = dt.date(2026, 11, 11)
+    assert skip_reason(load_note(), today) is None
+    assert skip_reason(load_note(date="2026-11-09"), today) is None  # 2 days
+    assert skip_reason(load_note(date="2026-11-08"), today) == "more than 2 days old when first seen"
+    assert skip_reason(load_note(date="2026-11-10", until="2026-11-10"), today) == "past its until date"
+    assert skip_reason(load_note(text="One.\nTwo."), today) == "text or source isn't one line of text"
+    assert waiting(load_note(date="2026-11-12"), today) and not waiting(load_note(), today)
+
+
+def test_a_new_note_posts_once_linking_the_notes_page(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "notes": []}, state_path)
+    write_notes(tmp_path, [NOTE, {**NOTE, "date": "2026-11-12", "text": "Tomorrow's note."}])
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher, link_card=lambda url: f"card for {url}")
+
+    assert publisher.posts == [(
+        "The House is not scheduled to meet the week of Nov. 23.\nSource: House majority leader's floor schedule\n"
+        "yeasandnaysdata.com/notes/", "https://yeasandnaysdata.com/notes/")]
+    assert publisher.cards == ["card for https://yeasandnaysdata.com/notes/"]
+    assert bot_state.load(state_path)["notes"] == ["2026-11-11:house:https://www.majorityleader.gov/schedule"]
+
+    # Its text fixed later: not posted again. Tomorrow's note waits for its date.
+    write_notes(tmp_path, [{**NOTE, "text": "The House is not scheduled to meet the week of Nov. 23, 2026."},
+                           {**NOTE, "date": "2026-11-12", "text": "Tomorrow's note."}])
+    again = FakePublisher()
+    publish_run(out_dir, state_path, again)
+    assert again.posts == []
+    publish_run(out_dir, state_path, again, today="2026-11-12")
+    assert [text.split("\n")[0] for text, _ in again.posts] == ["Tomorrow's note."]
+
+
+def test_a_note_waits_until_the_notes_page_shows_it(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "notes": []}, state_path)
+    write_notes(tmp_path, [NOTE])
+    seen = []
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher, page_shows=lambda url, text: seen.append((url, text)) and False)
+    assert publisher.posts == []
+    assert seen == [("https://yeasandnaysdata.com/notes/", NOTE["text"])]
+    assert bot_state.load(state_path)["notes"] == []
+
+
+def test_a_note_already_on_bluesky_or_too_old_is_handled_without_posting(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save({**VOTED, "notes": []}, state_path)
+    write_notes(tmp_path, [NOTE, {**NOTE, "date": "2026-11-01", "url": "https://www.senate.gov/"}])
+    publisher = FakePublisher(headlines={NOTE["text"]})
+    publish_run(out_dir, state_path, publisher)
+    assert publisher.posts == []
+    assert bot_state.load(state_path)["notes"] == ["2026-11-01:house:https://www.senate.gov/",
+                                                   "2026-11-11:house:https://www.majorityleader.gov/schedule"]
+
+
+def test_first_run_with_notes_marks_those_on_file_handled(out_dir, tmp_path):
+    state_path = tmp_path / "state.json"
+    bot_state.save(VOTED, state_path)
+    write_notes(tmp_path, [NOTE])
+    publisher = FakePublisher()
+    publish_run(out_dir, state_path, publisher)
+    assert publisher.posts == []
+    assert bot_state.load(state_path)["notes"] == ["2026-11-11:house:https://www.majorityleader.gov/schedule"]
+    assert bot.init(state_path, out_dir)["notes"] == ["2026-11-11:house:https://www.majorityleader.gov/schedule"]
+
+
+def test_page_has_reads_the_page_with_entities_decoded(monkeypatch, capsys):
+    import httpx
+
+    import yan.http
+
+    pages = {"https://yeasandnaysdata.com/notes/": (200, "<p>The House&#39;s schedule &amp; more</p>"),
+             "https://yeasandnaysdata.com/missing/": (404, "")}
+    monkeypatch.setattr(yan.http, "get_on_host", lambda url, **kw: httpx.Response(
+        pages[url][0], text=pages[url][1], request=httpx.Request("GET", url)))
+    assert bot.page_has("https://yeasandnaysdata.com/notes/", "The House's schedule & more")
+    assert not bot.page_has("https://yeasandnaysdata.com/notes/", "Another note")
+    assert not bot.page_has("https://yeasandnaysdata.com/missing/", "anything")
+    assert "HTTP 404" in capsys.readouterr().out

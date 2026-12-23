@@ -6,6 +6,10 @@
     yan bot init                              mark everything up to the latest vote as handled
 
 Dry runs print only: nothing is published and state is never advanced.
+
+A run posts new votes, then new laws and vetoes, then replies to its own vote posts with
+corrections to their official record, then the site's new hand-written notes, all within
+one post limit and pacing.
 """
 
 import datetime as dt
@@ -14,7 +18,9 @@ import time
 from dataclasses import dataclass, replace
 from pathlib import Path
 
+from yan.bot import corrections as bot_corrections
 from yan.bot import laws
+from yan.bot import notes as bot_notes
 from yan.bot import state as bot_state
 from yan.bot.card import fetch_card
 from yan.bot.format import (MAX_GRAPHEMES, NoCandidateTally, PostTooLong, display_url, format_post, grapheme_length,
@@ -123,13 +129,58 @@ def _page_status(url: str) -> int | None:
     return resp.status_code
 
 
+def page_has(url: str, text: str) -> bool:
+    """Whether the live page at url includes text, read with HTML entities decoded (the
+    site escapes it), so a post never goes out before the site shows what it's about."""
+    import html
+
+    import httpx
+
+    from yan.http import get_on_host
+
+    try:
+        resp = get_on_host(url)
+    except httpx.HTTPError as exc:
+        print(f"Page check failed for {url}: {type(exc).__name__}")
+        return False
+    if resp.status_code != 200:
+        print(f"Page check for {url}: HTTP {resp.status_code}")
+        return False
+    return text in html.unescape(resp.text)
+
+
+def load_corrections(out_dir: Path = OUT_DIR) -> list[dict] | None:
+    """Every correction logged, oldest first; None before export first writes the file."""
+    path = out_dir / "corrections.json"
+    return json.loads(path.read_text())["corrections"] if path.exists() else None
+
+
+def _vote_doc_or_none(vote_id: str, out_dir: Path) -> dict | None:
+    path = out_dir / "votes" / f"{vote_id}.json"
+    return json.loads(path.read_text()) if path.exists() else None
+
+
 def pending(state: dict, out_dir: Path = OUT_DIR) -> list[dict]:
     return [v for v in load_votes(out_dir) if bot_state.is_new(v["vote_id"], state[v["chamber"]])]
 
 
+def _handled_ids(out_dir: Path, notes_path: Path) -> dict[str, tuple[str, list[str] | None]]:
+    """For each kind tracked by ID: (what it's called, the IDs of every item on file, or
+    None before its file exists)."""
+    outcomes = laws.load_outcomes(out_dir)
+    corrections = load_corrections(out_dir)
+    notes = bot_notes.load_notes(notes_path)
+    return {
+        bot_state.LAWS: ("laws and vetoes", None if outcomes is None else [o["outcome_id"] for o in outcomes]),
+        bot_state.CORRECTIONS: ("corrections", None if corrections is None
+                                else [bot_corrections.correction_id(c) for c in corrections]),
+        bot_state.NOTES: ("notes", None if notes is None else [bot_notes.note_id(n) for n in notes]),
+    }
+
+
 def run(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR, publish: bool = False,
         publisher=None, sleep=time.sleep, today: dt.date | None = None, page_live=None,
-        page_missing=None, link_card=None) -> None:
+        page_missing=None, link_card=None, notes_path: Path | None = None, page_shows=None) -> None:
     state = bot_state.load(state_path)
     missing = [c for c in bot_state.CHAMBERS if state[c] is None]
     if missing:
@@ -137,24 +188,31 @@ def run(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR, publis
             f"No bot state for {', '.join(missing)} in {state_path}. Run `yan bot init` to start "
             "from the latest vote; otherwise every vote in the Congress would be queued."
         )
+    for kind, (name, ids) in _handled_ids(out_dir, notes_path).items():
+        if state[kind] is None and ids is not None:
+            # First run with this kind of post: everything already on file is old news. Not
+            # before the file exists, or an empty list would leave every item in it to post later.
+            state[kind] = ids
+            if publish:
+                print(f"No {kind} state yet: marking the {len(ids)} {name} on file as handled.\n")
+                bot_state.save(state, state_path)
+            else:
+                print(f"No {kind} state yet: publishing would mark the {len(ids)} {name} on file as handled.\n")
     outcomes = laws.load_outcomes(out_dir)
-    if state[bot_state.LAWS] is None and outcomes is not None:
-        # First run with laws and vetoes: everything already on file is old news. Not before
-        # the file exists, or an empty list would leave every outcome in it to post later.
-        state[bot_state.LAWS] = [o["outcome_id"] for o in outcomes]
-        if publish:
-            print(f"No law state yet: marking the {len(outcomes)} laws and vetoes on file as handled.\n")
-            bot_state.save(state, state_path)
-        else:
-            print(f"No law state yet: publishing would mark the {len(outcomes)} laws and vetoes on file "
-                  "as handled.\n")
     queue = pending(state, out_dir)
     handled = set(state[bot_state.LAWS] or [])
     law_queue = [o for o in outcomes or [] if o["outcome_id"] not in handled]
+    handled = set(state[bot_state.CORRECTIONS] or [])
+    correction_queue = [c for c in load_corrections(out_dir) or []
+                        if bot_corrections.correction_id(c) not in handled]
+    handled = set(state[bot_state.NOTES] or [])
+    note_queue = [n for n in bot_notes.load_notes(notes_path) or [] if bot_notes.note_id(n) not in handled]
     today = today or dt.date.today()
     if not publish:
         _dry_run(queue, out_dir)
         _dry_run_laws(law_queue, out_dir, today)
+        _dry_run_corrections(correction_queue, out_dir, today)
+        _dry_run_notes(note_queue, today)
         return
 
     oldest = min((dt.date.fromisoformat(v["vote_date"]) for v in queue), default=today)
@@ -216,6 +274,9 @@ def run(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR, publis
         bot_state.save(state, state_path)
     posts = _publish_laws(law_queue, state, state_path, out_dir, publisher, posts, today, sleep, page_live,
                           link_card)
+    posts = _publish_corrections(correction_queue, state, state_path, out_dir, publisher, posts, today, sleep)
+    posts = _publish_notes(note_queue, state, state_path, publisher, posts, today, sleep, page_shows or page_has,
+                           link_card)
     print(f"Published {posts} posts.")
 
 
@@ -291,6 +352,123 @@ def _dry_run_laws(queue: list[dict], out_dir: Path, today: dt.date) -> None:
         print_outcome(outcome, why, text)
 
 
+def render_correction(correction: dict, out_dir: Path, today: dt.date) -> tuple[str, str | None, dict | None]:
+    """(why, text, vote): the reply and the vote it corrects, or text None with why it's skipped."""
+    vote_doc = _vote_doc_or_none(correction["vote_id"], out_dir)
+    reason = bot_corrections.skip_reason(correction, vote_doc, today)
+    if reason:
+        return reason, None, vote_doc and vote_doc["vote"]
+    text = bot_corrections.format_reply(correction, vote_doc)
+    if text is None:
+        return f"too long to post in {MAX_GRAPHEMES} characters", None, vote_doc["vote"]
+    return "correction", text, vote_doc["vote"]
+
+
+def print_item(item_id: str, why: str, text: str | None) -> None:
+    print(f"--- {item_id}  [{why}]")
+    print("(skipped)" if text is None else f"{text}\n({grapheme_length(text)}/300)")
+    print()
+
+
+def _publish_corrections(queue: list[dict], state: dict, state_path: Path, out_dir: Path, publisher, posts: int,
+                         today: dt.date, sleep) -> int:
+    """Reply under the bot's own post of each corrected vote, oldest correction first, within
+    the run's post limit and pacing. A vote with no post among the recent ones (never posted,
+    or too far back) gets no reply. Returns the run's post count so far."""
+    if not queue:
+        return posts
+    print(f"{len(queue)} new corrections.\n")
+    handled = set(state[bot_state.CORRECTIONS])
+    for correction in queue:
+        cid = bot_corrections.correction_id(correction)
+        why, text, vote = render_correction(correction, out_dir, today)
+        if text is not None:
+            if posts == MAX_POSTS_PER_RUN:
+                print("Post limit reached; remaining corrections wait for the next run.")
+                break
+            parent = publisher.find_vote_post(bot_corrections.post_links(vote))
+            if parent is None:
+                why, text = "no post of this vote among the bot's recent posts", None
+            elif text in publisher.recent_texts():
+                why, text = "already replied on Bluesky", None
+            else:
+                if posts:
+                    sleep(POST_INTERVAL_SECONDS)
+                publisher.reply(text, vote_page_url(vote), parent)
+                posts += 1
+        print_item(cid, why, text)
+        handled.add(cid)
+        state[bot_state.CORRECTIONS] = sorted(handled)
+        bot_state.save(state, state_path)
+    return posts
+
+
+def render_note(note: dict, today: dt.date) -> tuple[str, str | None]:
+    """(why, text): the post, or text None with why it's skipped."""
+    reason = bot_notes.skip_reason(note, today)
+    if reason:
+        return reason, None
+    text = bot_notes.format_note_post(note)
+    if text is None:
+        return f"too long to post in {MAX_GRAPHEMES} characters", None
+    return "note", text
+
+
+def _publish_notes(queue: list[dict], state: dict, state_path: Path, publisher, posts: int, today: dt.date,
+                   sleep, page_shows, link_card) -> int:
+    """Post each new hand-written note, oldest first, once /notes/ shows it, within the run's
+    post limit and pacing. Returns the run's post count so far."""
+    queue = [n for n in queue if not bot_notes.waiting(n, today)]
+    if not queue:
+        return posts
+    print(f"{len(queue)} new notes.\n")
+    already_posted = publisher.recent_headlines()
+    handled = set(state[bot_state.NOTES])
+    for note in queue:
+        nid = bot_notes.note_id(note)
+        why, text = render_note(note, today)
+        if text is not None:
+            if posts == MAX_POSTS_PER_RUN:
+                print("Post limit reached; remaining notes wait for the next run.")
+                break
+            if text.split("\n", 1)[0] in already_posted:
+                why, text = "already on Bluesky", None
+            elif not page_shows(bot_notes.NOTES_URL, str(note["text"]).strip()):
+                # The site deploys a merged notes.yml in minutes; this run came first.
+                print(f"--- {nid}  not on {bot_notes.NOTES_URL} yet; it waits for the next run\n")
+                continue
+            else:
+                if posts:
+                    sleep(POST_INTERVAL_SECONDS)
+                publisher.post(text, bot_notes.NOTES_URL, link_card(bot_notes.NOTES_URL))
+                posts += 1
+        print_item(nid, why, text)
+        handled.add(nid)
+        state[bot_state.NOTES] = sorted(handled)
+        bot_state.save(state, state_path)
+    return posts
+
+
+def _dry_run_corrections(queue: list[dict], out_dir: Path, today: dt.date) -> None:
+    if not queue:
+        return
+    print(f"DRY RUN: {len(queue)} new corrections. Nothing is published; state is not advanced. Each reply "
+          "goes under the bot's post of the vote, if one is among its recent posts.\n")
+    for correction in queue:
+        why, text, _ = render_correction(correction, out_dir, today)
+        print_item(bot_corrections.correction_id(correction), why, text)
+
+
+def _dry_run_notes(queue: list[dict], today: dt.date) -> None:
+    queue = [n for n in queue if not bot_notes.waiting(n, today)]
+    if not queue:
+        return
+    print(f"DRY RUN: {len(queue)} new notes. Nothing is published; state is not advanced.\n")
+    for note in queue:
+        why, text = render_note(note, today)
+        print_item(bot_notes.note_id(note), why, text)
+
+
 def _dry_run(queue: list[dict], out_dir: Path) -> None:
     posts = 0
     print(f"DRY RUN: {len(queue)} new votes since last run. Nothing is published; state is not advanced.\n")
@@ -303,15 +481,16 @@ def _dry_run(queue: list[dict], out_dir: Path) -> None:
               f"{POST_INTERVAL_SECONDS // 60} minutes, at most {MAX_POSTS_PER_RUN} per run.")
 
 
-def init(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR) -> dict:
-    """Mark every vote and every law and veto on file as handled."""
+def init(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR,
+         notes_path: Path | None = None) -> dict:
+    """Mark every vote, law and veto, correction and note on file as handled."""
     state = {chamber: None for chamber in bot_state.CHAMBERS}
     for vote in load_votes(out_dir):
         chamber = vote["chamber"]
         if bot_state.is_new(vote["vote_id"], state[chamber]):
             state[chamber] = vote["vote_id"]
-    outcomes = laws.load_outcomes(out_dir)
-    # Left unset with no file yet: the first run that has one marks its outcomes handled.
-    state[bot_state.LAWS] = [o["outcome_id"] for o in outcomes] if outcomes is not None else None
+    # A kind with no file yet is left unset: the first run that has one marks its items handled.
+    for kind, (_, ids) in _handled_ids(out_dir, notes_path).items():
+        state[kind] = ids
     bot_state.save(state, state_path)
     return state
