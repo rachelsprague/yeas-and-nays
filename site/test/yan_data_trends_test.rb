@@ -623,11 +623,24 @@ class PolicyAreasTest < Minitest::Test
     assert_includes page, %(Latest roll call: <a class="link" href="/votes/119/house/1/2/">House, Jan. 4, 2025</a> · On Motion to Recommit)
     assert_includes page, %(<a class="more" href="/policy-areas/health/">All measures in Health →</a>)
     refute_includes page, "<c>"
+    refute_includes page, "setting how a measure is debated"
     assert_includes assert_vote_toc_resolves(page), "related-h"
     assert_includes built.fetch("/votes/119/house/1/2/index.html"), %(<a class="link" href="/bills/119/hr-1/">)
     # Alone in its area: no section.
     alone = build_site([EscapingTest::MEMBER], [[one, EscapingTest::DOC]]).fetch("/votes/119/house/1/1/index.html")
     refute_includes alone, "related-h"
+  end
+
+  # CRS files House rules under Congress, so that area's list on a vote page is
+  # mostly other rules; the section says so, as /policy-areas/congress/ does.
+  def test_vote_page_notes_that_the_congress_area_holds_house_rules
+    one = EscapingTest::VOTE.merge("policy_area" => "Congress", "measure_label" => "H.Res. 1", "bill_number" => "1")
+    two = one.merge("vote_id" => "h119-1-0002", "roll_number" => 2, "vote_date" => "2025-01-04", "measure_label" => "H.Res. 2",
+                    "bill_number" => "2")
+    page = build_site([EscapingTest::MEMBER], [[one, EscapingTest::DOC], [two, EscapingTest::DOC]])
+           .fetch("/votes/119/house/1/1/index.html")
+    assert_includes page, %(<h2 id="related-h" class="section-h sm">Other measures in Congress</h2>)
+    assert_includes page, "resolutions setting how a measure is debated) under this policy area, so a rule is listed here"
   end
 
   def test_no_area_yet_leaves_the_links_out
