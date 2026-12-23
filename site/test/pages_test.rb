@@ -540,6 +540,23 @@ class PagesTest < Minitest::Test
     assert_match(/<meta name="description" content="[^"]*filibuster/i, filibuster)
   end
 
+  # How independents are counted: listed on the /how/ hub and linked from the
+  # About page's "Independents" entry and the caucuses page, and every link to
+  # another page of this site leads to a built page.
+  def test_independents_page_is_linked_and_its_links_resolve
+    html = built_page("how/independents")
+    assert_includes html, %(<h1 class="vote-h">How independents are counted</h1>)
+    %w[caucusing chamber-counts majority this-site sources].each { |id| assert_includes html, %(<section id="#{id}">) }
+    html.scan(%r{href="(/[^"#]*)[^"]*"}).flatten.uniq.reject { |url| url.end_with?(".css", ".js", ".xml", ".svg", ".png", ".ico", ".webmanifest") }.each do |url|
+      assert File.exist?(File.join(self.class.built, url, "index.html")), url
+    end
+    link = %(<a href="/how/independents/">How independents are counted</a>)
+    %w[how about how/caucuses].each do |rel|
+      assert_includes built_page(rel).sub(%r{<footer.*</footer>}m, ""), link, rel
+    end
+    assert_includes html[%r{<footer.*</footer>}m], link
+  end
+
   # Each explainer video (videos.yml) is linked from its term's page, and its
   # key is a real dictionary term.
   def test_dictionary_term_pages_link_their_explainer_videos
