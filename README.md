@@ -143,6 +143,8 @@ make site-search  # same, plus the search index, so /search/ works (also needs N
 
 The `pipeline` environment's deployment branches are limited to `main`, so a run from any other branch can't read its secrets.
 
+`.github/workflows/watchdog.yml` runs every four hours on GitHub's own schedule and fails when the last successful data run on `main` finished more than six hours ago (`scripts/check_pipeline_freshness.py`), so a stopped external scheduler doesn't go unnoticed: without dispatches no workflow runs, so nothing else fails. GitHub emails a failed scheduled run to whoever last changed its cron line.
+
 `.github/workflows/site.yml` builds the site and deploys it to GitHub Pages after each successful data run, and on pushes that change `site/`. Pages must be set to deploy from GitHub Actions.
 
 `.github/workflows/test.yml` runs `pytest` and the site plugin tests on every pull request and push to `main`. dbt tests run in the hourly data job.
