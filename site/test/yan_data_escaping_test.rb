@@ -47,6 +47,10 @@ class EscapingTest < Minitest::Test
     board = pages.fetch("/board/index.html")
     assert_includes JSON.parse(board[seats, 1])["AL-4"]["title"], %q(Jane "JJ" <jj> O'Jay & Doe (R))
     pages["/board/index.html"] = board.sub(seats, "")
+    # About's channel trailer has a YouTube id that may happen to contain jj
+    # or kk; it isn't member data, so it's left out of the scan.
+    trailer = YAML.load_file(File.expand_path("../_config.yml", __dir__))["youtube_trailer"]
+    pages.transform_values! { |html| html.gsub(trailer, "") } if trailer
 
     pages.each do |path, html|
       # Escaped, "JJ" and <jj> both read ;jj& (from &quot;JJ&quot; and &lt;jj&gt;).
