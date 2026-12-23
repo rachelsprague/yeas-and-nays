@@ -732,7 +732,7 @@ class LayoutTest < Minitest::Test
   end
 
   # The Keep up page: the board, a link to each of its screens, and the
-  # Bluesky account; linked from the footer (Floor column) and About.
+  # Bluesky account; linked from the footer (What's happening) and About.
   def test_keep_up_page
     pages = build
     html = without_footer(pages.fetch("/keep-up/index.html"))
