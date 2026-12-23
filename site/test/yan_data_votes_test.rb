@@ -260,21 +260,24 @@ class VotePageTest < Minitest::Test
     refute_includes built.fetch("/votes/119/house/1/2/index.html"), 'id="path-h"'
   end
 
-  # Below the tally: the measure's part, then how members voted, then sources,
-  # each linked from "On this page"; a vote on no measure has no measure part.
+  # Below the tally: the measure's path first, then the map, the measure's part, how
+  # members voted, then sources, each linked from "On this page"; a vote on no measure
+  # has no path and no measure part.
   def test_a_vote_page_groups_its_sections_and_lists_them
     v = vote(1, "On Passage").merge("bill_type" => "hr", "measure_number" => "H R 1", "measure_label" => "H.R. 1",
                                     "source_url" => "https://clerk.house.gov/evs/2025/roll001.xml")
     built = build_site([member("A000001", "AL", 1)],
                        [[v, path_doc], [vote(2, "On Passage"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
     html = built.fetch("/votes/119/house/1/1/index.html")
-    order = ['id="part-measure-h"', 'id="path-h"', 'id="summary-h"', 'id="part-members-h"', 'id="roll-h"', 'id="sources-h"']
-    positions = order.map { |s| html.index(s) }
+    order = ['id="path-h"', 'id="state-h"', 'id="part-measure-h"', 'id="summary-h"', 'id="part-members-h"',
+             'id="roll-h"', 'id="sources-h"']
+    positions = order.map { |s| html.index(s, html.index('class="vote-parts"')) }
     refute_includes positions, nil
     assert_equal positions.sort, positions
-    assert_equal %w[state-h path-h summary-h roll-h sources-h], assert_vote_toc_resolves(html)
+    assert_equal %w[path-h state-h summary-h roll-h sources-h], assert_vote_toc_resolves(html)
     toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
     refute_includes toc, "#measure-votes-h"
+    assert_includes toc, %(<li><a href="#path-h">Path of H.R. 1</a></li>)
     assert_includes toc, %(<li class="toc-part">H.R. 1)
 
     other = built.fetch("/votes/119/house/1/2/index.html")

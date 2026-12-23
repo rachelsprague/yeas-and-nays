@@ -71,23 +71,24 @@ layout: default
   </div>
 
   {%- comment -%}
-    Below the heading and tally: the map, then the measure (its path, its roll calls
-    and its summary), then how each member voted, then corrections and sources.
+    Below the heading and tally: the measure's path, the map, then the measure (its
+    roll calls, its summary and its policy area), then how each member voted, then
+    corrections and sources.
     "On this page" links each section shown, by the same conditions; from 1024px it's
     a sticky column on the right (site.css, "Vote page").
   {%- endcomment -%}
   {%- assign has_path = false -%}{%- if page.bill_path and v.measure_label %}{% assign has_path = true %}{% endif -%}
   {%- assign has_mvotes = false -%}{%- if page.measure_votes and v.measure_label %}{% assign has_mvotes = true %}{% endif -%}
-  {%- assign has_measure = false -%}{%- if has_path or has_mvotes or v.bill_type or page.related_measures %}{% assign has_measure = true %}{% endif %}
+  {%- assign has_measure = false -%}{%- if has_mvotes or v.bill_type or page.related_measures %}{% assign has_measure = true %}{% endif %}
   <div class="vote-body">
     <nav class="toc small vote-toc" aria-label="On this page" data-pagefind-ignore>
       <span class="kicker soft">On this page</span>
       <ul>
+        {%- if has_path %}<li><a href="#path-h">Path of {{ v.measure_label | escape }}</a></li>{% endif %}
         {%- if page.state_map %}<li><a href="#state-h">{% if page.state_map.src and page.state_map.chamber == "house" %}By district{% else %}By state{% endif %}</a></li>{% endif %}
         {%- if has_measure %}
         <li class="toc-part">{{ v.measure_label | default: "The measure" | escape }}
           <ul>
-            {%- if has_path %}<li><a href="#path-h">Path</a></li>{% endif %}
             {%- if has_mvotes %}<li><a href="#measure-votes-h">Roll calls on it</a></li>{% endif %}
             {%- if v.bill_type %}<li><a href="#summary-h">Summary</a></li>{% endif %}
             {%- if page.related_measures %}<li><a href="#related-h">Same policy area</a></li>{% endif %}
@@ -105,6 +106,10 @@ layout: default
       </ul>
     </nav>
     <div class="vote-parts">
+      {%- if has_path %}
+      {% include bill_path.html vote=v steps=page.bill_path %}
+      {%- endif %}
+
       {%- assign smap = page.state_map -%}
       {%- if smap %}
       <section class="section" aria-labelledby="state-h" data-pagefind-ignore>
@@ -144,10 +149,6 @@ layout: default
       {%- if v.bill_url %}
       <a class="more" href="{{ v.bill_url }}" data-pagefind-ignore>Page for {{ v.measure_label | default: "the measure" | escape }} →</a>
       {%- endif %}
-      {%- if page.bill_path and v.measure_label %}
-      {% include bill_path.html vote=v steps=page.bill_path %}
-      {%- endif %}
-
       {%- if page.measure_votes and v.measure_label %}
       {% include measure_votes.html vote=v group=page.measure_votes %}
       {%- endif %}
