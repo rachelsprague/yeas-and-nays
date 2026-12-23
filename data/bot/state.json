@@ -1,4 +1,7 @@
 {
+  "corrections": {
+    "handled": []
+  },
   "house": {
     "last_vote_id": "h119-2-0383"
   },
@@ -78,6 +81,9 @@
       "119-sjres-31:became_law",
       "119-sjres-80:became_law"
     ]
+  },
+  "notes": {
+    "handled": []
   },
   "senate": {
     "last_vote_id": "s119-2-0340"
