@@ -380,6 +380,19 @@ def test_stage_reads_measures_and_actions(raw, monkeypatch):
                            "bill_number": "1", "bioguide_id": "A1", "cosponsored_date": "2025-02-03"}]
 
 
+@pytest.mark.parametrize("doc, error", [
+    ({"congress": "1190", "bill_type": "hr"}, "congress '1190'"),
+    ({"congress": "119", "bill_type": "h r"}, "bill type 'h r'"),
+    ({"congress": "119", "bill_type": None}, "bill type 'None'"),
+])
+def test_stage_refuses_a_saved_file_with_a_bad_congress_or_type_and_names_it(raw, doc, error):
+    path = raw / "119" / "hr.json.gz"
+    path.parent.mkdir()
+    path.write_bytes(gzip.compress(json.dumps({**doc, "bills": []}).encode()))
+    with pytest.raises(ValueError, match=rf"119/hr\.json\.gz: .*{error}"):
+        stage.parse_dir(raw)
+
+
 def test_stage_reads_a_file_saved_without_cosponsors(raw):
     save(118, "hr", cosponsors=False, policy_area=False)
     bills, _, cosponsors = stage.parse_dir(raw)
