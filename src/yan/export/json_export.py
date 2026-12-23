@@ -79,8 +79,9 @@
                                   (vote_trends_monthly mart)
 
 Each file and field is described on the site's /data/ page, from
-site/_data/exports.yml; `make datatest` fails when a field here isn't listed
-there, so add a line there for any new field.
+site/_data/exports/ (one file per export); `make datatest` fails when a field
+here isn't listed there, so add a line there for any new field, and a file
+there for any new export.
 
 Output is a pure function of the warehouse and the corrections seen so far:
 keys are sorted, each list element sits on its own line, and nothing

@@ -151,7 +151,7 @@ def test_differences_are_resolved_when_both_chambers_agree_to_the_conference_rep
 
 def test_the_differences_step_exports_only_the_listed_fields_in_every_status():
     # The differences step is built with working flags (resolved, skipped) that must be
-    # taken off before export; site/_data/exports.yml lists the fields that stay.
+    # taken off before export; site/_data/exports/vote-files.yml lists the fields that stay.
     listed = {"key", "label", "date", "anchor", "status", "current"}
     cases = {
         "done": m(passed_house="2026-06-01", passed_senate="2026-07-01",

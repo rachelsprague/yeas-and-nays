@@ -7,9 +7,11 @@ require "jekyll"
 require "yaml"
 require "json"
 require_relative "../_plugins/yan_data"
+require_relative "../_plugins/exports"
 
 class DataTest < Minitest::Test
   OUT = File.expand_path("../../data/out", __dir__)
+  EXPORTS = File.expand_path("../_data/exports", __dir__)
 
   # Every question in the exported votes has a definition, so a new kind of
   # vote gets one in procedures.yml rather than showing none.
@@ -47,28 +49,27 @@ class DataTest < Minitest::Test
     assert_empty reps.map { |m| [m["state"], m["district"].to_i] } - seats
   end
 
-  # The /data/ page's field list (_data/exports.yml) matches the exported
-  # files: every field in them is listed, with the type its values have, and
-  # every field listed is in them. Rules at the top of exports.yml.
+  # The /data/ page's field list (_data/exports/) matches the exported files:
+  # every field in them is listed, with the type its values have, and every
+  # field listed is in them. Rules in _data/exports/README.md.
   def test_data_page_lists_every_exported_field
-    check = ExportCheck.new(YAML.load_file(File.expand_path("../_data/exports.yml", __dir__))["files"])
+    check = ExportCheck.new(Exports.load(EXPORTS))
     check.run(OUT)
     assert_empty check.errors, check.errors.first(20).join("\n")
   end
 
-  # Every file and folder in data/out/ is on the page, each with its section. A
-  # pending file (exports.yml) may be listed before the first data run writes it.
+  # Every file and folder in data/out/ is on the page (each file in
+  # _data/exports/ gets its section from export_file.html). A pending file
+  # (see _data/exports/README.md) may be listed before the first data run writes it.
   def test_data_page_covers_every_exported_file
-    files = YAML.load_file(File.expand_path("../_data/exports.yml", __dir__))["files"]
+    files = Exports.load(EXPORTS)
     listed = files.reject { |f| f["pending"] && Dir[File.join(OUT, f["path"].gsub(/\{[^}]+\}/, "*"))].empty? }
                   .map { |f| f["path"].split("/").first }
     assert_equal Dir.children(OUT).reject { |c| c.start_with?(".") }.sort, listed.sort
-    page = File.read(File.expand_path("../data/index.html", __dir__))
-    files.each { |f| assert_includes page, %(include export_file.html id="#{f["id"]}"), f["path"] }
   end
 end
 
-# Walks the exported JSON and compares each field with exports.yml.
+# Walks the exported JSON and compares each field with _data/exports/.
 class ExportCheck
   TYPES = { "string" => [String], "integer" => [Integer], "number" => [Integer, Float],
             "boolean" => [TrueClass, FalseClass], "object" => [Hash], "list" => [Array] }.freeze

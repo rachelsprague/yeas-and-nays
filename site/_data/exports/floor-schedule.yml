@@ -1,0 +1,79 @@
+path: floor_schedule.json
+id: floor-schedule
+order: 90
+heading: Floor schedule
+title: Floor schedule
+about: What may come up for a vote (the House's weekly floor schedule and Senate cloture motions filed), and when each chamber convened or next convenes. Items are often moved or dropped.
+fields:
+  - name: items
+    type: list
+    about: One entry per scheduled item.
+  - name: "items[].item_id"
+    type: string
+    about: The item's ID on this site.
+  - name: "items[].chamber"
+    type: string
+    about: house or senate.
+  - name: "items[].week_date"
+    type: string or null
+    about: House only. The Monday of the schedule's week. Null for Senate items.
+  - name: "items[].filed_date"
+    type: string or null
+    about: Senate only. The day the cloture motion was filed. Null for House items.
+  - name: "items[].category"
+    type: string or null
+    about: House only. The schedule's heading for the item, e.g. "Items that may be considered under suspension of the rules".
+  - name: "items[].question"
+    type: string or null
+    about: Senate only. The question for the expected cloture vote.
+  - name: "items[].measure_number"
+    type: string or null
+    about: The bill, resolution, amendment or nomination number as listed.
+  - name: "items[].measure_label"
+    type: string or null
+    about: The number in citation form, e.g. "H.Res. 1650"; for an amendment, what it amends, e.g. "Amendment to H.R. 2347".
+  - name: "items[].bill_type"
+    type: string or null
+    about: The Congress.gov bill type, when the item is a bill or resolution.
+  - name: "items[].bill_number"
+    type: string or null
+    about: The number, without its type.
+  - name: "items[].title"
+    type: string or null
+    about: The item's title as listed.
+  - name: "items[].amends"
+    type: string or null
+    about: For an amendment, the measure it amends.
+  - name: "items[].congress_gov_url"
+    type: string or null
+    about: The measure's page on Congress.gov.
+  - name: "items[].vote_id"
+    type: string or null
+    about: The roll call on the item since it was scheduled or filed. Null until there is one.
+  - name: "items[].decided_date"
+    type: string or null
+    about: House only. The day the House decided the item without a roll call. Null until it does.
+  - name: "items[].decided_question"
+    type: string or null
+    about: The question decided, as the Clerk records it, e.g. "On motion to suspend the rules and pass the bill".
+  - name: "items[].decided_outcome"
+    type: string or null
+    about: How it was decided, as the Clerk records it, e.g. "Agreed to by voice vote".
+  - name: senate_next_convene_et
+    type: string or null
+    about: When the Senate is next set to convene, Eastern (no offset). Null while it's in session.
+  - name: floor_status
+    type: object
+    about: Each chamber's floor status as of the latest data, under house and senate.
+  - name: "floor_status.{chamber}"
+    type: object
+    about: One chamber.
+  - name: "floor_status.{chamber}.convened_at"
+    type: string or null
+    about: When the chamber convened, if it hasn't adjourned since, with its Eastern offset. Null otherwise.
+  - name: "floor_status.{chamber}.next_convene_at"
+    type: string or null
+    about: When the chamber next convenes, once it has adjourned, with its Eastern offset.
+  - name: "floor_status.{chamber}.next_convene_pro_forma"
+    type: boolean or null
+    about: Senate only. Whether that is a pro forma session. Null when not recorded.

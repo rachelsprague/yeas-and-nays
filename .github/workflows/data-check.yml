@@ -13,8 +13,9 @@ on:
     branches: [main]
     paths: &paths
       - "site/_data/procedures.yml"
-      - "site/_data/exports.yml"
+      - "site/_data/exports/**"
       - "site/data/index.html"
+      - "site/_includes/export_file.html"
       - "site/_maps/**"
       - "site/_plugins/**"
       - "site/test/data_test.rb"

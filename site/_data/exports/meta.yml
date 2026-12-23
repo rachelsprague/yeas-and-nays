@@ -1,0 +1,34 @@
+path: meta.json
+id: meta
+order: 190
+heading: Summary
+title: Summary
+about: Counts and the latest roll call numbers, for a quick check of what's new.
+fields:
+  - name: congress
+    type: integer
+    about: The current Congress (the site's own).
+  - name: vote_count
+    type: integer
+    about: Votes in votes.json.
+  - name: member_count
+    type: integer
+    about: Members in members.json.
+  - name: latest_vote_date
+    type: string or null
+    about: The date of the newest vote.
+  - name: latest_roll_number
+    type: object
+    about: "The latest roll call number by chamber, Congress and session: latest_roll_number.house[\"119\"][\"2\"]."
+  - name: "latest_roll_number.{chamber}"
+    type: object
+    about: One chamber.
+  - name: "latest_roll_number.{chamber}.{congress}"
+    type: object
+    about: One Congress, by number.
+  - name: "latest_roll_number.{chamber}.{congress}.{session}"
+    type: integer
+    about: The latest roll call number in that session.
+  - name: has_sponsored_bills
+    type: boolean
+    about: False when no member's sponsored list has been fetched from Congress.gov.

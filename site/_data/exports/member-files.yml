@@ -1,0 +1,169 @@
+path: members/{bioguide_id}.json
+id: member-files
+order: 40
+heading: One member
+title: One member
+about: "One file per member, named by bioguide ID (e.g. members/A000055.json): the bills and resolutions they introduced and cosponsored, their Congressional Directory biography, their committee assignments and how they voted by policy area."
+example: members/A000055.json
+fields:
+  - name: bioguide_id
+    type: string
+    about: The member's bioguide ID.
+  - name: sponsored
+    type: list or null
+    about: The bills and resolutions the member introduced, one group per Congress, newest first. Null until the member's list has been fetched from Congress.gov.
+  - name: "sponsored[].congress"
+    type: integer
+    about: The Congress.
+  - name: "sponsored[].bills"
+    type: list
+    about: The measures introduced in that Congress, newest first.
+  - name: "sponsored[].bills[].bill_id"
+    type: string
+    about: "The measure's ID: Congress, bill type and number, e.g. 119-hr-1013."
+  - name: "sponsored[].bills[].bill_type"
+    type: string
+    about: The Congress.gov bill type, e.g. hr, s, hres.
+  - name: "sponsored[].bills[].bill_number"
+    type: string
+    about: The number, without its type.
+  - name: "sponsored[].bills[].measure_label"
+    type: string
+    about: The measure in citation form, e.g. "H.R. 1013".
+  - name: "sponsored[].bills[].title"
+    type: string
+    about: The measure's title, from Congress.gov.
+  - name: "sponsored[].bills[].introduced_date"
+    type: string
+    about: The date it was introduced.
+  - name: "sponsored[].bills[].cosponsored_date"
+    type: string or null
+    optional: true
+    about: On a cosponsored list only, the date the member signed on as a cosponsor, from GovInfo's bill status data. Updated weekly, so null on a bill cosponsored since the last update.
+  - name: "sponsored[].bills[].latest_action_date"
+    type: string or null
+    about: The date of its latest action, from Congress.gov.
+  - name: "sponsored[].bills[].latest_action_text"
+    type: string or null
+    about: Its latest action, as Congress.gov records it.
+  - name: "sponsored[].bills[].policy_area"
+    type: string or null
+    about: The Congressional Research Service's policy area. Null when not assigned yet.
+  - name: "sponsored[].bills[].congress_gov_url"
+    type: string
+    about: The measure's page on Congress.gov.
+  - name: "sponsored[].bills[].sponsor_bioguide_id"
+    type: string or null
+    about: The bioguide ID of the member who introduced the measure. On a sponsored list, the file's own member; on a cosponsored list, the sponsor named by any sponsored list fetched so far (or the bill's own file), null until one has it. The ID may belong to someone with no page on the site, such as a former member.
+  - name: "sponsored[].bills[].latest_vote_id"
+    type: string or null
+    about: The most recent roll call on the measure, by vote ID. Null when it hasn't had one.
+  - name: cosponsored
+    type: list or null
+    about: The bills and resolutions the member cosponsored, with the same fields as sponsored plus cosponsored_date. Null until the member's list has been fetched; lists are fetched over several hourly updates.
+    same_as: "members/{bioguide_id}.json sponsored"
+  - name: bio
+    type: object or null
+    about: The member's biography from the newest Congressional Directory, as printed. The directory notes that biographies are furnished or authorized by each member's office. Null when that edition has none.
+  - name: bio.edition
+    type: string
+    about: The directory edition, as GovInfo names it, e.g. "CDIR-2026-02-20".
+  - name: bio.date_issued
+    type: string
+    about: The date that edition was issued.
+  - name: bio.opening
+    type: string
+    about: The biography's first part after the name and party, as printed, e.g. "of Oakland, CA; born in San Francisco, CA, January 29, 1977".
+  - name: bio.education
+    type: string or null
+    about: Education, as printed.
+  - name: bio.professional_history
+    type: string or null
+    about: Professional history, as printed.
+  - name: bio.military_service
+    type: string or null
+    about: Military service, as printed.
+  - name: committees
+    type: list
+    about: The member's current committee and subcommittee assignments, each committee followed by the member's subcommittees on it. Only current assignments are published, so this is empty for former members, and for everyone between a new Congress convening and its committees being assigned.
+  - name: "committees[].committee_id"
+    type: string
+    about: The committee's code, e.g. "SSAF"; a subcommittee's adds two digits, e.g. "SSAF14". See committees.json.
+  - name: "committees[].name"
+    type: string
+    about: The committee's official name; for a subcommittee, the subcommittee's own name.
+  - name: "committees[].chamber"
+    type: string
+    about: house, senate or joint.
+  - name: "committees[].parent_committee_id"
+    type: string or null
+    about: For a subcommittee, the committee it belongs to. Null for a full committee.
+  - name: "committees[].parent_name"
+    type: string or null
+    about: For a subcommittee, its committee's name. Null for a full committee.
+  - name: "committees[].side"
+    type: string
+    about: majority or minority, as listed.
+  - name: "committees[].rank"
+    type: integer or null
+    about: The member's rank on their side, 1 first, as listed.
+  - name: "committees[].title"
+    type: string or null
+    about: The member's title, as listed (e.g. Chairman, Chair, Ranking Member, Vice Chair, Ex Officio). Null for most members.
+  - name: votes_by_area
+    type: list
+    about: "How the member voted on roll calls, by the policy area of the measure voted on, one group per Congress, newest first. The area is the one the Congressional Research Service (CRS) assigns the measure, with three rows of our own: Rules for floor debate (House resolutions that set how the House takes up other measures, which CRS files under Congress and which often cover several bills), Nominations (votes on a nomination, which has no policy area) and Not yet assigned by CRS. A Senate vote on an amendment counts under the bill the amendment is to. Votes on no measure or nomination (quorum calls, adjournments, Speaker elections) are left out. Empty for a member with no such votes."
+  - name: "votes_by_area[].congress"
+    type: integer
+  - name: "votes_by_area[].areas"
+    type: list
+    about: One entry per area, most roll calls first.
+  - name: "votes_by_area[].areas[].area"
+    type: string
+    about: The CRS policy area, or Rules for floor debate, Nominations or Not yet assigned by CRS.
+  - name: "votes_by_area[].areas[].area_kind"
+    type: string
+    about: policy_area (a CRS area), rules, nominations or unassigned.
+  - name: "votes_by_area[].areas[].roll_calls"
+    type: integer
+    about: Roll calls in the area the member is recorded on, Not Voting included.
+  - name: "votes_by_area[].areas[].yes_votes"
+    type: integer
+    about: Yea or Aye.
+  - name: "votes_by_area[].areas[].no_votes"
+    type: integer
+    about: Nay or No.
+  - name: "votes_by_area[].areas[].present_votes"
+    type: integer
+  - name: "votes_by_area[].areas[].missed_votes"
+    type: integer
+    about: Not Voting.
+  - name: "votes_by_area[].areas[].with_party_majority_pct"
+    type: number or null
+    about: Yea or Nay votes matching the member's caucus majority, as a percentage of the Yea or Nay votes where the caucus had a majority, as in members.json. Null when there are none.
+  - name: agreement
+    type: list
+    about: "For a senator, how often they voted the same way as each senator from their state who served at the same time, one group per Congress, newest first. Only roll calls where both voted Yea or Nay (Guilty or Not Guilty in an impeachment trial) count; Present and Not Voting leave a roll call out. A seat that changed hands during a Congress gives one entry per colleague, each counting only the roll calls they shared. Empty for House members."
+  - name: "agreement[].congress"
+    type: integer
+  - name: "agreement[].colleagues"
+    type: list
+    about: One entry per colleague, most roll calls both voted on first.
+  - name: "agreement[].colleagues[].bioguide_id"
+    type: string
+    about: The colleague's Biographical Directory ID.
+  - name: "agreement[].colleagues[].shared_roll_calls"
+    type: integer
+    about: Roll calls both senators are recorded on, whatever they answered.
+  - name: "agreement[].colleagues[].both_voted"
+    type: integer
+    about: Roll calls where both voted Yea or Nay.
+  - name: "agreement[].colleagues[].same_votes"
+    type: integer
+    about: Roll calls where both voted Yea or both voted Nay.
+  - name: "agreement[].colleagues[].different_votes"
+    type: integer
+    about: Roll calls where one voted Yea and the other Nay.
+  - name: "agreement[].colleagues[].same_votes_pct"
+    type: number or null
+    about: same_votes as a percentage of both_voted. Null when both_voted is 0. The site shows it only when both_voted is at least 20.

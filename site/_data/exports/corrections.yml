@@ -1,0 +1,28 @@
+path: corrections.json
+id: corrections
+order: 110
+heading: Corrections
+title: Corrections
+about: Every change this site has seen to a vote's official result, counts or member positions, oldest first.
+fields:
+  - name: corrections
+    type: list
+    about: One entry per change seen, oldest first.
+  - name: "corrections[].vote_id"
+    type: string
+    about: The vote changed.
+  - name: "corrections[].seen_on"
+    type: string
+    about: The date this site first saw the change. The official files don't date their revisions.
+  - name: "corrections[].fields"
+    type: object
+    about: Each changed field (result, yea_count, nay_count, present_count, not_voting_count).
+  - name: "corrections[].fields.{field}"
+    type: list
+    about: "[old, new]."
+  - name: "corrections[].positions"
+    type: object
+    about: Each changed member position, by bioguide ID.
+  - name: "corrections[].positions.{bioguide_id}"
+    type: list
+    about: "[old, new], as recorded. Null for a member not on one of the two versions."
