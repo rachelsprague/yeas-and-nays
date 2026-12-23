@@ -8,6 +8,9 @@
 # entry whose id isn't its file name, whose order isn't a whole number, or
 # with no heading fails the build and names its file; so does an order two
 # files share, since the page would then depend on the order files are read in.
+# So does a file in the folder other than a .yml or the README (Jekyll would
+# also read a .yaml or .json file, which the data checks would skip), and a
+# build with no export files at all, which would leave /data/ with no sections.
 
 require "yaml"
 
@@ -30,8 +33,17 @@ module Exports
     entries.values.sort_by { |entry| entry["order"] }
   end
 
+  # Fails on a file or folder in `dir` other than the .yml files and README.md.
+  def check_folder(dir)
+    others = Dir.children(dir).reject { |c| c == "README.md" || (c.end_with?(".yml") && File.file?(File.join(dir, c))) }
+    return if others.empty?
+
+    raise ArgumentError, "exports/ holds only .yml files and README.md, not #{others.sort.join(', ')}"
+  end
+
   # The folder as Jekyll loads it, sorted, for code that runs outside a build.
   def load(dir)
+    check_folder(dir)
     sorted(Dir[File.join(dir, "*.yml")].to_h { |f| [File.basename(f, ".yml"), YAML.load_file(f)] })
   end
 
@@ -39,7 +51,15 @@ module Exports
     safe true
 
     def generate(site)
-      site.data["exports_sorted"] = Exports.sorted(site.data["exports"])
+      dir = site.in_source_dir(site.config["data_dir"], "exports")
+      none = "#{site.config["data_dir"]}/exports/ has no export files for /data/"
+      raise ArgumentError, none unless File.directory?(dir)
+
+      Exports.check_folder(dir)
+      entries = Exports.sorted(site.data["exports"])
+      raise ArgumentError, none if entries.empty?
+
+      site.data["exports_sorted"] = entries
     end
   end
 end

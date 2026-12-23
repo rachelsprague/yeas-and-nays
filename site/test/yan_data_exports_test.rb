@@ -5,6 +5,7 @@
 require "minitest/autorun"
 require "jekyll"
 require "tmpdir"
+require "fileutils"
 require_relative "../_plugins/exports"
 
 class ExportsSortTest < Minitest::Test
@@ -57,6 +58,36 @@ class ExportsSortTest < Minitest::Test
       File.write(File.join(dir, "meta.yml"), "id: meta\norder: 10\nheading: Summary\n")
       File.write(File.join(dir, "README.md"), "# Not an export\n")
       assert_equal %w[meta votes], Exports.load(dir).map { |e| e["id"] }
+    end
+  end
+
+  # Jekyll would read a .yaml or .json file too, and the data checks
+  # (Exports.load) wouldn't, so any file but a .yml or the README fails.
+  def test_only_yml_files_and_the_readme
+    %w[trends.yaml trends.json notes.txt nested].each do |other|
+      Dir.mktmpdir do |dir|
+        File.write(File.join(dir, "votes.yml"), "id: votes\norder: 10\nheading: Votes\n")
+        File.write(File.join(dir, "README.md"), "# Exports\n")
+        other == "nested" ? Dir.mkdir(File.join(dir, other)) : File.write(File.join(dir, other), "{}\n")
+        error = assert_raises(ArgumentError) { Exports.load(dir) }
+        assert_includes error.message, "not #{other}"
+      end
+    end
+  end
+
+  # A build with no export files fails rather than leave /data/ with no sections.
+  def test_a_build_with_no_export_files_fails
+    Dir.mktmpdir do |source|
+      FileUtils.mkdir_p(File.join(source, "_data"))
+      config = Jekyll.configuration("source" => source, "destination" => File.join(source, "_site"), "quiet" => true)
+      site = Jekyll::Site.new(config)
+      site.read
+      error = assert_raises(ArgumentError) { Exports::Generator.new(site.config).generate(site) }
+      assert_includes error.message, "_data/exports/ has no export files for /data/"
+      FileUtils.mkdir_p(File.join(source, "_data", "exports"))
+      File.write(File.join(source, "_data", "exports", "README.md"), "# Exports\n")
+      site.read
+      assert_raises(ArgumentError) { Exports::Generator.new(site.config).generate(site) }
     end
   end
 

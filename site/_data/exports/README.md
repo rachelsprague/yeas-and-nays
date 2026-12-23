@@ -2,8 +2,10 @@
 
 The files in `data/out/`, for the `/data/` page: what each one holds and
 each field in it. One file here per export, so a PR that adds an export adds
-a file instead of editing the same lines as every other. Jekyll reads only
-the `.yml` files here; this README is skipped.
+a file instead of editing the same lines as every other. Jekyll skips this
+README. Every other file here is a `.yml`: the build fails on any other
+file (Jekyll would read a `.yaml` or `.json` file too, but the data checks
+wouldn't), and on a folder with no export files.
 
 `site/test/data_test.rb` (`make datatest`) checks these files against the
 exported files both ways: every field in the data is listed here, every
