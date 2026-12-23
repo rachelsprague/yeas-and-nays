@@ -54,7 +54,7 @@ def test_an_old_run_fails_with_its_age_and_link(check):
     assert "8.5 hours ago" in out
     assert URL in out
     assert "8.5 hours ago" in summary
-    assert "cron-job.org" in summary
+    assert "Check the cron-job.org dispatch and its GitHub token." in summary
 
 
 def test_no_runs_fails(check):
