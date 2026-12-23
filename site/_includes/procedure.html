@@ -5,7 +5,7 @@
   <p class="procedure-head">
     <span class="kicker soft">Kind of vote</span>
     <span class="procedure-term">{{ p.term | escape }}</span>
-    <a class="link small" href="/how/dictionary/{{ p.key | escape }}/" aria-label="What is {{ p.term | escape }}? Dictionary entry" data-pagefind-ignore>What's this?</a>
+    <a class="link small" href="/how/dictionary/{{ p.key | escape }}/" aria-label="What's this? {{ p.term | escape }}, dictionary entry" data-pagefind-ignore>What's this?</a>
   </p>
   <p>{{ p.definition }}{% if p.measure_note %} {{ p.measure_note }}{% endif %}</p>
   {%- if p.more %}

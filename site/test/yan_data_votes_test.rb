@@ -204,14 +204,19 @@ class VotePageTest < Minitest::Test
     assert_includes built.fetch("/how/bills/index.html"), "<h1 class=\"vote-h\">How a bill becomes law</h1>"
   end
 
-  # A vote page links its kind of vote's own dictionary page; the dictionary
+  # A vote page labels its kind of vote (not "About this vote", since the text
+  # is the general definition) and links that kind's own dictionary page; the dictionary
   # page has every entry as an anchor, each linking its term page; About and
   # the 404 page link the dictionary.
   def test_a_vote_links_its_dictionary_entry
     built = build_site([member("A000001", "AL", 1)],
                        [[vote(1, "On Motion to Table"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
     assert_includes built.fetch("/votes/119/house/1/1/index.html"),
-                    '<a class="link small" href="/how/dictionary/table/" data-pagefind-ignore>Motion to table in the dictionary</a>'
+                    %(<a class="link small" href="/how/dictionary/table/" aria-label="What's this? Motion to table, dictionary entry" data-pagefind-ignore>What's this?</a>)
+    vote_page = built.fetch("/votes/119/house/1/1/index.html")
+    assert_includes vote_page, '<span class="kicker soft">Kind of vote</span>'
+    assert_includes vote_page, '<span class="procedure-term">Motion to table</span>'
+    refute_includes vote_page, "About this vote"
     assert_includes built.fetch("/how/dictionary/table/index.html"), '<h1 class="vote-h">Motion to table</h1>'
     page = built.fetch("/how/dictionary/index.html")
     ids = page.scan(/<dt id="([^"]*)">/).flatten
