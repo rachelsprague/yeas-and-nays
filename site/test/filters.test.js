@@ -425,6 +425,43 @@ test("a tab change starts a list over at its first page", async () => {
   assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
 });
 
+// A vote page's full roll call: one "Show all" button instead of pages.
+const ROLL = VOTES.replace('data-more="list" hidden>Show 2 more', 'data-more="list" data-more-all data-noun="members" hidden>Show all members')
+  .replace(/(<li data-row id="v\d"[^>]*>)<\/li>/g, '$1<a href="#">x</a></li>');
+
+test("a data-more-all button shows every matching row in one click, then hides", async () => {
+  const { document } = await load(ROLL);
+  const all = document.querySelector("[data-more]");
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
+  assert.equal(all.hidden, false);
+  assert.equal(all.textContent, "Show all 5 members");
+
+  all.click();
+  assert.equal(shown(document, "#list [data-row]").length, 5);
+  assert.equal(all.hidden, true);
+  assert.equal(document.activeElement.closest("li").id, "v3");
+  assert.equal(document.querySelector("[data-count]").textContent, "5 votes");
+});
+
+test("a data-more-all button counts only matching rows, and a filter change collapses the list again", async () => {
+  const window = await load(ROLL);
+  const { document } = window;
+  const all = document.querySelector("[data-more]");
+  all.click();
+  choose(window, document.querySelector("select"), "2026-12");
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
+  assert.equal(all.textContent, "Show all 3 members");
+});
+
+test("a data-more-all button stays hidden when no more rows match than the limit", async () => {
+  // Only v1 and v2 are in December: as many as the limit.
+  const window = await load(ROLL.replace('id="v4" data-month="2026-12"', 'id="v4" data-month="2026-11"'));
+  const { document } = window;
+  choose(window, document.querySelector("select"), "2026-12");
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
+  assert.equal(document.querySelector("[data-more]").hidden, true);
+});
+
 test("when no row matches, the Show more button hides", async () => {
   const window = await load(VOTES.replace('<option value="2026-12">Dec</option>', '<option value="2020-01">Jan</option>'));
   const { document } = window;

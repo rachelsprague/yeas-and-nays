@@ -207,7 +207,7 @@ layout: default
       <section class="section" aria-labelledby="roll-h" data-filter-scope data-pagefind-ignore>
         <div>
           <h2 id="roll-h" class="section-h">Full roll call</h2>
-          <p class="small muted nums" data-count data-noun="members" aria-live="polite">{{ page.rows.size }} members</p>
+          <p class="small muted nums" data-count data-count-matching data-noun="members" aria-live="polite">{{ page.rows.size }} members</p>
         </div>
         <div class="filters" data-pinbar>
           <div class="q">
@@ -238,13 +238,15 @@ layout: default
         <div class="scroll">
           <table class="roll">
             <thead><tr><th scope="col">Member</th><th scope="col">Party</th><th scope="col">{% if v.chamber == "house" %}District{% else %}State{% endif %}</th><th scope="col">Vote</th></tr></thead>
-            <tbody>
+            {%- comment %} Every row is in the HTML; filters.js shows the first 50 matching ones and the Show all button below. {%- endcomment %}
+            <tbody id="roll-rows" data-limit="50">
               {%- for r in page.rows %}
               <tr data-row data-name="{{ r.name | downcase | escape }}" data-party="{{ r.party | escape }}" data-state="{{ r.state | escape }}" data-position="{{ r.position | escape }}"><td><a class="headline-link" href="/members/{{ r.id | escape }}/">{{ r.name | escape }}</a></td><td class="party">{{ r.party | escape }}</td><td class="nums">{{ r.seat | escape }}</td><td><span class="pos">{% if r.mark %}<span class="mark {{ r.mark }}" aria-hidden="true"></span>{% endif %}{{ r.position | escape }}</span></td></tr>
               {%- endfor %}
             </tbody>
           </table>
         </div>
+        <button type="button" class="button" style="align-self: flex-start" data-more="roll-rows" data-more-all data-noun="members" hidden>Show all members</button>
         <p class="empty" data-empty hidden>No members match these filters.</p>
       </section>
 
