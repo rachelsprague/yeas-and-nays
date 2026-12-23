@@ -128,7 +128,7 @@ class Client:
 MAX_REDIRECTS = 5
 
 
-def get_on_host(url: str, max_bytes: int | None = None) -> httpx.Response:
+def get_on_host(url: str, max_bytes: int | None = None, headers: dict | None = None) -> httpx.Response:
     """GET url, following redirects only while each one stays on url's host.
 
     A redirect to another host, or from https to http, comes back unfollowed
@@ -142,10 +142,13 @@ def get_on_host(url: str, max_bytes: int | None = None) -> httpx.Response:
     once its body passes max_bytes, raising ResponseTooLarge, as does a
     Content-Length over it before any body is read. A redirect's body is never
     read. See _get_hop for the encoding and time limits.
+
+    `headers` go with every hop; since each hop stays on url's host and
+    scheme, they never reach another site.
     """
     host = httpx.URL(url).host
     for _ in range(MAX_REDIRECTS + 1):
-        resp = _get_hop(url, max_bytes)
+        resp = _get_hop(url, max_bytes, headers)
         if not resp.has_redirect_location:
             return resp
         try:
@@ -165,10 +168,10 @@ _BODY_HEADERS = {"content-encoding", "content-length", "transfer-encoding"}
 TIMEOUT_SECONDS = 30.0
 
 
-def _get_hop(url: str, max_bytes: int | None) -> httpx.Response:
+def _get_hop(url: str, max_bytes: int | None, extra: dict | None = None) -> httpx.Response:
     """One request of get_on_host, never following a redirect.
     With max_bytes, the body is read as _read_capped says."""
-    headers = {"User-Agent": USER_AGENT}
+    headers = {**(extra or {}), "User-Agent": USER_AGENT}
     kwargs = {"timeout": TIMEOUT_SECONDS, "follow_redirects": False}
     if max_bytes is None:
         return httpx.get(url, headers=headers, **kwargs)

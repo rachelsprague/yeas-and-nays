@@ -18,6 +18,8 @@ Jekyll::Hooks.register :site, :post_read do |site|
       p.data.merge!(data) if data
     end
   end
+  # build_site's site_data: _data files a test stands in for (a nil value leaves one out).
+  site.config.fetch("test_site_data", {}).each { |name, value| site.data[name] = value }
 end
 
 # Builds the site from a small export written to a temp dir.
@@ -47,8 +49,10 @@ module SiteBuild
   # `corrections` is corrections.json's list, `committees` committees.json's and
   # `closed_meetings` closed_meetings.json's, `hearings` hearings.json's,
   # `open_meetings` open_meetings.json's and `court`
-  # supreme_court_arguments.json's (no file by default).
+  # supreme_court_arguments.json's (no file by default). `site_data` replaces
+  # files in the source's _data ({ "most_viewed" => {...} }), read at deploy.
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
+                 site_data: {},
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
                  open_meetings: nil,
                  senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil, session_days: nil,
@@ -95,6 +99,8 @@ module SiteBuild
       # Never the real assets/cards/, which `yan cards` fills with cards for real vote IDs.
       config["yan_cards"] = cards || "assets/no-cards"
       config["test_pages"] = pages
+      # Never a local copy of a file read at deploy (`yan most-viewed`).
+      config["test_site_data"] = { "most_viewed" => nil }.merge(site_data)
       site = Jekyll::Site.new(Jekyll.configuration(config))
       site.process
       Dir[File.join(tmp, "_site", "**", files)].to_h { |f| [f.delete_prefix("#{tmp}/_site"), File.read(f)] }

@@ -244,6 +244,45 @@ nav: votes
       <p class="small muted">Recent passage, confirmation, cloture and other votes that decide a measure, not rules or other procedural motions. Independents count with the party they caucus with. <a href="/about/#party-majority">Party majority</a></p>
     </section>
     {%- endif %}
+
+    {%- comment -%}
+      The vote pages viewed most on this site over the past week, from
+      _data/most_viewed.json (`yan most-viewed`, src/yan/most_viewed.py, run
+      at deploy; absent when that fails, which leaves this out). Only paths
+      that match a vote page are listed.
+    {%- endcomment %}
+    {%- assign viewed = site.data.most_viewed %}
+    {%- assign viewed_shown = 0 %}
+    {%- assign viewed_chambers = "" %}
+    {%- capture viewed_rows %}
+      {%- for r in viewed.votes %}
+      {%- assign v = site.data.votes | where: "url", r.path | first %}
+      {%- if v %}
+      {%- assign viewed_shown = viewed_shown | plus: 1 %}
+      {%- assign viewed_chambers = viewed_chambers | append: " " | append: v.chamber %}
+        <li class="against-item viewed-item" data-row data-chamber="{{ v.chamber | escape }}"{% if viewed_shown > 3 %} hidden{% endif %}>
+          <span class="against-n nums"><span class="fig-sm">{{ r.views | with_commas }}</span><span class="small soft">view{% if r.views != 1 %}s{% endif %}</span></span>
+          <span class="against-v">
+            <a class="headline-link" href="{{ v.url | escape }}">
+              <span class="kicker muted nums">{{ v.chamber_name | escape }} · Roll {{ v.roll_number }} · {{ v.vote_date | ap_date }}</span>
+              <span class="t">{% include vote_title.html vote=v %}</span>
+            </a>
+            <span class="small soft nums">{{ v.result_label | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
+          </span>
+        </li>
+      {%- endif %}
+      {%- endfor %}
+    {%- endcapture %}
+    {%- if viewed_shown > 0 %}
+    <section aria-labelledby="viewed-h" data-row data-chamber="{{ viewed_chambers | split: " " | uniq | join: " " | strip | escape }}">
+      <h2 id="viewed-h" class="module-h">Most viewed votes</h2>
+      <p class="small muted nums">Past {{ viewed.days }} days</p>
+      <ul class="ruled" data-limit="3">
+        {{- viewed_rows }}
+      </ul>
+      <p class="small muted">Views of each vote's page on this site, most first, for votes with at least {{ viewed.min_views }}. Counted by Umami; updated every hour. <a href="/privacy/">Privacy</a></p>
+    </section>
+    {%- endif %}
   </div>
 
   {%- comment -%}
