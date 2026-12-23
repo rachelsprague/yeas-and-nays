@@ -323,7 +323,7 @@ def check_corrections(new_path: Path, committed_path: Path, vote_ids: set[str]) 
             for i, entry in enumerate(new) if i >= len(old) and entry["vote_id"] not in vote_ids]
 
 
-# A Senate action's keys and their types (yan.export.json_export.senate_action_entry).
+# A Senate action's keys and their types (yan.export.senate_log.senate_action_entry).
 SENATE_ACTION_FIELDS = {
     "action_id": str, "action_date": str, "congress": int, "bill_type": str, "bill_number": str,
     "measure_label": str, "title": (str, type(None)), "kind": str, "method": str, "action_text": str,
@@ -350,7 +350,7 @@ def senate_action_problems(entry) -> list[str]:
     if entry["vote_id"] is not None and not VOTE_ID.fullmatch(entry["vote_id"]):
         problems.append("vote_id isn't a vote ID")
     # The site and the next export read these back: each string is one short line, and the ID is
-    # built from the entry's own measure, day and kind (json_export.senate_action_entry).
+    # built from the entry's own measure, day and kind (senate_log.senate_action_entry).
     if not problems:
         expected = f"{entry['congress']}-{entry['bill_type']}-{entry['bill_number']}:{entry['action_date']}:{entry['kind']}"
         if entry["action_id"] != expected:
@@ -425,7 +425,7 @@ def check_senate_actions(path: Path, committed_path: Path | None = None) -> list
     return check_senate_actions_kept(actions, committed_path) if committed_path else []
 
 
-# A sitting's keys and their types (yan.export.json_export.session_days_document).
+# A sitting's keys and their types (yan.export.floor.session_days_document).
 # congress is null when a floor file's value doesn't parse (try_cast in staging).
 SESSION_DAY_FIELDS = {
     "date": str, "congress": (int, type(None)), "convened_at": str, "adjourned_at": (str, type(None)),
@@ -516,7 +516,7 @@ def check_session_days(path: Path, committed_path: Path | None = None) -> list[s
     return problems
 
 
-# A day's keys and their types (yan.export.json_export.voice_confirmation_days).
+# A day's keys and their types (yan.export.senate_log.voice_confirmation_days).
 VOICE_CONFIRMATION_FIELDS = {
     "date": str, "congress": int, "nominations": int, "nominees": int,
     "military_nominations": int, "military_nominees": int, "floor_log_url": str,
@@ -616,7 +616,7 @@ def check_confirmation_days_sat(days: list, log: dict) -> list[str]:
             f"(e.g. {missing[0]!r})"]
 
 
-# An outcome's keys and their types (yan.export.json_export.laws_document).
+# An outcome's keys and their types (yan.export.laws.laws_document).
 OUTCOME_FIELDS = {
     "outcome_id": str, "outcome": str, "outcome_date": str, "congress": int, "bill_type": str,
     "bill_number": str, "measure_label": str, "title": (str, type(None)), "law_type": (str, type(None)),
@@ -674,7 +674,7 @@ def measure_text_problems(entry) -> list[str]:
     return problems
 
 
-# A measure awaiting the President's action (yan.export.json_export.awaiting_document).
+# A measure awaiting the President's action (yan.export.laws.awaiting_document).
 AWAITING_FIELDS = {
     "bill_id": str, "congress": int, "bill_type": str, "bill_number": str, "measure_label": str,
     "presented_date": str, "deadline_date": str, "title": (str, type(None)),
@@ -726,7 +726,7 @@ def read_outcomes(path: Path) -> tuple[list | None, list | None, list[str]]:
     return doc["outcomes"], doc["awaiting"], []
 
 
-# bill_funnel.json (yan.export.json_export.bill_funnel_document). The first three top-level
+# bill_funnel.json (yan.export.laws.bill_funnel_document). The first three top-level
 # values are null, with no stages, before the first BILLSTATUS download.
 FUNNEL_NEWEST = {"newest_congress": int, "as_of_date": str, "days_into_term": int}
 FUNNEL_FIELDS = {

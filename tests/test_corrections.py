@@ -5,7 +5,7 @@ from pathlib import Path
 
 import duckdb
 
-from test_json_export import _warehouse
+from export_helpers import _warehouse
 from yan.export import corrections
 from yan.export.json_export import dumps, merge_corrections, run
 

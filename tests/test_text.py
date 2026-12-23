@@ -16,7 +16,7 @@ def test_the_artifact_check_uses_the_same_one_line_rule():
 
 def test_the_bot_and_exporter_use_the_shared_rule():
     from yan.bot import laws
-    from yan.export import json_export
+    from yan.export import common
 
     assert laws.NOT_ONE_LINE is text.NOT_ONE_LINE
-    assert json_export.NOT_ONE_LINE_RUN.pattern == text.NOT_ONE_LINE_CHARS + "+"
+    assert common.NOT_ONE_LINE_RUN.pattern == text.NOT_ONE_LINE_CHARS + "+"

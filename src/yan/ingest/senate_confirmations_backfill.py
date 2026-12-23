@@ -21,9 +21,8 @@ import defusedxml.ElementTree as ET
 import httpx
 
 from yan.config import OUT_DIR
-from yan.export.json_export import (
-    dumps, load_voice_confirmations, merge_voice_confirmations, write_if_changed,
-)
+from yan.export.json_export import dumps, write_if_changed
+from yan.export.senate_log import load_voice_confirmations, merge_voice_confirmations
 from yan.http import Client
 from yan.ingest.floor import FLOOR_CONGRESSES, SENATE_DAY_URL, SENATE_DAYS_URL, session_days, today_et
 from yan.stage.floor import parse_senate_day
