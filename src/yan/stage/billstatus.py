@@ -7,13 +7,21 @@ import gzip
 import json
 from pathlib import Path
 
+from yan.stage import congress_gov
+
 
 def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
     bills, actions, cosponsors = [], [], []
     for path in sorted(raw_dir.glob("*/*.json.gz")):
         source = f"{path.parent.name}/{path.name}"
         doc = json.loads(gzip.decompress(path.read_bytes()))
-        congress, bill_type = str(doc["congress"]), doc["bill_type"]
+        # Ingest matches these against the file it fetched before saving; check their
+        # format again so staging doesn't depend on ingest having been the only writer.
+        try:
+            congress = congress_gov.congress_number(doc["congress"])
+            bill_type = congress_gov.bill_type(doc["bill_type"])
+        except ValueError as error:
+            raise ValueError(f"{source}: {error}") from error
         for bill in doc["bills"]:
             key = {"source_file": source, "congress": congress, "bill_type": bill_type, "bill_number": bill["number"]}
             # policy_area is absent for Congresses not on the site, and in a file saved before
