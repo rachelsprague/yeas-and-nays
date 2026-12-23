@@ -584,7 +584,7 @@ class PagesTest < Minitest::Test
     refute_includes built_page("how/dictionary/filibuster"), "youtu.be"
   end
 
-  # A vote page's "in the dictionary" link goes to the term's own page.
+  # A vote page's "What's this?" link goes to the term's own page.
   def test_vote_pages_link_the_terms_own_dictionary_page
     vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].find do |v|
       v["chamber"] == "senate" && v["question"].to_s.match?(/cloture/i)
