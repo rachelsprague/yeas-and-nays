@@ -855,17 +855,18 @@ table.roll { border-collapse: collapse; width: 100%; }
 .video-card, .video-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; }
 .video-card {
   position: relative; display: flex; flex-direction: column; justify-content: center; align-items: center;
-  gap: 12px; padding: 24px; text-align: center; text-decoration: none;
-  background: var(--aubergine); color: var(--paper);
+  gap: 12px; padding: 24px; text-align: center; background: var(--aubergine);
 }
+/* Beats a:visited, so a card for a video already watched on YouTube keeps
+   its colors. */
+.video-card, .video-card:visited { color: var(--paper); text-decoration-line: none; }
 .video-card:focus-visible { outline-offset: 3px; }
-.video-icon { width: 64px; height: 64px; color: var(--paper); }
+.video-icon { width: clamp(48px, 12vw, 64px); height: clamp(48px, 12vw, 64px); color: var(--paper); }
 .video-icon-mark { fill: var(--aubergine); }
-.video-title { font-family: var(--font-display); font-size: 24px; line-height: 30px; font-weight: 600; max-width: 32ch; }
+.video-title { font-family: var(--font-display); font-size: clamp(19px, 4.5vw, 24px); line-height: 1.25; font-weight: 600; max-width: 32ch; }
 .video-label { font-size: 14px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; }
 .video-card:hover .video-icon { color: var(--lilac); }
 .prose dd .video { margin-top: 12px; }
-@media (max-width: 480px) { .video-title { font-size: 19px; line-height: 24px; } .video-icon { width: 48px; height: 48px; } }
 /* /how/ and /explore/: each linked page's title, then its description,
    between rules. "Start here" (an ol) keeps its numbers. */
 .prose .hub-list { display: block; padding: 0; list-style: none; border-top: 1px solid var(--line); }

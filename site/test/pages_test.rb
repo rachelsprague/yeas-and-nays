@@ -629,8 +629,10 @@ class PagesTest < Minitest::Test
     refute_includes built_page("how/dictionary/filibuster"), "youtu.be"
     assert_includes built_page("privacy"), %(<section id="video">)
     # The channel trailer (_config.yml youtube_trailer) on About, the same way.
+    trailer = YAML.load_file(File.expand_path("../_config.yml", __dir__))["youtube_trailer"]
+    assert_match(/\A[\w-]{11}\z/, trailer)
     about = built_page("about")
-    assert_includes about, %(href="https://youtu.be/bj1whs1jjbs" data-video="bj1whs1jjbs")
+    assert_includes about, %(href="https://youtu.be/#{trailer}" data-video="#{trailer}")
     refute_match(/<iframe|ytimg\.com|youtube-nocookie\.com|src="[^"]*youtube/, about)
   end
 
