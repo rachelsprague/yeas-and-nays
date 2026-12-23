@@ -7,6 +7,45 @@ module Yan
   SHARE_WORDS = { "1/2" => "a majority of those voting", "2/3" => "two-thirds of those voting",
                   "3/5" => "three-fifths of senators" }.freeze
 
+  NEW_MEMBERS_DAYS = 100 # the new-members section: days shown, from the Congress's first day
+  NEW_MEMBERS_SHOWN = 8 # each chamber's members shown before Show all
+
+  # A Congress's first day: Jan. 3 of its first year (20th Amendment), as for every
+  # Congress since the 74th.
+  def self.congress_start(congress) = Date.new(1787 + (2 * congress.to_i), 1, 3)
+
+  # Members new to their chamber in `congress`, for the home page: current members
+  # whose first term in that chamber began on or after the Congress's first day (a
+  # House member now in the Senate is a new senator; one returning after a gap is
+  # not new). Senate, then House; each by state name, district, then name, split
+  # into the first NEW_MEMBERS_SHOWN ("shown") and the rest ("more"). Shown
+  # from the first day for NEW_MEMBERS_DAYS days; nil outside that window or with
+  # no such members (a term's start is the Congress's first day even for a member
+  # who took office later, so a special-election winner counts while it's shown).
+  def self.new_members(members, congress, today)
+    start = congress_start(congress)
+    last = start + NEW_MEMBERS_DAYS - 1
+    return nil unless today.between?(start, last)
+
+    fresh = members.select do |m|
+      m["is_current"] && m["last_congress"].to_i == congress.to_i && m["chamber_first_term_start"] &&
+        Date.parse(m["chamber_first_term_start"].to_s) >= start
+    end
+    chambers = %w[senate house].filter_map do |c|
+      ms = fresh.select { |m| m["chamber"] == c }.sort_by do |m|
+        [STATE_NAMES.fetch(m["state"], m["state"].to_s), m["district"].to_i,
+         m["last_name"].to_s, m["first_name"].to_s, m["bioguide_id"]]
+      end
+      unless ms.empty?
+        { "chamber" => c, "name" => CHAMBER_NAMES[c], "members" => ms,
+          "shown" => ms.first(NEW_MEMBERS_SHOWN), "more" => ms.drop(NEW_MEMBERS_SHOWN) }
+      end
+    end
+    return nil if chambers.empty?
+
+    { "congress" => congress.to_i, "start" => start.iso8601, "until" => last.iso8601, "chambers" => chambers }
+  end
+
   # The first n rows of each chamber, in the order given.
   def self.per_chamber(rows, n)
     seen = Hash.new(0)

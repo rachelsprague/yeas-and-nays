@@ -124,6 +124,52 @@ nav: votes
     {%- endif %}
   </div>
 
+  {%- comment -%}
+    Members new to their chamber this Congress (Yan.new_members), for its first
+    100 days; absent otherwise. Each chamber's list is a row for the tabs.
+  {%- endcomment %}
+  {%- assign fresh = home.new_members %}
+  {%- if fresh %}
+  <section class="new-members" aria-labelledby="newm-h" data-row data-chamber="{{ fresh.chambers | map: "chamber" | join: " " | escape }}">
+    <h2 id="newm-h" class="module-h">New in the {{ fresh.congress | ordinal }} Congress</h2>
+    <p class="small soft">Members serving their first term in their chamber, by state. The {{ fresh.congress | ordinal }} Congress began {{ fresh.start | ap_date }}.</p>
+    {%- for c in fresh.chambers %}
+    <div class="new-members-group" data-row data-chamber="{{ c.chamber | escape }}">
+      <h3 class="kicker">{{ c.name | escape }} · {{ c.members.size }} new</h3>
+      {%- comment -%} The first few, the rest behind Show all, so a big class doesn't push the votes far down. {%- endcomment %}
+      {%- assign parts = "shown,more" | split: "," %}
+      {%- for part in parts %}
+      {%- assign list = c[part] %}
+      {%- if list.size == 0 %}{% continue %}{% endif %}
+      {%- if part == "more" %}
+      <details class="new-members-more">
+        <summary class="small">Show all {{ c.members.size }} new {% if c.chamber == "senate" %}senators{% else %}House members{% endif %}</summary>
+      {%- endif %}
+      <ul class="new-members-list">
+        {%- for m in list %}
+        <li>
+          <a class="headline-link" href="{{ m.url | escape }}">
+            {% include portrait.html member=m size="sm" %}
+            <span class="new-members-text">
+              <span class="n">{{ m.name | escape }}</span>
+              <span class="d small soft">{{ m.party | escape }} · {{ m.where | escape }}</span>
+              {%- if m.other_chamber_from_year %}
+              <span class="d small muted nums">In the {% if c.chamber == "senate" %}House{% else %}Senate{% endif %}, {% if m.other_chamber_from_year == m.other_chamber_to_year %}{{ m.other_chamber_from_year }}{% else %}{{ m.other_chamber_from_year }}–{{ m.other_chamber_to_year }}{% endif %}</span>
+              {%- endif %}
+            </span>
+          </a>
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- if part == "more" %}
+      </details>
+      {%- endif %}
+      {%- endfor %}
+    </div>
+    {%- endfor %}
+  </section>
+  {%- endif %}
+
   <div class="modules two">
     <section aria-labelledby="more-h">
       <h2 id="more-h" class="module-h">More recent votes</h2>

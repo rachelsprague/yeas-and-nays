@@ -674,6 +674,18 @@ table.roll { border-collapse: collapse; width: 100%; }
 .new-here > div { display: flex; flex-direction: column; gap: 8px; }
 .new-here li { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; }
 
+/* New members this Congress: a grid of portrait cards under an ink rule, one
+   group per chamber; as many columns as fit. */
+.new-members { display: flex; flex-direction: column; gap: 10px; border-top: 1.5px solid var(--ink); padding-top: 12px; }
+.new-members-group { display: flex; flex-direction: column; gap: 6px; margin-top: 6px; }
+.new-members-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 0 20px; border-top: 1px solid var(--line); }
+.new-members-list > li { border-bottom: 1px solid var(--line); }
+.new-members-list .headline-link { display: flex; gap: 12px; align-items: center; padding: 10px 0; }
+.new-members-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.new-members-text .n { font-weight: 600; }
+.new-members-more > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
+.new-members-more > .new-members-list { border-top: 0; }
+
 /* ---- Members ----------------------------------------------------------- */
 
 .portrait {
