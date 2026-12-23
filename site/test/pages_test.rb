@@ -150,7 +150,8 @@ class PagesTest < Minitest::Test
   end
 
   # Both caucuses voting Yea on every roll call: each has a majority position
-  # on every vote, and never on the side opposite the other's.
+  # on every vote, and never on the side opposite the other's. Only the caucus
+  # counts change, so it suits /votes/parties/ only (not trends or vote pages).
   DATA_WITH_NO_OPPOSITE_SIDES = data_variant("yan-pages-data-same-side") do |votes, _dir|
     votes.each do |v|
       v.merge!("d_caucus_yeas" => 1, "d_caucus_nays" => 0, "r_caucus_yeas" => 1, "r_caucus_nays" => 0)
@@ -797,7 +798,9 @@ class PagesTest < Minitest::Test
     assert_includes opposite, '<p class="small soft">No roll calls on opposite sides.</p>'
     assert_includes opposite, "0 on opposite sides"
     # The unity section still has its bars: every vote had a majority position.
-    assert_includes html[%r{<section id="unity">.*?</section>}m], "party-bars"
+    unity = html[%r{<section id="unity">.*?</section>}m]
+    assert_includes unity, "party-bars"
+    assert_includes unity, '<span class="party-n">100.0%</span>'
   end
 
   def test_votes_list_filters_by_caucus_majority_sides
