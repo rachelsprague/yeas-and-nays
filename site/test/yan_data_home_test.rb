@@ -1,0 +1,296 @@
+# Tests for _plugins/yan_data.rb: home. Run all with `make sitetest`.
+
+require_relative "yan_data_helper"
+
+class ActivityListTest < Minitest::Test
+  include SiteBuild
+
+  def test_kind_counts_in_kind_order_skipping_none
+    assert_equal "passage:4,procedural:5", Yan.kind_counts(Hash.new(0).merge("procedural" => 5, "passage" => 4))
+    assert_equal "", Yan.kind_counts(Hash.new(0))
+  end
+
+  def test_each_vote_carries_its_filters_and_display_text
+    v = { "url" => "/votes/119/senate/2/262/", "chamber" => "senate", "vote_date" => "2026-11-15", "roll_number" => 262,
+          "question" => "On the Cloture Motion PN1181-7", "measure_label" => "PN1181-7", "bill_type" => nil,
+          "measure_number" => "PN1181-7", "vote_title" => "Anna St. John, to be Judge", "result_label" => "Cloture Motion Agreed to",
+          "policy_area" => nil, "procedure" => { "key" => "cloture" } }
+    assert_equal [{ "u" => "/votes/119/senate/2/262/", "c" => "senate", "w" => "2026-11-09", "a" => "Nominations",
+                    "k" => "procedural", "d" => "Nov. 15, 2026", "r" => 262, "q" => "On the Cloture Motion PN1181-7",
+                    "t" => "Anna St. John, to be Judge", "s" => "Cloture Motion Agreed to" }], Yan.activity_votes([v])
+    # The measure is added to the question when the question doesn't name it; no area before the export has one.
+    h = v.merge("question" => "On Passage", "measure_label" => "H.R. 1", "bill_type" => "hr", "measure_title" => "A bill")
+    h.delete("policy_area")
+    row = Yan.activity_votes([h]).first
+    assert_equal ["On Passage · H.R. 1", "A bill", nil], row.values_at("q", "t", "a")
+    # No title (a Speaker election, or a blank one): the question is the title, shown once.
+    s = v.merge("question" => "Election of the Speaker", "measure_label" => nil, "measure_number" => nil, "vote_title" => " ")
+    assert_equal [nil, "Election of the Speaker"], Yan.activity_votes([s]).first.values_at("q", "t")
+  end
+
+  def test_rollcalls_json_is_built_without_running_liquid_in_titles
+    v = EscapingTest::VOTE.merge("measure_title" => "A bill {{ site.title }} {% raw %} <b>")
+    pages = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC]], files: "*.{html,json}")
+    rows = JSON.parse(pages.fetch("/activity/rollcalls.json"))["votes"]
+    assert_equal ["A bill {{ site.title }} {% raw %} <b>"], rows.map { |r| r["t"] }
+    html = pages["/activity/index.html"]
+    assert_includes html, 'data-week="2024-12-30"'
+    assert_includes html, 'data-kinds="passage:1"'
+  end
+end
+
+class HomeModulesTest < Minitest::Test
+  include SiteBuild
+  include HouseItem
+
+  def vote(id, chamber, date, yea, nay, needed, share: "1/2", posts: true, against: 0)
+    { "vote_id" => id, "chamber" => chamber, "vote_date" => date, "yea_count" => yea, "nay_count" => nay,
+      "yeas_needed" => needed, "required_share" => share, "bot_posts" => posts,
+      "against_party_majority_count" => against }
+  end
+
+  def test_closest_votes_sort_by_how_far_the_yeas_fell_from_the_yeas_needed
+    rows = Yan.closest_votes([
+      vote("h3", "house", "2026-11-12", 215, 209, 213),               # 2 over
+      vote("s2", "senate", "2026-11-12", 58, 40, 60, share: "3/5"),   # 2 short
+      vote("h2", "house", "2026-11-11", 300, 140, 294, share: "2/3"), # 6 over
+      vote("h1", "house", "2026-11-10", 211, 210, 211),               # exactly enough
+      vote("s1", "senate", "2026-10-13", 50, 49, 50),                 # outside the 30 days
+      vote("q1", "house", "2026-11-12", 0, 0, nil)                    # a quorum call
+    ], { "h1" => { "words" => { "yes" => "Aye", "no" => "No" } } }, 2)
+    assert_equal "2026-10-14", rows["since"]
+    assert_equal "2026-11-12", rows["through"]
+    assert_equal "Oct. 14 through Nov. 12, 2026", rows["range"]
+    # Two per chamber, nearest first; ties go to the newest.
+    assert_equal %w[h1 h3 s2], rows["rows"].map { |r| r["vote"]["vote_id"] }
+    # Each vote's own words; Yea and Nay when its page has none.
+    assert_equal %w[Aye Yea], rows["rows"].first(2).map { |r| r["words"]["yes"] }
+    s2 = rows["rows"].last
+    assert_equal "three-fifths of senators", s2["share"]
+    assert_equal 59.2, s2["yea_pct"]
+    assert_equal 61.2, s2["tick_pct"]
+    refute s2.key?("gap")
+  end
+
+  def test_a_tie_the_vice_president_broke_sorts_first_and_the_range_keeps_both_years
+    rows = Yan.closest_votes([
+      vote("s2", "senate", "2026-01-05", 60, 39, 50),
+      vote("s1", "senate", "2026-01-02", 50, 50, 51).merge("tie_breaker_by" => "Vice President"),
+      vote("s0", "senate", "2025-12-10", 52, 47, 50)
+    ])
+    assert_equal %w[s1 s0 s2], rows["rows"].map { |r| r["vote"]["vote_id"] }
+    assert_equal "Dec. 7, 2025 through Jan. 5, 2026", rows["range"]
+  end
+
+  def test_tick_stays_on_the_bar_when_more_yeas_are_needed_than_were_cast
+    row = Yan.closest_votes([vote("s1", "senate", "2026-11-12", 40, 10, 60, share: "3/5")])["rows"].first
+    assert_equal 100, row["tick_pct"]
+  end
+
+  def test_against_lists_posted_votes_with_names_up_to_five
+    views = { "h2" => { "against" => [{ "name" => "A" }] }, "h1" => { "against" => Array.new(6) { { "name" => "B" } } } }
+    rows = Yan.against_votes([
+      vote("h3", "house", "2026-11-12", 1, 0, 1, posts: false, against: 4), # a rule: not posted
+      vote("h2", "house", "2026-11-11", 1, 0, 1, against: 1),
+      vote("h1", "house", "2026-11-10", 1, 0, 1, against: 6),
+      vote("h0", "house", "2026-11-09", 1, 0, 1, against: 0)
+    ], views)
+    assert_equal %w[h2 h1], rows.map { |r| r["vote"]["vote_id"] }
+    assert_equal [{ "name" => "A" }], rows[0]["names"]
+    assert_empty rows[1]["names"]
+    assert_equal 6, rows[1]["count"]
+  end
+
+  def test_modules_are_nil_until_the_export_carries_their_fields
+    old = { "vote_id" => "h1", "chamber" => "house", "vote_date" => "2026-11-12" }
+    assert_nil Yan.closest_votes([old])
+    assert_nil Yan.against_votes([old], {})
+    assert_nil Yan.home_week(nil)
+    assert_nil Yan.home_week({ "chambers" => [], "last_week" => "2026-11-09" })
+  end
+
+  def test_week_shows_the_newest_week_and_bars_on_one_scale
+    dates = { "house" => %w[2026-11-10 2026-11-11], "senate" => %w[2026-11-12 2026-10-27 2026-10-28 2026-10-29] }
+    vol = Yan.vote_volume(dates.flat_map { |c, ds| ds.map { |d| { "chamber" => c, "vote_date" => d } } })
+    week = Yan.home_week(vol, 2)
+    assert_equal "2026-11-09", week["start"]
+    assert_equal "2026-11-02", week["first"]
+    house, senate = week["chambers"]
+    assert_equal [2, 1], [house["total"], senate["total"]]
+    assert_equal [0.0, 100.0], house["bars"].map { |b| b["pct"] }
+    assert_equal [0.0, 50.0], senate["bars"].map { |b| b["pct"] }
+    assert_equal "Senate roll calls per week, week of Nov. 2, 2026 to week of Nov. 9, 2026: 0, 1", senate["label"]
+  end
+
+  def test_home_page_renders_the_closest_votes_lines_and_hides_rows_past_the_limit
+    member = EscapingTest::MEMBER.merge("official_full_name" => "Jane Doe")
+    doc = { "positions" => { "Z000001" => "Aye" }, "party_totals" => { "R" => { "yes" => 1 } },
+            "caucus_majority_position" => { "R" => "yes" }, "against_party_majority" => [], "summary" => nil }
+    base = { "congress" => 119, "session" => 2, "question" => "On Passage", "result" => "Passed",
+             "measure_title" => "A bill", "bot_posts" => false, "against_party_majority_count" => 0 }
+    votes = (1..4).map do |roll|
+      v = vote("h119-2-#{format("%04d", roll)}", "house", "2026-11-1#{roll}", 1, roll - 1, 1)
+      [base.merge(v).merge("roll_number" => roll), doc]
+    end
+    tie = vote("s119-2-0001", "senate", "2026-11-10", 50, 50, 51)
+          .merge(base).merge("roll_number" => 1, "tie_breaker_by" => "Vice President of the United States")
+    html = build_site([member], votes + [[tie, doc]]).fetch("/index.html")
+    closest = html[%r{<section aria-labelledby="close-h".*?</section>}m]
+    assert_includes closest, "Roll calls from Oct. 16 through Nov. 14, 2026"
+    assert_includes closest, "1 Aye, 0 No · 1 needed, a majority of those voting"
+    assert_includes closest, "50 Aye, 50 No · Tie broken by the Vice President of the United States"
+    refute_includes closest, "51 needed"
+    # No tick on a tie-break: the needed count leaves out the tie-breaking vote.
+    assert_equal 3, closest.scan('class="tick"').size
+    # Three per chamber, three shown before the tabs run: the fourth row starts hidden.
+    assert_equal 4, closest.scan('<li class="close-item"').size
+    assert_equal 1, closest.scan(/<li class="close-item"[^>]* hidden>/).size
+  end
+
+  # A chamber tab hides a module with no rows for that chamber, so each module
+  # lists the chambers it has rows for; without JS, Coming up shows three per
+  # chamber, as the tabs do.
+  def test_modules_list_their_chambers_and_coming_up_starts_rows_past_three_hidden
+    member = EscapingTest::MEMBER.merge("official_full_name" => "Jane Doe")
+    doc = { "positions" => { "Z000001" => "Nay" }, "party_totals" => { "R" => { "no" => 1 } },
+            "caucus_majority_position" => { "R" => "yes" },
+            "against_party_majority" => [{ "bioguide_id" => "Z000001", "position" => "Nay" }], "summary" => nil }
+    v = vote("h119-2-0001", "house", "2026-11-12", 0, 1, 1, against: 1)
+        .merge("congress" => 119, "session" => 2, "roll_number" => 1, "question" => "On Passage", "result" => "Failed")
+    # A Senate vote with no member against their party: in Closest votes only.
+    s = vote("s119-2-0001", "senate", "2026-11-11", 50, 49, 50)
+        .merge("congress" => 119, "session" => 2, "roll_number" => 1, "question" => "On Passage", "result" => "Passed")
+    senate = (1..4).map do |i|
+      { "chamber" => "senate", "item_id" => "s#{i}", "filed_date" => "2026-11-12", "question" => "On the Cloture Motion",
+        "measure_label" => "PN#{i}", "title" => "Nomination #{i}", "vote_id" => nil }
+    end
+    house_item = house("h1", "H.R. 1", "A House bill")
+    built = ->(items) do
+      build_site([member], [[v, doc], [s, doc.merge("against_party_majority" => [])]], time: "2026-11-13 12:00:00 -0500",
+                 schedule: { "items" => items, "senate_next_convene_et" => "2026-11-16T15:00:00" }).fetch("/index.html")
+    end
+    chambers = ->(page, id) { page[/<section aria-labelledby="#{id}" data-row data-chamber="([^"]*)">/, 1] }
+    html = built.call(senate + [house_item])
+    # The tabs split the value on spaces: exactly one between chambers.
+    assert_equal "senate house", chambers.call(html, "soon-h")
+    assert_equal "senate", chambers.call(built.call(senate), "soon-h")
+    assert_equal "house", chambers.call(built.call([house_item]), "soon-h")
+    assert_equal %w[house senate], chambers.call(html, "close-h").split(" ").sort
+    assert_equal "house", chambers.call(html, "against-h")
+    soon = html[%r{<section aria-labelledby="soon-h".*?</section>}m]
+    assert_equal 5, soon.scan('<li class="vote-item"').size
+    assert_equal ["Nomination 4"], soon.scan(%r{<li class="vote-item"[^>]* hidden>.*?<span class="t">(.*?)</span>}m).flatten
+    # The lead takes two-thirds only beside the week's column.
+    assert_includes html, '<div class="front has-side">'
+    assert_includes html, '<aside class="side"'
+  end
+
+  # A build with votes always has a week, so the plugin's is replaced with none.
+  def test_lead_has_no_side_column_without_a_week
+    real = Yan.method(:home_week)
+    Yan.define_singleton_method(:home_week) { |*| nil }
+    html = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/index.html")
+    assert_includes html, '<div class="front">'
+    assert_includes html, '<article class="lead">'
+    refute_includes html, "has-side"
+    refute_includes html, '<aside class="side"'
+  ensure
+    Yan.define_singleton_method(:home_week, real)
+  end
+
+  # The member's seat code comes from member data: escaped in the
+  # against-majority list.
+  def test_against_names_escape_the_seat_code
+    member = EscapingTest::MEMBER.merge("official_full_name" => "Jane Doe", "state" => %q("<x>&'))
+    html = build_site([member], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/index.html")
+    against = html[%r{<section aria-labelledby="against-h".*?</section>}m]
+    assert_includes against, "(R-&quot;&lt;x&gt;&amp;&#39;-4)"
+    refute_includes against, "<x>"
+  end
+end
+
+# House ads (the maker's other projects) go on explainer pages only, never on
+# vote, member, bill or other data pages; /about has a credit card instead.
+class HouseAdTest < Minitest::Test
+  include SiteBuild
+
+  EXPLAINERS = ["/how/bills/index.html", "/how/dictionary/index.html", "/how/expulsion/index.html",
+                "/how/house-and-senate/index.html", "/how/missed-votes/index.html",
+                "/how/opening-prayers/index.html", "/how/voting/index.html",
+                "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html",
+                "/how/caucuses/index.html", "/how/leaders/index.html", "/how/vetoes/index.html", "/how/censure/index.html"].freeze
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def links(html)
+    html.scan(/<a [^>]*>/)
+  end
+
+  def test_explainer_pages_end_main_with_one_slot_of_both_units_the_first_shown
+    EXPLAINERS.each do |path|
+      html = pages.fetch(path)
+      assert_equal 1, html.scan('<aside class="house-ad-slot"').size, path
+      assert_includes html, '<link rel="stylesheet" href="/assets/css/house-ads.css">', path
+      slot = html[%r{<aside class="house-ad-slot".*?</aside>}m]
+      assert html.index(slot) < html.index("</main>"), "#{path}: the slot sits inside <main>"
+      assert_match(%r{</aside>\s*</main>}, html, "#{path}: the slot ends <main>")
+      assert_includes slot, "data-pagefind-ignore"
+      assert_includes slot, "From the maker of Yeas &amp; Nays"
+      assert_equal ['<div data-house-ad="keepscore">', '<div data-house-ad="hiringradar" hidden>'],
+                   slot.scan(/<div data-house-ad="[^"]*"[^>]*>/)
+      assert_includes slot, "Math.random()"
+      refute_includes slot, "<script src", "no third-party or external script"
+      slot.scan(/<img [^>]*>/).each { |img| assert_includes img, 'loading="lazy"', img }
+    end
+  end
+
+  def test_each_unit_is_one_tracked_link
+    slot = pages.fetch("/how/bills/index.html")[%r{<aside class="house-ad-slot".*?</aside>}m]
+    units = slot.split(/<div data-house-ad=/).drop(1)
+    assert_equal 2, units.size
+    { "keepscore" => "https://keepscorebaseball.com/scorebooks?", "hiringradar" => "https://hiringradarjobs.com/?" }
+      .zip(units).each do |(unit, href), html|
+        a = links(html)
+        assert_equal 1, a.size, unit
+        assert_includes a.first, %(href="#{href}utm_source=yeasandnays&amp;utm_medium=house-ad&amp;utm_content=how-bills")
+        assert_includes a.first, 'data-umami-event="house-ad-click"'
+        assert_includes a.first, %(data-umami-event-unit="#{unit}")
+        assert_includes a.first, 'target="_blank" rel="noopener"'
+        assert_match(/aria-label="[^"]+"/, a.first)
+      end
+  end
+
+  def test_no_other_page_has_a_house_ad
+    assert_includes pages.keys, "/votes/119/house/1/1/index.html"
+    assert pages.keys.any? { |p| p.start_with?("/members/") && p != "/members/index.html" }, "a member page"
+    (pages.keys - EXPLAINERS).each do |path|
+      refute_includes pages[path], "house-ad-slot", path
+      refute_includes pages[path], "house-ads.css", path
+    end
+  end
+
+  # Only the default layout includes the slot, and only explainer pages opt in.
+  def test_only_explainer_sources_opt_in
+    sources = Dir[File.join(SOURCE, "{_layouts,_includes,**}", "*.html")].reject { |f| f.match?(%r{/(_site|vendor|node_modules)/}) }
+    including = sources.select { |f| File.read(f).include?("house-ad.html") }.map { |f| f.delete_prefix(SOURCE) }
+    assert_equal ["/_layouts/default.html"], including.uniq
+    opted_in = sources.select { |f| File.read(f) =~ /\A---\n(?:.*\n)*?house_ad: true\n/ }.map { |f| f.delete_prefix(SOURCE) }
+    assert_equal EXPLAINERS.sort, opted_in.uniq.sort
+  end
+
+  def test_about_has_three_credit_rows_and_no_rotating_ad
+    about = pages.fetch("/about/index.html")
+    refute_includes about, "house-ad-slot"
+    refute_includes about, "data-house-ad"
+    card = about[%r{<div class="credit">.*?</ul>\s*</div>}m]
+    rows = links(card)
+    assert_equal 3, rows.size
+    %w[rachelsprague.com keepscorebaseball.com hiringradarjobs.com].zip(rows).each do |host, a|
+      assert_includes a, %(href="https://#{host}/?utm_source=yeasandnays&amp;utm_medium=house-ad&amp;utm_content=about")
+      assert_includes a, 'data-umami-event="house-ad-click"'
+    end
+    assert_equal ["rachelsprague.com", "KeepScore", "HiringRadar"], card.scan(%r{<span class="credit-name">([^<]*)</span>}).flatten
+  end
+end

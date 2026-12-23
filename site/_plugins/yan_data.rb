@@ -132,7 +132,7 @@ module Yan
   # page's url (/how/dictionary/{key}/, DictionaryTermPage) and its `see`
   # keys resolved to [{ "key", "term", "url" }] (an unknown key raises, so a
   # typo stops the build rather than linking nowhere). Keys are lowercase
-  # letters and underscores (yan_data_test), so each makes a plain path.
+  # letters and underscores (yan_data_procedures_test), so each makes a plain path.
   def self.dictionary(procedures)
     entries = %w[questions measures terms].flat_map { |list| procedures[list] || [] }
     by_key = entries.to_h { |e| [e["key"], e] }

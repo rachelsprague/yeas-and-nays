@@ -878,7 +878,7 @@ def test_the_newest_vote_page_never_going_live_stalls_the_bot_until_the_backlog_
 
 def test_vote_page_url_matches_the_site_route():
     # The same cases are checked against the site's Yan.vote_url in
-    # site/test/yan_data_test.rb, so the bot never links a path the site doesn't build.
+    # site/test/yan_data_urls_test.rb, so the bot never links a path the site doesn't build.
     cases = json.loads((FIXTURES / "vote_urls.json").read_text())
     assert cases
     for case in cases:

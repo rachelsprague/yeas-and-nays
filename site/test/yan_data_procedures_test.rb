@@ -1,0 +1,151 @@
+# Tests for _plugins/yan_data.rb: procedures. Run all with `make sitetest`.
+
+require_relative "yan_data_helper"
+
+class ProcedureTest < Minitest::Test
+  def key(question, measure_title: nil, bill_type: nil)
+    Yan.procedure({ "question" => question, "measure_title" => measure_title, "bill_type" => bill_type },
+                  PROCEDURES)&.fetch("key")
+  end
+
+  def test_rule_needs_a_consideration_title
+    assert_equal "rule", key("On Agreeing to the Resolution",
+                             measure_title: "Providing for consideration of the bill (H.R. 1)")
+    assert_equal "passage", key("On Agreeing to the Resolution", measure_title: "Expressing support for X")
+  end
+
+  # The question reads only "On Agreeing to the Resolution", so the title tells
+  # an expulsion apart; a motion to table one is still a motion to table.
+  def test_expulsion_needs_an_expulsion_title
+    assert_equal "expel", key("On Agreeing to the Resolution",
+                              measure_title: "Providing for the expulsion of Representative X from the House")
+    assert_equal "expel", key("On the Resolution", measure_title: "Expelling Senator X")
+    assert_equal "table", key("On Motion to Table", measure_title: "Expelling Representative X")
+    more = Yan.procedure({ "question" => "On Agreeing to the Resolution", "measure_title" => "Expelling X" },
+                         PROCEDURES)["more"]
+    assert_equal({ "url" => "/how/expulsion/", "label" => "How expulsion works" }, more)
+    assert_nil Yan.procedure({ "question" => "On Passage" }, PROCEDURES)["more"]
+  end
+
+  # Likewise a censure: only the vote on the resolution itself is a censure
+  # vote; a motion to table or refer one keeps its own definition.
+  def test_censure_needs_a_censure_title
+    assert_equal "censure", key("On Agreeing to the Resolution",
+                                measure_title: "Censuring Representative X of Y")
+    assert_equal "censure", key("On the Resolution", measure_title: "Censuring and condemning Senator X")
+    assert_equal "table", key("On Motion to Table", measure_title: "Censuring Representative X")
+    assert_equal "refer", key("On Motion to Refer", measure_title: "Censuring Representative X")
+    assert_equal "passage", key("On Agreeing to the Resolution", measure_title: "Expressing support for censure reform")
+    more = Yan.procedure({ "question" => "On Agreeing to the Resolution", "measure_title" => "Censuring X" },
+                         PROCEDURES)["more"]
+    assert_equal({ "url" => "/how/censure/", "label" => "How censure works" }, more)
+  end
+
+  # A Speaker election, on any ballot, links the leadership explainer.
+  def test_a_speaker_election_links_the_leaders_explainer
+    more = Yan.procedure({ "question" => "Election of the Speaker" }, PROCEDURES)["more"]
+    assert_equal({ "url" => "/how/leaders/", "label" => "How congressional leaders are chosen" }, more)
+  end
+
+  # Concur votes, in either chamber's wording, link the amendments explainer.
+  def test_concur_votes_link_the_amendments_explainer
+    link = { "url" => "/how/amendments-between-chambers/", "label" => "Amendments between the House and Senate" }
+    ["On Motion to Concur in the Senate Amendment",
+     "On the Motion (Motion to Concur in the House Amendment to S. 1)",
+     "On Motion to Concur in the Senate Amendment with an Amendment"].each do |q|
+      assert_equal link, Yan.procedure({ "question" => q }, PROCEDURES)["more"], q
+    end
+  end
+
+  # Override votes, in either chamber's wording, link the veto explainer.
+  def test_veto_override_votes_link_the_vetoes_explainer
+    link = { "url" => "/how/vetoes/", "label" => "How vetoes work" }
+    ["Passage, Objections of the President To The Contrary Notwithstanding",
+     "On Overriding the Veto H.R. 185"].each do |q|
+      assert_equal link, Yan.procedure({ "question" => q }, PROCEDURES)["more"], q
+    end
+  end
+
+  def test_specific_patterns_win_over_general_ones
+    assert_equal "concur_amendment", key("On Motion to Concur in the Senate Amendment with an Amendment")
+    assert_equal "concur", key("On Motion to Concur in the Senate Amendment")
+    assert_equal "suspend", key("On Motion to Suspend the Rules and Pass, as Amended")
+    assert_equal "table", key("On Motion to Table the Motion to Reconsider")
+    assert_equal "cloture", key("On the Cloture Motion")
+  end
+
+  def test_matching_ignores_case
+    assert_equal "previous_question", key("ON ORDERING THE PREVIOUS QUESTION")
+  end
+
+  def test_veto_override_questions_in_both_chambers
+    assert_equal "veto_override", key("Passage, Objections of the President To The Contrary Notwithstanding")
+    assert_equal "veto_override", key("On Overriding the Veto")
+    assert_equal "veto_override", key("On the Veto Message")
+  end
+
+  def test_quorum_calls
+    assert_equal "quorum", key("Call of the House")
+    assert_equal "quorum_states", key("Call by States")
+  end
+
+  def test_retaining_divisions
+    assert_equal "retain_division", key("On Retaining Division A")
+    assert_equal "retain_division", key("On Retaining Divisions B and C")
+  end
+
+  def test_unknown_question_has_no_definition
+    assert_nil key("On Something New")
+    assert_nil key(nil)
+  end
+
+  def test_measure_note_only_on_passage_votes
+    passage = Yan.procedure({ "question" => "On Passage", "bill_type" => "hr" }, PROCEDURES)
+    assert_match(/\ABills become law/, passage["measure_note"])
+
+    suspend = Yan.procedure({ "question" => "On Motion to Suspend the Rules and Pass", "bill_type" => "hres" },
+                            PROCEDURES)
+    assert_match(/\ASimple resolutions/, suspend["measure_note"])
+
+    assert_nil Yan.procedure({ "question" => "On Motion to Recommit", "bill_type" => "hr" },
+                             PROCEDURES)["measure_note"]
+    assert_nil Yan.procedure({ "question" => "On the Nomination", "bill_type" => nil }, PROCEDURES)["measure_note"]
+  end
+
+  def test_empty_procedures
+    assert_nil Yan.procedure({ "question" => "On Passage" }, {})
+  end
+
+  # Keys are the dictionary page's anchors and its term pages' paths
+  # (/how/dictionary/{key}/), so each is unique across all
+  # three lists, and none is an id the page already uses; each has a term and
+  # a definition, so no entry renders empty.
+  def test_every_entry_has_a_unique_key
+    entries = %w[questions measures terms].flat_map { |list| PROCEDURES[list] }
+    assert_empty entries.reject { |e| e["term"].to_s.strip != "" && e["definition"].to_s.strip != "" }
+    keys = entries.map { |e| e["key"] }
+    assert_empty keys.select { |k| k.nil? || k !~ /\A[a-z][a-z_]*\z/ }
+    assert_equal keys.uniq, keys
+    refute_includes keys, "main"
+    refute_includes keys, "terms"
+  end
+
+  def test_dictionary_sorts_every_entry_and_resolves_see_also
+    entries = Yan.dictionary(PROCEDURES)
+    assert_equal %w[questions measures terms].sum { |list| PROCEDURES[list].size }, entries.size
+    terms = entries.map { |e| e["term"] }
+    assert_equal terms.sort_by(&:downcase), terms
+    filibuster = entries.find { |e| e["key"] == "filibuster" }
+    assert_equal "/how/dictionary/filibuster/", filibuster["url"]
+    assert_equal [{ "key" => "cloture", "term" => "Cloture (Senate)", "url" => "/how/dictionary/cloture/" }],
+                 filibuster["see"]
+    assert_equal({ "url" => "/how/expulsion/", "label" => "How expulsion works" },
+                 entries.find { |e| e["key"] == "expel" }["more"])
+    assert_equal [], entries.find { |e| e["key"] == "bill" }["see"]
+  end
+
+  def test_dictionary_stops_on_an_unknown_see_also_key
+    procedures = { "terms" => [{ "key" => "a", "term" => "A", "definition" => "x", "see" => ["nope"] }] }
+    assert_raises(KeyError) { Yan.dictionary(procedures) }
+  end
+end
