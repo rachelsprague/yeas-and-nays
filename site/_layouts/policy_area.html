@@ -25,12 +25,7 @@ layout: default
     <h2 id="c-{{ c.congress }}" class="section-h sm">{{ c.congress | ordinal }} Congress</h2>
     <ul class="ruled">
       {%- for m in c.measures %}
-      {%- assign v = m.latest %}
-      <li class="area-measure">
-        <span class="kicker muted nums">{{ m.measure_label | escape }} · {{ m.roll_calls }} roll call{% if m.roll_calls != 1 %}s{% endif %}{% if m.house > 0 and m.senate > 0 %}: House {{ m.house }}, Senate {{ m.senate }}{% endif %}</span>
-        <span class="t"><a class="link" href="{{ v.bill_url | default: v.url }}">{% if m.title %}{{ m.title | escape }}{% else %}{{ m.measure_label | escape }}{% endif %}</a></span>
-        <span class="small soft nums">Latest roll call: <a class="link" href="{{ v.url }}">{{ v.chamber_name }}, {{ v.vote_date | ap_date }}</a> · {{ v.question | escape }} · {{ v.result | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
-      </li>
+      {% include area_measure.html m=m %}
       {%- endfor %}
     </ul>
   </section>

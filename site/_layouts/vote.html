@@ -78,7 +78,7 @@ layout: default
   {%- endcomment -%}
   {%- assign has_path = false -%}{%- if page.bill_path and v.measure_label %}{% assign has_path = true %}{% endif -%}
   {%- assign has_mvotes = false -%}{%- if page.measure_votes and v.measure_label %}{% assign has_mvotes = true %}{% endif -%}
-  {%- assign has_measure = false -%}{%- if has_path or has_mvotes or v.bill_type %}{% assign has_measure = true %}{% endif %}
+  {%- assign has_measure = false -%}{%- if has_path or has_mvotes or v.bill_type or page.related_measures %}{% assign has_measure = true %}{% endif %}
   <div class="vote-body">
     <nav class="toc small vote-toc" aria-label="On this page" data-pagefind-ignore>
       <span class="kicker soft">On this page</span>
@@ -90,6 +90,7 @@ layout: default
             {%- if has_path %}<li><a href="#path-h">Path</a></li>{% endif %}
             {%- if has_mvotes %}<li><a href="#measure-votes-h">Roll calls on it</a></li>{% endif %}
             {%- if v.bill_type %}<li><a href="#summary-h">Summary</a></li>{% endif %}
+            {%- if page.related_measures %}<li><a href="#related-h">Same policy area</a></li>{% endif %}
           </ul>
         </li>
         {%- endif %}
@@ -181,6 +182,21 @@ layout: default
         {%- if v.congress_gov_text_url %}
         <a class="more" href="{{ v.congress_gov_text_url | escape }}">Full text on Congress.gov →</a>
         {%- endif %}
+      </section>
+      {%- endif %}
+
+      {%- comment -%} Up to five other measures in its policy area from this Congress (Yan.related_measures). {%- endcomment %}
+      {%- assign rel = page.related_measures %}
+      {%- if rel %}
+      <section class="section" aria-labelledby="related-h" data-pagefind-ignore>
+        <h2 id="related-h" class="section-h sm">Other measures in {{ rel.area | escape }}</h2>
+        <p class="small soft">Other bills and resolutions in this policy area with a roll call in the {{ v.congress | ordinal }} Congress, newest roll call first.</p>
+        <ul class="ruled">
+          {%- for m in rel.measures %}
+          {% include area_measure.html m=m %}
+          {%- endfor %}
+        </ul>
+        <a class="more" href="{{ rel.url }}">All measures in {{ rel.area | escape }} →</a>
       </section>
       {%- endif %}
 

@@ -1,0 +1,12 @@
+{%- comment -%}
+  One measure's row in a policy area list (Yan.policy_area_measure): on its
+  area's page and in a vote page's list of other measures in the area.
+  include.m: the row. Titles and questions are free text, so they're escaped.
+{%- endcomment -%}
+{%- assign m = include.m -%}
+{%- assign lv = m.latest -%}
+      <li class="area-measure">
+        <span class="kicker muted nums">{{ m.measure_label | escape }} · {{ m.roll_calls }} roll call{% if m.roll_calls != 1 %}s{% endif %}{% if m.house > 0 and m.senate > 0 %}: House {{ m.house }}, Senate {{ m.senate }}{% endif %}</span>
+        <span class="t"><a class="link" href="{{ lv.bill_url | default: lv.url }}">{% if m.title %}{{ m.title | escape }}{% else %}{{ m.measure_label | escape }}{% endif %}</a></span>
+        <span class="small soft nums">Latest roll call: <a class="link" href="{{ lv.url }}">{{ lv.chamber_name }}, {{ lv.vote_date | ap_date }}</a> · {{ lv.question | escape }} · {{ lv.result | escape }}{% if lv.yea_count %} · {{ lv.yea_count }}–{{ lv.nay_count }}{% endif %}</span>
+      </li>
