@@ -154,7 +154,7 @@ nav: votes
               <span class="n">{{ m.name | escape }}</span>
               <span class="d small soft">{{ m.party | escape }} · {{ m.where | escape }}</span>
               {%- if m.other_chamber_from_year %}
-              <span class="d small muted nums">In the {% if c.chamber == "senate" %}House{% else %}Senate{% endif %}, {% if m.other_chamber_from_year == m.other_chamber_to_year %}{{ m.other_chamber_from_year }}{% else %}{{ m.other_chamber_from_year }}–{{ m.other_chamber_to_year }}{% endif %}</span>
+              <span class="d small muted nums">In the {% if c.chamber == "senate" %}House{% else %}Senate{% endif %}, {% if m.other_chamber_from_year == m.other_chamber_to_year %}{{ m.other_chamber_from_year | escape }}{% else %}{{ m.other_chamber_from_year | escape }}–{{ m.other_chamber_to_year | escape }}{% endif %}</span>
               {%- endif %}
             </span>
           </a>

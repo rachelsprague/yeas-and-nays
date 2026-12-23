@@ -265,6 +265,14 @@ class NewMembersTest < Minitest::Test
     assert_empty got["chambers"][1]["more"]
   end
 
+  def test_a_malformed_start_date_leaves_the_member_out_and_one_chamber_stands_alone
+    odd = [member("B000001", "house", "OH", ""), member("B000002", "house", "OH", "soon"),
+           member("B000003", "house", "OH", "2027-01-03", district: 7)]
+    got = Yan.new_members(odd, 120, Date.new(2027, 1, 10))
+    assert_equal %w[house], got["chambers"].map { |c| c["chamber"] }
+    assert_equal %w[B000003], got["chambers"].first["members"].map { |m| m["bioguide_id"] }
+  end
+
   def test_members_past_the_first_eight_go_under_more
     many = (1..10).map { |i| member(format("M%06d", i), "house", "OH", "2027-01-03", district: i) }
     house = Yan.new_members(many, 120, Date.new(2027, 1, 10))["chambers"].first

@@ -27,9 +27,10 @@ module Yan
     last = start + NEW_MEMBERS_DAYS - 1
     return nil unless today.between?(start, last)
 
+    # A missing or malformed start date leaves the member out rather than failing the build.
+    first_day = ->(m) { Date.iso8601(m["chamber_first_term_start"].to_s) rescue nil }
     fresh = members.select do |m|
-      m["is_current"] && m["last_congress"].to_i == congress.to_i && m["chamber_first_term_start"] &&
-        Date.parse(m["chamber_first_term_start"].to_s) >= start
+      m["is_current"] && m["last_congress"].to_i == congress.to_i && (d = first_day.call(m)) && d >= start
     end
     chambers = %w[senate house].filter_map do |c|
       ms = fresh.select { |m| m["chamber"] == c }.sort_by do |m|
