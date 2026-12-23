@@ -36,9 +36,23 @@ jobs:
       - name: pytest
         run: uv run pytest -q
 
+  # The three site test files run in parallel jobs: pages_test.rb alone takes
+  # 5 to 10 minutes on a shared runner, and all three in one job came close to
+  # its timeout.
   sitetest:
+    name: sitetest (${{ matrix.name }})
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: plugin
+            file: yan_data_test.rb
+          - name: contents lists
+            file: toc_test.rb
+          - name: pages
+            file: pages_test.rb
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -50,17 +64,9 @@ jobs:
           bundler-cache: true
           working-directory: site
 
-      - name: Site plugin tests
+      - name: Run ${{ matrix.file }}
         working-directory: site
-        run: bundle exec ruby test/yan_data_test.rb
-
-      - name: Built contents lists
-        working-directory: site
-        run: bundle exec ruby test/toc_test.rb
-
-      - name: Pages built from hand-kept data
-        working-directory: site
-        run: bundle exec ruby test/pages_test.rb
+        run: bundle exec ruby test/${{ matrix.file }}
 
   jstest:
     runs-on: ubuntu-latest
