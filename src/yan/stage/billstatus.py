@@ -33,7 +33,10 @@ def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
     bills, actions, cosponsors = [], [], []
     for path in sorted(raw_dir.glob("*/*.json.gz")):
         source = f"{path.parent.name}/{path.name}"
-        doc = json.loads(gzip.decompress(path.read_bytes()))
+        try:
+            doc = json.loads(gzip.decompress(path.read_bytes()))
+        except (OSError, EOFError, ValueError) as error:  # BadGzipFile is an OSError; JSONDecodeError a ValueError
+            raise ValueError(f"{source}: can't read the file ({type(error).__name__}: {error})") from error
         # Ingest matches these against the file it fetched before saving; check their
         # format again so staging doesn't depend on ingest having been the only writer.
         _require(doc, ("congress", "bill_type", "bills"), source, "the file")
