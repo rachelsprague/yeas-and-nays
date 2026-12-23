@@ -454,6 +454,20 @@ class PagesTest < Minitest::Test
     assert_operator script.index("remove()"), :>, script.index("new PagefindUI")
   end
 
+  # The full roll call keeps every row in the HTML (no JS, Ctrl-F once shown);
+  # filters.js shows the first 50 and the hidden "Show all" button.
+  def test_vote_page_roll_call_has_every_row_and_a_show_all_button
+    v = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first
+    html = built_page("votes/#{v["congress"]}/#{v["chamber"]}/#{v["session"]}/#{v["roll_number"]}")
+    roll = html[%r{<section[^>]*aria-labelledby="roll-h".*?</section>}m]
+    refute_nil roll, v["vote_id"]
+    tbody = roll[%r{<tbody id="roll-rows" data-limit="50">.*?</tbody>}m]
+    refute_nil tbody, v["vote_id"]
+    assert_equal roll[/(\d+) members<\/p>/, 1].to_i, tbody.scan("<tr data-row").size, v["vote_id"]
+    refute_match(/<tr[^>]* hidden[ >]/, tbody, v["vote_id"])
+    assert_match(/<button type="button" class="button"[^>]*data-more="roll-rows" data-more-all data-noun="members" hidden>/, roll)
+  end
+
   def test_vote_pages_set_a_search_title_and_keep_member_lists_out_of_the_index
     # Several votes, so one odd kind (a Speaker election, a vote with no bill) doesn't decide it.
     votes = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first(5)

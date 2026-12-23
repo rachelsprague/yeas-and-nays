@@ -20,6 +20,8 @@
 //                              starts over; hidden when none are left. Needs
 //                              JS to appear (markup carries it hidden). Focus
 //                              moves to the first row a click reveals.
+//                              With data-more-all, one click shows every
+//                              matching row; it reads "Show all n {data-noun}".
 //   [data-skip-when=key:v ...] on a row: hide while that tab is selected
 //   [data-show-when=key:v]     shown only while that tab is selected
 //   [data-count]               "Showing x of n {noun}" (data-noun); with
@@ -116,7 +118,12 @@
         var list = document.getElementById(b.dataset.more);
         var left = list ? (perList.get(list) || 0) - limitOf(list) : 0;
         b.hidden = left <= 0;
-        if (left > 0) b.textContent = "Show " + Math.min(left, Number(list.dataset.limit)) + " more";
+        if (left > 0 && b.hasAttribute("data-more-all")) {
+          var noun = b.getAttribute("data-noun");
+          b.textContent = "Show all " + (perList.get(list) || 0) + (noun ? " " + noun : "");
+        } else if (left > 0) {
+          b.textContent = "Show " + Math.min(left, Number(list.dataset.limit)) + " more";
+        }
       });
       scope.querySelectorAll("[data-show-when]").forEach(function (el) {
         var kv = el.dataset.showWhen.split(":");
@@ -150,7 +157,7 @@
       b.addEventListener("click", function () {
         var list = document.getElementById(b.dataset.more);
         var before = list ? list.querySelectorAll("[data-row]:not([hidden])").length : 0;
-        if (list) extra.set(list, (extra.get(list) || 0) + Number(list.dataset.limit));
+        if (list) extra.set(list, b.hasAttribute("data-more-all") ? Infinity : (extra.get(list) || 0) + Number(list.dataset.limit));
         apply();
         // Focus the first row this click revealed, so a keyboard reader carries on
         // from there even when the button hides itself (nothing left to show).
