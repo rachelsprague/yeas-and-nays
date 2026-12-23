@@ -453,6 +453,15 @@ test("a data-more-all button counts only matching rows, and a filter change coll
   assert.equal(all.textContent, "Show all 3 members");
 });
 
+test("a data-more-all button stays hidden when no more rows match than the limit", async () => {
+  // Only v1 and v2 are in December: as many as the limit.
+  const window = await load(ROLL.replace('id="v4" data-month="2026-12"', 'id="v4" data-month="2026-11"'));
+  const { document } = window;
+  choose(window, document.querySelector("select"), "2026-12");
+  assert.deepEqual(shown(document, "#list [data-row]"), ["v1", "v2"]);
+  assert.equal(document.querySelector("[data-more]").hidden, true);
+});
+
 test("when no row matches, the Show more button hides", async () => {
   const window = await load(VOTES.replace('<option value="2026-12">Dec</option>', '<option value="2020-01">Jan</option>'));
   const { document } = window;
