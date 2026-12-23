@@ -191,6 +191,9 @@ layout: default
       <section class="section" aria-labelledby="related-h" data-pagefind-ignore>
         <h2 id="related-h" class="section-h sm">Other measures in {{ rel.area | escape }}</h2>
         <p class="small soft">Other measures in this policy area with a roll call in the {{ v.congress | ordinal }} Congress, newest roll call first.</p>
+        {%- if rel.area == "Congress" %}
+        <p class="small muted">Congress.gov lists the House's rules (resolutions setting how a measure is debated) under this policy area, so a rule is listed here, not under the measure it brings up.</p>
+        {%- endif %}
         <ul class="ruled">
           {%- for m in rel.measures %}
           {% include area_measure.html m=m %}
