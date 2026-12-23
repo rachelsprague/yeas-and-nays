@@ -443,6 +443,21 @@ def test_stage_names_the_file_when_a_required_field_is_missing(raw, doc, error):
         stage.parse_dir(raw)
 
 
+@pytest.mark.parametrize("content", [
+    b"not gzip at all",
+    gzip.compress(b'{"congress": "119"')[:-8],  # truncated gzip stream
+    gzip.compress(b"x" * 50)[:10] + b"\x00\x00\x00garbage" * 3,  # valid header, damaged deflate stream
+    gzip.compress(b"{not json"),
+    gzip.compress(b""),
+])
+def test_stage_names_the_file_when_it_is_corrupt_or_not_json(raw, content):
+    path = raw / "119" / "hr.json.gz"
+    path.parent.mkdir()
+    path.write_bytes(content)
+    with pytest.raises(ValueError, match=r"119/hr\.json\.gz: can't read the file"):
+        stage.parse_dir(raw)
+
+
 def test_stage_names_the_file_when_a_later_bill_has_a_bad_number(raw):
     path = raw / "119" / "hr.json.gz"
     path.parent.mkdir()
