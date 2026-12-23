@@ -8,7 +8,7 @@ description: What Yeas & Nays and the services it uses record about visits, and 
   <section class="vote-head">
     <span class="kicker muted">Privacy</span>
     <h1 class="vote-h">Privacy</h1>
-    <p class="soft intro">Yeas &amp; Nays has no accounts, forms or paid or third-party ads, and sets no cookies. Explainer pages may end with a link to one of the builder's other projects. It is part of the page and loads no third-party scripts. The site counts visits with a cookieless analytics service, and like any website, the services that host and serve it see each visitor's IP address.</p>
+    <p class="soft intro">Yeas &amp; Nays has no accounts, forms or paid or third-party ads, and sets no cookies. Explainer pages may end with a link to one of the builder's other projects. It is part of the page and loads no third-party scripts. The site counts visits with a cookieless analytics service, and like any website, the services that host and serve it see each visitor's IP address. Videos on the site load nothing from YouTube until a visitor clicks play.</p>
   </section>
 
   {% include toc.html %}
@@ -27,6 +27,12 @@ description: What Yeas & Nays and the services it uses record about visits, and 
       <p>Open any page with <code>?notrack=1</code> at the end of the address, such as <a href="/?notrack=1">yeasandnaysdata.com/?notrack=1</a>. From then on, this browser sends no page views to Umami from this site, on later visits too. The Umami script still loads, but sends nothing.</p>
       <p>The setting is saved in this browser only, in its local storage for this site. It lasts until you open a page with <code>?notrack=0</code> at the end of the address or clear this site's data. Other browsers and devices need their own opt-out.</p>
       <p>Anyone who opens a link ending in <code>?notrack=1</code> is opted out the same way, so remove it from a link before sharing it.</p>
+    </section>
+
+    <section id="video">
+      <h2>Videos</h2>
+      <p>Some pages show a video from the <a href="{{ site.youtube }}">Yeas &amp; Nays YouTube channel</a>. Until you click play, the page loads nothing from YouTube or Google: the video is shown as a link with its title, without YouTube's thumbnail or player.</p>
+      <p>Clicking play loads YouTube's player from youtube-nocookie.com, YouTube's privacy-enhanced mode. From then on, YouTube (Google) receives your IP address and the address of this site, and the player may store data in your browser, as any YouTube video does. See <a href="https://policies.google.com/privacy">Google's privacy policy</a>. The "watch on YouTube" link under each video opens it on youtube.com instead, under the same policy.</p>
     </section>
 
     <section id="support">

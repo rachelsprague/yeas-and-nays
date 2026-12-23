@@ -612,17 +612,22 @@ class PagesTest < Minitest::Test
     assert_includes html[%r{<footer.*</footer>}m], link
   end
 
-  # Each explainer video (videos.yml) is linked from its term's page, and its
-  # key is a real dictionary term.
-  def test_dictionary_term_pages_link_their_explainer_videos
+  # Each explainer video (videos.yml) is on its term's page as a click-to-load
+  # card, and its key is a real dictionary term. The built page loads nothing
+  # from YouTube: no player, thumbnail or script until a reader clicks.
+  def test_dictionary_term_pages_show_their_explainer_videos
     videos = YAML.load_file(File.expand_path("../_data/videos.yml", __dir__))
     refute_empty videos
     videos.each do |v|
       assert_match(/\A[\w-]{11}\z/, v["youtube_id"], v["key"])
       html = built_page("how/dictionary/#{v["key"]}")
-      assert_includes html, %(href="https://youtu.be/#{v["youtube_id"]}"), v["key"]
+      assert_includes html, %(href="https://youtu.be/#{v["youtube_id"]}" data-video="#{v["youtube_id"]}"), v["key"]
+      assert_includes html, %(<script src="/assets/js/video.js" defer>), v["key"]
+      assert_includes html, %(href="/privacy/#video"), v["key"]
+      refute_match(/<iframe|ytimg\.com|youtube-nocookie\.com|src="[^"]*youtube/, html, v["key"])
     end
     refute_includes built_page("how/dictionary/filibuster"), "youtu.be"
+    assert_includes built_page("privacy"), %(<section id="video">)
   end
 
   # A vote page's "What's this?" link goes to the term's own page.

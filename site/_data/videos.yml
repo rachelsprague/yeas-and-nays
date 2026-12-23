@@ -1,6 +1,6 @@
 # Explainer videos on the Yeas & Nays YouTube channel. Each one explains a
-# term from procedures.yml and is linked from that term's dictionary page.
-# A plain link, not an embed, so the site sets no YouTube cookies.
+# term from procedures.yml and is shown on that term's dictionary page with
+# _includes/video.html: nothing loads from YouTube until a reader clicks play.
 #
 #   - key: cloture              # a key in procedures.yml (a test checks)
 #     title: What is cloture? ...
