@@ -1800,6 +1800,21 @@ module Yan
       "house" => counts.fetch("house", 0), "senate" => counts.fetch("senate", 0), "sort" => vote_order(latest) }
   end
 
+  # The vote page's list of other measures in its measure's policy area
+  # (v["policy_area_page"]): up to `limit` rows of that area's page
+  # (Yan.policy_areas, by slug) from the vote's Congress, newest latest roll
+  # call first, leaving out the vote's own measure. nil when the vote has no
+  # area or the area has no other measure in that Congress.
+  def self.related_measures(v, areas_by_slug, limit = 5)
+    area = areas_by_slug[area_slug(v.dig("policy_area_page", "area").to_s)] or return nil
+    congress = area["congresses"].find { |c| c["congress"] == v["congress"].to_i } or return nil
+    own = measure_key(v)
+    measures = congress["measures"].reject { |m| measure_key(m["latest"]) == own }.first(limit)
+    return nil if measures.empty?
+
+    { "area" => area["area"], "url" => area["url"], "measures" => measures }
+  end
+
   # ---- Bill pages ----
 
   # Congress.gov's names for each kind of measure.
@@ -2818,6 +2833,11 @@ module Yan
       site.data["trends"] = Yan.trends((read_optional.call("trends.json") || {})["months"])
       site.data["policy_areas"] = Yan.policy_areas(measure_areas)
       site.data["policy_areas"].each { |a| site.pages << PolicyAreaPage.new(site, a) }
+      areas_by_slug = site.data["policy_areas"].to_h { |a| [a["slug"], a] }
+      votes.each do |v|
+        related = Yan.related_measures(v, areas_by_slug)
+        vote_pages[v["vote_id"]].data["related_measures"] = related if related
+      end
       # Each area's page, by name, for the /activity/ table and the home page's list:
       # only names a page is under, so every link has a page.
       site.data["policy_area_urls"] = site.data["policy_areas"].to_h { |a| [a["area"], a["url"]] }

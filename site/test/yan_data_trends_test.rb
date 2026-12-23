@@ -572,11 +572,70 @@ class PolicyAreasTest < Minitest::Test
     assert_includes page, %(<a class="link" href="https://www.congress.gov/bill/119th-congress/house-resolution/5">H.Res. 5</a>)
   end
 
+  # A vote page's other measures in its area (Yan.related_measures): from its
+  # Congress only, without its own measure, newest latest roll call first, at most 5.
+  def test_related_measures_are_the_newest_others_in_the_area_from_the_votes_congress
+    votes = (1..7).map { |n| vote("h#{n}", "house", "Health", n, "2026-11-%02d" % n, 10 + n) }
+    votes << vote("h8", "house", "Health", 1, "2026-11-20", 30)     # H.R. 1's newest roll call
+    votes << vote("h9", "house", "Taxation", 9, "2026-11-21", 31)   # another area
+    votes << vote("h10", "house", "Health", 10, "2024-05-01", 3).merge("congress" => 118)
+    by_slug = Yan.policy_areas(Yan.measure_areas(votes)).to_h { |a| [a["slug"], a] }
+    on = ->(v) { v.merge("policy_area_page" => { "area" => v["policy_area"] }) }
+
+    related = Yan.related_measures(on.call(votes[0]), by_slug)
+    assert_equal ["Health", "/policy-areas/health/"], related.values_at("area", "url")
+    assert_equal ["H.R. 7", "H.R. 6", "H.R. 5", "H.R. 4", "H.R. 3"], related["measures"].map { |m| m["measure_label"] }
+    # H.R. 1's own rows stay out on each of its roll calls; the 118th's measure has only itself.
+    assert_equal related, Yan.related_measures(on.call(votes[7]), by_slug)
+    assert_nil Yan.related_measures(on.call(votes[9]), by_slug)
+    assert_nil Yan.related_measures(on.call(votes[8]), by_slug)
+    assert_nil Yan.related_measures(votes[0], by_slug)
+  end
+
+  # Names that share a slug share a page, under the name on its latest roll
+  # call; a measure CRS moved is listed under the area it has now, even from
+  # a vote on it recorded under the old one.
+  def test_related_measures_follow_the_shared_page_and_the_measures_area_now
+    votes = [vote("h1", "house", "health", 1, "2026-11-01", 10),
+             vote("h2", "house", "Health", 2, "2026-11-02", 11),
+             vote("h3", "house", "Taxation", 3, "2026-11-03", 12),
+             vote("h4", "house", "Health", 3, "2026-11-04", 13)]
+    by_slug = Yan.policy_areas(Yan.measure_areas(votes)).to_h { |a| [a["slug"], a] }
+    on = ->(v, area) { v.merge("policy_area_page" => { "area" => area }) }
+
+    related = Yan.related_measures(on.call(votes[0], "health"), by_slug)
+    assert_equal "Health", related["area"]
+    assert_equal ["H.R. 3", "H.R. 2"], related["measures"].map { |m| m["measure_label"] }
+    # H.R. 3's Taxation-era vote is under Health now (Yan.measure_areas), without itself.
+    assert_equal ["H.R. 2", "H.R. 1"],
+                 Yan.related_measures(on.call(votes[2], "Health"), by_slug)["measures"].map { |m| m["measure_label"] }
+  end
+
+  def test_vote_page_lists_other_measures_in_its_area
+    one = EscapingTest::VOTE.merge("policy_area" => "Health", "measure_label" => "H.R. 1", "bill_number" => "1")
+    two = one.merge("vote_id" => "h119-1-0002", "roll_number" => 2, "vote_date" => "2025-01-04", "measure_label" => "H.R. 2",
+                    "bill_number" => "2", "measure_title" => %q(A bill on "clinics" <c>), "question" => "On Motion to Recommit")
+    built = build_site([EscapingTest::MEMBER], [[one, EscapingTest::DOC], [two, EscapingTest::DOC]])
+    page = built.fetch("/votes/119/house/1/1/index.html")
+    assert_includes page, %(<h2 id="related-h" class="section-h sm">Other measures in Health</h2>)
+    assert_includes page, "with a roll call in the 119th Congress, newest roll call first."
+    assert_includes page, %(<a class="link" href="/bills/119/hr-2/">A bill on &quot;clinics&quot; &lt;c&gt;</a>)
+    assert_includes page, %(Latest roll call: <a class="link" href="/votes/119/house/1/2/">House, Jan. 4, 2025</a> · On Motion to Recommit)
+    assert_includes page, %(<a class="more" href="/policy-areas/health/">All measures in Health →</a>)
+    refute_includes page, "<c>"
+    assert_includes assert_vote_toc_resolves(page), "related-h"
+    assert_includes built.fetch("/votes/119/house/1/2/index.html"), %(<a class="link" href="/bills/119/hr-1/">)
+    # Alone in its area: no section.
+    alone = build_site([EscapingTest::MEMBER], [[one, EscapingTest::DOC]]).fetch("/votes/119/house/1/1/index.html")
+    refute_includes alone, "related-h"
+  end
+
   def test_no_area_yet_leaves_the_links_out
     built = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
     assert_includes built.fetch("/policy-areas/index.html"), "None listed yet."
     refute_includes without_footer(built.fetch("/votes/index.html")), 'href="/policy-areas/"'
     refute_includes built.fetch("/votes/119/house/1/1/index.html"), "Policy area:"
+    refute_includes built.fetch("/votes/119/house/1/1/index.html"), "related-h"
     assert_equal ["/policy-areas/index.html"], built.keys.grep(%r{\A/policy-areas/})
   end
 end
