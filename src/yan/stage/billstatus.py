@@ -22,8 +22,15 @@ def parse_dir(raw_dir: Path) -> tuple[list[dict], list[dict], list[dict]]:
             bill_type = congress_gov.bill_type(doc["bill_type"])
         except ValueError as error:
             raise ValueError(f"{source}: {error}") from error
+        # The path says which file this is; a file whose content disagrees was misplaced or edited.
+        if (congress, bill_type) != (path.parent.name, path.name.removesuffix(".json.gz")):
+            raise ValueError(f"{source}: holds congress {congress} {bill_type}, not what its path says")
         for bill in doc["bills"]:
-            key = {"source_file": source, "congress": congress, "bill_type": bill_type, "bill_number": bill["number"]}
+            try:
+                number = congress_gov.bill_number(bill["number"])
+            except ValueError as error:
+                raise ValueError(f"{source}: {error}") from error
+            key = {"source_file": source, "congress": congress, "bill_type": bill_type, "bill_number": number}
             # policy_area is absent for Congresses not on the site, and in a file saved before
             # areas were kept; has_policy_areas tells those apart from a measure with none yet.
             bills.append({**key, "introduced_date": bill["introduced_date"], "policy_area": bill.get("policy_area"),

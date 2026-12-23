@@ -393,6 +393,26 @@ def test_stage_refuses_a_saved_file_with_a_bad_congress_or_type_and_names_it(raw
         stage.parse_dir(raw)
 
 
+@pytest.mark.parametrize("number", ["1234567", "1/2", "", None])
+def test_stage_refuses_a_saved_file_with_a_bad_bill_number_and_names_it(raw, number):
+    path = raw / "119" / "hr.json.gz"
+    path.parent.mkdir()
+    doc = {"congress": "119", "bill_type": "hr", "bills": [{"number": number, "introduced_date": "2025-01-09",
+                                                           "actions": []}]}
+    path.write_bytes(gzip.compress(json.dumps(doc).encode()))
+    with pytest.raises(ValueError, match=r"119/hr\.json\.gz: .*bill number"):
+        stage.parse_dir(raw)
+
+
+@pytest.mark.parametrize("congress, bill_type", [("118", "hr"), ("119", "s")])
+def test_stage_refuses_a_saved_file_that_disagrees_with_its_path_and_names_it(raw, congress, bill_type):
+    path = raw / "119" / "hr.json.gz"
+    path.parent.mkdir()
+    path.write_bytes(gzip.compress(json.dumps({"congress": congress, "bill_type": bill_type, "bills": []}).encode()))
+    with pytest.raises(ValueError, match=r"119/hr\.json\.gz: holds congress"):
+        stage.parse_dir(raw)
+
+
 def test_stage_reads_a_file_saved_without_cosponsors(raw):
     save(118, "hr", cosponsors=False, policy_area=False)
     bills, _, cosponsors = stage.parse_dir(raw)
