@@ -120,7 +120,7 @@ class OpeningPrayersPageTest < Minitest::Test
   end
 end
 
-# Party caucuses and member organizations: linked from the footer.
+# Party caucuses and member organizations: listed on the /how/ hub.
 class CaucusesPageTest < Minitest::Test
   include SiteBuild
 
@@ -128,10 +128,10 @@ class CaucusesPageTest < Minitest::Test
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
   end
 
-  def test_page_builds_and_footer_links_it
+  def test_page_builds_and_hub_links_it
     page = pages.fetch("/how/caucuses/index.html")
     assert_includes page, %(<h1 class="vote-h">Party caucuses and member organizations</h1>)
-    assert_includes pages.fetch("/about/index.html"), %(<a href="/how/caucuses/">Party caucuses and member organizations</a>)
+    assert_includes without_footer(pages.fetch("/how/index.html")), %(<a href="/how/caucuses/">Party caucuses and member organizations</a>)
   end
 
   def test_internal_links_resolve
@@ -142,7 +142,7 @@ class CaucusesPageTest < Minitest::Test
   end
 end
 
-# When Congress meets: linked from the footer, and its dictionary links resolve.
+# When Congress meets: listed on the /how/ hub, and its dictionary links resolve.
 class WhenCongressMeetsPageTest < Minitest::Test
   include SiteBuild
 
@@ -150,10 +150,10 @@ class WhenCongressMeetsPageTest < Minitest::Test
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
   end
 
-  def test_page_builds_and_footer_links_it
+  def test_page_builds_and_hub_links_it
     page = pages.fetch("/how/when-congress-meets/index.html")
     assert_includes page, %(<h1 class="vote-h">When Congress meets</h1>)
-    assert_includes pages.fetch("/about/index.html"), %(<a href="/how/when-congress-meets/">When Congress meets</a>)
+    assert_includes without_footer(pages.fetch("/how/index.html")), %(<a href="/how/when-congress-meets/">When Congress meets</a>)
   end
 
   def test_dictionary_links_name_existing_entries
@@ -164,7 +164,7 @@ class WhenCongressMeetsPageTest < Minitest::Test
   end
 end
 
-# Amendments between the House and Senate: linked from the footer, and its
+# Amendments between the House and Senate: listed on the /how/ hub, and its
 # dictionary and section links resolve.
 class AmendmentsBetweenChambersPageTest < Minitest::Test
   include SiteBuild
@@ -175,9 +175,9 @@ class AmendmentsBetweenChambersPageTest < Minitest::Test
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
   end
 
-  def test_page_builds_and_footer_links_it
+  def test_page_builds_and_hub_links_it
     assert_includes pages.fetch(PATH), %(<h1 class="vote-h">Amendments between the House and Senate</h1>)
-    assert_includes pages.fetch("/about/index.html"),
+    assert_includes without_footer(pages.fetch("/how/index.html")),
                     %(<a href="/how/amendments-between-chambers/">Amendments between the House and Senate</a>)
   end
 

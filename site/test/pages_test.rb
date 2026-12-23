@@ -430,8 +430,9 @@ class PagesTest < Minitest::Test
     refute_includes built_page("", built: self.class.built_with_no_news), "note-band"
   end
 
-  def test_footer_links_notes
-    assert_includes built_page("corrections")[%r{<footer.*</footer>}m], %(<a href="/notes/">Schedule notes</a>)
+  # The footer leaves the notes out; About links them in its Bluesky entry.
+  def test_about_links_notes
+    assert_includes built_page("about").sub(%r{<footer.*</footer>}m, ""), %(<a href="/notes/">note</a>)
   end
 
   def test_keep_up_without_a_screenshot_date_has_cards_and_no_images
@@ -596,8 +597,8 @@ class PagesTest < Minitest::Test
   end
 
   # How independents are counted: listed on the /how/ hub and linked from the
-  # About page's "Independents" entry and the caucuses page, and every link to
-  # another page of this site leads to a built page.
+  # About page's "Independents" entry and the caucuses page (not the footer),
+  # and every link to another page of this site leads to a built page.
   def test_independents_page_is_linked_and_its_links_resolve
     html = built_page("how/independents")
     assert_includes html, %(<h1 class="vote-h">How independents are counted</h1>)
@@ -609,7 +610,6 @@ class PagesTest < Minitest::Test
     %w[how about how/caucuses].each do |rel|
       assert_includes built_page(rel).sub(%r{<footer.*</footer>}m, ""), link, rel
     end
-    assert_includes html[%r{<footer.*</footer>}m], link
   end
 
   # Each explainer video (videos.yml) is on its term's page as a click-to-load
