@@ -98,7 +98,7 @@ def party_break_line(labels: list[str], max_names: int = MAX_NAMES) -> str | Non
 
 def vote_page_url(vote: dict) -> str:
     """Our page for the vote, which links the official record (STYLE.md).
-    Same route as the site's vote pages in site/_plugins/yan_data.rb."""
+    Same route as the site's vote pages in site/_plugins/yan_data/urls.rb."""
     return f"{SITE_URL}/votes/{vote['congress']}/{vote['chamber']}/{vote['session']}/{vote['roll_number']}/"
 
 

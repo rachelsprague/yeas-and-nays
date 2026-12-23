@@ -78,7 +78,7 @@ module SiteNotes
   }.freeze
   CHAMBER_NAMES = { "house" => "House", "senate" => "Senate" }.freeze
   PRO_FORMA_URL = "/how/when-congress-meets/#pro-forma"
-  # As Yan::Filters (yan_data.rb), kept here so this file loads on its own.
+  # As Yan::Filters (yan_data/filters.rb), kept here so this file loads on its own.
   AP_MONTHS = %w[Jan. Feb. March April May June July Aug. Sept. Oct. Nov. Dec.].freeze
 
   def generated(status, now)
