@@ -446,6 +446,7 @@ def test_stage_names_the_file_when_a_required_field_is_missing(raw, doc, error):
 @pytest.mark.parametrize("content", [
     b"not gzip at all",
     gzip.compress(b'{"congress": "119"')[:-8],  # truncated gzip stream
+    gzip.compress(b"x" * 50)[:10] + b"\x00\x00\x00garbage" * 3,  # valid header, damaged deflate stream
     gzip.compress(b"{not json"),
     gzip.compress(b""),
 ])
