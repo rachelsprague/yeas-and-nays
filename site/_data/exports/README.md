@@ -10,7 +10,8 @@ wouldn't), and on a folder with no export files.
 `site/test/data_test.rb` (`make datatest`) checks these files against the
 exported files both ways: every field in the data is listed here, every
 field listed here is in the data, and each value has the type given. So a
-field added to the export (`src/yan/export/json_export.py`) needs a line
+field added to the export (`src/yan/export/`: `json_export.py` and the
+modules it builds each file's contents with) needs a line
 here before the next data run, and a new export needs a file.
 
 Name the file after its `id`. Each file gets its own section on `/data/`

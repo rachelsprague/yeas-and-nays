@@ -4,7 +4,7 @@ import json
 import httpx
 import pytest
 
-from yan.export.json_export import closed_meetings_document, hearings_document
+from yan.export.committees import closed_meetings_document, hearings_document
 from yan.ingest import committee_meetings as cm
 from yan.stage import committee_meetings as stage
 
