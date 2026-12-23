@@ -710,6 +710,25 @@ class PagesTest < Minitest::Test
     assert_includes html, %(<td class="r">880</td><td class="r">850</td><td class="r">30</td><td class="r">96.6%</td>)
     assert_includes html, %(<td class="r">0</td><td class="r">0</td><td class="r">0</td><td class="r">—</td>)
     assert_includes html, "both Alex &lt;Example&gt; and"
+    assert_includes html, "at least 20 of the same roll calls"
+  end
+
+  # A pair who shared few roll calls (an appointee's few weeks) gets counts but
+  # no share: 1 of 1 would read "100.0%". The share starts at 20 both voted.
+  def test_agreement_shows_the_share_only_from_twenty_roll_calls_both_voted
+    Jekyll.logger.log_level = :error
+    site = Jekyll::Site.new(Jekyll.configuration("source" => SITE, "quiet" => true))
+    row = ->(both, same, pct) {
+      { "name" => "Sen. #{both}", "party" => "D", "url" => "/members/X#{both}/", "both_voted" => both,
+        "same_votes" => same, "different_votes" => both - same, "same_votes_pct" => pct }
+    }
+    template = Liquid::Template.parse("{% include member_agreement.html colleagues=colleagues name=name %}")
+    html = template.render(Liquid::Context.new({ "colleagues" => [row.(1, 1, 100.0), row.(19, 19, 100.0), row.(20, 0, 0.0)],
+                                                 "name" => "Alex" }, {}, { site: site, page: {} }))
+    assert_includes html, %(<td class="r">1</td><td class="r">1</td><td class="r">0</td><td class="r">—</td>)
+    assert_includes html, %(<td class="r">19</td><td class="r">19</td><td class="r">0</td><td class="r">—</td>)
+    assert_includes html, %(<td class="r">20</td><td class="r">0</td><td class="r">20</td><td class="r">0.0%</td>)
+    refute_includes html, "100.0%"
   end
 
   def test_vote_areas_pluralize_the_more_area_summary
