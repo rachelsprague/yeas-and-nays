@@ -228,7 +228,7 @@ def test_field_values_of_the_wrong_type_stage_as_null(caplog):
     ], is_current=True)
     assert people[0] == {
         "bioguide_id": "X000005", "lis_id": "999", "first_name": None, "last_name": "Example",
-        "official_full_name": None, "is_current": True,
+        "official_full_name": None, "fec_candidate_id": None, "is_current": True,
     }
     assert [(t["state"], t["district"], t["party"]) for t in terms] == [("6", None, None), (None, None, None)]
     assert affiliations[0]["party"] is None
@@ -249,3 +249,36 @@ def test_a_wrong_type_term_start_is_logged_once(caplog):
     assert terms[0]["term_start"] is None
     assert [a["term_start"] for a in affiliations] == [None, None]
     assert caplog.text.count("of the wrong type") == 1
+
+
+def _fec(ids, term_types, caplog=None):
+    people, _, _ = parse([{"id": {"bioguide": "X000007", **ids}, "name": {"last": "Example"},
+                           "terms": [{"type": t, "start": "2025-01-03"} for t in term_types]}], is_current=True)
+    return people[0]["fec_candidate_id"]
+
+
+def test_fec_id_is_the_one_for_the_latest_office_whatever_the_list_order():
+    assert _fec({"fec": ["S8WA00194", "H2WA01054"]}, ["rep", "sen"]) == "S8WA00194"
+    assert _fec({"fec": ["H8VT01016", "S4VT00033"]}, ["rep", "sen"]) == "S4VT00033"
+    assert _fec({"fec": ["S4VT00033", "H8VT01016"]}, ["sen", "rep"]) == "H8VT01016"
+
+
+def test_fec_id_with_several_for_one_office_takes_the_last_listed():
+    assert _fec({"fec": ["H0CA00001", "H2CA00002"]}, ["rep"]) == "H2CA00002"
+
+
+def test_fec_id_falls_back_to_the_last_listed_when_no_office_matches():
+    assert _fec({"fec": ["P80001571"]}, ["rep"]) == "P80001571"
+
+
+def test_member_without_an_fec_id_stages_null():
+    assert _fec({}, ["rep"]) is None
+    assert _fec({"fec": []}, ["rep"]) is None
+
+
+def test_malformed_fec_ids_are_dropped_and_logged(caplog):
+    assert _fec({"fec": ["H2CA00002", "../evil", 7]}, ["rep"]) == "H2CA00002"
+    assert _fec({"fec": ["h2ca00002"]}, ["rep"]) is None
+    assert _fec({"fec": "H2CA00002"}, ["rep"]) is None
+    assert caplog.text.count("malformed FEC ID") == 2
+    assert "fec of the wrong type" in caplog.text

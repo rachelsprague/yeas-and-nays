@@ -15,6 +15,11 @@ models:
           - not_null:
               config:
                 where: "chamber = 'senate'"
+      - name: fec_candidate_id
+        description: >
+          FEC candidate ID for the member's latest office (H or S prefix), used to link to
+          their FEC page. Null when congress-legislators lists none. The shape is checked by
+          the singular test fec_candidate_ids_are_well_formed.
       - name: member_label
         description: Display label per STYLE.md, e.g. "Murkowski (R-AK)", "Lawler (R-NY-17)".
         data_tests: [not_null]

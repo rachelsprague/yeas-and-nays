@@ -32,6 +32,9 @@ SOURCES = {"legislators-current.json": True, "legislators-historical.json": Fals
 SOCIAL_FILE = "legislators-social-media.json"
 SOCIAL_FIELDS = ["twitter", "facebook", "instagram", "youtube", "youtube_id", "mastodon", "bluesky"]
 BIOGUIDE_ID = re.compile(r"[A-Z][0-9]{6}")
+# FEC candidate ID: office letter (H House, S Senate, P President), then 8 letters and digits.
+FEC_ID = re.compile(r"[HSP][0-9][A-Z0-9]{7}")
+FEC_OFFICE = {"rep": "H", "sen": "S"}
 LABEL_MAX = 80
 
 
@@ -55,6 +58,7 @@ def parse(people: list[dict], is_current: bool) -> tuple[list[dict], list[dict],
             "first_name": text(name, "first"),
             "last_name": text(name, "last"),
             "official_full_name": text(name, "official_full"),
+            "fec_candidate_id": _fec_id(ids, _list(p.get("terms")), bioguide),
             "is_current": is_current,
         })
         for t in _list(p.get("terms")):
@@ -178,6 +182,29 @@ def _bioguide(ids, label) -> str | None:
     log.warning("legislators: skipping an entry with malformed bioguide ID %s (%s)",
                 _label(value), _label(label))
     return None
+
+
+def _fec_id(ids, terms: list, bioguide: str) -> str | None:
+    """The member's FEC candidate ID for their latest office, or None when they have none.
+
+    congress-legislators lists every ID a member has had (House and Senate runs), in no
+    reliable order. Take the last one whose office letter matches the latest term (H for
+    a representative, S for a senator), else the last well-formed one. The ID goes into a
+    link, so a malformed one is logged and dropped.
+    """
+    listed = ids.get("fec") if isinstance(ids, dict) else None
+    if listed is None:
+        return None
+    if not isinstance(listed, list):
+        _wrong_type(listed, "fec", bioguide)
+        return None
+    valid = [v for v in listed if isinstance(v, str) and FEC_ID.fullmatch(v)]
+    if len(valid) != len(listed):
+        log.warning("legislators: %s has a malformed FEC ID in %s", bioguide, _label(listed))
+    latest = next((t for t in reversed(terms) if isinstance(t, dict)), {})
+    office = FEC_OFFICE.get(latest.get("type"))
+    matching = [v for v in valid if v[0] == office]
+    return (matching or valid or [None])[-1]
 
 
 def _object(value) -> dict:

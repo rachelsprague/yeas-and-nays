@@ -291,6 +291,12 @@ class EscapingTest < Minitest::Test
     refute_includes html, "Contact form"
   end
 
+  def test_member_page_links_to_the_fec_candidate_page_only_when_an_id_is_listed
+    html = build(MEMBER.merge("fec_candidate_id" => "H2CA00002")).fetch("/members/Z000001/index.html")
+    assert_includes html, '<dt>Campaign finance</dt><dd><a class="link" href="https://www.fec.gov/data/candidate/H2CA00002/">FEC candidate page</a></dd>'
+    refute_includes build.fetch("/members/Z000001/index.html"), "Campaign finance"
+  end
+
   def test_member_with_only_a_phone_has_no_icon_row
     links = %w[website_url office x_url mastodon_url]
     html = build(MEMBER.reject { |k, _| links.include?(k) }).fetch("/members/Z000001/index.html")
