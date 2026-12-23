@@ -101,11 +101,16 @@ def test_parse_bill_reads_the_old_schemas_number_and_type():
     (bill_xml(118, "hr", 1), "for"),
     (bill_xml(119, "s", 1), "for"),
     (bill_xml(119, "hr", "1a"), "number"),
+    (bill_xml(119, "hr", "1234567"), "number"),
     (b"<billStatus/>", "no <bill>"),
 ])
 def test_parse_bill_refuses_another_measure_or_a_bad_number(data, error):
     with pytest.raises(ValueError, match=error):
         ingest.parse_bill(data, 119, "hr")
+
+
+def test_parse_bill_accepts_a_six_digit_number():
+    assert ingest.parse_bill(bill_xml(119, "hr", "123456", INTRO), 119, "hr")["number"] == "123456"
 
 
 def test_parse_zip_reads_every_measure_by_number():
