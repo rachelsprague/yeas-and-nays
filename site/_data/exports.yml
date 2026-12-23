@@ -748,7 +748,7 @@ files:
         about: Roll calls where one voted Yea and the other Nay.
       - name: "agreement[].colleagues[].same_votes_pct"
         type: number or null
-        about: same_votes as a percentage of both_voted. Null when both_voted is 0.
+        about: same_votes as a percentage of both_voted. Null when both_voted is 0. The site shows it only when both_voted is at least 20.
 
   - path: committees.json
     id: committees
