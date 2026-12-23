@@ -97,7 +97,6 @@ files:
         about: The fewest Yeas that carry the question under required_share, not counting a Vice President's tie-breaking vote. Null when it can't be worked out, or when it disagrees with the official result and no tie was broken.
       - name: votes[].members_to_change_result
         type: integer or null
-        optional: true
         about: The fewest members who, by voting the other way (Yea for Nay or Nay for Yea), would have changed the result. A question that carried needed its Yeas brought below yeas_needed; one that failed needed them raised to it. 1 for a tie the Vice President broke. Null when yeas_needed is null, the result isn't a yes or no, or a 3/5 vote failed with more Yeas short than there were Nays to switch.
       - name: votes[].no_votes_against
         type: boolean
@@ -113,19 +112,15 @@ files:
         about: Members who voted Yea or Nay opposite their caucus's majority. Independents are counted with the party they caucus with.
       - name: votes[].d_caucus_yeas
         type: integer
-        optional: true
         about: Members of the Democratic caucus who voted Yea (Aye, Guilty), independents who caucus with it included.
       - name: votes[].d_caucus_nays
         type: integer
-        optional: true
         about: Members of the Democratic caucus who voted Nay (No, Not Guilty).
       - name: votes[].r_caucus_yeas
         type: integer
-        optional: true
         about: Members of the Republican caucus who voted Yea, independents who caucus with it included.
       - name: votes[].r_caucus_nays
         type: integer
-        optional: true
         about: Members of the Republican caucus who voted Nay.
       - name: votes[].vote_title
         type: string or null
@@ -457,35 +452,27 @@ files:
       - name: "members[].bills_sponsored"
         type: integer or null
         about: Bills and joint resolutions the member introduced in last_congress. This and the other bill counts are null until the member's sponsored list has been fetched from Congress.gov.
-        optional: true
       - name: "members[].bills_past_committee"
         type: integer or null
         about: Of those, how many were reported or discharged from committee, or got further (the steps of the bill funnel, from the Library of Congress actions in GovInfo's bill status data).
-        optional: true
       - name: "members[].bills_passed_one_chamber"
         type: integer or null
         about: Of those, how many passed the House or the Senate.
-        optional: true
       - name: "members[].bills_passed_both_chambers"
         type: integer or null
         about: Of those, how many passed both chambers (or became law).
-        optional: true
       - name: "members[].bills_became_law"
         type: integer or null
         about: Of those, how many became law.
-        optional: true
       - name: "members[].cosponsors"
         type: integer or null
         about: Cosponsors of those bills who haven't withdrawn, counted once per bill.
-        optional: true
       - name: "members[].cross_party_cosponsors"
         type: integer or null
         about: Of those cosponsors, how many caucused with a different party from the member's (each cosponsor on the date they signed on, the member on the date the bill was introduced; independents count with the party they caucus with).
-        optional: true
       - name: "members[].cross_party_cosponsors_pct"
         type: number or null
         about: cross_party_cosponsors as a percentage of the cosponsors whose caucus is known, to one decimal place. Null when there are none.
-        optional: true
       - name: "members[].congresses"
         type: list
         about: The same dates and counts for each Congress on the site the member served in or is recorded in, newest first.
@@ -528,35 +515,27 @@ files:
       - name: "members[].congresses[].bills_sponsored"
         type: integer or null
         about: As bills_sponsored above, for this Congress.
-        optional: true
       - name: "members[].congresses[].bills_past_committee"
         type: integer or null
         about: As bills_past_committee above.
-        optional: true
       - name: "members[].congresses[].bills_passed_one_chamber"
         type: integer or null
         about: As bills_passed_one_chamber above.
-        optional: true
       - name: "members[].congresses[].bills_passed_both_chambers"
         type: integer or null
         about: As bills_passed_both_chambers above.
-        optional: true
       - name: "members[].congresses[].bills_became_law"
         type: integer or null
         about: As bills_became_law above.
-        optional: true
       - name: "members[].congresses[].cosponsors"
         type: integer or null
         about: As cosponsors above.
-        optional: true
       - name: "members[].congresses[].cross_party_cosponsors"
         type: integer or null
         about: As cross_party_cosponsors above.
-        optional: true
       - name: "members[].congresses[].cross_party_cosponsors_pct"
         type: number or null
         about: As cross_party_cosponsors_pct above.
-        optional: true
       - name: "members[].website_url"
         type: string or null
         about: Official website, from congress-legislators. This and the other official links are null for members no longer in office.
@@ -715,7 +694,6 @@ files:
         about: The member's title, as listed (e.g. Chairman, Chair, Ranking Member, Vice Chair, Ex Officio). Null for most members.
       - name: votes_by_area
         type: list
-        optional: true
         about: "How the member voted on roll calls, by the policy area of the measure voted on, one group per Congress, newest first. The area is the one the Congressional Research Service (CRS) assigns the measure, with three rows of our own: Rules for floor debate (House resolutions that set how the House takes up other measures, which CRS files under Congress and which often cover several bills), Nominations (votes on a nomination, which has no policy area) and Not yet assigned by CRS. A Senate vote on an amendment counts under the bill the amendment is to. Votes on no measure or nomination (quorum calls, adjournments, Speaker elections) are left out. Empty for a member with no such votes."
       - name: "votes_by_area[].congress"
         type: integer
@@ -747,7 +725,6 @@ files:
         about: Yea or Nay votes matching the member's caucus majority, as a percentage of the Yea or Nay votes where the caucus had a majority, as in members.json. Null when there are none.
       - name: agreement
         type: list
-        optional: true
         about: "For a senator, how often they voted the same way as each senator from their state who served at the same time, one group per Congress, newest first. Only roll calls where both voted Yea or Nay (Guilty or Not Guilty in an impeachment trial) count; Present and Not Voting leave a roll call out. A seat that changed hands during a Congress gives one entry per colleague, each counting only the roll calls they shared. Empty for House members."
       - name: "agreement[].congress"
         type: integer
@@ -1392,7 +1369,6 @@ files:
   - path: policy_area_introduced.json
     id: policy-area-introduced
     title: Bills introduced and voted on, by policy area
-    pending: true
     about: "For each Congress on this site: how many bills and resolutions of every kind were introduced in each policy area, the subject the Congressional Research Service assigns each measure, and how many of them had at least one roll call on this site, in either chamber. Introduced counts match the bill funnel's. From GovInfo's bill status bulk data and the roll calls on this site."
     fields:
       - name: congresses
@@ -1469,27 +1445,21 @@ files:
         about: Of those, the positions recorded as Not Voting.
       - name: "months[].margin_votes"
         type: integer
-        optional: true
         about: Roll calls with a members_to_change_result (see votes.json). A quorum call, an Election of the Speaker, or a roll call whose Yeas needed can't be worked out isn't counted. The five ranges below add up to it.
       - name: "months[].margin_1_votes"
         type: integer
-        optional: true
         about: Of those, the roll calls whose result one member voting the other way would have changed.
       - name: "months[].margin_2_5_votes"
         type: integer
-        optional: true
         about: Of those, the roll calls whose result needed 2 to 5 members to vote the other way to change.
       - name: "months[].margin_6_10_votes"
         type: integer
-        optional: true
         about: Of those, the roll calls whose result needed 6 to 10 members to vote the other way to change.
       - name: "months[].margin_11_25_votes"
         type: integer
-        optional: true
         about: Of those, the roll calls whose result needed 11 to 25 members to vote the other way to change.
       - name: "months[].margin_over_25_votes"
         type: integer
-        optional: true
         about: Of those, the roll calls whose result needed more than 25 members to vote the other way to change.
 
   - path: meta.json
