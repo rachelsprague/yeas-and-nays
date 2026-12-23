@@ -628,6 +628,10 @@ class PagesTest < Minitest::Test
     end
     refute_includes built_page("how/dictionary/filibuster"), "youtu.be"
     assert_includes built_page("privacy"), %(<section id="video">)
+    # The channel trailer (_config.yml youtube_trailer) on About, the same way.
+    about = built_page("about")
+    assert_includes about, %(href="https://youtu.be/bj1whs1jjbs" data-video="bj1whs1jjbs")
+    refute_match(/<iframe|ytimg\.com|youtube-nocookie\.com|src="[^"]*youtube/, about)
   end
 
   # A vote page's "What's this?" link goes to the term's own page.
