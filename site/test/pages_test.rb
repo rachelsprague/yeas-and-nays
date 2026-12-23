@@ -5,8 +5,10 @@
 # when the export has a Senate breakdown). Run with `make pagetest`. Builds a
 # temporary copy of the site, so each case's data files can differ from the
 # committed ones: one build without the screenshot date file, one with it, one
-# with no What's new entries or notes and one whose entries link no explainer,
-# once per run (about two minutes). Every build reads a copy of data/out with
+# with no What's new entries or notes, one whose entries link no explainer,
+# one from an export without the caucus counts or policy_area_introduced.json
+# and one with the caucuses never on opposite sides, once per run (about three
+# minutes). Every build reads a copy of data/out with
 # each caucus's Yeas and Nays filled in where the export doesn't have them
 # yet, for /votes/parties/, a trends.json summed from those votes if the
 # export has none yet (or its margin counts, if it has no margins yet), for
@@ -127,6 +129,42 @@ class PagesTest < Minitest::Test
   end
   DATA = data_with_caucus_counts
 
+  # A copy of DATA for a build that needs a different export, with the block
+  # given the copy's votes to change in place. Each chamber keeps only its
+  # newest VARIANT_VOTES roll calls: a vote page is built per roll call, so
+  # these extra builds would otherwise each take as long as a full one.
+  VARIANT_VOTES = 40
+
+  def self.data_variant(prefix)
+    dir = Dir.mktmpdir(prefix)
+    Minitest.after_run { FileUtils.remove_entry(dir) }
+    FileUtils.cp_r(File.join(DATA, "."), dir)
+    path = File.join(dir, "votes.json")
+    doc = JSON.parse(File.read(path))
+    doc["votes"] = doc["votes"].group_by { |v| v["chamber"] }.values.flat_map do |vs|
+      vs.sort_by { |v| [v["vote_date"], v["roll_number"].to_i] }.last(VARIANT_VOTES)
+    end
+    yield doc["votes"], dir
+    File.write(path, JSON.generate(doc))
+    dir
+  end
+
+  # An export from before the first data run that writes each caucus's Yeas
+  # and Nays, or the policy_area_introduced.json counts: neither is there.
+  DATA_WITHOUT_NEW_EXPORTS = data_variant("yan-pages-data-bare") do |votes, dir|
+    votes.each { |v| v.delete_if { |k, _| k.match?(/\A[dr]_caucus_/) } }
+    FileUtils.rm_f(File.join(dir, "policy_area_introduced.json"))
+  end
+
+  # Both caucuses voting Yea on every roll call: each has a majority position
+  # on every vote, and never on the side opposite the other's. Only the caucus
+  # counts change, so it suits /votes/parties/ only (not trends or vote pages).
+  DATA_WITH_NO_OPPOSITE_SIDES = data_variant("yan-pages-data-same-side") do |votes, _dir|
+    votes.each do |v|
+      v.merge!("d_caucus_yeas" => 1, "d_caucus_nays" => 0, "r_caucus_yeas" => 1, "r_caucus_nays" => 0)
+    end
+  end
+
   # Entries as _data/corrections.yml holds them, deliberately out of order.
   CORRECTIONS = <<~YAML.freeze
     - date: 2026-11-02
@@ -243,12 +281,13 @@ class PagesTest < Minitest::Test
   NOTES_EMPTY = "# Short notices.\n".freeze
 
   class << self
-    attr_reader :built, :built_with_shots, :built_with_no_news, :built_with_no_explainers
+    attr_reader :built, :built_with_shots, :built_with_no_news, :built_with_no_explainers,
+                :built_without_new_exports, :built_with_no_opposite_sides
 
     # Builds a temporary copy of the site. With a screenshots date, the copy
     # has _data/board_screenshots.yml; without, it has none (the screenshots
     # haven't been taken).
-    def build(shots_date: nil, whats_new: WHATS_NEW, notes: NOTES)
+    def build(shots_date: nil, whats_new: WHATS_NEW, notes: NOTES, data: DATA)
       source = Dir.mktmpdir("yan-pages-source")
       built = Dir.mktmpdir("yan-pages-built")
       Minitest.after_run { [source, built].each { |d| FileUtils.remove_entry(d) } }
@@ -265,7 +304,7 @@ class PagesTest < Minitest::Test
       shots_date ? File.write(shots_file, shots_date) : FileUtils.rm_f(shots_file)
       Jekyll.logger.log_level = :error
       config = Jekyll.configuration("source" => source, "destination" => built, "quiet" => true,
-                                    "yan_data" => DATA)
+                                    "yan_data" => data)
       Jekyll::Site.new(config).process
       built
     end
@@ -275,6 +314,8 @@ class PagesTest < Minitest::Test
   @built_with_shots = build(shots_date: SHOTS_DATE)
   @built_with_no_news = build(whats_new: WHATS_NEW_EMPTY, notes: NOTES_EMPTY)
   @built_with_no_explainers = build(whats_new: WHATS_NEW_NO_EXPLAINERS)
+  @built_without_new_exports = build(data: DATA_WITHOUT_NEW_EXPORTS)
+  @built_with_no_opposite_sides = build(data: DATA_WITH_NO_OPPOSITE_SIDES)
 
   def built_page(rel, built: self.class.built)
     File.read(File.join(built, rel, "index.html"))
@@ -744,6 +785,31 @@ class PagesTest < Minitest::Test
     end
   end
 
+  # Before the export carries each caucus's Yeas and Nays, both sections say so
+  # instead of drawing bars, and the head has no Congress.
+  def test_party_majorities_say_the_counts_are_not_available_before_the_export_has_them
+    html = built_page("votes/parties", built: self.class.built_without_new_exports)
+    assert_equal 2, html.scan("<p class=\"empty\">These counts aren't available yet.</p>").size
+    refute_includes html, "party-bars"
+    refute_includes html, "<h3>"
+    assert_includes html, '<span class="kicker muted">Votes</span>'
+  end
+
+  # With both caucuses always on the same side, each chamber's kinds of vote
+  # say there were none on opposite sides, with no bars in the first section.
+  def test_party_majorities_say_so_when_no_roll_call_had_the_majorities_on_opposite_sides
+    html = built_page("votes/parties", built: self.class.built_with_no_opposite_sides)
+    opposite = html[%r{<section id="opposite-sides">.*?</section>}m]
+    refute_nil opposite
+    refute_includes opposite, "party-bars"
+    assert_includes opposite, '<p class="small soft">No roll calls on opposite sides.</p>'
+    assert_includes opposite, "0 on opposite sides"
+    # The unity section still has its bars: every vote had a majority position.
+    unity = html[%r{<section id="unity">.*?</section>}m]
+    assert_includes unity, "party-bars"
+    assert_includes unity, '<span class="party-n">100.0%</span>'
+  end
+
   def test_votes_list_filters_by_caucus_majority_sides
     page = built_page("votes")
     assert_includes page, '<select id="v-sides" class="field" name="sides" data-filter="sides">'
@@ -781,6 +847,17 @@ class PagesTest < Minitest::Test
     # A CRS area with a page links to it; the unassigned row has none.
     assert(rows.any? { |tr| tr.include?('<a class="link" href="/policy-areas/') })
     assert(rows.any? { |tr| tr.include?('<th scope="row">Not yet assigned</th>') })
+  end
+
+  # Before the first data run that writes policy_area_introduced.json, the
+  # plugin falls back to no Congresses and the page leaves the section out,
+  # keeping the rest.
+  def test_policy_areas_leave_out_the_introduced_section_without_the_export_file
+    html = built_page("policy-areas", built: self.class.built_without_new_exports)
+    refute_includes html, 'id="introduced"'
+    refute_includes html, "introduced-row"
+    assert_includes html, "<h1"
+    assert_includes html, '<th scope="row">'
   end
 
   def test_party_majorities_are_linked_from_explore_and_votes
