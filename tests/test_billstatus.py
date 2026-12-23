@@ -413,6 +413,36 @@ def test_stage_refuses_a_saved_file_that_disagrees_with_its_path_and_names_it(ra
         stage.parse_dir(raw)
 
 
+BILL = {"number": "1", "introduced_date": "2025-01-09", "actions": []}
+
+
+@pytest.mark.parametrize("doc, error", [
+    ([], "the file is not an object"),
+    ({"bill_type": "hr", "bills": []}, "the file is missing congress"),
+    ({"congress": "119", "bill_type": "hr"}, "the file is missing bills"),
+    ({"congress": "119", "bill_type": "hr", "bills": ["1"]}, "a bill is not an object"),
+    ({"congress": "119", "bill_type": "hr", "bills": [{"introduced_date": "2025-01-09", "actions": []}]},
+     "a bill is missing number"),
+    ({"congress": "119", "bill_type": "hr", "bills": None}, "bills is not a list"),
+    ({"congress": "119", "bill_type": "hr", "bills": {"1": {}}}, "bills is not a list"),
+    ({"congress": "119", "bill_type": "hr", "bills": [BILL | {"actions": None}]}, "a bill's actions is not a list"),
+    ({"congress": "119", "bill_type": "hr", "bills": [BILL | {"actions": [["d", "c", "k"]]}]},
+     "a bill's actions has an entry that is not a list of 4 values"),
+    ({"congress": "119", "bill_type": "hr", "bills": [BILL | {"actions": [5]}]},
+     "a bill's actions has an entry that is not a list of 4 values"),
+    ({"congress": "119", "bill_type": "hr", "bills": [BILL | {"cosponsors": None}]},
+     "a bill's cosponsors is not a list"),
+    ({"congress": "119", "bill_type": "hr", "bills": [BILL | {"cosponsors": [["A1"]]}]},
+     "a bill's cosponsors has an entry that is not a list of 2 values"),
+])
+def test_stage_names_the_file_when_a_required_field_is_missing(raw, doc, error):
+    path = raw / "119" / "hr.json.gz"
+    path.parent.mkdir()
+    path.write_bytes(gzip.compress(json.dumps(doc).encode()))
+    with pytest.raises(ValueError, match=rf"119/hr\.json\.gz: {error}"):
+        stage.parse_dir(raw)
+
+
 def test_stage_names_the_file_when_a_later_bill_has_a_bad_number(raw):
     path = raw / "119" / "hr.json.gz"
     path.parent.mkdir()
