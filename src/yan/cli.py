@@ -1,4 +1,4 @@
-"""Command-line entry point: `yan ingest | stage | export | cards | house-ad | bot`."""
+"""Command-line entry point: `yan ingest | stage | export | cards | house-ad | most-viewed | bot`."""
 
 import argparse
 import logging
@@ -22,6 +22,7 @@ def main(argv: list[str] | None = None) -> None:
     sub.add_parser("export", help="write JSON from the dbt marts into data/out/")
     sub.add_parser("cards", help="draw vote pages' link card images into site/assets/cards/")
     sub.add_parser("house-ad", help="read KeepScore's house-ad copy into site/_data/ (keeps the year-round copy on failure)")
+    sub.add_parser("most-viewed", help="read the week's most viewed vote pages from Umami into site/_data/ (none on failure)")
 
     bot = sub.add_parser("bot", help="Bluesky bot (dry run unless `bot run --publish`)")
     bot_sub = bot.add_subparsers(dest="bot_command", required=True)
@@ -68,6 +69,10 @@ def main(argv: list[str] | None = None) -> None:
         run()
     elif args.command == "house-ad":
         from yan.house_ad import run
+
+        run()
+    elif args.command == "most-viewed":
+        from yan.most_viewed import run
 
         run()
     elif args.command == "bot":

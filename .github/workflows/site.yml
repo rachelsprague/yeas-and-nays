@@ -7,7 +7,7 @@ on:
     types: [completed]
   push:
     branches: [main]
-    paths: ["site/**", "src/yan/cards.py", "src/yan/house_ad.py", "src/yan/fonts/**", ".github/workflows/site.yml"]
+    paths: ["site/**", "src/yan/cards.py", "src/yan/house_ad.py", "src/yan/most_viewed.py", "src/yan/fonts/**", ".github/workflows/site.yml"]
   workflow_dispatch:
 
 permissions:
@@ -56,6 +56,12 @@ jobs:
       # It never fails the build: on any problem the year-round copy stays.
       - name: House ad copy
         run: uv run yan house-ad
+
+      # The week's most viewed vote pages, from the site's public Umami share
+      # link, for the home page's list (site/_data/most_viewed.json, not
+      # committed). It never fails the build: on any problem the list is left out.
+      - name: Most viewed votes
+        run: uv run yan most-viewed
 
       - uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6.0.0
 

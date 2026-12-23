@@ -238,6 +238,8 @@ site/vendor/
 site/node_modules/
 # Vote pages' link card images, drawn for each deploy (`yan cards`).
 site/assets/cards/
+# The week's most viewed vote pages, read for each deploy (`yan most-viewed`).
+site/_data/most_viewed.json
 
 # Local backlog (this repo is public; see CLAUDE.md).
 /BOARD.md
