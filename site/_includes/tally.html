@@ -1,4 +1,4 @@
-{%- comment -%} Box score and proportion bar. include.view: a vote view from yan_data.rb. {%- endcomment -%}
+{%- comment -%} Box score and proportion bar. include.view: a vote view (Yan.vote_view, yan_data/votes.rb). {%- endcomment -%}
 {%- assign view = include.view -%}
 {%- assign v = view.vote -%}
 <div class="boxscore nums{% if view.tally.size > 4 %} many{% endif %}">

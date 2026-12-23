@@ -42,7 +42,7 @@ UUID = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}
 # A share token is a JWT: three base64url parts.
 TOKEN = re.compile(r"[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+")
 MAX_TOKEN = 4096
-# A vote page's address, as the site writes it (yan_data.rb: /votes/{congress}/
+# A vote page's address, as the site writes it (yan_data/urls.rb: /votes/{congress}/
 # {chamber}/{session}/{roll}/). Umami records some addresses with more after
 # the roll number (a mail client's link tracking, say), and some without the
 # final slash; both count toward the vote's own page.
