@@ -101,6 +101,7 @@ def test_parse_bill_reads_the_old_schemas_number_and_type():
     (bill_xml(118, "hr", 1), "for"),
     (bill_xml(119, "s", 1), "for"),
     (bill_xml(119, "hr", "1a"), "number"),
+    (bill_xml(119, "hr", "1234567"), "number"),
     (b"<billStatus/>", "no <bill>"),
 ])
 def test_parse_bill_refuses_another_measure_or_a_bad_number(data, error):

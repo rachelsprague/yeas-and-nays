@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from yan.stage.congress_gov import bill_number, member_list_rows, parse_actions, parse_bill, parse_summaries
+from yan.stage.congress_gov import bill_number, bill_type, congress_number, member_list_rows, parse_actions, parse_bill, parse_summaries
 
 
 @pytest.mark.parametrize("value, expected", [(1, "1"), ("1013", "1013"), (999999, "999999")])
@@ -18,6 +18,34 @@ def test_bill_number_accepts_one_to_six_ascii_digits(value, expected):
 def test_bill_number_rejects_anything_else(value):
     with pytest.raises(ValueError, match="bill number"):
         bill_number(value)
+
+
+@pytest.mark.parametrize("value, expected", [(1, "1"), ("119", "119")])
+def test_congress_number_accepts_one_to_three_ascii_digits(value, expected):
+    assert congress_number(value) == expected
+
+
+@pytest.mark.parametrize("value", ["", None, "../1", "1234", "11a", "١١٩"])
+def test_congress_number_rejects_anything_else(value):
+    with pytest.raises(ValueError, match="congress"):
+        congress_number(value)
+
+
+@pytest.mark.parametrize("value, expected", [("HR", "hr"), ("sjres", "sjres"), ("HConRes", "hconres")])
+def test_bill_type_accepts_ascii_letters_and_lowercases(value, expected):
+    assert bill_type(value) == expected
+
+
+@pytest.mark.parametrize("value", ["", None, "../hr", "h r", "hr1", "abcdefghi", "ｈｒ"])
+def test_bill_type_rejects_anything_else(value):
+    with pytest.raises(ValueError, match="bill type"):
+        bill_type(value)
+
+
+def test_parse_bill_rejects_a_congress_or_type_that_would_not_be_a_file_name():
+    for bill in ({"congress": "../1", "type": "HR", "number": "1"}, {"congress": 119, "type": "h/r", "number": "1"}):
+        with pytest.raises(ValueError):
+            parse_bill(json.dumps({"bill": bill}).encode(), "x.json")
 
 
 def test_parse_bill_rejects_a_number_that_would_not_be_a_file_name():

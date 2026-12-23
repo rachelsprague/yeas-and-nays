@@ -223,7 +223,7 @@ def parse_bill(data: bytes, congress: int, bill_type: str) -> dict:
     if got != (str(congress), bill_type):
         raise ValueError(f"BILLSTATUS file is for {got}, not {(str(congress), bill_type)}")
     number = field(bill, "number", "billNumber")
-    if not number.isascii() or not number.isdigit():
+    if not number.isascii() or not number.isdigit() or len(number) > 6:
         raise ValueError(f"BILLSTATUS file has measure number {number!r}")
     actions = []
     for item in bill.findall("actions/item"):
