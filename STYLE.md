@@ -17,6 +17,18 @@ Yeas & Nays reports recorded votes in the U.S. House and Senate. It states what 
 - **No emoji, hashtags, or calls to action** ("contact your rep," "share this").
 - **No commentary from the account.** It does not reply, quote-post, or repost others. Its one kind of reply is a correction under its own post (see Corrections below).
 
+## Campaign finance and lobbying (site only)
+
+The site may show what members' campaigns report to the Federal Election Commission and what organizations report under the Lobbying Disclosure Act. These figures are facts, but a figure placed next to a vote suggests the vote followed the money. These rules keep the two apart. The bot doesn't post money figures.
+
+- **Never next to a vote.** Campaign money appears only in its own section of a member's page. Lobbying reports appear only on a measure's page. Neither appears on a vote page, in a tally, in a party breakdown, or in a list of how members voted.
+- **Official categories and wording.** Use the FEC's own terms for sources of money (individual contributions, PAC contributions, party committee contributions, candidate's own funds) and for committee types (connected PAC, nonconnected PAC, leadership PAC, Super PAC). No industry or interest-group labels, and no size labels ("large," "major," "big-money"). A PAC's own reported totals may appear as plain figures.
+- **Every figure dated and sourced.** State the period or election cycle it covers and when it was filed, and link the FEC or LDA.gov record.
+- **Context by median, not rank.** A member's figure may be shown beside the median for members of the same chamber in the same cycle (for senators, those up in the same election). No percentiles, rankings, or "top" lists of recipients, donors, or lobbying organizations.
+- **No dollars per bill.** A lobbying report states one income or expense total for everything it covers, not an amount for each bill. Report how many organizations listed a measure, by quarter, and link their filings. A filing's total appears only labeled as covering every issue in that filing.
+- **No sides.** Lobbying reports don't say whether an organization supported or opposed a measure; never say or imply which side it took.
+- **No cause.** Never say or suggest that money led to a vote, a sponsorship, or a position ("after receiving," "funded by," "bankrolled," "bought").
+
 ## Post rules (Bluesky bot)
 
 ### Which votes get posted
