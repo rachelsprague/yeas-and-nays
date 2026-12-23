@@ -1587,6 +1587,12 @@ def test_a_second_correction_to_a_vote_the_same_day_gets_its_own_reply(out_dir, 
     assert bot_state.load(state_path)["corrections"] == ["h119-2-0317:2026-11-11", "h119-2-0317:2026-11-11:2"]
 
 
+def test_init_marks_each_of_a_votes_same_day_corrections_handled(out_dir, tmp_path):
+    write_corrections(out_dir, [correction(fields={"yea_count": [213, 212], "nay_count": [202, 203]}), correction()])
+    assert bot.init(tmp_path / "state.json", out_dir)["corrections"] == [
+        "h119-2-0317:2026-11-11", "h119-2-0317:2026-11-11:2"]
+
+
 def test_corrections_share_the_runs_post_limit_and_pacing(out_dir, tmp_path, monkeypatch):
     monkeypatch.setattr(bot, "MAX_POSTS_PER_RUN", 1)
     state_path = tmp_path / "state.json"

@@ -371,8 +371,8 @@ def print_item(item_id: str, why: str, text: str | None) -> None:
     print()
 
 
-def _publish_corrections(queue: list[tuple[str, dict]], state: dict, state_path: Path, out_dir: Path, publisher, posts: int,
-                         today: dt.date, sleep) -> int:
+def _publish_corrections(queue: list[tuple[str, dict]], state: dict, state_path: Path, out_dir: Path, publisher,
+                         posts: int, today: dt.date, sleep) -> int:
     """Reply under the bot's own post of each corrected vote, oldest correction first, within
     the run's post limit and pacing. A vote with no post among the recent ones (never posted,
     or too far back) gets no reply. Returns the run's post count so far."""
