@@ -49,7 +49,9 @@ def main(path: str, now: datetime | None = None) -> int:
     if message is None:
         print("The data run is recent.")
         return 0
-    print("::error title=Data run stopped::" + message.replace("%", "%25"))
+    # Escaped so the message stays one workflow command.
+    escaped = message.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+    print("::error title=Data run stopped::" + escaped)
     if summary := os.environ.get("GITHUB_STEP_SUMMARY"):
         with open(summary, "a") as f:
             f.write("### Data run stopped\n\n" + message + "\n\n"

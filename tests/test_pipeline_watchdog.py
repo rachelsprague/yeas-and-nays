@@ -69,10 +69,10 @@ def test_the_newest_of_several_runs_counts():
     assert cpf.problem(runs, NOW) is None
 
 
-def test_a_percent_in_the_message_cannot_break_the_annotation(check, monkeypatch):
-    monkeypatch.setattr(cpf, "problem", lambda runs, now: "50% stale")
+def test_a_percent_or_line_break_cannot_break_the_annotation(check, monkeypatch):
+    monkeypatch.setattr(cpf, "problem", lambda runs, now: "50% stale\r\n::warning::x")
     _, out, _ = check(run("2026-12-22T17:00:00Z"))
-    assert "50%25 stale" in out
+    assert out.splitlines()[0].endswith("50%25 stale%0D%0A::warning::x")
 
 
 def workflow():
