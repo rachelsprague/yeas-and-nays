@@ -327,7 +327,7 @@ def test_laws_handled_that_drop_or_jump_ahead_fail(artifact, committed, committe
 def test_laws_first_set_must_be_exactly_the_outcomes_on_file(artifact, committed, handled):
     (artifact / "bot" / "state.json").write_text(json.dumps(with_laws(state("h119-2-0324", "s119-2-0262"), handled)))
     assert cda.check(artifact, committed) == [
-        "state.json: laws first set must be every outcome in out/laws_and_vetoes.json"]
+        "state.json: laws first set must be every one in out/laws_and_vetoes.json"]
 
 
 @pytest.mark.parametrize("laws", [
@@ -340,6 +340,69 @@ def test_malformed_laws_state_fails(artifact, committed, laws):
     (artifact / "bot" / "state.json").write_text(json.dumps({**state("h119-2-0324", "s119-2-0262"), "laws": laws}))
     [problem] = cda.check(artifact, committed)
     assert 'laws must be {"handled": [...]}, sorted outcome IDs' in problem
+
+
+def with_handled(doc, kind, handled):
+    return {**doc, kind: {"handled": handled}}
+
+
+NOTE_ID = "2026-12-21:house:https://www.majorityleader.gov/schedule"
+
+
+def test_corrections_handled_start_with_those_on_file_and_never_drop_or_jump_ahead(artifact, committed):
+    export_corrections(artifact, [correction(vote_id="s119-2-0262")])
+    path = artifact / "bot" / "state.json"
+    votes = state("h119-2-0324", "s119-2-0262")
+    path.write_text(json.dumps(with_handled(votes, "corrections", ["s119-2-0262:2026-11-28"])))
+    assert cda.check(artifact, committed) == []
+
+    path.write_text(json.dumps(with_handled(votes, "corrections", [])))
+    assert cda.check(artifact, committed) == [
+        "state.json: corrections first set must be every one in out/corrections.json"]
+
+    committed.write_text(json.dumps(with_handled(state("h119-2-0323", "s119-2-0262"), "corrections",
+                                                 ["h119-2-0300:2026-11-01"])))
+    path.write_text(json.dumps(with_handled(votes, "corrections", ["h119-2-0300:2026-11-01",
+                                                                   "s119-2-0262:2026-11-28"])))
+    assert cda.check(artifact, committed) == []
+    path.write_text(json.dumps(with_handled(votes, "corrections", ["s119-2-0262:2026-11-28"])))
+    assert cda.check(artifact, committed) == [
+        "state.json: corrections drops 1 handled (e.g. h119-2-0300:2026-11-01)"]
+    path.write_text(json.dumps(with_handled(votes, "corrections", ["h119-2-0300:2026-11-01",
+                                                                   "h119-2-0324:2026-12-01"])))
+    assert cda.check(artifact, committed) == [
+        "state.json: corrections adds 1 not in out/corrections.json (e.g. h119-2-0324:2026-12-01)"]
+
+
+def test_notes_handled_are_checked_for_shape_and_drops_only(artifact, committed):
+    # The notes come from the repo's notes.yml, which the check doesn't read.
+    path = artifact / "bot" / "state.json"
+    votes = state("h119-2-0324", "s119-2-0262")
+    path.write_text(json.dumps(with_handled(votes, "notes", [NOTE_ID])))
+    assert cda.check(artifact, committed) == []
+    # The site accepts any characters after the host, so a note's URL may have them too.
+    path.write_text(json.dumps(with_handled(votes, "notes", ["2026-12-21:both:https://example.gov/café a"])))
+    assert cda.check(artifact, committed) == []
+    committed.write_text(json.dumps(with_handled(state("h119-2-0323", "s119-2-0262"), "notes", [NOTE_ID])))
+    path.write_text(json.dumps(with_handled(votes, "notes", [])))
+    assert cda.check(artifact, committed) == [f"state.json: notes drops 1 handled (e.g. {NOTE_ID})"]
+    path.write_text(json.dumps(votes))
+    assert cda.check(artifact, committed) == ["state.json: notes dropped"]
+
+
+@pytest.mark.parametrize("kind, handled, called", [
+    ("corrections", ["s119-2-0262"], "correction IDs"),
+    ("corrections", ["s119-2-0262:2026-11-28", "h119-2-0300:2026-11-01"], "correction IDs"),  # not sorted
+    ("notes", ["2026-12-21:house:http://example.test/"], "note IDs"),
+    ("notes", ["2026-12-21:congress:https://example.test/"], "note IDs"),
+    ("notes", ["2026-12-21:both:https://example.test/a\nb"], "note IDs"),
+    ("notes", ["2026-12-21:both:https:// example.test/"], "note IDs"),
+])
+def test_malformed_corrections_or_notes_state_fails(artifact, committed, kind, handled, called):
+    (artifact / "bot" / "state.json").write_text(json.dumps(
+        with_handled(state("h119-2-0324", "s119-2-0262"), kind, handled)))
+    [problem] = cda.check(artifact, committed)
+    assert f'{kind} must be {{"handled": [...]}}, sorted {called}' in problem
 
 
 def correction(vote_id="s119-1-0201", seen_on="2026-11-28", **changes):

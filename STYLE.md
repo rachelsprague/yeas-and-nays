@@ -15,7 +15,7 @@ Yeas & Nays reports recorded votes in the U.S. House and Senate. It states what 
 - **Names as officially listed,** with party and state: `Murkowski (R-AK)`. House members include district: `Lawler (R-NY-17)`.
 - **Use the chamber's own terms.** House: "Yea / Nay" or "Aye / No" as recorded. Senate: "Yea / Nay." Always include "Present" and "Not Voting" counts on the site; in posts, include them only when nonzero.
 - **No emoji, hashtags, or calls to action** ("contact your rep," "share this").
-- **No commentary from the account.** It does not reply, quote-post, or repost others.
+- **No commentary from the account.** It does not reply, quote-post, or repost others. Its one kind of reply is a correction under its own post (see Corrections below).
 
 ## Post rules (Bluesky bot)
 
@@ -105,8 +105,39 @@ The President vetoed {Measure}, "{official title}" on {date}
 - No tally or party lines: the vote posts carry those. The title is shortened the same way when the post runs long.
 - An action first seen more than 30 days after its date isn't posted.
 
+### Corrections
+
+When the official record of a posted vote changes its result or a count, the bot replies under its own post of that vote:
+
+```
+Correction to the official record of this vote, seen {date}
+Result: {new result} (previously {old result})
+{new tally} (previously {old tally})
+{party breakdown, as the vote now stands}
+{link to the vote page}
+```
+
+- The Result line appears only when the result changed. Results are the official result text; tallies follow the post template (Present and Not Voting only when nonzero).
+- A change to members' positions alone, with the result and counts the same, gets no reply: the post's numbers still stand. The vote page shows every correction.
+- Only a vote the bot posted gets a reply, once per correction. No reply for a Speaker ballot, or for a correction first seen more than 3 days ago.
+- The original post is never deleted or edited.
+
+### Notes
+
+Each note written by hand for the site's notes page (a short week, a recess, a schedule change) is posted once, on the day it goes up:
+
+```
+{note text}
+Source: {official source}
+yeasandnaysdata.com/notes/
+```
+
+- The note's text as written for the site, which follows this guide: facts only, from an official source, which the notes page links.
+- Notes the site writes from the floor schedule (a pro forma session, no more sittings this week) are not posted.
+- A note first seen more than 2 days after its date isn't posted, and none goes out before the notes page shows it.
+
 ### Pacing
 
-- Post each vote once. Track the last posted vote ID per chamber, and each law or veto posted, so nothing double-posts.
-- During high-volume days (e.g., vote-a-ramas), post at most one vote every ~10 minutes, in order.
-- If source data is later corrected, update the site; do not delete or repost on Bluesky unless the original post was factually wrong.
+- Post each vote once. Track the last posted vote ID per chamber, and each law or veto, correction and note posted, so nothing double-posts.
+- During high-volume days (e.g., vote-a-ramas), post at most one vote every ~10 minutes, in order. Laws and vetoes, corrections and notes go out after the run's votes, at the same pace.
+- If source data is later corrected, update the site. Do not delete or repost on Bluesky; when the correction changes a posted vote's result or counts, reply under the post (see Corrections).

@@ -17,5 +17,11 @@
 #
 # Wording (STYLE.md): facts only, neutral, one or two sentences, dates in AP
 # style.
+#
+# The Bluesky bot posts each new note once, as "{text}\nSource: {source}" and a
+# link to /notes/, on its date, once the deployed page shows it (STYLE.md,
+# Notes); text and source together must fit in 264 characters. It knows
+# a note by its date, chamber and url, so fixing a typo after it's posted
+# doesn't post it again, while a new date or url makes it a new note.
 
 []

@@ -36,21 +36,55 @@ class BlueskyPublisher:
             client = Client()
         self._client = client
         self._handle = handle
-        self._texts = None
+        self._posts = None
         try:
             self._client.login(handle, password)
         except Exception as exc:
             raise _failed("login", exc) from None
 
-    def _recent_texts(self) -> list[str]:
-        """The text of the account's recent posts, read once per run."""
-        if self._texts is None:
+    def _recent_posts(self) -> list:
+        """The account's recent posts and replies, newest first, read once per run."""
+        if self._posts is None:
             try:
                 feed = self._client.get_author_feed(actor=self._handle, limit=POSTED_FEED_LIMIT)
             except Exception as exc:
                 raise _failed("feed read", exc) from None
-            self._texts = [item.post.record.text for item in feed.feed]
-        return self._texts
+            self._posts = [item.post for item in feed.feed]
+        return self._posts
+
+    def _recent_texts(self) -> list[str]:
+        return [post.record.text for post in self._recent_posts()]
+
+    def recent_texts(self) -> set[str]:
+        """The whole text of the account's recent posts and replies, so a reply already
+        posted isn't posted again even if state wasn't saved."""
+        return set(self._recent_texts())
+
+    def find_vote_post(self, links: set[str]) -> tuple[str, str] | None:
+        """(uri, cid) of the newest recent post, not a reply, that ends with one of `links`
+        and has a tally line: a vote's post. A law post links the same page but is only a
+        headline and a link."""
+        for post in self._recent_posts():
+            text = post.record.text
+            if getattr(post.record, "reply", None) is None and text.count("\n") >= 2 \
+                    and text.rsplit("\n", 1)[-1] in links:
+                return post.uri, post.cid
+        return None
+
+    def reply(self, text: str, url: str, parent: tuple[str, str]) -> None:
+        """Post text, its last line linked to url, as a reply to parent (uri, cid), a
+        top-level post, which is so also the thread's root. No link card: the post replied
+        to has one."""
+        from atproto import client_utils, models
+
+        body, link_text = text.rsplit("\n", 1)
+        builder = client_utils.TextBuilder().text(body + "\n").link(link_text, url)
+        ref = models.ComAtprotoRepoStrongRef.Main(uri=parent[0], cid=parent[1])
+        try:
+            self._client.send_post(builder, langs=["en"],
+                                   reply_to=models.AppBskyFeedPost.ReplyRef(parent=ref, root=ref))
+        except Exception as exc:
+            raise _failed("reply", exc) from None
 
     def recent_links(self) -> set[str]:
         """Link lines (the last line) of the account's recent posts, so a vote
