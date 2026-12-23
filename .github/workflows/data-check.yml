@@ -13,6 +13,7 @@ on:
     branches: [main]
     paths: &paths
       - "site/_data/procedures.yml"
+      - "site/_data/member_resolutions.yml"
       - "site/_data/exports/**"
       - "site/data/index.html"
       - "site/_includes/export_file.html"
