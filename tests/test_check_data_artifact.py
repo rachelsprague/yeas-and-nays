@@ -374,6 +374,31 @@ def test_corrections_handled_start_with_those_on_file_and_never_drop_or_jump_ahe
         "state.json: corrections adds 1 not in out/corrections.json (e.g. h119-2-0324:2026-12-01)"]
 
 
+def test_a_votes_later_corrections_the_same_day_are_numbered(artifact, committed):
+    first = correction(vote_id="s119-2-0262")
+    second = correction(vote_id="s119-2-0262", fields={"yea_count": [51, 50], "nay_count": [48, 49]})
+    export_corrections(artifact, [first, second])
+    path = artifact / "bot" / "state.json"
+    votes = state("h119-2-0324", "s119-2-0262")
+    path.write_text(json.dumps(with_handled(votes, "corrections", ["s119-2-0262:2026-11-28",
+                                                                   "s119-2-0262:2026-11-28:2"])))
+    assert cda.check(artifact, committed) == []
+    path.write_text(json.dumps(with_handled(votes, "corrections", ["s119-2-0262:2026-11-28"])))
+    assert cda.check(artifact, committed) == [
+        "state.json: corrections first set must be every one in out/corrections.json"]
+
+
+def test_correction_ids_match_the_bots():
+    from yan.bot.corrections import correction_ids
+    log = [correction(vote_id="s119-2-0262"), correction(vote_id="h119-2-0300"),
+           correction(vote_id="s119-2-0262"), correction(vote_id="s119-2-0262", seen_on="2026-11-29"),
+           correction(vote_id="s119-2-0262")]
+    assert cda.correction_ids(log) == correction_ids(log) == [
+        "s119-2-0262:2026-11-28", "h119-2-0300:2026-11-28", "s119-2-0262:2026-11-28:2",
+        "s119-2-0262:2026-11-29", "s119-2-0262:2026-11-28:3"]
+    assert all(cda.CORRECTION_ID.fullmatch(cid) for cid in correction_ids(log))
+
+
 def test_notes_handled_are_checked_for_shape_and_drops_only(artifact, committed):
     # The notes come from the repo's notes.yml, which the check doesn't read.
     path = artifact / "bot" / "state.json"
@@ -392,6 +417,8 @@ def test_notes_handled_are_checked_for_shape_and_drops_only(artifact, committed)
 
 @pytest.mark.parametrize("kind, handled, called", [
     ("corrections", ["s119-2-0262"], "correction IDs"),
+    ("corrections", ["s119-2-0262:2026-11-28:1"], "correction IDs"),  # the first has no number
+    ("corrections", ["s119-2-0262:2026-11-28:02"], "correction IDs"),
     ("corrections", ["s119-2-0262:2026-11-28", "h119-2-0300:2026-11-01"], "correction IDs"),  # not sorted
     ("notes", ["2026-12-21:house:http://example.test/"], "note IDs"),
     ("notes", ["2026-12-21:congress:https://example.test/"], "note IDs"),

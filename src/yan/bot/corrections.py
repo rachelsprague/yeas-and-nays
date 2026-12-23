@@ -24,10 +24,19 @@ from yan.cards import AP_MONTHS
 MAX_CORRECTION_AGE = dt.timedelta(days=3)
 
 
-def correction_id(correction: dict) -> str:
-    """One per vote per day: export logs at most one change to a vote per run, and the
-    pipeline runs hourly, so two in a day on one vote is two revisions in a day."""
-    return f"{correction['vote_id']}:{correction['seen_on']}"
+def correction_ids(corrections: list[dict]) -> list[str]:
+    """Each logged correction's ID, in log order: `vote_id:seen_on` for a vote's first
+    correction seen that day, then `vote_id:seen_on:2`, `:3`, ... for later ones the same day
+    (export logs at most one change to a vote per run, but the pipeline runs hourly, so a vote
+    can be revised twice in a day). The numbers stay put because the log only appends: its
+    committed entries never change or move (scripts/check_data_artifact.py)."""
+    seen: dict[str, int] = {}
+    ids = []
+    for correction in corrections:
+        base = f"{correction['vote_id']}:{correction['seen_on']}"
+        seen[base] = seen.get(base, 0) + 1
+        ids.append(base if seen[base] == 1 else f"{base}:{seen[base]}")
+    return ids
 
 
 def seen_label(iso: str) -> str:

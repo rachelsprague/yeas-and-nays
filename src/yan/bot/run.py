@@ -173,7 +173,7 @@ def _handled_ids(out_dir: Path, notes_path: Path) -> dict[str, tuple[str, list[s
     return {
         bot_state.LAWS: ("laws and vetoes", None if outcomes is None else [o["outcome_id"] for o in outcomes]),
         bot_state.CORRECTIONS: ("corrections", None if corrections is None
-                                else [bot_corrections.correction_id(c) for c in corrections]),
+                                else bot_corrections.correction_ids(corrections)),
         bot_state.NOTES: ("notes", None if notes is None else [bot_notes.note_id(n) for n in notes]),
     }
 
@@ -203,8 +203,9 @@ def run(state_path: Path = bot_state.STATE_PATH, out_dir: Path = OUT_DIR, publis
     handled = set(state[bot_state.LAWS] or [])
     law_queue = [o for o in outcomes or [] if o["outcome_id"] not in handled]
     handled = set(state[bot_state.CORRECTIONS] or [])
-    correction_queue = [c for c in load_corrections(out_dir) or []
-                        if bot_corrections.correction_id(c) not in handled]
+    logged = load_corrections(out_dir) or []
+    correction_queue = [(cid, c) for cid, c in zip(bot_corrections.correction_ids(logged), logged)
+                        if cid not in handled]
     handled = set(state[bot_state.NOTES] or [])
     note_queue = [n for n in bot_notes.load_notes(notes_path) or [] if bot_notes.note_id(n) not in handled]
     today = today or dt.date.today()
@@ -370,7 +371,7 @@ def print_item(item_id: str, why: str, text: str | None) -> None:
     print()
 
 
-def _publish_corrections(queue: list[dict], state: dict, state_path: Path, out_dir: Path, publisher, posts: int,
+def _publish_corrections(queue: list[tuple[str, dict]], state: dict, state_path: Path, out_dir: Path, publisher, posts: int,
                          today: dt.date, sleep) -> int:
     """Reply under the bot's own post of each corrected vote, oldest correction first, within
     the run's post limit and pacing. A vote with no post among the recent ones (never posted,
@@ -379,8 +380,7 @@ def _publish_corrections(queue: list[dict], state: dict, state_path: Path, out_d
         return posts
     print(f"{len(queue)} new corrections.\n")
     handled = set(state[bot_state.CORRECTIONS])
-    for correction in queue:
-        cid = bot_corrections.correction_id(correction)
+    for cid, correction in queue:
         why, text, vote = render_correction(correction, out_dir, today)
         if text is not None:
             if posts == MAX_POSTS_PER_RUN:
@@ -449,14 +449,14 @@ def _publish_notes(queue: list[dict], state: dict, state_path: Path, publisher, 
     return posts
 
 
-def _dry_run_corrections(queue: list[dict], out_dir: Path, today: dt.date) -> None:
+def _dry_run_corrections(queue: list[tuple[str, dict]], out_dir: Path, today: dt.date) -> None:
     if not queue:
         return
     print(f"DRY RUN: {len(queue)} new corrections. Nothing is published; state is not advanced. Each reply "
           "goes under the bot's post of the vote, if one is among its recent posts.\n")
-    for correction in queue:
+    for cid, correction in queue:
         why, text, _ = render_correction(correction, out_dir, today)
-        print_item(bot_corrections.correction_id(correction), why, text)
+        print_item(cid, why, text)
 
 
 def _dry_run_notes(queue: list[dict], today: dt.date) -> None:
