@@ -1,0 +1,172 @@
+path: votes.json
+id: votes
+order: 10
+heading: Votes
+title: Votes
+about: Every roll call vote on the site, House and Senate, newest first, with its question, result, tally and the measure voted on.
+fields:
+  - name: congress
+    type: integer
+    about: The current Congress (the site's own), e.g. 119.
+  - name: votes
+    type: list
+    about: One entry per roll call vote, newest first.
+  - name: votes[].vote_id
+    type: string
+    about: "The vote's ID: h or s for the chamber, then the Congress, session and roll number (four digits), e.g. h119-1-0042."
+  - name: votes[].chamber
+    type: string
+    about: house or senate.
+  - name: votes[].congress
+    type: integer
+    about: The Congress the vote was taken in.
+  - name: votes[].session
+    type: integer
+    about: The session of that Congress, 1 or 2.
+  - name: votes[].roll_number
+    type: integer
+    about: The roll call number. Numbering restarts each session in each chamber.
+  - name: votes[].vote_date
+    type: string
+    about: The date of the vote.
+  - name: votes[].vote_time_et
+    type: string
+    about: The time of the vote, Eastern, as recorded (YYYY-MM-DDTHH:MM:SS, no offset).
+  - name: votes[].question
+    type: string
+    about: The question voted on, as officially recorded.
+  - name: votes[].result
+    type: string
+    about: The result as officially recorded. For a Speaker election, the candidate with the most votes, as the Clerk lists that member, e.g. "Johnson (LA)".
+  - name: votes[].result_text
+    type: string or null
+    about: Senate only. The Senate's full result line, e.g. "Nomination Confirmed (59-36)". Null for House votes.
+  - name: votes[].result_bioguide_id
+    type: string or null
+    about: Speaker elections only. The bioguide ID of the member named in result. Null on other votes, and when the name matches no member on the roll call or more than one.
+  - name: votes[].carried
+    type: boolean or null
+    about: Whether the question carried, read from the official result. Null for a result that isn't a yes or no (Speaker elections).
+  - name: votes[].yea_count
+    type: integer or null
+    about: Yeas (or Ayes) in the official tally. Null for votes tallied by candidate (Speaker elections).
+  - name: votes[].nay_count
+    type: integer or null
+    about: Nays (or Noes) in the official tally. Null as for yea_count.
+  - name: votes[].present_count
+    type: integer or null
+    about: Members recorded as Present. Null as for yea_count.
+  - name: votes[].not_voting_count
+    type: integer or null
+    about: Members recorded as Not Voting. Null as for yea_count.
+  - name: votes[].member_count
+    type: integer
+    about: Members with a recorded position on the vote, Not Voting included.
+  - name: votes[].vote_type
+    type: string or null
+    about: House only. The Clerk's vote type, e.g. "YEA-AND-NAY", "2/3 YEA-AND-NAY", "RECORDED VOTE". Null for Senate votes.
+  - name: votes[].majority_requirement
+    type: string or null
+    about: Senate only. The share of the vote required, as recorded, e.g. "1/2", "3/5". Null for House votes.
+  - name: votes[].required_share
+    type: string or null
+    about: The share of the vote the question needed, 1/2, 3/5 or 2/3. Senate votes as recorded; House votes 2/3 when the Clerk's vote type says so or the question is one that needs it (suspending the rules, overriding a veto, proposing a constitutional amendment), otherwise 1/2. Null when no member voted Yea or Nay.
+  - name: votes[].yeas_needed
+    type: integer or null
+    about: The fewest Yeas that carry the question under required_share, not counting a Vice President's tie-breaking vote. Null when it can't be worked out, or when it disagrees with the official result and no tie was broken.
+  - name: votes[].members_to_change_result
+    type: integer or null
+    about: The fewest members who, by voting the other way (Yea for Nay or Nay for Yea), would have changed the result. A question that carried needed its Yeas brought below yeas_needed; one that failed needed them raised to it. 1 for a tie the Vice President broke. Null when yeas_needed is null, the result isn't a yes or no, or a 3/5 vote failed with more Yeas short than there were Nays to switch.
+  - name: votes[].no_votes_against
+    type: boolean
+    about: True when at least one member voted Yea (Aye, Guilty) and none voted Nay (No, Not Guilty) on a question with a yes-or-no result, whether it carried or not. Present and Not Voting don't change it. False for quorum calls and Speaker elections.
+  - name: votes[].tie_breaker_by
+    type: string or null
+    about: Senate only. Who broke a tie, as recorded ("Vice President of the United States"). Null when no tie was broken.
+  - name: votes[].tie_breaker_vote
+    type: string or null
+    about: Senate only. The tie-breaking vote, as recorded (Yea or Nay). Null when no tie was broken.
+  - name: votes[].against_party_majority_count
+    type: integer
+    about: Members who voted Yea or Nay opposite their caucus's majority. Independents are counted with the party they caucus with.
+  - name: votes[].d_caucus_yeas
+    type: integer
+    about: Members of the Democratic caucus who voted Yea (Aye, Guilty), independents who caucus with it included.
+  - name: votes[].d_caucus_nays
+    type: integer
+    about: Members of the Democratic caucus who voted Nay (No, Not Guilty).
+  - name: votes[].r_caucus_yeas
+    type: integer
+    about: Members of the Republican caucus who voted Yea, independents who caucus with it included.
+  - name: votes[].r_caucus_nays
+    type: integer
+    about: Members of the Republican caucus who voted Nay.
+  - name: votes[].vote_title
+    type: string or null
+    about: Senate only. The Senate's title for the vote, as recorded. Null for House votes.
+  - name: votes[].measure_number
+    type: string or null
+    about: The measure voted on, as officially recorded, e.g. "H R 3100", "PN12-4". Null when none is recorded, as on quorum calls.
+  - name: votes[].measure_label
+    type: string or null
+    about: The measure number in citation form, e.g. "H.R. 3100", "H.Res. 1655"; with no measure number, the citation of the bill in bill_type and bill_number (a Senate vote on an amendment). Null with neither.
+  - name: votes[].measure_title
+    type: string or null
+    about: The measure's title, as officially recorded. Null when the record gives none, as on most House votes on amendments and on motions to adjourn, and on Senate votes on amendments (the amendment's purpose is in amendment_purpose).
+  - name: votes[].bill_type
+    type: string or null
+    about: The Congress.gov bill type (hr, s, hres, sres, hjres, sjres, hconres, sconres), from the measure number; for a Senate vote on an amendment, which records no measure number, from the measure the amendment is to. Null for nominations and votes on no bill.
+  - name: votes[].bill_number
+    type: string or null
+    about: The bill or resolution number, without its type, e.g. "3100". Null with no bill_type.
+  - name: votes[].amendment_number
+    type: string or null
+    about: The amendment voted on, as recorded (e.g. "S.Amdt. 6883"), when the vote is on an amendment.
+  - name: votes[].amendment_author
+    type: string or null
+    about: House only. The amendment's author, as the Clerk records it.
+  - name: votes[].amendment_purpose
+    type: string or null
+    about: Senate only. The amendment's purpose, as the Senate records it.
+  - name: votes[].policy_area
+    type: string or null
+    about: The Congressional Research Service's policy area for the measure, from Congress.gov, e.g. "Health". Null for votes on no bill, and bills not assigned one yet.
+  - name: votes[].introduced_date
+    type: string or null
+    about: The date the measure was introduced, from Congress.gov. Null for votes on no bill.
+  - name: votes[].sponsor_bioguide_id
+    type: string or null
+    about: The member who introduced the measure, from Congress.gov. Null for votes on no bill, and the few measures with no sponsor.
+  - name: votes[].sponsor_party
+    type: string or null
+    about: The sponsor's party on the day the measure was introduced (D, I, R).
+  - name: votes[].sponsor_chamber
+    type: string or null
+    about: The chamber the sponsor served in on that day.
+  - name: votes[].sponsor_state
+    type: string or null
+    about: The sponsor's state on that day (two-letter code).
+  - name: votes[].sponsor_district
+    type: integer or null
+    about: The sponsor's House district on that day (0 for at-large seats and delegates). Null for senators.
+  - name: votes[].cosponsor_count
+    type: integer or null
+    about: Current cosponsors as of the latest fetch from Congress.gov; cosponsors who withdrew are not counted.
+  - name: votes[].latest_action_date
+    type: string or null
+    about: The date of the measure's latest action, as of the latest fetch from Congress.gov. Null for votes on no bill.
+  - name: votes[].latest_action_text
+    type: string or null
+    about: That action as Congress.gov words it, e.g. "Rule H. Res. 1650 passed House." Null for votes on no bill.
+  - name: votes[].congress_gov_url
+    type: string or null
+    about: The measure's page on Congress.gov. Null with no bill_type.
+  - name: votes[].source_url
+    type: string
+    about: The official vote record on clerk.house.gov or senate.gov.
+  - name: votes[].xml_url
+    type: string
+    about: The official vote record as XML, the file this site reads.
+  - name: votes[].bot_posts
+    type: boolean
+    about: Whether the vote is one the Bluesky account posts, under the post rules on the About page.

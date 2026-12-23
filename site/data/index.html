@@ -5,8 +5,10 @@ title: Download the data
 description: The JSON files behind every page on Yeas & Nays, updated hourly, with each file's fields, sources and license terms.
 ---
 {%- comment -%}
-  The exported files and their fields come from _data/exports.yml, which
-  site/test/data_test.rb checks against data/out/ after each data run.
+  The exported files and their fields come from _data/exports/ (one file per
+  export, in `order`; _plugins/exports.rb), which site/test/data_test.rb
+  checks against data/out/ after each data run. Each file gets its section
+  here from export_file.html, so a new export only adds a file there.
 {%- endcomment -%}
 <main id="main" class="wrap">
   <section class="vote-head">
@@ -16,14 +18,14 @@ description: The JSON files behind every page on Yeas & Nays, updated hourly, wi
     {% include share.html %}
   </section>
 
-  {% include toc.html %}
+  {% include toc.html after=site.data.exports_sorted %}
 
   <div class="prose">
     <section id="files">
       <h2>The files</h2>
       <p>All the files are in the <a href="{{ site.github }}/tree/main/data/out"><code>data/out</code> folder</a> of the repository. Start with <code>votes.json</code> for the list of votes, then open a vote's own file for each member's position.</p>
       <ul>
-        {%- for f in site.data.exports.files %}
+        {%- for f in site.data.exports_sorted %}
         <li><a href="#{{ f.id | escape }}"><code>{{ f.path | escape }}</code></a>: {{ f.title | escape }}</li>
         {%- endfor %}
       </ul>
@@ -57,99 +59,9 @@ description: The JSON files behind every page on Yeas & Nays, updated hourly, wi
       <p>The records from the House, the Senate, the Library of Congress and GovInfo are works of the U.S. government, which are not subject to copyright in the United States (<a href="https://www.copyright.gov/title17/92chap1.html#105">17 U.S.C. § 105</a>). To the extent this site holds any rights in the files on this page, they are dedicated to the public domain under <a href="https://creativecommons.org/publicdomain/zero/1.0/">CC0 1.0</a>: they may be copied, changed and shared for any purpose, without asking. The site's own writing and charts (not the official records or summaries it shows) are under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>: they may be reused with credit to Yeas &amp; Nays. The site's code is under the <a href="{{ site.github }}/blob/main/LICENSE">MIT License</a>.</p>
     </section>
 
-    <section id="votes">
-      <h2>Votes</h2>
-      {% include export_file.html id="votes" %}
-    </section>
+    {%- for f in site.data.exports_sorted %}
 
-    <section id="vote-files">
-      <h2>One vote</h2>
-      {% include export_file.html id="vote-files" %}
-    </section>
-
-    <section id="members">
-      <h2>Members</h2>
-      {% include export_file.html id="members" %}
-    </section>
-
-    <section id="member-files">
-      <h2>One member</h2>
-      {% include export_file.html id="member-files" %}
-    </section>
-
-    <section id="committees">
-      <h2>Committees</h2>
-      {% include export_file.html id="committees" %}
-    </section>
-
-    <section id="closed-meetings">
-      <h2>Closed committee meetings</h2>
-      {% include export_file.html id="closed-meetings" %}
-    </section>
-
-    <section id="hearings">
-      <h2>Committee hearings</h2>
-      {% include export_file.html id="hearings" %}
-    </section>
-
-    <section id="open-meetings">
-      <h2>Committee markups and business meetings</h2>
-      {% include export_file.html id="open-meetings" %}
-    </section>
-
-    <section id="floor-schedule">
-      <h2>Floor schedule</h2>
-      {% include export_file.html id="floor-schedule" %}
-    </section>
-
-    <section id="session-days">
-      <h2>Session days</h2>
-      {% include export_file.html id="session-days" %}
-    </section>
-
-    <section id="corrections">
-      <h2>Corrections</h2>
-      {% include export_file.html id="corrections" %}
-    </section>
-
-    <section id="senate-floor-actions">
-      <h2>Senate actions without a roll call</h2>
-      {% include export_file.html id="senate-floor-actions" %}
-    </section>
-
-    <section id="senate-voice-confirmations">
-      <h2>Nominations confirmed by voice vote</h2>
-      {% include export_file.html id="senate-voice-confirmations" %}
-    </section>
-
-    <section id="laws-and-vetoes">
-      <h2>Laws and vetoes</h2>
-      {% include export_file.html id="laws-and-vetoes" %}
-    </section>
-
-    <section id="bill-funnel">
-      <h2>How far bills get</h2>
-      {% include export_file.html id="bill-funnel" %}
-    </section>
-
-    <section id="policy-area-introduced">
-      <h2>Bills introduced and voted on, by policy area</h2>
-      {% include export_file.html id="policy-area-introduced" %}
-    </section>
-
-    <section id="trends">
-      <h2>Monthly trends</h2>
-      {% include export_file.html id="trends" %}
-    </section>
-
-    <section id="supreme-court-arguments">
-      <h2>Supreme Court oral arguments</h2>
-      {% include export_file.html id="supreme-court-arguments" %}
-    </section>
-
-    <section id="meta">
-      <h2>Summary</h2>
-      {% include export_file.html id="meta" %}
-    </section>
+    {% include export_file.html file=f %}
+    {%- endfor %}
   </div>
 </main>

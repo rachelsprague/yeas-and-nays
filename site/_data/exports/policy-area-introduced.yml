@@ -1,0 +1,43 @@
+path: policy_area_introduced.json
+id: policy-area-introduced
+order: 160
+heading: Bills introduced and voted on, by policy area
+title: Bills introduced and voted on, by policy area
+about: "For each Congress on this site: how many bills and resolutions of every kind were introduced in each policy area, the subject the Congressional Research Service assigns each measure, and how many of them had at least one roll call on this site, in either chamber. Introduced counts match the bill funnel's. From GovInfo's bill status bulk data and the roll calls on this site."
+fields:
+  - name: congresses
+    type: list
+    about: One entry per Congress, newest first. Empty until the bill status data is first downloaded with policy areas.
+  - name: "congresses[].congress"
+    type: integer
+    about: The Congress.
+  - name: "congresses[].as_of_date"
+    type: string
+    about: The latest introduced date among the Congress's measures; the counts are as of this date.
+  - name: "congresses[].introduced"
+    type: integer
+    about: Measures introduced in the Congress, all areas.
+  - name: "congresses[].with_roll_call"
+    type: integer
+    about: Of those, the measures with at least one roll call recorded on them.
+  - name: "congresses[].with_roll_call_pct"
+    type: number
+    about: with_roll_call as a percent of introduced, to one decimal place.
+  - name: "congresses[].areas"
+    type: list
+    about: One entry per policy area, most measures introduced first, with "Not yet assigned" last.
+  - name: "congresses[].areas[].area"
+    type: string
+    about: The policy area, or "Not yet assigned" for measures the Congressional Research Service hasn't assigned one yet.
+  - name: "congresses[].areas[].area_kind"
+    type: string
+    about: policy_area, or unassigned for the "Not yet assigned" row.
+  - name: "congresses[].areas[].introduced"
+    type: integer
+    about: Measures introduced in the area.
+  - name: "congresses[].areas[].with_roll_call"
+    type: integer
+    about: Of those, the measures with at least one roll call recorded on them. A Senate vote whose record names only an amendment, not the measure, doesn't count.
+  - name: "congresses[].areas[].with_roll_call_pct"
+    type: number
+    about: with_roll_call as a percent of introduced, to one decimal place.

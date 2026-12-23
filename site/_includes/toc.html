@@ -8,6 +8,9 @@
   quotes): a section with another attribute before id is left out.
   The source shows a section even when the page's own condition leaves it
   out, so such a page passes that section's id as include.skip.
+  Sections an include writes aren't in the page's source: a page passes
+  them as include.after, a list of entries with an id and a heading, and
+  they're listed after the ones found in the source.
 {%- endcomment -%}
 {%- assign toc_parts = page.content | split: '<section id="' -%}
 {%- capture toc_links -%}
@@ -20,6 +23,9 @@
   {%- assign toc_h2 = part | split: '<h2' -%}
   {%- assign toc_title = toc_h2[1] | split: '</h2>' | first | split: '>' | shift | join: '>' | strip_html | strip -%}
     <li><a href="#{{ toc_id }}">{{ toc_title }}</a></li>
+{% endfor -%}
+{%- for toc_after in include.after -%}
+    <li><a href="#{{ toc_after.id | escape }}">{{ toc_after.heading | escape }}</a></li>
 {% endfor -%}
 {%- endcapture -%}
 {%- assign toc_count = toc_links | split: '</li>' | size | minus: 1 -%}

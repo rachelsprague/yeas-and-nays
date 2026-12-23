@@ -1,12 +1,15 @@
 {%- comment -%}
-  One exported file on /data/: what it holds, where to download it, and its
-  fields, from _data/exports.yml. Pass the file's id: include export_file.html
-  id="votes". The page writes each <section id="..."> and <h2> itself, so the
-  "On this page" list (toc.html) finds them.
+  One exported file's section on /data/: its heading, what it holds, where to
+  download it, and its fields, from its file in _data/exports/. Pass the
+  entry: include export_file.html file=f. The page passes the same entries
+  to toc.html as include.after, since the "On this page" list reads the
+  page's source and doesn't see the sections written here.
 {%- endcomment -%}
-{%- assign f = site.data.exports.files | where: "id", include.id | first -%}
+{%- assign f = include.file -%}
 {%- assign raw = site.github | replace: "https://github.com/", "https://raw.githubusercontent.com/" | append: "/main/data/out/" -%}
-<p><code>{{ f.path | escape }}</code>: {{ f.about | escape }}</p>
+<section id="{{ f.id | escape }}">
+      <h2>{{ f.heading | escape }}</h2>
+      <p><code>{{ f.path | escape }}</code>: {{ f.about | escape }}</p>
 {%- if f.example %}
 <p class="small"><a href="{{ site.github }}/tree/main/data/out/{{ f.path | split: '/' | first | escape }}">Browse the files on GitHub</a> · Example: <a href="{{ raw }}{{ f.example | escape }}">{{ f.example | escape }}</a></p>
 {%- else %}
@@ -30,3 +33,5 @@
     </tbody>
   </table>
 </div>
+
+    </section>
