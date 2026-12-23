@@ -109,6 +109,10 @@ def test_parse_bill_refuses_another_measure_or_a_bad_number(data, error):
         ingest.parse_bill(data, 119, "hr")
 
 
+def test_parse_bill_accepts_a_six_digit_number():
+    assert ingest.parse_bill(bill_xml(119, "hr", "123456", INTRO), 119, "hr")["number"] == "123456"
+
+
 def test_parse_zip_reads_every_measure_by_number():
     content = zip_of({f"BILLSTATUS-119hr{n}.xml": bill_xml(119, "hr", n, INTRO) for n in (10, 2, 1)})
     assert [b["number"] for b in ingest.parse_zip(content, 119, "hr")] == ["1", "2", "10"]

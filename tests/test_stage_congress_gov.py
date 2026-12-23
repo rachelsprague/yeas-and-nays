@@ -71,3 +71,36 @@ def test_member_list_rows_reject_a_bad_number():
     doc = {"bioguideId": "A1", "sponsoredLegislation": [{"congress": 119, "type": "HR", "number": "x1"}]}
     with pytest.raises(ValueError):
         member_list_rows(doc, "x.json", "sponsoredLegislation")
+
+
+def test_parse_summaries_lowercases_the_bill_type():
+    content = json.dumps({"request": {"congress": "119", "billType": "HR", "billNumber": "1"},
+                          "summaries": [{}]}).encode()
+    assert parse_summaries(content, "x.json")[0]["bill_type"] == "hr"
+
+
+@pytest.mark.parametrize("parse, key", [(parse_summaries, "summaries"), (parse_actions, "actions")])
+@pytest.mark.parametrize("request_fields", [
+    {"congress": "../1", "billType": "hr"},
+    {"congress": "119", "billType": "h/r"},
+])
+def test_summaries_and_actions_reject_a_bad_request_congress_or_type(parse, key, request_fields):
+    content = json.dumps({"request": {**request_fields, "billNumber": "1"}, key: [{}]}).encode()
+    with pytest.raises(ValueError):
+        parse(content, "x.json")
+
+
+@pytest.mark.parametrize("item", [
+    {"congress": "../1", "type": "HR", "number": "1"},
+    {"congress": 119, "type": "h/r", "number": "1"},
+])
+def test_member_list_rows_reject_a_bad_congress_or_type(item):
+    doc = {"bioguideId": "A1", "sponsoredLegislation": [item]}
+    with pytest.raises(ValueError):
+        member_list_rows(doc, "x.json", "sponsoredLegislation")
+
+
+def test_member_list_rows_drops_a_repeat_that_differs_only_in_type_case():
+    items = [{"congress": 119, "type": "HR", "number": "1"}, {"congress": 119, "type": "hr", "number": "1"}]
+    rows = member_list_rows({"bioguideId": "A1", "sponsoredLegislation": items}, "x.json", "sponsoredLegislation")
+    assert [(r["bill_type"], r["bill_number"]) for r in rows] == [("hr", "1")]
