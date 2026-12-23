@@ -592,6 +592,25 @@ class PolicyAreasTest < Minitest::Test
     assert_nil Yan.related_measures(votes[0], by_slug)
   end
 
+  # Names that share a slug share a page, under the name on its latest roll
+  # call; a measure CRS moved is listed under the area it has now, even from
+  # a vote on it recorded under the old one.
+  def test_related_measures_follow_the_shared_page_and_the_measures_area_now
+    votes = [vote("h1", "house", "health", 1, "2026-11-01", 10),
+             vote("h2", "house", "Health", 2, "2026-11-02", 11),
+             vote("h3", "house", "Taxation", 3, "2026-11-03", 12),
+             vote("h4", "house", "Health", 3, "2026-11-04", 13)]
+    by_slug = Yan.policy_areas(Yan.measure_areas(votes)).to_h { |a| [a["slug"], a] }
+    on = ->(v, area) { v.merge("policy_area_page" => { "area" => area }) }
+
+    related = Yan.related_measures(on.call(votes[0], "health"), by_slug)
+    assert_equal "Health", related["area"]
+    assert_equal ["H.R. 3", "H.R. 2"], related["measures"].map { |m| m["measure_label"] }
+    # H.R. 3's Taxation-era vote is under Health now (Yan.measure_areas), without itself.
+    assert_equal ["H.R. 2", "H.R. 1"],
+                 Yan.related_measures(on.call(votes[2], "Health"), by_slug)["measures"].map { |m| m["measure_label"] }
+  end
+
   def test_vote_page_lists_other_measures_in_its_area
     one = EscapingTest::VOTE.merge("policy_area" => "Health", "measure_label" => "H.R. 1", "bill_number" => "1")
     two = one.merge("vote_id" => "h119-1-0002", "roll_number" => 2, "vote_date" => "2025-01-04", "measure_label" => "H.R. 2",
