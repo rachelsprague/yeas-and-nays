@@ -11,6 +11,8 @@ yan_cards: assets/cards
 
 bluesky: https://bsky.app/profile/yeasandnaysdata.com
 youtube: https://www.youtube.com/@yeasandnaysdata
+# The channel trailer, shown on About (the part after youtu.be/).
+youtube_trailer: bj1whs1jjbs
 github: https://github.com/rachelsprague/yeas-and-nays
 
 # Every page under /how/ (the hub and each explainer) marks "How it works"

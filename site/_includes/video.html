@@ -1,0 +1,21 @@
+{%- comment -%}
+  A YouTube video that loads only when a reader asks for it. Until then it is
+  a link to the video on YouTube, drawn as a 16:9 card with the title: no
+  thumbnail, player or script from YouTube or Google, so a page view sends
+  them nothing. With JavaScript, a click puts a youtube-nocookie player in its
+  place (assets/js/video.js); without it, the link opens YouTube. The privacy
+  page's #video section says what playing a video shares.
+
+    {% include video.html id="I8rdIg9KsDU" title="What is cloture?" %}
+
+  id is the part after youtu.be/.
+{%- endcomment -%}
+<figure class="video" data-pagefind-ignore>
+  <a class="video-card" href="https://youtu.be/{{ include.id | escape }}" data-video="{{ include.id | escape }}" data-video-title="{{ include.title | escape }}">
+    <svg class="video-icon" viewBox="0 0 64 64" width="64" height="64" aria-hidden="true" focusable="false"><circle cx="32" cy="32" r="31" fill="currentColor"/><path d="M26 20v24l19-12z" class="video-icon-mark"/></svg>
+    <span class="video-title">{{ include.title | escape }}</span>
+    <span class="video-label">Play video</span>
+  </a>
+  <figcaption class="small soft">Playing it here loads YouTube's player (<a href="/privacy/#video">privacy</a>). Or <a href="https://youtu.be/{{ include.id | escape }}">watch on YouTube</a>.</figcaption>
+</figure>
+<script src="/assets/js/video.js" defer></script>
