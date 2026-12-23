@@ -35,7 +35,7 @@ Nonpartisan data project that tracks recorded (roll call) votes in the U.S. Hous
 
 The backlog lives in a local task database outside this repo, read and written only through the `task` command (project `yeas-and-nays`; `task --help`). Nothing about it goes in the repo or on GitHub: this repo is public. Don't create GitHub issues for this project, and don't recreate `BOARD.md` or `backlog/` (they stay gitignored).
 
-A task's title is one line of 150 characters or fewer, its priority `P0` (highest) to `P5`, and its details hold the write-up. Findings not fixed right away become `task add yeas-and-nays "..."`. Because the db is outside the repo, a session in a worktree can use it directly.
+A task's title is one line of 150 characters or fewer, its priority is set with `-p N` (`P0` highest to `P5`), and its details hold the write-up. Findings not fixed right away become `task add yeas-and-nays "..."`. Because the db is outside the repo, a session in a worktree can use it directly.
 
 `/pick` (a global skill) works from the db. When it maps work in flight, ignore `data/out/`: the hourly pipeline regenerates it, so changes there never mean another session is in that area.
 
@@ -46,7 +46,7 @@ Several sessions may work in this repo at once. Claim a task before starting it 
 - **Alias:** at your first claim, pick one short lowercase word as your alias, not one already holding a claim, tell the user, and use it for the rest of the session.
 - **Claim:** `task claim ID <alias> --branch <alias>/<short-slug>`. It's atomic: exit code 2 means another session has it, so pick another. Claim only what you're about to start.
 - **Respect claims:** never work on a task another alias has claimed. If a claim looks abandoned (`task stale`), ask the user before taking it over.
-- **PR open:** `/pre-push` records the PR (`task pr ID N`); the task stays claimed while the PR waits.
+- **PR open:** `/pre-push` records the PR (`task pr ID N --branch <branch>`); the task stays claimed while the PR waits.
 - **Release:** the work ships when its PR is merged. Then `task done ID --note "PR #N"`. Whichever session sees a merged PR first (or the user) does this. If you stop before finishing, `task release ID --note "<where it stands>"`.
 - **Subagents** work under the claim of the session that spawned them; they don't claim tasks themselves.
 
