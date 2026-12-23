@@ -301,16 +301,29 @@ def vote_values(path: Path) -> dict | None:
     """A vote file's values a correction can change: each of CORRECTION_FIELDS under
     "vote" by name, and each member's position by member ID (None for one not listed,
     as yan.export.corrections.compare reads them). None if the file can't be read or
-    isn't an object with an object "vote" (check_json reports an unreadable one)."""
+    isn't an object with an object "vote" and, if any, object "positions"."""
     try:
         doc = load_json(path)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError):
         return None
-    vote = doc.get("vote") if isinstance(doc, dict) else None
-    positions = doc.get("positions") or {}
+    if not isinstance(doc, dict):
+        return None
+    vote, positions = doc.get("vote"), doc.get("positions") or {}
     if not isinstance(vote, dict) or not isinstance(positions, dict):
         return None
     return {"fields": {f: vote.get(f) for f in CORRECTION_FIELDS}, "positions": positions}
+
+
+def same(a, b) -> bool:
+    """Equal and of the same type, so 51.0 or True isn't taken for a count of 51 or 1."""
+    return type(a) is type(b) and a == b
+
+
+def show(value) -> str:
+    """A value from a vote file or correction for a problem line: repr(), so it stays on
+    one line, and cut short, so a huge one can't flood the log."""
+    text = repr(value)
+    return text if len(text) <= 80 else text[:77] + "..."
 
 
 def check_correction_values(new: list[tuple[int, dict]], vote_files: dict[str, Path],
@@ -329,27 +342,37 @@ def check_correction_values(new: list[tuple[int, dict]], vote_files: dict[str, P
     for vote_id, entries in by_vote.items():
         committed_path = committed_votes / f"{vote_id}.json"
         # Export logs a correction only on a vote it had already written (corrections.find).
-        current = vote_values(committed_path) if committed_path.exists() else None
-        if current is None:
+        if not committed_path.exists():
             problems.append(f"corrections.json: entry {entries[0][0]}: {vote_id} has no committed "
                             f"data/out/votes/{vote_id}.json to correct")
+            continue
+        current = vote_values(committed_path)
+        if current is None:
+            problems.append(f"corrections.json: entry {entries[0][0]}: committed data/out/votes/{vote_id}.json "
+                            "isn't a vote file that can be read")
             continue
         changed = set()
         for i, entry in entries:
             for kind in ("fields", "positions"):
                 for key, (before, after) in sorted(entry[kind].items()):
-                    if current[kind].get(key) != before:
-                        problems.append(f"corrections.json: entry {i}: {vote_id} {key} old value {before!r} "
-                                        f"isn't the committed vote's {current[kind].get(key)!r}")
+                    # compare() logs only what changed.
+                    if same(before, after):
+                        problems.append(f"corrections.json: entry {i}: {vote_id} {key} old and new values "
+                                        "are the same")
+                    elif not same(current[kind].get(key), before):
+                        problems.append(f"corrections.json: entry {i}: {vote_id} {key} old value {show(before)} "
+                                        f"isn't the committed vote's {show(current[kind].get(key))}")
                     current[kind][key] = after
                     changed.add((kind, key))
         exported = vote_values(vote_files[vote_id])
         if exported is None:
-            continue  # check_json reports it
+            problems.append(f"corrections.json: out/votes/{vote_id}.json isn't a vote file the corrections "
+                            "can be checked against")
+            continue
         for kind, key in sorted(changed):
-            if exported[kind].get(key) != current[kind][key]:
-                problems.append(f"corrections.json: {vote_id} {key} new value {current[kind][key]!r} isn't "
-                                f"out/votes/{vote_id}.json's {exported[kind].get(key)!r}")
+            if not same(exported[kind].get(key), current[kind][key]):
+                problems.append(f"corrections.json: {vote_id} {key} new value {show(current[kind][key])} isn't "
+                                f"out/votes/{vote_id}.json's {show(exported[kind].get(key))}")
     return problems
 
 
