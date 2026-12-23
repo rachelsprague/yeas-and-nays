@@ -67,8 +67,9 @@ LAWS = "laws"
 VOTE_ID = re.compile(r"([hs])(\d+)-(\d+)-(\d+)", re.ASCII)
 # A laws_and_vetoes.json outcome ID, e.g. 119-hr-185:became_law (bill_milestones' milestone_id).
 OUTCOME_ID = re.compile(r"\d+-[a-z]+-\d+:(became_law|vetoed|pocket_vetoed)", re.ASCII)
-# A correction the bot handled, e.g. s119-1-0201:2026-11-28 (yan.bot.corrections.correction_id).
-CORRECTION_ID = re.compile(r"[hs]\d+-\d+-\d+:\d{4}-\d{2}-\d{2}", re.ASCII)
+# A correction the bot handled, e.g. s119-1-0201:2026-11-28, or s119-1-0201:2026-11-28:2 for
+# the vote's second correction seen that day (yan.bot.corrections.correction_ids).
+CORRECTION_ID = re.compile(r"[hs]\d+-\d+-\d+:\d{4}-\d{2}-\d{2}(:[2-9]|:[1-9]\d+)?", re.ASCII)
 # A note the bot handled, e.g. 2026-12-21:house:https://... (yan.bot.notes.note_id). The URL is
 # the note's as written, which the site accepts with any characters after the host (notes.rb),
 # so only control characters are refused: the ID is compared, never fetched.
@@ -265,6 +266,19 @@ def correction_problems(entry) -> list[str]:
             and all(_is_pair(v, str) for v in positions.values())):
         problems.append("positions must map member IDs to [old, new] positions")
     return problems
+
+
+def correction_ids(corrections: list) -> list[str]:
+    """Each logged correction's ID, as yan.bot.corrections.correction_ids gives it (this
+    script doesn't import yan): vote_id:seen_on, then :2, :3, ... for the same vote's later
+    corrections seen that day."""
+    seen: dict[str, int] = {}
+    ids = []
+    for c in corrections:
+        base = f"{c['vote_id']}:{c['seen_on']}"
+        seen[base] = seen.get(base, 0) + 1
+        ids.append(base if seen[base] == 1 else f"{base}:{seen[base]}")
+    return ids
 
 
 def read_corrections(path: Path) -> tuple[list | None, list[str]]:
@@ -948,7 +962,7 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     if state in files:
         logged, _ = read_corrections(corrections) if corrections in files else (None, [])
         problems += check_state(state, committed_state, vote_ids, {o["outcome_id"] for o in outcomes or []},
-                                {f"{c['vote_id']}:{c['seen_on']}" for c in logged or []})
+                                set(correction_ids(logged or [])))
     senate_actions = root / "out" / "senate_floor_actions.json"
     if senate_actions in files:
         problems += check_senate_actions(senate_actions, committed_senate_actions)
