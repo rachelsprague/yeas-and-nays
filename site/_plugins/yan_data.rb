@@ -16,7 +16,7 @@
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
 #   site.data["meetings"]  each chamber's last and next sitting, for the home page (Yan.meeting_lines)
-#   site.data["home"]      the home page's modules: week, closest, against; leaders (shown on /members/)
+#   site.data["home"]      the home page's modules: week, closest, against, new_members; leaders (shown on /members/)
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
 #   site.data["committees"]  data/out/committees.json, each with a url and members by side (Yan.committees_view)
 #   site.data["closed_meetings"]  data/out/closed_meetings.json: upcoming, recent and today's (Yan.closed_meetings)
@@ -315,7 +315,8 @@ module Yan
         "week" => Yan.home_week(site.data["vote_volume"]),
         "closest" => Yan.closest_votes(votes, views),
         "against" => Yan.against_votes(votes, views),
-        "leaders" => Yan.chamber_leaders(members)
+        "leaders" => Yan.chamber_leaders(members),
+        "new_members" => Yan.new_members(members, meta["congress"], site.time.to_date)
       }
       shown_items = site.data["schedule"]["house_weeks"].flat_map { |w| w["groups"].flat_map { |g| g["items"] } }
       site.data["quiet"] = Yan.quiet_since(shown_items, votes, site.time)

@@ -209,6 +209,117 @@ class HomeModulesTest < Minitest::Test
   end
 end
 
+# The home page's new-members section: members new to their chamber this
+# Congress, for its first NEW_MEMBERS_DAYS days.
+class NewMembersTest < Minitest::Test
+  include SiteBuild
+
+  def member(id, chamber, state, first_start, last_name: "Doe", district: nil, **extra)
+    { "bioguide_id" => id, "first_name" => "Pat", "last_name" => last_name, "official_full_name" => "Pat #{last_name}",
+      "party" => "D", "caucus_party" => "D", "chamber" => chamber, "state" => state, "district" => district,
+      "is_current" => true, "is_voting_member" => true, "last_congress" => 120,
+      "chamber_first_term_start" => first_start, "chamber_terms" => 1 }.merge(extra.transform_keys(&:to_s))
+  end
+
+  MEMBERS = [
+    # Returning members: not new.
+    { "bioguide_id" => "R000001", "chamber" => "house", "state" => "OH", "district" => 3, "is_current" => true,
+      "last_congress" => 120, "chamber_first_term_start" => "2025-01-03" },
+    { "bioguide_id" => "R000002", "chamber" => "senate", "state" => "AL", "is_current" => true,
+      "last_congress" => 120, "chamber_first_term_start" => "2011-01-05" },
+    # A former member, and one with no term data: not new.
+    { "bioguide_id" => "R000003", "chamber" => "house", "state" => "OH", "district" => 4, "is_current" => false,
+      "last_congress" => 120, "chamber_first_term_start" => "2027-01-03" },
+    { "bioguide_id" => "R000004", "chamber" => "house", "state" => "OH", "district" => 5, "is_current" => true,
+      "last_congress" => 120 }
+  ].freeze
+
+  def fresh
+    [member("N000001", "house", "TX", "2027-01-03", district: 12),
+     member("N000002", "house", "TX", "2027-01-03", district: 2),
+     # Alaska sorts before Alabama by code, after it by name.
+     member("N000003", "house", "AK", "2027-01-03", district: 0),
+     member("N000004", "house", "AL", "2027-01-03", district: 1),
+     # From the House to the Senate: a new senator.
+     member("N000005", "senate", "MI", "2027-01-03", last_name: "Roe",
+            other_chamber_from_year: 2019, other_chamber_to_year: 2027),
+     member("N000006", "senate", "MI", "2027-01-03", last_name: "Bee")]
+  end
+
+  def test_congress_start_is_jan_3_of_its_first_year
+    assert_equal Date.new(2025, 1, 3), Yan.congress_start(119)
+    assert_equal Date.new(2027, 1, 3), Yan.congress_start("120")
+  end
+
+  def test_lists_members_new_to_their_chamber_senate_first_each_by_state_name_district_and_name
+    got = Yan.new_members(MEMBERS + fresh, 120, Date.new(2027, 1, 10))
+    assert_equal 120, got["congress"]
+    assert_equal "2027-01-03", got["start"]
+    assert_equal "2027-04-12", got["until"]
+    assert_equal %w[senate house], got["chambers"].map { |c| c["chamber"] }
+    assert_equal %w[Senate House], got["chambers"].map { |c| c["name"] }
+    senate, house = got["chambers"].map { |c| c["members"].map { |m| m["bioguide_id"] } }
+    assert_equal %w[N000006 N000005], senate
+    assert_equal %w[N000004 N000003 N000002 N000001], house
+    assert_equal got["chambers"][1]["members"], got["chambers"][1]["shown"]
+    assert_empty got["chambers"][1]["more"]
+  end
+
+  def test_a_malformed_start_date_leaves_the_member_out_and_one_chamber_stands_alone
+    odd = [member("B000001", "house", "OH", ""), member("B000002", "house", "OH", "soon"),
+           member("B000003", "house", "OH", "2027-01-03", district: 7)]
+    got = Yan.new_members(odd, 120, Date.new(2027, 1, 10))
+    assert_equal %w[house], got["chambers"].map { |c| c["chamber"] }
+    assert_equal %w[B000003], got["chambers"].first["members"].map { |m| m["bioguide_id"] }
+  end
+
+  def test_members_past_the_first_eight_go_under_more
+    many = (1..10).map { |i| member(format("M%06d", i), "house", "OH", "2027-01-03", district: i) }
+    house = Yan.new_members(many, 120, Date.new(2027, 1, 10))["chambers"].first
+    assert_equal (1..8).map { |i| format("M%06d", i) }, house["shown"].map { |m| m["bioguide_id"] }
+    assert_equal %w[M000009 M000010], house["more"].map { |m| m["bioguide_id"] }
+  end
+
+  def test_shown_from_the_first_day_for_100_days_and_nil_with_no_new_members
+    all = MEMBERS + fresh
+    assert_nil Yan.new_members(all, 120, Date.new(2027, 1, 2))
+    refute_nil Yan.new_members(all, 120, Date.new(2027, 1, 3))
+    refute_nil Yan.new_members(all, 120, Date.new(2027, 4, 12))
+    assert_nil Yan.new_members(all, 120, Date.new(2027, 4, 13))
+    assert_nil Yan.new_members(MEMBERS, 120, Date.new(2027, 1, 10))
+    # Still the 119th: its members' first terms are long past its 100 days.
+    assert_nil Yan.new_members(all, 119, Date.new(2026, 12, 23))
+  end
+
+  def test_home_page_shows_the_section_in_the_window_only
+    # Five more House members, so the House has nine: one under Show all.
+    ohio = (1..5).map { |i| member(format("M%06d", i), "house", "OH", "2027-01-03", district: i) }
+    built = ->(time) { build_site(fresh + ohio, [[EscapingTest::VOTE, EscapingTest::DOC]], congress: 120, time: time).fetch("/index.html") }
+    html = built.call("2027-01-10 12:00:00 -0500")
+    section = html[%r{<section class="new-members".*?</section>}m]
+    assert section, "the section is shown"
+    assert_includes section, 'data-row data-chamber="senate house"'
+    assert_includes section, "New in the 120th Congress"
+    assert_includes section, "The 120th Congress began Jan. 3, 2027."
+    assert_includes section, "Senate · 2 new"
+    assert_includes section, "House · 9 new"
+    assert_includes section, 'href="/members/N000005/"'
+    assert_includes section, "In the House, 2019–2027"
+    assert_includes section, "D · Alaska, At Large"
+    assert_equal 11, section.scan('class="portrait sm"').size
+    # Only the House has more than eight: its ninth (Texas's 12th, last by state) is under Show all.
+    assert_equal 1, section.scan("<details").size
+    more = section[%r{<details class="new-members-more">.*?</details>}m]
+    assert_includes more, "Show all 9 new House members"
+    assert_equal ['href="/members/N000001/"'], more.scan(%r{href="/members/[^"]*"})
+    # It sits between the lead and the modules.
+    assert html.index('<div class="front') < html.index(section)
+    assert html.index(section) < html.index('<div class="modules two">')
+
+    refute_includes built.call("2027-04-13 12:00:00 -0400"), 'class="new-members"'
+  end
+end
+
 # House ads (the maker's other projects) go on explainer pages only, never on
 # vote, member, bill or other data pages; /about has a credit card instead.
 class HouseAdTest < Minitest::Test
