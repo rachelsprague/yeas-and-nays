@@ -1,0 +1,195 @@
+# Tests for _plugins/yan_data.rb: how pages. Run all with `make sitetest`.
+
+require_relative "yan_data_helper"
+
+# The missed votes page states each chamber's median and how many members
+# missed more than 10%, from the current Congress's members with roll calls.
+class MissedVotesPageTest < Minitest::Test
+  include SiteBuild
+
+  def member(id, chamber, pct, extra = {})
+    EscapingTest::MEMBER.merge("bioguide_id" => id, "chamber" => chamber, "roll_calls" => 100,
+                               "missed_votes_pct" => pct).merge(extra)
+  end
+
+  def page(members)
+    build_site(members, [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/how/missed-votes/index.html")
+  end
+
+  def test_each_chamber_gives_its_median_and_members_over_ten_percent
+    html = page([member("A000001", "house", 2.0), member("A000002", "house", 12.5), member("A000003", "house", 30.0),
+                 member("S000001", "senate", 4.0),
+                 # None counts: no roll calls yet, under a tenth of the most, or last in an earlier Congress.
+                 member("A000006", "house", 50.0, "roll_calls" => 9),
+                 member("A000004", "house", 50.0, "roll_calls" => 0),
+                 member("A000005", "house", 50.0, "last_congress" => 118)])
+    assert_includes html, "The median member missed 12.5% of roll calls, among 3 members. 2 members missed more than 10%."
+    assert_includes html, "The median member missed 4.0% of roll calls, among 1 member. 0 members missed more than 10%."
+    assert html.index("<dt>House</dt>") < html.index("<dt>Senate</dt>")
+  end
+
+  def test_even_count_median_is_the_mean_of_the_middle_two_and_ten_percent_is_not_over
+    html = page([member("A000001", "house", 2.0), member("A000002", "house", 10.0)])
+    assert_includes html, "The median member missed 6.0% of roll calls, among 2 members. 0 members missed more than 10%."
+  end
+
+  def test_one_member_over_ten_percent_is_singular
+    assert_includes page([member("A000001", "house", 11.0)]), "1 member missed more than 10%."
+  end
+
+  def test_no_current_members_leaves_out_the_figures
+    html = page([member("A000001", "house", 2.0, "last_congress" => 118)])
+    refute_includes html, 'id="typical"'
+    assert_includes html, 'id="rules"'
+  end
+
+  def test_member_tile_and_about_link_here
+    pages = build_site([member("Z000001", "house", 2.0)], [[EscapingTest::VOTE, EscapingTest::DOC]])
+    assert_includes pages.fetch("/members/Z000001/index.html"), %(<a class="link" href="/how/missed-votes/">Missed votes</a>)
+    assert_includes without_footer(pages.fetch("/about/index.html")), %(<a href="/how/missed-votes/">How missed votes work</a>)
+  end
+end
+
+# How the House and Senate vote: linked from About and How a bill becomes law,
+# and each dictionary link lands on an entry.
+class VotingPageTest < Minitest::Test
+  include SiteBuild
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_about_and_bills_link_it
+    assert_includes pages.fetch("/how/voting/index.html"), %(<h1 class="vote-h">How the House and Senate vote</h1>)
+    link = %(<a href="/how/voting/">How the House and Senate vote</a>)
+    assert_includes without_footer(pages.fetch("/about/index.html")), link
+    assert_includes without_footer(pages.fetch("/how/bills/index.html")), link
+  end
+
+  def test_dictionary_links_name_existing_entries
+    ids = pages.fetch("/how/dictionary/index.html").scan(/<dt id="([^"]*)">/).flatten
+    anchors = pages.fetch("/how/voting/index.html").scan(%r{href="/how/dictionary/#([^"]*)"}).flatten
+    refute_empty anchors
+    anchors.each { |id| assert_includes ids, id }
+  end
+
+  def test_definitions_link_lands_on_about
+    assert_includes without_footer(pages.fetch("/how/voting/index.html")), %(href="/about/#definitions")
+    assert_includes pages.fetch("/about/index.html"), %(<section id="definitions">)
+  end
+end
+
+# How the House and Senate differ: linked from About and two other explainers,
+# and each dictionary link lands on an entry.
+class HouseAndSenatePageTest < Minitest::Test
+  include SiteBuild
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_about_bills_and_voting_link_it
+    assert_includes pages.fetch("/how/house-and-senate/index.html"), %(<h1 class="vote-h">How the House and Senate differ</h1>)
+    link = %(<a href="/how/house-and-senate/">How the House and Senate differ</a>)
+    %w[/about/ /how/bills/ /how/voting/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
+  end
+
+  def test_dictionary_links_name_existing_entries
+    ids = pages.fetch("/how/dictionary/index.html").scan(/<dt id="([^"]*)">/).flatten
+    anchors = pages.fetch("/how/house-and-senate/index.html").scan(%r{href="/how/dictionary/#([^"]*)"}).flatten
+    refute_empty anchors
+    anchors.each { |id| assert_includes ids, id }
+  end
+end
+
+# Opening prayers and the chaplains: linked from About and How the House and
+# Senate differ, and links back to the latter.
+class OpeningPrayersPageTest < Minitest::Test
+  include SiteBuild
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_about_and_house_and_senate_link_it
+    page = without_footer(pages.fetch("/how/opening-prayers/index.html"))
+    assert_includes page, %(<h1 class="vote-h">Opening prayers and the chaplains</h1>)
+    assert_includes page, %(<a href="/how/house-and-senate/">How the House and Senate differ</a>)
+    link = %(<a href="/how/opening-prayers/">Opening prayers and the chaplains</a>)
+    %w[/about/ /how/house-and-senate/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
+  end
+end
+
+# Party caucuses and member organizations: linked from the footer.
+class CaucusesPageTest < Minitest::Test
+  include SiteBuild
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_footer_links_it
+    page = pages.fetch("/how/caucuses/index.html")
+    assert_includes page, %(<h1 class="vote-h">Party caucuses and member organizations</h1>)
+    assert_includes pages.fetch("/about/index.html"), %(<a href="/how/caucuses/">Party caucuses and member organizations</a>)
+  end
+
+  def test_internal_links_resolve
+    page = pages.fetch("/how/caucuses/index.html")
+    %w[/how/house-and-senate/ /how/dictionary/].each { |url| assert_includes pages.keys, "#{url}index.html" }
+    page.scan(%r{href="(/how/[^"#]*)"}).flatten.each { |url| assert_includes pages.keys, "#{url}index.html" }
+    %w[party cmos informal differences sources].each { |id| assert_includes page, %(<section id="#{id}">) }
+  end
+end
+
+# When Congress meets: linked from the footer, and its dictionary links resolve.
+class WhenCongressMeetsPageTest < Minitest::Test
+  include SiteBuild
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_footer_links_it
+    page = pages.fetch("/how/when-congress-meets/index.html")
+    assert_includes page, %(<h1 class="vote-h">When Congress meets</h1>)
+    assert_includes pages.fetch("/about/index.html"), %(<a href="/how/when-congress-meets/">When Congress meets</a>)
+  end
+
+  def test_dictionary_links_name_existing_entries
+    ids = pages.fetch("/how/dictionary/index.html").scan(/<dt id="([^"]*)">/).flatten
+    anchors = pages.fetch("/how/when-congress-meets/index.html").scan(%r{href="/how/dictionary/#([^"]*)"}).flatten
+    refute_empty anchors
+    anchors.each { |id| assert_includes ids, id }
+  end
+end
+
+# Amendments between the House and Senate: linked from the footer, and its
+# dictionary and section links resolve.
+class AmendmentsBetweenChambersPageTest < Minitest::Test
+  include SiteBuild
+
+  PATH = "/how/amendments-between-chambers/index.html"
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_footer_links_it
+    assert_includes pages.fetch(PATH), %(<h1 class="vote-h">Amendments between the House and Senate</h1>)
+    assert_includes pages.fetch("/about/index.html"),
+                    %(<a href="/how/amendments-between-chambers/">Amendments between the House and Senate</a>)
+  end
+
+  def test_dictionary_links_name_existing_entries
+    ids = pages.fetch("/how/dictionary/index.html").scan(/<dt id="([^"]*)">/).flatten
+    anchors = pages.fetch(PATH).scan(%r{href="/how/dictionary/#([^"]*)"}).flatten
+    refute_empty anchors
+    anchors.each { |id| assert_includes ids, id }
+  end
+
+  def test_bills_page_link_names_an_existing_step
+    assert_includes pages.fetch(PATH), 'href="/how/bills/#differences"'
+    assert_includes pages.fetch("/how/bills/index.html"), 'id="differences"'
+  end
+end
