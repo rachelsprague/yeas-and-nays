@@ -987,8 +987,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 footer.wrap { padding-bottom: 76px; }
 /* What's happening, Your members, How it works, Explore, About. Up to
    960px the short groups share rows two by two and How it works, whose
-   titles are long, takes a row of its own; from 960px one row, How it
-   works twice as wide with its list in two columns. */
+   titles are long, takes a row of its own; from 960px one row of five
+   equal columns. */
 .footnav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 24px; padding: 20px 0; font-size: 14px; line-height: 20px; }
 .footnav > :nth-child(3) { grid-column: 1 / -1; }
 .footnav .kicker { margin-bottom: 4px; color: var(--ink-muted); }
@@ -1003,7 +1003,6 @@ footer.wrap { padding-bottom: 76px; }
 @media (min-width: 760px) {
   .wrap { padding-left: 40px; padding-right: 40px; }
   .mast img { height: 48px; }
-  .footnav li { break-inside: avoid; }
   .footline { justify-content: space-between; }
   .mast.large img { height: 88px; }
   .sitesearch { flex: 0 1 300px; padding: 6px 0; }
@@ -1115,10 +1114,8 @@ footer.wrap { padding-bottom: 76px; }
   .dmap-card { position: sticky; top: 16px; }
 }
 
-/* Footer: the five groups in one row, How it works twice as wide with its
-   list in two columns. */
+/* Footer: the five groups in one row, each the same width. */
 @media (min-width: 960px) {
-  .footnav { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .footnav { grid-template-columns: repeat(5, minmax(0, 1fr)); }
   .footnav > :nth-child(3) { grid-column: auto; }
-  .footnav > :nth-child(3) ul { columns: 2; column-gap: 24px; }
 }

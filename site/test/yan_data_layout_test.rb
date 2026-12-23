@@ -36,7 +36,7 @@ class LayoutTest < Minitest::Test
     CURRENT.fetch(path) { SECTIONS.find { |prefix, _| path.start_with?(prefix) }&.last }
   end
 
-  def test_masthead_and_footer_link_to_the_schedule_and_activity_and_mark_the_current_page
+  def test_masthead_and_footer_link_to_the_schedule_and_explore_and_mark_the_current_page
     pages = build
     assert_empty CURRENT.keys - pages.keys
     pages.except(*BARE).each do |path, html|
@@ -45,7 +45,7 @@ class LayoutTest < Minitest::Test
       assert_equal %w[/votes/ /members/ /schedule/ /how/ /explore/ /board/], nav.scan(/<a href="([^"]+)"/).flatten, path
       assert_equal [current_nav(path)].compact, nav.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/schedule/">Schedule</a>', path
-      assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/activity/">Congress so far</a>', path
+      assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/explore/">All Explore pages</a>', path
     end
   end
 
@@ -119,16 +119,18 @@ class LayoutTest < Minitest::Test
     assert_includes top, '<a class="kicker board-site" href="/keep-up/" aria-label="yeasandnaysdata.com: about this board">yeasandnaysdata.com</a>'
   end
 
-  # The footer's groups follow the main nav's sections, then About.
+  # The footer's groups follow the main nav's sections, then About, each with
+  # a few links: the hubs list the rest.
   def test_footer_groups
     footer = build.fetch("/index.html")[%r{<footer.*</footer>}m]
     assert_equal ["What's happening", "Your members", "How it works", "Explore", "About"],
                  footer.scan(%r{<p class="kicker" id="foot-\w+">([^<]+)</p>}).flatten
     links = ->(id) { footer[%r{<ul aria-labelledby="foot-#{id}">.*?</ul>}m].scan(/href="([^"]+)"/).flatten }
-    assert_equal %w[/votes/ /votes/laws/ /schedule/ /notes/ /watch/ /board/ /keep-up/], links.("happening")
+    assert_equal %w[/votes/ /schedule/ /watch/ /board/ /keep-up/], links.("happening")
     assert_equal %w[/find/ /members/ /committees/], links.("members")
-    assert_equal %w[/explore/ /activity/ /policy-areas/ /bills/ /supreme-court/ /data/], links.("explore")
-    assert_equal "/about/", links.("about").first
+    assert_equal %w[/how/ /how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], links.("how")
+    assert_equal %w[/explore/ /data/], links.("explore")
+    assert_equal %w[/about/ /whats-new/ /corrections/ /privacy/ /support/], links.("about").grep(%r{\A/})
   end
 
   # The /how/ and /explore/ hubs link each page under them with that page's
@@ -193,15 +195,13 @@ class LayoutTest < Minitest::Test
     entries.each { |e| assert_operator e["date"], :<=, today, e["title"] }
   end
 
-  # A new "How it works" page has to be added to the footer's list.
-  def test_footer_links_every_how_it_works_page_and_its_links_resolve
+  # Every footer link leads to a built page (and section). New explainers go
+  # on the /how/ hub (test_hubs_list_their_pages), not the footer.
+  def test_footer_links_resolve
     pages = build
     footer = pages.fetch("/index.html")[%r{<footer.*</footer>}m]
     links = footer.scan(/href="(\/[^"]*)"/).flatten
-    # The dictionary's term pages (/how/dictionary/{key}/) are reached from the dictionary.
-    how = pages.keys.grep(%r{\A/how/}).grep_v(%r{\A/how/dictionary/[^/]+/}).map { |path| path.delete_suffix("index.html") }
-    refute_empty how
-    assert_equal how.sort, links.grep(%r{\A/how/}).sort
+    refute_empty links
     links.each do |link|
       path, id = link.split("#")
       html = pages["#{path}index.html"]
@@ -732,7 +732,7 @@ class LayoutTest < Minitest::Test
   end
 
   # The Keep up page: the board, a link to each of its screens, and the
-  # Bluesky account; linked from the footer (Floor column) and About.
+  # Bluesky account; linked from the footer (What's happening) and About.
   def test_keep_up_page
     pages = build
     html = without_footer(pages.fetch("/keep-up/index.html"))

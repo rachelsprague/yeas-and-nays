@@ -36,7 +36,7 @@ module SiteBuild
     links
   end
 
-  # A page without its footer, which links every "How it works" page.
+  # A page without its footer, so a test sees only the page's own links.
   def without_footer(html)
     html.sub(%r{<footer.*</footer>}m, "")
   end

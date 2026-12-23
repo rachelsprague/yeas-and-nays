@@ -66,7 +66,7 @@ class CourtArgumentsTest < Minitest::Test
     assert_includes page, "1 case, latest first."
     assert_includes page, "&quot;Ss&quot; &lt;ss&gt; O&#39;Ess &amp; Co"
     refute_includes page, "<ss>"
-    assert_includes built.fetch("/index.html")[%r{<footer.*</footer>}m], '<a href="/supreme-court/">Supreme Court arguments</a>'
+    assert_includes without_footer(built.fetch("/explore/index.html")), '<a href="/supreme-court/">Supreme Court oral arguments</a>'
   end
 
   # /schedule/ lists the next five argument days, linking to the full page;
