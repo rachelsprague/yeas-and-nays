@@ -18,8 +18,9 @@ Congress fills in over several hours rather than in one long run.
 
 The API takes an api.data.gov key, read from FEC_API_KEY and sent only in the
 X-Api-Key header. Without a key this step is skipped. A failed request is
-logged as an error and ends the batch, keeping the saved files, so the hourly
-votes aren't held up by a weekly money refresh.
+logged as an error and keeps the saved files, so the hourly votes aren't held
+up by a weekly money refresh: a rate limit, server or network error ends the
+batch; any other error skips just that candidate.
 """
 
 import datetime as dt
@@ -70,11 +71,24 @@ def ingest(client: Client, now: float | None = None) -> None:
         try:
             doc = fetch(client, key, candidate_id)
         except (httpx.HTTPError, ValueError) as e:
-            log.error("fec: %s: %s; keeping saved files, stopping this run's batch", candidate_id, e)
-            break
+            if api_unavailable(e):
+                log.error("fec: %s: %s; keeping saved files, stopping this run's batch", candidate_id, e)
+                break
+            # A problem with this candidate alone: skip it, so it can't hold up the rest.
+            log.error("fec: %s: %s; keeping its saved file, going on", candidate_id, e)
+            continue
         write_atomic(path_for(candidate_id), json.dumps(doc, sort_keys=True).encode())
         fetched += 1
     log.info("fec: fetched %d of %d due", fetched, len(due))
+
+
+def api_unavailable(e: Exception) -> bool:
+    """Whether an error means the API is down or limiting us (rate limit, server error,
+    timeout or lost connection), so the rest of the batch would fail too. Other errors
+    (a 4xx, a malformed response) are about one candidate."""
+    if isinstance(e, httpx.HTTPStatusError):
+        return e.response.status_code == 429 or e.response.status_code >= 500
+    return isinstance(e, httpx.HTTPError)
 
 
 def path_for(candidate_id: str) -> Path:

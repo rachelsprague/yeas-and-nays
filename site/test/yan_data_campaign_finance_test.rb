@@ -48,10 +48,10 @@ class CampaignFinanceTest < Minitest::Test
   end
 
   def test_the_median_names_the_chamber_and_election_never_a_party
-    assert_equal "House members in the 2026 election", Yan.member_campaign_finance(block, HOUSE)["median"]["group"]
+    assert_equal "House members who ran in the 2026 election", Yan.member_campaign_finance(block, HOUSE)["median"]["group"]
     senator = HOUSE.merge("chamber" => "senate")
     v = Yan.member_campaign_finance(block({ "election_year" => 2030 }), senator)
-    assert_equal "senators up for election in 2030", v["median"]["group"]
+    assert_equal "senators who ran in the 2030 election", v["median"]["group"]
     assert_equal "six-year", v["period"]
     assert_nil Yan.member_campaign_finance(block({ "median" => nil }), HOUSE)["median"]
   end
@@ -60,6 +60,8 @@ class CampaignFinanceTest < Minitest::Test
     sources = block["latest"]["sources"].merge("other" => nil)
     assert_nil Yan.member_campaign_finance(block({ "sources" => sources }), HOUSE)["bar"]
     assert_nil Yan.member_campaign_finance(block({ "receipts" => 0.0 }), HOUSE)["bar"]
+    refunds = block["latest"]["sources"].merge("candidate_contribution" => -50.0, "other" => 190.0)
+    assert_nil Yan.member_campaign_finance(block({ "sources" => refunds }), HOUSE)["bar"]
   end
 
   def test_history_is_every_earlier_election_linked_to_the_fec

@@ -240,7 +240,7 @@ fields:
     about: The date the processed records run through (YYYY-MM-DD).
   - name: campaign_finance.latest.median
     type: object or null
-    about: "The median of receipts among members of the same chamber in the same election (for senators, those up in the same election), leaving out members who took the seat by special election or appointment, or left it, partway through the period. Never broken out by party. Null with fewer than 10 such members."
+    about: "The median of receipts among members of the Congress in session who ran for the same chamber in the same election (not every candidate in it), leaving out members who took the seat by special election or appointment, or left it, partway through the period. Never broken out by party. Null with fewer than 10 such members."
   - name: campaign_finance.latest.median.receipts
     type: number
     about: The median receipts, in dollars.

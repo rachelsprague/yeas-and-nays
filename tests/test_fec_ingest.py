@@ -115,16 +115,41 @@ def test_ingest_without_a_key_does_nothing(raw, monkeypatch):
     ingest.ingest(client({}))
 
 
-def test_ingest_saves_a_batch_and_stops_at_the_first_failure(raw, monkeypatch):
-    monkeypatch.setattr(ingest, "candidates", lambda: ["H0XX00001", "H0XX00002", "H0XX00003"])
-    monkeypatch.setattr(ingest, "BATCH", 2)
-    routes = {TOTALS_PATH: TOTALS, BY_STATE_PATH: BY_STATE}
+def test_ingest_skips_a_candidate_that_fails_and_saves_the_rest_of_the_batch(raw, monkeypatch):
+    monkeypatch.setattr(ingest, "candidates", lambda: ["H0XX00001", "H0XX00002", "H0XX00003", "H0XX00004"])
+    monkeypatch.setattr(ingest, "BATCH", 3)
+    routes = {TOTALS_PATH: TOTALS, "/v1/candidate/H0XX00003/totals/": TOTALS, BY_STATE_PATH: BY_STATE}
     with client(routes) as c:
         ingest.ingest(c)
     assert json.loads(ingest.path_for("H0XX00001").read_text())["by_state"]["cycle"] == 2026
-    # H0XX00002's totals 404: logged, nothing saved, and the batch ends there.
+    # H0XX00002's totals 404: logged and skipped, so it can't hold up H0XX00003.
     assert not ingest.path_for("H0XX00002").exists()
-    assert not ingest.path_for("H0XX00003").exists()
+    assert ingest.path_for("H0XX00003").exists()
+    # Past the batch.
+    assert not ingest.path_for("H0XX00004").exists()
+
+
+def test_ingest_stops_the_batch_when_the_api_is_down(raw, monkeypatch):
+    monkeypatch.setattr(ingest, "candidates", lambda: ["H0XX00001", "H0XX00002"])
+    seen = []
+    with client({"/v1/candidate/H0XX00002/totals/": TOTALS, TOTALS_PATH: 503}, seen) as c:
+        monkeypatch.setattr("yan.http.RETRY_BACKOFF_SECONDS", [])
+        ingest.ingest(c)
+    assert not ingest.path_for("H0XX00002").exists()
+    assert {r.url.path for r in seen} == {TOTALS_PATH}
+
+
+def test_api_unavailable_tells_an_outage_from_one_bad_candidate():
+    request = httpx.Request("GET", "https://api.open.fec.gov/v1/x")
+
+    def status(code):
+        return httpx.HTTPStatusError("x", request=request, response=httpx.Response(code, request=request))
+
+    assert ingest.api_unavailable(status(429))
+    assert ingest.api_unavailable(status(503))
+    assert ingest.api_unavailable(httpx.ConnectTimeout("x", request=request))
+    assert not ingest.api_unavailable(status(404))
+    assert not ingest.api_unavailable(ValueError("bad response"))
 
 
 def test_candidates_are_members_of_the_congress_with_well_formed_ids(monkeypatch):

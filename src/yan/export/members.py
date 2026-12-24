@@ -45,19 +45,24 @@ def member_campaign_finance(rows: list[dict]) -> dict[str, dict]:
     latest.sources lists receipts by FEC category, plus `other` for the rest of receipts
     (transfers from other authorized committees, other loans, offsets and refunds), so
     the parts add up to receipts. When the reported categories add up to more than
-    receipts (amended reports can briefly disagree), other is null and the page draws
-    no bar. latest.median is null when too few members share the election."""
+    receipts (amended reports can briefly disagree), or none is reported, other is
+    null and the page draws no bar. latest.median is null when too few members share
+    the election. A member with no election marked is_latest (none with receipts
+    reported yet) gets no block."""
     by_member: dict[str, list[dict]] = defaultdict(list)
     for row in rows:
         by_member[row["bioguide_id"]].append(row)
     out = {}
     for bioguide_id, elections in by_member.items():
         elections.sort(key=lambda r: r["election_year"], reverse=True)
-        newest = next(r for r in elections if r["is_latest"])
+        newest = next((r for r in elections if r["is_latest"]), None)
+        if newest is None:  # no election with receipts reported yet
+            continue
         sources = {k: newest[k] for k in RECEIPT_SOURCES}
         receipts = newest["receipts"]
         other = None
-        if receipts is not None:
+        # With no category reported, the remainder would be all of receipts: leave it unknown.
+        if receipts is not None and any(v is not None for v in sources.values()):
             rest = round(receipts - sum(v or 0 for v in sources.values()), 2)
             other = rest if rest >= 0 else None
         median = None

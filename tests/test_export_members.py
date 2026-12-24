@@ -295,3 +295,12 @@ def test_campaign_finance_leaves_out_what_does_not_add_up_or_is_missing():
     assert bare["median"] is None
     partial = member_campaign_finance([_finance_row(is_full_period=False)])["A000001"]["latest"]
     assert partial["median"]["counted"] is False
+    # Receipts but no category reported: the remainder would be all of receipts, so it's unknown.
+    no_categories = _finance_row(**{k: None for k in ("individual_unitemized_contributions",
+                                                      "individual_itemized_contributions",
+                                                      "other_political_committee_contributions",
+                                                      "political_party_committee_contributions",
+                                                      "candidate_contribution", "loans_made_by_candidate")})
+    assert member_campaign_finance([no_categories])["A000001"]["latest"]["sources"]["other"] is None
+    # No election with receipts reported yet: no block.
+    assert member_campaign_finance([_finance_row(is_latest=False, receipts=None)]) == {}

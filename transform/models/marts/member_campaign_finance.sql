@@ -5,8 +5,9 @@
   FEC candidate ID for their latest chamber. Only an ID for that chamber counts (H
   for the House, S for the Senate), so a senator's old House runs don't appear.
 
-  is_latest marks the newest election with reports: the one a member page shows
-  in full. Earlier elections are its history.
+  is_latest marks the newest election with receipts reported: the one a member page
+  shows in full. Earlier elections are its history; a newer one with no receipts yet
+  is left in the history until it has some.
 
   in_state_itemized / out_of_state_itemized split itemized individual contributions
   (over $200) by the contributor's state, for the newest election only. They come
@@ -43,7 +44,10 @@ member_totals as (
         -- The election period: two years for the House, six for the Senate, through Dec. 31 of the election year.
         make_date(totals.election_year - case members.chamber when 'senate' then 5 else 1 end, 1, 1) as period_start,
         make_date(totals.election_year, 12, 31) as period_end,
-        totals.election_year = max(totals.election_year) over (partition by members.bioguide_id) as is_latest
+        -- The newest election with receipts reported; a row with none yet isn't shown in full.
+        totals.receipts is not null
+            and totals.election_year = max(case when totals.receipts is not null then totals.election_year end)
+                over (partition by members.bioguide_id) as is_latest
     from members
     inner join totals
         on totals.candidate_id = members.fec_candidate_id

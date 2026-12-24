@@ -39,8 +39,10 @@ module Yan
       { "key" => key, "label" => label, "amount" => dollars(amount), "pct" => share(amount, receipts),
         "index" => RECEIPT_SOURCES.index { |k, _| k == key } }
     end
-    # The bar needs every part: with `other` null the parts don't add up to receipts.
-    drawable = receipts.to_f.positive? && !latest.dig("sources", "other").nil?
+    # The bar needs every part: with `other` null the parts don't add up to receipts, and a
+    # negative part (refunds over contributions) can't be drawn.
+    drawable = receipts.to_f.positive? && !latest.dig("sources", "other").nil? &&
+               latest["sources"].values.none? { |v| v.to_f.negative? }
     individual = %w[individual_unitemized_contributions individual_itemized_contributions]
                  .map { |k| latest.dig("sources", k).to_f }.sum
     bar = drawable ? sources.select { |s| s["pct"]&.positive? } : nil
@@ -83,7 +85,8 @@ module Yan
   def self.member_median(median, member, year)
     return nil unless median
 
-    chamber = member["chamber"] == "senate" ? "senators up for election in #{year}" : "House members in the #{year} election"
+    # Members on the site who ran in that election, not every candidate in it.
+    chamber = member["chamber"] == "senate" ? "senators who ran in the #{year} election" : "House members who ran in the #{year} election"
     { "receipts" => dollars(median["receipts"]), "members" => median["members"], "group" => chamber,
       "counted" => median["counted"] }
   end
