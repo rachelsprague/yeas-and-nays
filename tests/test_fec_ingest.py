@@ -76,12 +76,22 @@ def test_fetch_with_no_elections_saves_no_states(raw):
                                                      "latest_filing": None}
 
 
-# The newest election's totals naming the principal committee and where coverage ends.
-TOTALS_WITH_COMMITTEE = {**TOTALS, "results": [
+# The newest election's totals with where coverage ends. As in OpenFEC, election_full
+# totals name no committee: they add up all the candidate's authorized committees.
+TOTALS_WITH_END = {**TOTALS, "results": [
     TOTALS["results"][0],
-    {**TOTALS["results"][1], "committee_id": "C00000001", "coverage_end_date": "2026-09-30T00:00:00"},
+    {**TOTALS["results"][1], "committee_id": None, "coverage_end_date": "2026-09-30T00:00:00"},
 ]}
+COMMITTEES_PATH = "/v1/candidate/H0XX00001/committees/"
 FILINGS_PATH = "/v1/filings/"
+
+
+def committee(committee_id="C00000001", cycles=(2024, 2026), last_file_date="2026-10-15"):
+    return {"committee_id": committee_id, "designation": "P", "cycles": None if cycles is None else list(cycles),
+            "last_file_date": last_file_date}
+
+
+COMMITTEES = {"pagination": {"pages": 1}, "results": [committee()]}
 
 
 def filing(end, received, **more):
@@ -90,10 +100,11 @@ def filing(end, received, **more):
             **more}
 
 
-def fetch_with_filings(filings):
+def fetch_with_filings(filings, committees=COMMITTEES):
     seen = []
-    routes = {TOTALS_PATH: TOTALS_WITH_COMMITTEE, BY_STATE_PATH: BY_STATE,
-              FILINGS_PATH: filings if isinstance(filings, int) else {"pagination": {"pages": 1}, "results": filings}}
+    routes = {TOTALS_PATH: TOTALS_WITH_END, BY_STATE_PATH: BY_STATE, COMMITTEES_PATH: committees,
+              # A list is the results; a status code or a whole (malformed) response is used as is.
+              FILINGS_PATH: {"pagination": {"pages": 1}, "results": filings} if isinstance(filings, list) else filings}
     with client(routes, seen) as c:
         return ingest.fetch(c, "test-key", "H0XX00001"), seen
 
@@ -107,12 +118,25 @@ def test_fetch_finds_the_report_the_newest_totals_run_through(raw):
     assert doc["latest_filing"]["election_year"] == 2026
     assert doc["latest_filing"]["receipt_date"] == "2026-10-15T00:00:00"
     assert doc["latest_filing"]["pdf_url"] == "https://docquery.fec.gov/pdf/2026-10-15T00:00:00.pdf"
+    [lookup] = [r for r in seen if r.url.path == COMMITTEES_PATH]
+    assert lookup.url.params["designation"] == "P"
     [request] = [r for r in seen if r.url.path == FILINGS_PATH]
     assert request.url.params["committee_id"] == "C00000001"
     assert request.url.params["form_type"] == "F3"
     assert request.url.params["report_year"] == "2026"
     assert request.url.params["most_recent"] == "true"
-    assert request.headers["X-Api-Key"] == "test-key" and "test-key" not in str(request.url)
+    assert all(r.headers["X-Api-Key"] == "test-key" and "test-key" not in str(r.url) for r in seen)
+
+
+def test_fetch_takes_the_principal_committee_for_that_election(raw):
+    committees = {"results": [
+        committee("C00000009", cycles=(2020, 2022)),  # an earlier campaign's committee
+        committee("C00000002", cycles=(2026,), last_file_date="2026-01-31"),
+        committee("C00000003", cycles=(2026,), last_file_date="2026-10-15"),  # filed most recently
+    ]}
+    _, seen = fetch_with_filings([filing("2026-09-30", "2026-10-15")], committees)
+    [request] = [r for r in seen if r.url.path == FILINGS_PATH]
+    assert request.url.params["committee_id"] == "C00000003"
 
 
 def test_fetch_takes_the_latest_amendment_of_the_matching_report(raw):
@@ -124,35 +148,46 @@ def test_fetch_takes_the_latest_amendment_of_the_matching_report(raw):
     assert doc["latest_filing"]["amendment_indicator"] == "A"
 
 
-def test_fetch_saves_no_filing_when_none_matches_or_the_totals_name_no_committee(raw):
+def test_fetch_saves_no_filing_when_none_matches(raw):
     doc, _ = fetch_with_filings([filing("2026-06-30", "2026-07-15")])
     assert doc["latest_filing"] is None
     # A matching report with no receipt date can't date the figures.
     doc, _ = fetch_with_filings([filing("2026-09-30", None)])
     assert doc["latest_filing"] is None
-    for committee in (None, "C123", "C00000001&x=1"):
-        totals = {**TOTALS, "results": [{**TOTALS["results"][1], "committee_id": committee,
-                                         "coverage_end_date": "2026-09-30T00:00:00"}]}
-        seen = []
-        with client({TOTALS_PATH: totals, BY_STATE_PATH: BY_STATE}, seen) as c:
-            assert ingest.fetch(c, "k", "H0XX00001")["latest_filing"] is None
+
+
+def test_fetch_saves_no_filing_without_a_principal_committee_for_the_election(raw):
+    for committees in ([], [committee(cycles=(2022, 2024))], [committee("C123")], [committee("C00000001&x=1")],
+                       [committee(cycles=None)]):
+        doc, seen = fetch_with_filings([filing("2026-09-30", "2026-10-15")], {"results": committees})
+        assert doc["latest_filing"] is None, committees
         assert FILINGS_PATH not in {r.url.path for r in seen}
 
 
-def test_a_failed_filings_request_fails_the_candidate_like_the_others(raw):
+def test_fetch_looks_up_no_committee_when_the_totals_have_no_end_date(raw):
+    seen = []
+    with client({TOTALS_PATH: TOTALS, BY_STATE_PATH: BY_STATE}, seen) as c:
+        assert ingest.fetch(c, "k", "H0XX00001")["latest_filing"] is None
+    assert {r.url.path for r in seen} == {TOTALS_PATH, BY_STATE_PATH}
+
+
+def test_a_failed_committee_or_filings_request_fails_the_candidate_like_the_others(raw):
     with pytest.raises(httpx.HTTPStatusError):
         fetch_with_filings(404)
+    with pytest.raises(httpx.HTTPStatusError):
+        fetch_with_filings([], committees=404)
     with pytest.raises(ValueError, match="filings"):
-        with client({TOTALS_PATH: TOTALS_WITH_COMMITTEE, BY_STATE_PATH: BY_STATE, FILINGS_PATH: {"x": 1}}) as c:
-            ingest.fetch(c, "k", "H0XX00001")
+        fetch_with_filings({"x": 1})
+    with pytest.raises(ValueError, match="committees"):
+        fetch_with_filings([], committees={"x": 1})
 
 
 def test_ingest_stops_the_batch_when_the_filings_request_hits_an_outage(raw, monkeypatch):
     monkeypatch.setattr(ingest, "candidates", lambda: ["H0XX00001", "H0XX00002"])
     monkeypatch.setattr("yan.http.RETRY_BACKOFF_SECONDS", [])
     seen = []
-    routes = {TOTALS_PATH: TOTALS_WITH_COMMITTEE, "/v1/candidate/H0XX00002/totals/": TOTALS,
-              BY_STATE_PATH: BY_STATE, FILINGS_PATH: 503}
+    routes = {TOTALS_PATH: TOTALS_WITH_END, "/v1/candidate/H0XX00002/totals/": TOTALS,
+              COMMITTEES_PATH: COMMITTEES, BY_STATE_PATH: BY_STATE, FILINGS_PATH: 503}
     with client(routes, seen) as c:
         ingest.ingest(c)
     assert not ingest.path_for("H0XX00001").exists()
