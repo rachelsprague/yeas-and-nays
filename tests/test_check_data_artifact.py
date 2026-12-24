@@ -753,8 +753,100 @@ def test_positions_only_and_committed_corrections_fetch_nothing(artifact, commit
     committed_corrections = tmp_path / "committed_corrections.json"
     write_corrections(committed_corrections, [correction("s119-2-0262")])
     export_corrections(artifact, [correction("s119-2-0262")])
+    # Main committed the corrected vote file with the correction.
+    vote_file = "out/votes/s119-2-0262.json"
+    (cda.COMMITTED_VOTES / "s119-2-0262.json").write_text((artifact / vote_file).read_text())
     assert cda.check(artifact, committed, committed_corrections) == []
     assert fetched == []
+
+
+def unlogged_change(artifact, vote_id, row_too=True, **fields):
+    """A vote whose exported file (and votes.json row, with row_too) has `fields` changed
+    from its committed file, with no correction logged."""
+    path = artifact / "out" / "votes" / f"{vote_id}.json"
+    doc = {"vote": {"vote_id": vote_id}, **json.loads(path.read_text())}
+    (cda.COMMITTED_VOTES / path.name).write_text(json.dumps(doc))
+    doc["vote"].update(fields)
+    path.write_text(json.dumps(doc))
+    if row_too:
+        rows_path = artifact / "out" / "votes.json"
+        rows = json.loads(rows_path.read_text()).get("votes", [])
+        rows_path.write_text(json.dumps({"votes": [r for r in rows if r["vote_id"] != vote_id] + [doc["vote"]]}))
+
+
+def test_a_tally_changed_without_a_correction_must_be_the_official_records(artifact, committed, official_files):
+    files, fetched = official_files
+    files[SENATE_262] = senate_xml(yeas="51", nays="48")
+    unlogged_change(artifact, "s119-2-0262", yea_count=51, nay_count=48)
+    assert cda.check(artifact, committed) == []
+    assert fetched == [SENATE_262]
+    # The artifact changes the tally on the site but logs no correction for the bot to reply with.
+    files[SENATE_262] = senate_xml(yeas="52", nays="47")
+    assert cda.check(artifact, committed) == [
+        "out/votes/s119-2-0262.json: s119-2-0262 nay_count new value 48 isn't the official record's 47",
+        "out/votes/s119-2-0262.json: s119-2-0262 yea_count new value 51 isn't the official record's 52",
+        "votes.json: s119-2-0262 nay_count new value 48 isn't the official record's 47",
+        "votes.json: s119-2-0262 yea_count new value 51 isn't the official record's 52",
+    ]
+    files[SENATE_262] = OSError("HTTP Error 503: Service Unavailable")
+    assert cda.check(artifact, committed) == [
+        f"out/votes/s119-2-0262.json: s119-2-0262: official file {SENATE_262} can't be read "
+        "('HTTP Error 503: Service Unavailable')"]
+
+
+def test_a_tally_changed_in_votes_json_alone_is_checked(artifact, committed, official_files):
+    files, _ = official_files
+    files[SENATE_262] = senate_xml(result="Bill Passed")
+    unlogged_change(artifact, "s119-2-0262", result="Bill Passed")
+    rows_path = artifact / "out" / "votes.json"
+    rows = json.loads(rows_path.read_text())["votes"]
+    # The vote file has the official result; its row in votes.json, which the lists read, doesn't.
+    next(r for r in rows if r["vote_id"] == "s119-2-0262")["result"] = "Bill Defeated"
+    rows_path.write_text(json.dumps({"votes": rows}))
+    assert cda.check(artifact, committed) == [
+        "votes.json: s119-2-0262 result new value 'Bill Defeated' isn't the official record's 'Bill Passed'"]
+
+
+def test_unchanged_and_new_votes_fetch_nothing(artifact, committed, official_files):
+    _, fetched = official_files
+    # s119-2-0262 has no committed file (a new vote); h119-2-0324's is unchanged.
+    unlogged_change(artifact, "h119-2-0324")
+    assert cda.check(artifact, committed) == []
+    assert fetched == []
+
+
+def test_a_corrections_values_arent_checked_twice(artifact, committed, official_files):
+    files, fetched = official_files
+    files[SENATE_262] = senate_xml(yeas="51", nays="48")
+    export_corrections(artifact, [correction("s119-2-0262")])
+    assert cda.check(artifact, committed) == []
+    assert fetched == [SENATE_262]
+    # A field the correction doesn't log is checked as an unlogged change.
+    unlogged = json.loads((artifact / "out/votes/s119-2-0262.json").read_text())
+    unlogged["vote"]["present_count"] = 3
+    (artifact / "out/votes/s119-2-0262.json").write_text(json.dumps(unlogged))
+    assert cda.check(artifact, committed) == [
+        "out/votes/s119-2-0262.json: s119-2-0262 present_count new value 3 isn't the official record's 0"]
+
+
+def test_only_a_sample_of_unlogged_changes_is_checked(artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_UNLOGGED_CHECKS", 1)
+    files[SENATE_262] = senate_xml(yeas="51", nays="48")
+    files[HOUSE_324] = house_xml(yeas="217", nays="213")
+    unlogged_change(artifact, "s119-2-0262", yea_count=51, nay_count=48)
+    unlogged_change(artifact, "h119-2-0324", yea_count=217, nay_count=213)
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 1 and fetched[0] in (SENATE_262, HOUSE_324)
+    # A new correction is always checked, on top of the sample of unlogged changes.
+    fetched.clear()
+    files[SENATE_120] = senate_xml(congress="120", session="1", number="00001", yeas="51", nays="48")
+    export_corrections(artifact, [correction("s120-1-0001")])
+    assert cda.check(artifact, committed) == []
+    assert SENATE_120 in fetched and len(fetched) == 2
+
+
+SENATE_120 = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1201/vote_120_1_00001.xml"
 
 
 HOUSE_324 = "https://clerk.house.gov/evs/2026/roll324.xml"
@@ -887,7 +979,8 @@ def test_fetching_stops_at_the_deadline(opener):
 def test_the_official_check_shares_one_deadline(monkeypatch):
     deadlines = []
     monkeypatch.setattr(cda, "official_fields", lambda vote_id, deadline: deadlines.append(deadline) or "down")
-    assert len(CHECK_OFFICIAL({"s119-2-0262": {"yea_count": 51}, "h119-2-0324": {"yea_count": 216}})) == 2
+    assert len(CHECK_OFFICIAL({"s119-2-0262": {"corrections.json": {"yea_count": 51}},
+                               "h119-2-0324": {"votes.json": {"yea_count": 216}}})) == 2
     assert len(set(deadlines)) == 1
 
 
@@ -1190,7 +1283,13 @@ def test_a_vote_file_must_match_its_row_in_votes_json(artifact, committed):
     assert len(problems) == 2 and all("vote_id h119-2-0324 isn't in votes.json" in p for p in problems)
     # A votes.json that isn't a list of rows can't be compared with, so it fails (once, if it isn't JSON at all).
     path.write_text(json.dumps({"votes": {}}))
-    assert cda.check(artifact, committed) == ['votes.json: must be {"votes": [...]}, each row with a vote_id']
+    assert cda.check(artifact, committed) == ['votes.json: must be {"votes": [...]}, each row with its own vote ID']
+    # A repeated row could hide a forged one from the official check; an ID that isn't a vote ID
+    # would be read as a path.
+    for rows in ([row, {**row, "yea_count": 1}], [row, {**row, "vote_id": "../votes/h119-2-0324"}]):
+        path.write_text(json.dumps({"votes": rows}))
+        assert cda.check(artifact, committed) == [
+            'votes.json: must be {"votes": [...]}, each row with its own vote ID']
     path.write_text("{")
     problems = cda.check(artifact, committed)
     assert len(problems) == 1 and "not valid JSON" in problems[0], problems

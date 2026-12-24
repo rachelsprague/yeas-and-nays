@@ -13,8 +13,10 @@ entries, or links a law or action to another measure's vote), or break the site 
 with a malformed session-day log, voice-vote confirmations log or bill funnel, or
 lock in a session date out of range, or drop one or an old day of confirmations.
 A new correction to a vote's result or counts must also match the vote's official roll call
-file, fetched from the House Clerk or senate.gov (check_official): the only network requests
-the check makes, and only on a run that logs such a correction.
+file, fetched from the House Clerk or senate.gov (check_official), and so must a vote's
+result or counts that changed from main's committed vote file without a correction
+(changed_tallies): the only network requests the check makes, and only on a run that
+changes a vote's result or counts.
 It uses only the standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
@@ -29,6 +31,7 @@ repr(), so a file name can't start a log line with a workflow command.
 import http.client
 import json
 import os
+import random
 import re
 import stat
 import sys
@@ -425,22 +428,75 @@ def official_fields(vote_id: str, deadline: float) -> dict | str:
         return f"official file {url} can't be read ({show(str(e) or type(e).__name__)})"
 
 
-def check_official(entries: dict[str, dict]) -> list[str]:
-    """Each vote's corrected fields (vote_id -> {field: new value}) are what its official
-    file says now. Positions aren't checked: the Senate file names members by LIS ID, not
-    member ID, and the bot replies only to corrections to the result or counts."""
+def check_official(entries: dict[str, dict[str, dict]]) -> list[str]:
+    """Each vote's new values (vote_id -> {file they're in: {field: new value}}) are what its
+    official file says now; each vote's file is fetched once. Positions aren't checked: the
+    Senate file names members by LIS ID, not member ID, and the bot replies only to
+    corrections to the result or counts."""
     problems = []
     deadline = time.monotonic() + OFFICIAL_BUDGET_SECONDS
-    for vote_id, fields in entries.items():
+    for vote_id, sources in entries.items():
         official = official_fields(vote_id, deadline)
         if isinstance(official, str):
-            problems.append(f"corrections.json: {vote_id}: {official}")
+            problems.append(f"{next(iter(sources))}: {vote_id}: {official}")
             continue
-        for field, value in sorted(fields.items()):
-            if not same(official[field], value):
-                problems.append(f"corrections.json: {vote_id} {field} new value {show(value)} isn't the "
-                                f"official record's {show(official[field])}")
+        for name, fields in sources.items():
+            for field, value in sorted(fields.items()):
+                if not same(official[field], value):
+                    problems.append(f"{name}: {vote_id} {field} new value {show(value)} isn't the "
+                                    f"official record's {show(official[field])}")
     return problems
+
+
+# At most this many votes whose result or counts changed without a correction are checked
+# against their official files, chosen at random. Export logs no corrections when more than
+# yan.export.corrections.MAX_VOTES votes change in one run (a change in this site's code), and
+# the official check must stay within OFFICIAL_BUDGET_SECONDS. A sample still catches a forged
+# batch: a vote's values change legitimately only when the committed ones were wrong, so a
+# forged vote can't hide among real changes unless the committed data was wrong too. Then
+# it's a matter of chance: one forged vote among N changed ones escapes with probability
+# 1 - MAX_UNLOGGED_CHECKS / N, and a rerun draws again.
+MAX_UNLOGGED_CHECKS = 20
+
+
+def changed_tallies(vote_files: dict[str, Path], rows: dict | None, committed_votes: Path) -> dict[str, dict]:
+    """The result and counts in each exported vote file, and in its votes.json row (`rows`, by
+    vote ID), that differ from main's committed vote file: vote_id -> {file: {field: new
+    value}}. A vote with no committed file is new, not changed. Unreadable files are reported
+    by other checks."""
+    changed = {}
+    for vote_id in sorted(vote_files.keys() | (rows or {}).keys()):
+        committed_path = committed_votes / f"{vote_id}.json"
+        if not committed_path.exists() or (committed := vote_values(committed_path)) is None:
+            continue
+        before = committed["fields"]
+        exported = vote_values(vote_files[vote_id]) if vote_id in vote_files else None
+        sources = {f"out/votes/{vote_id}.json": exported["fields"] if exported else {},
+                   "votes.json": {f: rows[vote_id].get(f) for f in CORRECTION_FIELDS} if vote_id in (rows or {}) else {}}
+        for name, fields in sources.items():
+            if diff := {f: v for f, v in fields.items() if not same(v, before[f])}:
+                changed.setdefault(vote_id, {})[name] = diff
+    return changed
+
+
+def confirm_official(corrected: dict[str, dict], changed: dict[str, dict]) -> list[str]:
+    """Checks against the official files each new correction's new values (`corrected`: vote_id
+    -> {field: value}) and each result or count that changed in a vote file or votes.json row
+    (`changed`, from changed_tallies) and isn't one of those, up to MAX_UNLOGGED_CHECKS of the
+    votes with such changes."""
+    entries = {vote_id: {"corrections.json": fields} for vote_id, fields in corrected.items()}
+    unlogged = {}
+    for vote_id, sources in changed.items():
+        confirmed = corrected.get(vote_id, {})
+        for name, fields in sources.items():
+            if rest := {f: v for f, v in fields.items() if not (f in confirmed and same(confirmed[f], v))}:
+                unlogged.setdefault(vote_id, {})[name] = rest
+    chosen = sorted(unlogged)
+    if len(chosen) > MAX_UNLOGGED_CHECKS:
+        chosen = sorted(random.SystemRandom().sample(chosen, MAX_UNLOGGED_CHECKS))
+    for vote_id in chosen:
+        entries.setdefault(vote_id, {}).update(unlogged[vote_id])
+    return check_official(entries)
 
 
 def correction_ids(corrections: list) -> list[str]:
@@ -500,16 +556,16 @@ def show(value) -> str:
 
 
 def check_correction_values(new: list[tuple[int, dict]], vote_files: dict[str, Path],
-                            committed_votes: Path) -> list[str]:
+                            committed_votes: Path) -> tuple[list[str], dict[str, dict]]:
     """Each new entry (index, entry) records a change export could have seen: its old
     values are the vote's in main's committed vote file, as updated by the vote's earlier
     new entries in order, and after its last new entry every value they changed is the
     exported vote file's. So an artifact can't log a correction, which the bot replies
     with under the vote's post, with tallies or positions the vote files don't hold. A
     consistent edit of the exported vote file and the log would still pass that, so a
-    vote's new result and counts must also be what its official roll call file says now
-    (check_official). Entries on a vote with no exported file are reported by
-    check_corrections."""
+    vote's new result and counts must also be what its official roll call file says now:
+    returned with the problems, as vote_id -> {field: new value}, for confirm_official.
+    Entries on a vote with no exported file are reported by check_corrections."""
     to_confirm: dict[str, dict] = {}
     by_vote: dict[str, list[tuple[int, dict]]] = {}
     for i, entry in new:
@@ -552,16 +608,17 @@ def check_correction_values(new: list[tuple[int, dict]], vote_files: dict[str, P
                                 f"out/votes/{vote_id}.json's {show(exported[kind].get(key))}")
         if fields := {key: current["fields"][key] for kind, key in changed if kind == "fields"}:
             to_confirm[vote_id] = fields
-    return problems + check_official(to_confirm)
+    return problems, to_confirm
 
 
 def check_corrections(new_path: Path, committed_path: Path, vote_files: dict[str, Path],
-                      committed_votes: Path) -> list[str]:
+                      committed_votes: Path) -> tuple[list[str], dict[str, dict]]:
     """Every entry is well formed; every committed entry is still there, unchanged
     and in order, ahead of any new ones, as export only appends (merge_corrections);
     each new one is on an exported vote (`vote_files`, by vote ID), as export only
     finds corrections on the votes it writes, and isn't seen after today; and the
-    new ones' values agree with the vote files (check_correction_values).
+    new ones' values agree with the vote files (check_correction_values). Returns the
+    problems and the new result and counts to confirm against the official files.
 
     Both pipeline jobs check out main's tip, so a run starts from the
     corrections and vote files the run before it committed. This still guards the
@@ -570,17 +627,17 @@ def check_corrections(new_path: Path, committed_path: Path, vote_files: dict[str
     committed data and passes."""
     new, problems = read_corrections(new_path)
     if new is None:
-        return problems
+        return problems, {}
     old = []
     if committed_path.exists():
         old, old_problems = read_corrections(committed_path)
         if old is None:
-            return [f"committed {p}" for p in old_problems]
+            return [f"committed {p}" for p in old_problems], {}
     for i, entry in enumerate(old):
         if i >= len(new):
-            return [f"corrections.json: {len(old) - i} of the {len(old)} committed entries dropped"]
+            return [f"corrections.json: {len(old) - i} of the {len(old)} committed entries dropped"], {}
         if new[i] != entry:
-            return [f"corrections.json: committed entry {i} ({entry['vote_id']}) changed or removed"]
+            return [f"corrections.json: committed entry {i} ({entry['vote_id']}) changed or removed"], {}
     added = list(enumerate(new))[len(old):]
     # seen_on is an Eastern date, never later than the UTC date.
     today = datetime.now(timezone.utc).date().isoformat()
@@ -590,7 +647,8 @@ def check_corrections(new_path: Path, committed_path: Path, vote_files: dict[str
                             f"out/votes/{entry['vote_id']}.json")
         if entry["seen_on"] > today:
             problems.append(f"corrections.json: entry {i}: seen_on {entry['seen_on']} is later than today")
-    return problems + check_correction_values(added, vote_files, committed_votes)
+    value_problems, to_confirm = check_correction_values(added, vote_files, committed_votes)
+    return problems + value_problems, to_confirm
 
 
 # A Senate action's keys and their types (yan.export.senate_log.senate_action_entry).
@@ -1131,16 +1189,19 @@ def load_json_ok(path: Path) -> bool:
 
 
 def read_vote_rows(path: Path) -> dict | None:
-    """votes.json's rows by vote ID, or None if the file isn't the shape export writes
-    (check_json reports an unreadable one; there are then no rows to compare with)."""
+    """votes.json's rows by vote ID, or None if the file isn't the shape export writes, each
+    row with its own vote ID (check_json reports an unreadable one; there are then no rows to
+    compare with). A repeated ID would let one row hide another from changed_tallies."""
     try:
         doc = load_json(path)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError):
         return None
     rows = doc.get("votes") if isinstance(doc, dict) else None
-    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("vote_id"), str) for r in rows):
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("vote_id"), str)
+                                             and VOTE_ID.fullmatch(r["vote_id"]) for r in rows):
         return None
-    return {r["vote_id"]: r for r in rows}
+    by_id = {r["vote_id"]: r for r in rows}
+    return by_id if len(by_id) == len(rows) else None
 
 
 def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name: str,
@@ -1214,14 +1275,18 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     problems += check_json(root, [f for f in files if f not in (state, corrections)])
     vote_files = [f for f in files if f.parent == root / "out" / "votes"]
     vote_ids = {f.stem for f in vote_files}
-    if corrections in files:
-        problems += check_corrections(corrections, committed_corrections, {f.stem: f for f in vote_files},
-                                      committed_votes)
-        problems += check_vote_corrections(corrections, vote_files)
     votes_path = root / "out" / "votes.json"
     vote_rows = read_vote_rows(votes_path) if votes_path in files else None
+    corrected = {}
+    if corrections in files:
+        correction_problems_found, corrected = check_corrections(
+            corrections, committed_corrections, {f.stem: f for f in vote_files}, committed_votes)
+        problems += correction_problems_found
+        problems += check_vote_corrections(corrections, vote_files)
+    problems += confirm_official(corrected, changed_tallies({f.stem: f for f in vote_files}, vote_rows,
+                                                            committed_votes))
     if votes_path in files and vote_rows is None and load_json_ok(votes_path):
-        problems.append('votes.json: must be {"votes": [...]}, each row with a vote_id')
+        problems.append('votes.json: must be {"votes": [...]}, each row with its own vote ID')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
     outcomes = None
     if outcomes_path in files:

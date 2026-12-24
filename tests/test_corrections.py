@@ -23,8 +23,9 @@ def check_export(out, committed, committed_votes):
     """The data check's problems with export's corrections in `out`, against `committed` and
     the vote files in `committed_votes`."""
     log, vote_files = out / "corrections.json", sorted((out / "votes").glob("*.json"))
-    return (check_data_artifact.check_corrections(log, committed, {p.stem: p for p in vote_files}, committed_votes)
-            + check_data_artifact.check_vote_corrections(log, vote_files))
+    problems, _ = check_data_artifact.check_corrections(log, committed, {p.stem: p for p in vote_files},
+                                                       committed_votes)
+    return problems + check_data_artifact.check_vote_corrections(log, vote_files)
 
 
 def commit(out, committed, committed_votes):
