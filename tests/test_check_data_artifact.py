@@ -291,6 +291,15 @@ def test_bill_summary_html_must_use_only_bare_allowed_tags(artifact, committed, 
         "p, ul, ol, li, strong, em, b, i, br, sub, sup"]
 
 
+@pytest.mark.parametrize("value", ["Engrossed\nin House", "Engrossed\u202ein House", "x" * 2001])
+@pytest.mark.parametrize("where, field", [("text", "version"), ("summary", "version"), ("summary", "version_code")])
+def test_bill_labels_must_be_one_short_line(artifact, committed, where, field, value):
+    write_bill(artifact, bill_doc(**{where: {field: value}}))
+    noun = "text version" if where == "text" else "summary"
+    assert cda.check(artifact, committed) == [
+        f"out/bills/119-hr-1.json: {noun} 0: {field} must be one line of printable text, at most 2000 characters"]
+
+
 def test_summary_tags_match_the_export_cleaner():
     from yan.export import summary_html
 

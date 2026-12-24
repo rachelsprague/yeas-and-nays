@@ -1257,6 +1257,13 @@ SUMMARY_TAGS = ("p", "ul", "ol", "li", "strong", "em", "b", "i", "br", "sub", "s
 SUMMARY_TAG = re.compile(f"</?(?:{'|'.join(SUMMARY_TAGS)})>")
 
 
+def label_problems(entry, fields) -> list[str]:
+    """Label fields (version names and codes) that aren't one line of printable text of sane length."""
+    return [f"{f} must be one line of printable text, at most {MAX_TITLE} characters"
+            for f in fields
+            if entry[f] is not None and (not one_line(entry[f]) or len(entry[f]) > MAX_TITLE)]
+
+
 def bill_text_problems(entry) -> list[str]:
     """What's wrong with one text version, against the shape export writes."""
     if not isinstance(entry, dict) or set(entry) != set(BILL_TEXT_FIELDS):
@@ -1266,6 +1273,7 @@ def bill_text_problems(entry) -> list[str]:
         return problems
     if entry["date"] is not None and not _is_date(entry["date"]):
         problems.append("date isn't a date")
+    problems += label_problems(entry, ("version",))
     for field in ("text_url", "pdf_url"):
         if entry[field] is not None and not (BILL_TEXT_URL.fullmatch(entry[field]) and one_line(entry[field])):
             problems.append(f"{field} isn't an https link on www.congress.gov or www.govinfo.gov")
@@ -1281,6 +1289,7 @@ def bill_summary_problems(entry) -> list[str]:
         return problems
     if entry["date"] is not None and not _is_date(entry["date"]):
         problems.append("date isn't a date")
+    problems += label_problems(entry, ("version", "version_code"))
     html = entry["html"]
     if entry["same_as_previous"] and html is not None:
         problems.append("html must be null when same_as_previous")
