@@ -1232,6 +1232,23 @@ def test_malformed_corrections_fail(artifact, committed, doc, expected):
     assert problem.startswith("corrections.json: ") and expected in problem
 
 
+def test_a_huge_vote_id_is_a_short_problem_not_a_crash(artifact, committed):
+    huge = "s" + "1" * 100_000 + "-1-1"
+    (artifact / "bot" / "state.json").write_text(json.dumps(state(huge, None)))
+    write_corrections(artifact / "out" / "corrections.json", [correction(vote_id=huge)])
+    problems = cda.check(artifact, committed)
+    assert any(p.startswith("state.json: ") for p in problems)
+    assert any(p.startswith("corrections.json: ") for p in problems)
+    assert all(len(p) < 200 for p in problems)
+
+
+def test_the_largest_vote_id_still_matches_every_pattern():
+    vote_id = "h999-9-99999"
+    assert cda.VOTE_ID.fullmatch(vote_id)
+    assert cda.CORRECTION_ID.fullmatch(vote_id + ":2026-11-28")
+    assert any(p.fullmatch(f"out/votes/{vote_id}.json") for p in cda.ALLOWED)
+
+
 def test_every_malformed_entry_is_listed(artifact, committed):
     write_corrections(artifact / "out" / "corrections.json",
                       [correction(), correction(seen_on="x", positions=[]), correction(vote_id="")])

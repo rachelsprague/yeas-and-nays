@@ -200,7 +200,7 @@ def read_state(path: Path) -> tuple[dict | None, list[str]]:
         if vote_id is not None and not (
             isinstance(vote_id, str) and VOTE_ID.fullmatch(vote_id) and vote_id[0] == chamber[0]
         ):
-            problems.append(f"{path.name}: {chamber} last_vote_id {vote_id!r} isn't a {chamber} vote ID")
+            problems.append(f"{path.name}: {chamber} last_vote_id {show(vote_id)} isn't a {chamber} vote ID")
             continue
         state[chamber] = vote_id
     return (state if not problems else None), problems
@@ -273,7 +273,7 @@ def correction_problems(entry) -> list[str]:
     problems = []
     vote_id, fields, positions = entry["vote_id"], entry["fields"], entry["positions"]
     if not (isinstance(vote_id, str) and VOTE_ID.fullmatch(vote_id)):
-        problems.append(f"vote_id {vote_id!r} isn't a vote ID")
+        problems.append(f"vote_id {show(vote_id)} isn't a vote ID")
     if not _is_date(entry["seen_on"]):
         problems.append(f"seen_on {entry['seen_on']!r} isn't a YYYY-MM-DD date")
     if not (isinstance(fields, dict) and set(fields) <= set(CORRECTION_FIELDS)
