@@ -48,6 +48,27 @@ stylesheet: board.css
     {%- assign today = site.data.board.today %}
     <section class="board-screen" data-screen="today" aria-labelledby="b-today-h">
       <h2 id="b-today-h" class="board-h">{{ today.label }}</h2>
+      {%- comment -%}
+        Current schedule notes (_data/notes.yml, _plugins/notes.rb), as on the
+        home page, a trimmable list like the ones below: on a busy day
+        board.js may drop the last ones to fit the screen.
+      {%- endcomment %}
+      {%- assign notes = site.data.site_notes.current %}
+      {%- if notes.size > 0 %}
+      <div class="board-notes">
+        <p class="kicker muted nums">Notes: {{ notes.size }}</p>
+        <ul class="ruled" data-trim="{{ notes.size }}">
+          {%- for n in notes %}
+          <li class="board-note small">
+            {%- if n.chamber %}<span class="kicker soft">{% if n.chamber == "house" %}House{% else %}Senate{% endif %}</span> {% endif -%}
+            <span>{{ n.text | escape }}</span>
+            <span class="soft">Source: {{ n.source | escape }}</span>
+          </li>
+          {%- endfor %}
+        </ul>
+        <p class="small muted nums" data-trim-more hidden></p>
+      </div>
+      {%- endif %}
       <div class="board-cols">
         {%- for c in today.chambers %}
         <div class="board-floor board-today">

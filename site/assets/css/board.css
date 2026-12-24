@@ -77,6 +77,11 @@ html { background: var(--surface); }
 .board-session { margin: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 14px; }
 .board-session .live-flag { display: none; }
 .board-session.is-live .live-flag { display: inline-flex; }
+/* The Today screen's schedule notes, above the chambers: a line each. */
+.board-notes { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.board-notes p, .board-notes ul { margin: 0; }
+.board-note { padding: 6px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.board-note[hidden], .board-notes ul[hidden] { display: none; }
 /* "No recorded votes since ..." under a chamber's latest vote. */
 .board-quiet { margin: 0; font-size: 0.8em; color: var(--ink-soft); }
 .board .vote-item .t {

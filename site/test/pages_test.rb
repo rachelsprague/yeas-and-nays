@@ -449,6 +449,32 @@ class PagesTest < Minitest::Test
     refute_includes band, "A past note."
   end
 
+  def test_board_today_screen_lists_current_notes_as_a_trimmable_group
+    today = built_page("board")[%r{<section class="board-screen" data-screen="today".*?</section>}m]
+    refute_nil today
+    notes = today[%r{<div class="board-notes">.*?</div>}m]
+    refute_nil notes
+    assert_includes notes, 'data-trim="2"'
+    items = notes.scan(%r{<li class="board-note small">(.*?)</li>}m).flatten
+    assert_equal 2, items.size
+    # Newest first, as on the home page; a chamber's note names it, a note for both doesn't.
+    assert_includes items[0], "A newer current note."
+    assert_includes items[0], "Senate"
+    assert_includes items[0], "Source: Senate floor schedule"
+    assert_includes items[1], "An older current note."
+    refute_includes items[1], "kicker"
+    refute_includes notes, "A past note."
+    # The count line board.js recounts, hidden until it drops one.
+    assert_includes notes, "<p class=\"small muted nums\" data-trim-more hidden></p>"
+    # Above the chambers' columns.
+    assert_operator today.index("board-notes"), :<, today.index("board-cols")
+  end
+
+  def test_board_today_screen_leaves_notes_out_when_there_are_none
+    html = built_page("board", built: self.class.built_with_no_news)
+    refute_includes html, "board-notes"
+  end
+
   def test_with_no_notes_the_page_says_so_and_home_leaves_the_band_out
     html = built_page("notes", built: self.class.built_with_no_news)
     assert_includes html, "There are no current notes."
