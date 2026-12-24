@@ -504,6 +504,10 @@ unit_tests:
           # Passed only the House: no differences from the action.
           - {congress: 119, bill_type: hr, bill_number: "60", action_date: 2026-05-01, action_code: "8000", source_system_code: "9", action_type: Floor, action_text: Passed/agreed to in House.}
           - {congress: 119, bill_type: hr, bill_number: "60", action_date: 2026-07-01, action_code: null, source_system_code: "2", action_type: ResolvingDifferences, action_text: Resolving differences -- House actions.}
+          # Passed the House and the Senate without amendment (both by Congress.gov's codes): differences.
+          - {congress: 119, bill_type: hr, bill_number: "80", action_date: 2026-05-01, action_code: "8000", source_system_code: "9", action_type: Floor, action_text: Passed/agreed to in House.}
+          - {congress: 119, bill_type: hr, bill_number: "80", action_date: 2026-06-01, action_code: "17000", source_system_code: "9", action_type: Floor, action_text: Passed Senate without amendment by Unanimous Consent.}
+          - {congress: 119, bill_type: hr, bill_number: "80", action_date: 2026-06-02, action_code: null, source_system_code: "2", action_type: ResolvingDifferences, action_text: Resolving differences -- House actions.}
       - input: ref('votes')
         rows:
           - {vote_id: s119-2-0100, chamber: senate, congress: 119, bill_type: hr, bill_number: "50", vote_date: 2026-06-10, question: On Passage of the Bill H.R. 50, carried: true}
@@ -517,6 +521,10 @@ unit_tests:
         - {milestone_id: "119-hr-50:passed_senate"}
         - {milestone_id: "119-hr-50:differences"}
         - {milestone_id: "119-hr-60:passed_house"}
+        - {milestone_id: "119-hr-80:passed_house"}
+        - {milestone_id: "119-hr-80:passed_senate"}
+        - {milestone_id: "119-hr-80:passed_unamended_senate"}
+        - {milestone_id: "119-hr-80:differences"}
         - {milestone_id: "119-hr-70:differences"}
         - {milestone_id: "119-hr-70:differences_resolved"}
 

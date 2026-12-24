@@ -18,6 +18,8 @@ passed_both as (
         and bool_or(milestone in ('passed_senate', 'passed_unamended_senate'))
 ),
 
+-- The same questions as the concur and conference-report patterns in
+-- bill_milestones.sql (from_votes and from_final_agreement): change them together.
 resolving_votes as (
     select distinct congress || '-' || bill_type || '-' || bill_number as bill_id
     from {{ ref('votes') }}
