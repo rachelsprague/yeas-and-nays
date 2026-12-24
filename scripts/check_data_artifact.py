@@ -458,17 +458,18 @@ def check_official(entries: dict[str, dict[str, dict]]) -> list[str]:
 # it's a matter of chance: one forged vote among N changed ones escapes with probability
 # 1 - MAX_UNLOGGED_CHECKS / N, and a rerun draws again.
 MAX_UNLOGGED_CHECKS = 20
-# At most this many new votes (no committed vote file) are checked against their official
-# files, chosen at random: all of them on an ordinary run (a busy day adds about 30 in an
-# hour), a sample after an outage, within OFFICIAL_BUDGET_SECONDS.
+# Every new vote (no committed vote file) after main's committed last_vote_id for its chamber,
+# which the bot may post, is checked against its official file: those are only the votes held
+# since the last commit (a busy day adds about 30 in an hour), and an artifact can't add more
+# without an official file to match. Of the other new votes, which the artifact could pad with
+# real older ones to dilute a sample, at most this many are checked, chosen at random.
 MAX_NEW_CHECKS = 40
 
 
 def _tally_sources(vote_id: str, vote_files: dict[str, Path], rows: dict | None) -> dict[str, dict]:
     """A vote's result and counts in its exported file and its votes.json row: {file: {field:
     value}}, empty for one it isn't in or can't be read."""
-    exported = vote_values(vote_files[vote_id]) if vote_id in vote_files else None
-    return {f"out/votes/{vote_id}.json": exported["fields"] if exported else {},
+    return {f"out/votes/{vote_id}.json": vote_fields(vote_files[vote_id]) if vote_id in vote_files else {},
             "votes.json": {f: rows[vote_id].get(f) for f in CORRECTION_FIELDS} if vote_id in (rows or {}) else {}}
 
 
@@ -482,6 +483,13 @@ def new_tallies(vote_files: dict[str, Path], rows: dict | None, committed_votes:
             if sources := {name: fields for name, fields in _tally_sources(vote_id, vote_files, rows).items() if fields}:
                 new[vote_id] = sources
     return new
+
+
+def after_last_posted(vote_id: str, last: dict | None) -> bool:
+    """Whether a vote comes after its chamber's last_vote_id in main's committed state (`last`,
+    from read_state), so the bot may post it: every vote does when there's none."""
+    last_id = (last or {}).get(CHAMBERS[0] if vote_id[0] == "h" else CHAMBERS[1])
+    return last_id is None or vote_order(vote_id) > vote_order(last_id)
 
 
 def _sample(vote_ids, limit: int) -> list[str]:
@@ -508,12 +516,13 @@ def changed_tallies(vote_files: dict[str, Path], rows: dict | None, committed_vo
 
 
 def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
-                     new: dict[str, dict] | None = None) -> list[str]:
+                     new: dict[str, dict] | None = None, last: dict | None = None) -> list[str]:
     """Checks against the official files each new correction's new values (`corrected`: vote_id
     -> {field: value}), each result or count that changed in a vote file or votes.json row
     (`changed`, from changed_tallies) and isn't one of those, up to MAX_UNLOGGED_CHECKS of the
-    votes with such changes, and the result and counts of new votes (`new`, from new_tallies),
-    up to MAX_NEW_CHECKS of them."""
+    votes with such changes, and the result and counts of new votes (`new`, from new_tallies):
+    each one after main's committed last vote in its chamber (`last`, from read_state), and up
+    to MAX_NEW_CHECKS of the others."""
     entries = {vote_id: {"corrections.json": fields} for vote_id, fields in corrected.items()}
     unlogged = {}
     for vote_id, sources in changed.items():
@@ -523,7 +532,9 @@ def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
                 unlogged.setdefault(vote_id, {})[name] = rest
     for vote_id in _sample(unlogged, MAX_UNLOGGED_CHECKS):
         entries.setdefault(vote_id, {}).update(unlogged[vote_id])
-    for vote_id in _sample(new or {}, MAX_NEW_CHECKS):
+    new = new or {}
+    later = [v for v in sorted(new) if after_last_posted(v, last)]
+    for vote_id in later + _sample(new.keys() - set(later), MAX_NEW_CHECKS):
         entries.setdefault(vote_id, {}).update(new[vote_id])
     return check_official(entries)
 
@@ -570,6 +581,18 @@ def vote_values(path: Path) -> dict | None:
     if not isinstance(vote, dict) or not isinstance(positions, dict):
         return None
     return {"fields": {f: vote.get(f) for f in CORRECTION_FIELDS}, "positions": positions}
+
+
+def vote_fields(path: Path) -> dict:
+    """An exported vote file's result and counts, which its page shows: each of CORRECTION_FIELDS
+    under "vote", whatever else the file holds, so a malformed "positions" can't keep a forged
+    tally from being checked. Empty if the file can't be read or "vote" isn't an object."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return {}
+    vote = doc.get("vote") if isinstance(doc, dict) else None
+    return {f: vote.get(f) for f in CORRECTION_FIELDS} if isinstance(vote, dict) else {}
 
 
 def same(a, b) -> bool:
@@ -1313,8 +1336,10 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         problems += correction_problems_found
         problems += check_vote_corrections(corrections, vote_files)
     by_id = {f.stem: f for f in vote_files}
+    # Main's committed state: if it can't be read (check_state reports it), every new vote is checked.
+    last_posted, _ = read_state(committed_state)
     problems += confirm_official(corrected, changed_tallies(by_id, vote_rows, committed_votes),
-                                 new_tallies(by_id, vote_rows, committed_votes))
+                                 new_tallies(by_id, vote_rows, committed_votes), last_posted)
     if votes_path in files and vote_rows is None and load_json_ok(votes_path):
         problems.append('votes.json: must be {"votes": [...]}, each row with its own vote ID')
     outcomes_path = root / "out" / "laws_and_vetoes.json"

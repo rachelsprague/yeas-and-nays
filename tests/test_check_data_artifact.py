@@ -869,16 +869,41 @@ def test_a_new_vote_in_votes_json_alone_is_checked(artifact, committed, official
     assert fetched == [SENATE_263]
 
 
-def test_only_a_sample_of_new_votes_is_checked(artifact, committed, official_files, monkeypatch):
+HOUSE_TALLY = {"result": "Passed", "yea_count": 216, "nay_count": 214, "present_count": 0, "not_voting_count": 3}
+
+
+def test_every_new_vote_after_the_last_posted_is_checked(artifact, committed, official_files, monkeypatch):
+    # committed's last votes are h119-2-0323 and s119-2-0262.
     files, fetched = official_files
     monkeypatch.setattr(cda, "MAX_NEW_CHECKS", 1)
+    for roll in (325, 326, 327):
+        files[f"https://clerk.house.gov/evs/2026/roll{roll}.xml"] = house_xml(roll=str(roll))
+        new_vote(artifact, f"h119-2-{roll:04d}", **HOUSE_TALLY)
     files[SENATE_263] = senate_xml(number="00263")
-    files[HOUSE_325] = house_xml(roll="325")
     new_vote(artifact, "s119-2-0263", **TALLY_263)
-    new_vote(artifact, "h119-2-0325", result="Passed", yea_count=216, nay_count=214, present_count=0,
-             not_voting_count=3)
     assert cda.check(artifact, committed) == []
-    assert len(fetched) == 1 and fetched[0] in (SENATE_263, HOUSE_325)
+    assert sorted(fetched) == sorted([*(f"https://clerk.house.gov/evs/2026/roll{r}.xml" for r in (325, 326, 327)),
+                                      SENATE_263])
+    # With no last vote committed (none posted yet), every new vote counts as after it.
+    fetched.clear()
+    committed.write_text(json.dumps(state(None, None)))
+    new_vote(artifact, "h119-2-0300", **HOUSE_TALLY)
+    files["https://clerk.house.gov/evs/2026/roll300.xml"] = house_xml(roll="300")
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 5
+
+
+def test_only_a_sample_of_older_new_votes_is_checked(artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_NEW_CHECKS", 1)
+    # Real older votes an artifact could add to dilute a sample, none after the last posted.
+    older = {"https://clerk.house.gov/evs/2026/roll300.xml": "h119-2-0300",
+             "https://clerk.house.gov/evs/2026/roll301.xml": "h119-2-0301"}
+    for url, vote_id in older.items():
+        files[url] = house_xml(roll=str(int(vote_id[-4:])))
+        new_vote(artifact, vote_id, **HOUSE_TALLY)
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 1 and fetched[0] in older
     # Changed votes are sampled on their own, so new votes can't crowd them out.
     fetched.clear()
     files[SENATE_262] = senate_xml(yeas="51", nays="48")
@@ -887,7 +912,24 @@ def test_only_a_sample_of_new_votes_is_checked(artifact, committed, official_fil
     assert SENATE_262 in fetched and len(fetched) == 2
 
 
-HOUSE_325 = "https://clerk.house.gov/evs/2026/roll325.xml"
+def test_a_new_vote_with_malformed_positions_is_still_checked(artifact, committed, official_files):
+    files, fetched = official_files
+    files[SENATE_263] = senate_xml(number="00263", yeas="52", nays="47")
+    vote = {"vote_id": "s119-2-0263", **TALLY_263}
+    (artifact / "out" / "votes" / "s119-2-0263.json").write_text(json.dumps({"vote": vote, "positions": 5}))
+    assert cda.check(artifact, committed) == [
+        "out/votes/s119-2-0263.json: s119-2-0263 nay_count new value 48 isn't the official record's 47",
+        "out/votes/s119-2-0263.json: s119-2-0263 yea_count new value 51 isn't the official record's 52",
+    ]
+
+
+def test_a_new_speaker_election_with_no_totals_passes(artifact, committed, official_files):
+    files, _ = official_files
+    files["https://clerk.house.gov/evs/2026/roll325.xml"] = house_xml(roll="325").replace(
+        b"totals-by-vote", b"totals-by-candidate")
+    new_vote(artifact, "h119-2-0325", result="Passed", yea_count=None, nay_count=None, present_count=None,
+             not_voting_count=None)
+    assert cda.check(artifact, committed) == []
 
 
 def test_a_corrections_values_arent_checked_twice(artifact, committed, official_files):
