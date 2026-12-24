@@ -15,6 +15,8 @@
 #   site.data["policy_area_urls"]  each policy area's page, by area name
 #   site.data["district_map"]  site/_maps/{congress}.json with each district's member (Yan.district_map)
 #   site.data["zip_lookup"]  the URL of that map's ZIP code lookup, or nil when there's none
+#   site.data["contacts"]  the URL of /assets/data/contacts.json (Yan.contacts) for vote pages'
+#                          "Write to your members", or nil without a ZIP code lookup
 #   site.data["meetings"]  each chamber's last and next sitting, for the home page (Yan.meeting_lines)
 #   site.data["home"]      the home page's modules: week, closest, against, new_members; leaders (shown on /members/)
 #   site.data["record_corrections"]  data/out/corrections.json for /corrections/ (Yan.record_corrections)
@@ -69,6 +71,7 @@ require_relative "yan_data/bills"
 require_relative "yan_data/trends"
 require_relative "yan_data/report_cards"
 require_relative "yan_data/summary"
+require_relative "yan_data/contacts"
 require_relative "yan_data/pages"
 require_relative "yan_data/filters"
 
@@ -160,6 +163,8 @@ module Yan
         as_of = Yan.members_as_of(doc, by_id)
         v["result_label"] = Yan.result_label(v, as_of)
         view = Yan.vote_view(v, doc, as_of, by_id)
+        # For a <script type="application/json">: no "<" can close it.
+        view["letter_json"] = JSON.generate(Yan.letter_facts(v)).gsub("<", "\\u003c")
         # The vote page map's shapes (scripts/build_vote_map.py); the table shows either way.
         # A file without members_as_of_vote has only latest districts, so just meta's Congress gets a map.
         map_src = "/assets/maps/#{v["congress"].to_i}.json"
@@ -340,6 +345,11 @@ module Yan
       # The map's ZIP code lookup (scripts/build_zip_lookup.py), fetched by the browser on a search.
       zip_file = "/assets/maps/zip-#{meta["congress"]}.json"
       data["zip_lookup"] = zip_file if File.exist?(File.join(site.source, zip_file))
+      # Vote pages' "Write to your members" finds members by that lookup's seats.
+      if data["zip_lookup"]
+        site.pages << ContactsFile.new(site, Yan.contacts(members, (ctx.district_map || {})["districts"] || []))
+        data["contacts"] = "/assets/data/contacts.json"
+      end
       data["votes"] = votes
       data["vote_kinds"] = Yan::VOTE_KINDS.map { |k| k.slice("key", "label") }
       data["vote_volume"] = Yan.vote_volume(votes)

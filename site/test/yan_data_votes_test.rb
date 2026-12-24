@@ -270,11 +270,11 @@ class VotePageTest < Minitest::Test
                        [[v, path_doc], [vote(2, "On Passage"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
     html = built.fetch("/votes/119/house/1/1/index.html")
     order = ['id="path-h"', 'id="state-h"', 'id="part-measure-h"', 'id="summary-h"', 'id="part-members-h"',
-             'id="roll-h"', 'id="sources-h"']
+             'id="roll-h"', 'id="write-h"', 'id="sources-h"']
     positions = order.map { |s| html.index(s, html.index('class="vote-parts"')) }
     refute_includes positions, nil
     assert_equal positions.sort, positions
-    assert_equal %w[path-h state-h summary-h roll-h sources-h], assert_vote_toc_resolves(html)
+    assert_equal %w[path-h state-h summary-h roll-h write-h sources-h], assert_vote_toc_resolves(html)
     toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
     refute_includes toc, "#measure-votes-h"
     assert_includes toc, %(<li><a href="#path-h">Path of H.R. 1</a></li>)
@@ -282,7 +282,7 @@ class VotePageTest < Minitest::Test
 
     other = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes other, "part-measure-h"
-    assert_equal %w[state-h roll-h], assert_vote_toc_resolves(other)
+    assert_equal %w[state-h roll-h write-h], assert_vote_toc_resolves(other)
     assert_includes other, 'id="part-members-h"'
   end
 
@@ -296,7 +296,7 @@ class VotePageTest < Minitest::Test
     assert_includes toc, %(<li><a href="#path-h">Path of H.R. 1</a></li>)
     refute_includes toc, "toc-part\">H.R. 1"
     refute_includes html, "part-measure-h"
-    assert_equal %w[path-h state-h roll-h], assert_vote_toc_resolves(html)
+    assert_equal %w[path-h state-h roll-h write-h], assert_vote_toc_resolves(html)
   end
 
   # A House vote on a renamed bill shows the floor schedule's name under the heading.

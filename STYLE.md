@@ -14,7 +14,7 @@ Yeas & Nays reports recorded votes in the U.S. House and Senate. It states what 
 - **Always link the source.** Every post links the official vote record (or our vote page, which links the official record).
 - **Names as officially listed,** with party and state: `Murkowski (R-AK)`. House members include district: `Lawler (R-NY-17)`.
 - **Use the chamber's own terms.** House: "Yea / Nay" or "Aye / No" as recorded. Senate: "Yea / Nay." Always include "Present" and "Not Voting" counts on the site; in posts, include them only when nonzero.
-- **No emoji, hashtags, or calls to action** ("contact your rep," "share this").
+- **No emoji, hashtags, or calls to action** ("contact your rep," "share this"). One exception, on the site only: every vote page has the same "Write to your members" tool. It fills a letter with only facts from the record (the roll call, the question, the member's recorded vote, the result, the source link) and leaves the message to the reader. It suggests no position or wording, appears identically on every vote, sends nothing and stores nothing. Bot posts and page copy never ask readers to act.
 - **No commentary from the account.** It does not reply, quote-post, or repost others. Its one kind of reply is a correction under its own post (see Corrections below).
 
 ## Campaign finance and lobbying (site only)

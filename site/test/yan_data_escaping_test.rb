@@ -42,7 +42,11 @@ class EscapingTest < Minitest::Test
     seats = %r{<script type="application/json" data-seats>(.*?)</script>}m
     vote = pages.fetch("/votes/119/house/1/1/index.html")
     assert_includes JSON.parse(vote[seats, 1])["AL-4"]["title"], %q(Jane "JJ" <jj> O'Jay & Doe (R))
-    pages["/votes/119/house/1/1/index.html"] = vote.sub(seats, "")
+    # And its letter facts for "Write to your members", where "<" is \u003c.
+    letter = %r{<script type="application/json" data-letter>(.*?)</script>}m
+    refute_includes vote[letter, 1], "<"
+    assert_includes JSON.parse(vote[letter, 1])["about"], %q(A bill to name the "KK" <kk> O'Kay & Co Post Office)
+    pages["/votes/119/house/1/1/index.html"] = vote.sub(seats, "").sub(letter, "")
     # And the status board's breakdown screen, which draws the same map.
     board = pages.fetch("/board/index.html")
     assert_includes JSON.parse(board[seats, 1])["AL-4"]["title"], %q(Jane "JJ" <jj> O'Jay & Doe (R))
@@ -127,7 +131,8 @@ class EscapingTest < Minitest::Test
     assert_includes built.fetch("/members/index.html"), %(<option value="&quot;WQ&quot; &lt;wq&gt;">)
 
     # Map and card data are JSON in script tags (checked above); drop them.
-    scripts = %r{<script type="application/json" data-(?:people|seats)>.*?</script>}m
+    scripts = %r{<script type="application/json" data-(?:people|seats|letter)>.*?</script>}m
+    assert_includes JSON.parse(amendment_page[%r{data-letter>(.*?)</script>}m, 1])["source"], %q(?q="vq"<vq>&x='vq')
     pages = built.transform_values { |html| html.gsub(scripts, "") }.select { |_, html| html.match?(/vq|wq/i) }
     assert_includes pages.keys, "/votes/119/house/1/2/index.html"
     assert_includes pages.keys, "/members/Z000002/index.html"

@@ -99,6 +99,7 @@ layout: default
           <ul>
             {%- if page.against.size > 0 %}<li><a href="#against-h">Against party majority</a></li>{% endif %}
             <li><a href="#roll-h">Full roll call</a></li>
+            {%- if site.data.contacts %}<li class="js-only"><a href="#write-h">Write to your members</a></li>{% endif %}
           </ul>
         </li>
         {%- if page.corrections.size > 0 %}<li><a href="#corrections">Corrections</a></li>{% endif %}
@@ -261,7 +262,7 @@ layout: default
             {%- comment %} Every row is in the HTML; filters.js shows the first 50 matching ones and the Show all button below. {%- endcomment %}
             <tbody id="roll-rows" data-limit="50">
               {%- for r in page.rows %}
-              <tr data-row data-name="{{ r.name | downcase | escape }}" data-party="{{ r.party | escape }}" data-state="{{ r.state | escape }}" data-position="{{ r.position | escape }}"><td><a class="headline-link" href="/members/{{ r.id | escape }}/">{{ r.name | escape }}</a></td><td class="party">{{ r.party | escape }}</td><td class="nums">{{ r.seat | escape }}</td><td><span class="pos">{% if r.mark %}<span class="mark {{ r.mark }}" aria-hidden="true"></span>{% endif %}{{ r.position | escape }}</span></td></tr>
+              <tr data-row data-id="{{ r.id | escape }}" data-name="{{ r.name | downcase | escape }}" data-party="{{ r.party | escape }}" data-state="{{ r.state | escape }}" data-position="{{ r.position | escape }}"><td><a class="headline-link" href="/members/{{ r.id | escape }}/">{{ r.name | escape }}</a></td><td class="party">{{ r.party | escape }}</td><td class="nums">{{ r.seat | escape }}</td><td><span class="pos">{% if r.mark %}<span class="mark {{ r.mark }}" aria-hidden="true"></span>{% endif %}{{ r.position | escape }}</span></td></tr>
               {%- endfor %}
             </tbody>
           </table>
@@ -269,6 +270,11 @@ layout: default
         <button type="button" class="button" style="align-self: flex-start" data-more="roll-rows" data-more-all data-noun="members" hidden>Show all members</button>
         <p class="empty" data-empty hidden>No members match these filters.</p>
       </section>
+
+      {%- if site.data.contacts %}
+      {% include write_members.html vote=v letter_json=page.letter_json %}
+      <script src="/assets/js/write-members.js" defer></script>
+      {%- endif %}
 
       </div>
 

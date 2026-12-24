@@ -101,4 +101,15 @@ module Yan
       data["render_with_liquid"] = false
     end
   end
+
+  # /assets/data/contacts.json (Yan.contacts), as plain JSON with no layout.
+  class ContactsFile < Jekyll::PageWithoutAFile
+    def initialize(site, contacts)
+      super(site, site.source, "assets/data", "contacts.json")
+      self.content = JSON.generate(contacts)
+      data["layout"] = nil
+      data["sitemap"] = false
+      data["render_with_liquid"] = false
+    end
+  end
 end
