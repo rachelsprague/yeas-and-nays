@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., economics, University of Wisconsin, Madison, WI, 1986; M.A., education, The Ohio State University, Columbus, OH, 1991; J.D., Capital University School of Law, Columbus, OH, 2001","military_service":null,"opening":"of Urbana, OH; born in Troy, OH, February 17, 1964","professional_history":"assistant wrestling coach, The Ohio State University, 1987-95; member, Ohio House of Representatives, 1995-2001; member, Ohio State Senate, 2001-06"},
   "bioguide_id": "J000289",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSGO","name":"House Committee on Oversight and Government Reform","parent_committee_id":null,"parent_name":null,"rank":2,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSJU","name":"House Committee on the Judiciary","parent_committee_id":null,"parent_name":null,"rank":1,"side":"majority","title":"Chair"}

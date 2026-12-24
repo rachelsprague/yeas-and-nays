@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., government, Harvard College, Cambridge, MA, 1967; J.D., Yale Law School, New Haven, CT, 1973","military_service":"enlisted officer, U.S. Marine Corps, 1970-76 (retiring with the rank of Sergeant)","opening":"of Greenwich, CT; born in Brooklyn, NY, February 13, 1946","professional_history":"attorney (admitted to Connecticut Bar, 1976 / District of Columbia Bar, 1977); U.S. Attorney for the District of Connecticut, 1977-81; member, Connecticut House of Representatives, 1984-87; member, Connecticut Senate, 1987-91; Attorney General, State of Connecticut, 1990-2010"},
   "bioguide_id": "B001277",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":4,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAS14","name":"Airland","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":2,"side":"minority","title":null},

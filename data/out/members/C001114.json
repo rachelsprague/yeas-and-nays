@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business management, Brigham Young University, Provo, UT, 1985","military_service":null,"opening":"of Provo, UT; born in Salt Lake City, UT, May 10, 1960","professional_history":"mayor, City of Provo, 2010-17; COO / part-owner, Action Target, 1999-2010; manager, O.C. Tanner Co., 1989-99; overseas lead buyer, Brazil International, 1987-88; territory representative, Citizen Watch Co., 1984-86; missionary, Church of Jesus Christ of Latter-Day Saints, Taiwan, 1979-81"},
   "bioguide_id": "C001114",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSCM","name":"Senate Committee on Commerce, Science, and Transportation","parent_committee_id":null,"parent_name":null,"rank":11,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSCM36","name":"Coast Guard, Maritime, and Fisheries","parent_committee_id":"SSCM","parent_name":"Senate Committee on Commerce, Science, and Transportation","rank":3,"side":"majority","title":null},

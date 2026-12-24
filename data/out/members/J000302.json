@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., biology, Pennsylvania State University, University Park, PA, 1979; M.D., Temple University, Philadelphia, PA, 1983; medical residency, Johns Hopkins Hospital, Baltimore, MD","military_service":"physician, Portsmouth U.S. Naval Hospital","opening":"of Hollidaysburg, PA; born in Altoona, PA, February 8, 1957","professional_history":"co-founder / physician, Altoona Dermatology Associates"},
   "bioguide_id": "J000302",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF18","name":"Environment","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":6,"side":"majority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of Florida, Gainesville, FL, 1996; J.D., University of Florida, Gainesville, FL, 1999","military_service":null,"opening":"of Tampa, FL; born in Cleveland, OH, March 26, 1974","professional_history":"law clerk, U.S. District Court Judge James S. Moody Jr.; lawyer, Carlton Fields, 2003-05; assistant federal prosecutor, U.S. District Court for the Middle District of Florida, 2007-13; judge, Hillsborough County Circuit Court, 2013-19; chief elections officer, Florida Secretary of State, 2019-22"},
   "bioguide_id": "L000597",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":24,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF17","name":"Commerce, Manufacturing, and Trade","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":10,"side":"majority","title":null},

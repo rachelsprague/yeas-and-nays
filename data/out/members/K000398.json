@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.B., Dartmouth College, Hanover, NH, 1990; M.A.L.D., Tufts University, Medford, MA, 1997","military_service":null,"opening":"of Westfield, NJ; born in Livingston, NJ, September 5, 1968","professional_history":"staffer, U.S. Environmental Protection Agency, 1991-93; staffer, U.S. Representative Robert Douglas Franks, 1993-95; instructor, Tufts University, Medford, MA; consultant; member, New Jersey State General Assembly, 2001-03; member, New Jersey State Senate, 2003-22 (Minority Whip, 2004-07 / Minority Leader, 2008-22)"},
   "bioguide_id": "K000398",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":26,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF17","name":"Commerce, Manufacturing, and Trade","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":11,"side":"majority","title":null},

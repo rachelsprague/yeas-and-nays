@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., economics and political science, Ohio University, Athens, OH, 1999; M.A., Harvard University, Cambridge, MA, 2004","military_service":null,"opening":"of Cincinnati, OH; born in Cincinnati, OH, December 4, 1976","professional_history":"teacher; director, Ohio Office of Faith-Based and Community Initiatives, 2007-10; executive director, Strive Partnership; member, Cincinnati City Council, 2018-22"},
   "bioguide_id": "L000601",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":23,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSIF16","name":"Communications and Technology","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":11,"side":"minority","title":null},

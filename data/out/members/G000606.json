@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": null,
   "bioguide_id": "G000606",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":16,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSED14","name":"Early Childhood, Elementary, and Secondary Education","parent_committee_id":"HSED","parent_name":"House Committee on Education and Workforce","rank":7,"side":"minority","title":null},

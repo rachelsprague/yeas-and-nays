@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., cum laude, Woodrow Wilson School of Public and International Affairs, Princeton University, Princeton, NJ, 1992; J.D., magna cum laude, Harvard Law School, Cambridge, MA, 1995","military_service":null,"opening":"of Houston, TX; born in Calgary, Alberta, Canada, December 22, 1970","professional_history":"domestic policy advisor, George W. Bush presidential campaign, 2000; director, Office of Policy Planning, U.S. Federal Trade Commission; associate deputy attorney general, U.S. Department of Justice; adjunct professor, University of Texas School of Law; solicitor general, Texas, 2003-08; partner, Morgan, Lewis & Bockius LLP, 2008-12"},
   "bioguide_id": "C001098",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSCM","name":"Senate Committee on Commerce, Science, and Transportation","parent_committee_id":null,"parent_name":null,"rank":1,"side":"majority","title":"Chairman"},
     {"chamber":"senate","committee_id":"SSCM33","name":"Aviation, Space, and Innovation","parent_committee_id":"SSCM","parent_name":"Senate Committee on Commerce, Science, and Transportation","rank":7,"side":"majority","title":"Ex Officio"},

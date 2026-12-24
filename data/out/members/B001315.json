@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history and political science, University of Illinois, Urbana-Champaign, IL, 1999","military_service":null,"opening":"of Springfield, IL; born in Peoria, IL, March 11, 1977","professional_history":"Iowa political director, Chris Dodd presidential campaign, 2007-08; political representative, International Association of Fire Fighters, 2005-08; associate director of legislative and political action, United Food and Commercial Workers Union, 2008-15; labor outreach director, Hillary for America, 2015-16; executive director, Pritzker / Stratton Transition Committee, 2018-19; senior advisor, Governor J.B. Pritzker, 2019-20; president, Budzinski & Partners, LLC, 2020-21; chief of staff, U.S. Office of Management and Budget, 2021"},
   "bioguide_id": "B001315",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":11,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":2,"side":"minority","title":null},

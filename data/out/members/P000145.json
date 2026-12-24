@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., mechanical engineering, Massachusetts Institute of Technology, Cambridge, MA, 1994","military_service":null,"opening":"of Los Angeles, CA; born in Panorama City, CA, March 22, 1973","professional_history":"member, Los Angeles City Council, 1999-2006 (President, 2001-06); member, California State Senate, 2006-14; California Secretary of State, 2015-21"},
   "bioguide_id": "P000145",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSLC","name":"Joint Committee of Congress on the Library","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":null},
     {"chamber":"joint","committee_id":"JSPR","name":"Joint Committee on Printing","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":null},

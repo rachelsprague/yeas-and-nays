@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., journalism, University of Missouri, Columbia, MO, 2002; J.D., University of Kentucky, Lexington, KY, 2007","military_service":null,"opening":"of Louisville, KY; born in Louisville, KY, December 23, 1979","professional_history":"staff, U.S. Representative Ben Chandler, 2004; staff, Office of the Kentucky Attorney General, 2008-10; lawyer, Morgan Pottinger McGarvey, 2010-22; member, Kentucky State Senate, 2013-2023"},
   "bioguide_id": "M001220",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSSM","name":"House Committee on Small Business","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSSM27","name":"Economic Growth, Tax, and Capital Access","parent_committee_id":"HSSM","parent_name":"House Committee on Small Business","rank":2,"side":"minority","title":null},

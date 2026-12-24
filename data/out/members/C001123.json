@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, George Washington University, Washington, DC, 1994; M.B.A., Regis University, Denver, CO, 2002; M.A., urban education policy, Brown University, Providence, RI, 2015","military_service":"U.S. Navy 1989-90, 1994-2004","opening":"of Covina, CA; born in Torrance, CA, February 12, 1971","professional_history":"corporate manager; non-profit executive; Under Secretary of Defense for Personnel and Readiness, United States Department of Defense, 2021-23"},
   "bioguide_id": "C001123",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":19,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS26","name":"Intelligence and Special Operations","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":6,"side":"minority","title":null},

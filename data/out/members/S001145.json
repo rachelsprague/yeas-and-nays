@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., elementary education, University of Illinois, Urbana-Champaign, IL, 1965","military_service":null,"opening":"of Evanston, IL; born in Chicago, IL, May 26, 1944","professional_history":"consumer advocate; program director, Illinois Public Action, 1976-85; executive director, Illinois State Council of Senior Citizens, 1985-90; member, Illinois House of Representatives, 1991-99"},
   "bioguide_id": "S001145",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSIF17","name":"Commerce, Manufacturing, and Trade","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":1,"side":"minority","title":"Ranking Member"},

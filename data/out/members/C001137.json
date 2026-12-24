@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Colorado State University, Fort Collins, CO, 1990","military_service":null,"opening":"of Colorado Springs, CO; born in Pueblo, CO, January 28, 1967","professional_history":"radio talk show host; staffer, U.S. Representative Joel Hefley, 1991-98; vice president, Colorado Springs Chamber of Commerce, 1998 (promoted to senior vice president in 2001); chairman, 5th Congressional District Republican Central Committee, 2001 and 2003; appointed to the Colorado Emergency Planning Commission, 2003; served on the El Paso County Citizens Corps Council, 2004; El Paso County co-chair for President George W. Bush reelection campaign, 2004; state director, Americans for Prosperity 2009-13; president, consulting company, Aegis Strategic, 2012"},
   "bioguide_id": "C001137",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":29,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAS35","name":"Cyber, Information Technologies, and Innovation","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":10,"side":"majority","title":null},

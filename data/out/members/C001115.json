@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Oral Roberts University, Tulsa, OK, 1997","military_service":null,"opening":"of Victoria, TX; born in Baton Rouge, LA, May 13, 1975","professional_history":"media and communications director, Faith Family Church, Victoria, TX; business owner and founder, Bright Idea Media"},
   "bioguide_id": "C001115",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":21,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAP10","name":"Energy and Water Development and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":7,"side":"majority","title":"Vice Chair"},

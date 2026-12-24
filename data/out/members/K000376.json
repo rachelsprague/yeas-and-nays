@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., sociology with a minor in philosophy and theology, University of Notre Dame, South Bend, IN, 1970","military_service":null,"opening":"of Butler, PA; born in Pittsburgh, PA, May 10, 1948","professional_history":"business owner, Kelly Automotive Cadillac, Chevrolet, Hyundai, and Kia car dealership"},
   "bioguide_id": "K000376",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":3,"side":"majority","title":null},

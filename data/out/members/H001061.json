@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Dartmouth College, Hanover, NH, 1979; M.B.A., Northwestern University, Chicago, IL, 1981","military_service":null,"opening":"of Bismarck, ND; born in Bismarck, ND, March 13, 1957","professional_history":"executive vice president, First Western Bank, Minot, ND, 1986-93; president and CEO, Bank of North Dakota, 1993-2000; governor, North Dakota, 2000-10"},
   "bioguide_id": "H001061",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAF","name":"Senate Committee on Agriculture, Nutrition, and Forestry","parent_committee_id":null,"parent_name":null,"rank":3,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAF14","name":"Conservation, Forestry, Natural Resources, and Biotechnology","parent_committee_id":"SSAF","parent_name":"Senate Committee on Agriculture, Nutrition, and Forestry","rank":3,"side":"majority","title":null},

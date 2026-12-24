@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., biology, Virginia Polytechnic Institute and State University, Blacksburg, VA, 1981; M.P.H., health policy and administration, University of North Carolina at Chapel Hill, Chapel Hill, NC, 1989; Ph.D., public policy and administration, Virginia Commonwealth University, Richmond, VA, 1992","military_service":null,"opening":"of Montross, VA; born in Washington, DC, February 2, 1959","professional_history":"field director, Virginia Health Department's Division of Shellfish Sanitation; member, Montross Town Council, 1986-96; mayor, City of Montross, 1992-96; member, Westmoreland County Board of Supervisors, 1995-2003 (chairman, 2003-05); member, Virginia House of Delegates, 2005-07"},
   "bioguide_id": "W000804",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAS28","name":"Seapower and Projection Forces","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":2,"side":"majority","title":null},

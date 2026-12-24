@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., social and political science, Southwestern University, Georgetown, TX, 1978","military_service":null,"opening":"of Waco, TX; born in Waco, TX, March 22, 1955","professional_history":"district manager, Southwestern Bell, and Bell Communications Research, formerly Bell Labs, 1978-94; vice president for public policy, National Center for Policy Analysis, 1994-95; board member, White Rock YMCA; trustee, Southwestern University; advisor to president, Special Olympics Texas; past chairman, East Dallas Chamber of Commerce"},
   "bioguide_id": "S000250",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":3,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA16","name":"Capital Markets","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":4,"side":"majority","title":null},

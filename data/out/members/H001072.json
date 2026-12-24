@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., magna cum laude, economics, Vanderbilt University, Nashville, TN, 1979","military_service":null,"opening":"of Little Rock, AR; born in Little Rock, AR, December 5, 1956","professional_history":"senior financial analyst, InterFirst Corporation, 1979-82; legislative assistant / assistant to the chairman, U.S. Senate Committee on Banking, Housing, and Urban Affairs, 1982-84; director, Mason Best Company, 1984-89; deputy assistant secretary (Corporate Finance), U.S. Department of the Treasury, 1989-91; special assistant to the President, Executive Office of the White House, 1991-93; executive officer, First Commercial Corporation (Regions Financial), 1993-99; founder and chief executive officer, Delta Trust & Banking Corp., 1999-2014"},
   "bioguide_id": "H001072",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":1,"side":"majority","title":"Chair"},
     {"chamber":"house","committee_id":"HLIG","name":"House Permanent Select Committee on Intelligence","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},

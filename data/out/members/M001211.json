@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Eastern Illinois University, Charleston, IL, 1981","military_service":null,"opening":"of Oakland, IL; born in Oak Park, IL, August 7, 1959","professional_history":"farmer; teacher"},
   "bioguide_id": "M001211",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":14,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG14","name":"Conservation, Research, and Biotechnology","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":5,"side":"majority","title":null},

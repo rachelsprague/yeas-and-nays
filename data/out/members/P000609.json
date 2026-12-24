@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., operations management, University of Alabama, Tuscaloosa, AL, 1977","military_service":null,"opening":"of Hoover, AL; born in Hackleburg, AL, May 14, 1954","professional_history":"president, Alabama Policy Institute; founding member, State Policy Network"},
   "bioguide_id": "P000609",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF03","name":"Energy","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":3,"side":"majority","title":null},

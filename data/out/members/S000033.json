@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., political science, University of Chicago, 1964","military_service":null,"opening":"of Burlington, VT; born in Brooklyn, NY, September 8, 1941","professional_history":"carpenter; writer; college professor; mayor, City of Burlington, 1981-89"},
   "bioguide_id": "S000033",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSEV","name":"Senate Committee on Environment and Public Works","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSEV09","name":"Chemical Safety, Waste Management, Environmental Justice, and Regulatory Oversight","parent_committee_id":"SSEV","parent_name":"Senate Committee on Environment and Public Works","rank":2,"side":"minority","title":null},

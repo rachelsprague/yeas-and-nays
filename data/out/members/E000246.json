@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Blue Ridge Community College, business, accounting, and marketing, Flat Rock, NC, 1979-83","military_service":null,"opening":"of Flat Rock, NC; born in Waynesville, NC, September 13, 1960","professional_history":"operations manager, McDonalds Corporation, 1989-96 (senior business consultant, 1991-96 / development coordinator, 1996-98); vice president, Henderson County Partners for Economic Development; director, Entegra Financial Corporation, 2013-20; business owner, Edwards Group Inc., 1998-2022; member, North Carolina State Senate, 2016-22"},
   "bioguide_id": "E000246",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":29,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAP23","name":"Financial Services and General Government","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":6,"side":"majority","title":null},

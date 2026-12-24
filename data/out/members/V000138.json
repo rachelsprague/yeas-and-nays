@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, Binghamton University, Binghamton, NY, 1997; M.A., general administration, Central Michigan University, Mt. Pleasant, MI, 2005; J.D., University of Georgia, Atlanta, GA, 2009; M.L., Judge Advocate General's Legal Center and School, 2012","military_service":"U.S. Army, 1997-2022","opening":"of Dale City, VA; born in Kyiv, Ukraine, June 6, 1975","professional_history":"staff, National Security Council"},
   "bioguide_id": "V000138",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":19,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":8,"side":"minority","title":null},

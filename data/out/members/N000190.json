@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business, Presbyterian College, Clinton, SC, 1975","military_service":null,"opening":"of Rock Hill, SC; born in Rock Hill, SC, June 20, 1953","professional_history":"real estate developer; member, South Carolina House of Representatives, 2005-06 and 2009-17"},
   "bioguide_id": "N000190",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":15,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA20","name":"Financial Institutions","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":7,"side":"majority","title":null},

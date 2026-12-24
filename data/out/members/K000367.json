@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., magna cum laude, Yale University, New Haven, CT, 1982; J.D., magna cum laude, University of Chicago Law School, Chicago, IL, 1985","military_service":null,"opening":"of Minneapolis, MN; born in Plymouth, MN, May 25, 1960","professional_history":"attorney, Dorsey & Whitney, 1985-93 (partner, 1993); partner, Gray, Plant, Mooty, Mooty & Bennett, 1993-98; prosecutor, City of Minneapolis, 1988; Hennepin County Attorney, 1998-2006"},
   "bioguide_id": "K000367",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSLC","name":"Joint Committee of Congress on the Library","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"joint","committee_id":"JSEC","name":"Joint Economic Committee","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},

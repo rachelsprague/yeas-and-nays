@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Mount Vernon College at George Washington University, Washington, DC, 1975; M.B.A., American University, Washington, DC, 1979","military_service":null,"opening":"of Ventura County, CA; born in Aiken, SC, August 28, 1952","professional_history":"sales manager, Burroughs Corporation, 1976-81; sales manager, Pitney Bowes, 1981-84; product manager, Steelcase, 1984-92; vice president, Santa Monica-Malibu School Board, 1994-2006 (president, 2004-06); member, California State Assembly, 2007-12"},
   "bioguide_id": "B001285",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSII","name":"House Committee on Natural Resources","parent_committee_id":null,"parent_name":null,"rank":19,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSII13","name":"Water, Wildlife and Fisheries","parent_committee_id":"HSII","parent_name":"House Committee on Natural Resources","rank":11,"side":"minority","title":null},

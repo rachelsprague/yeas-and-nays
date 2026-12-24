@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.S., business, Indiana University AT South Bend, South Bend, IN, 2009; B.S., finance and business administration, Indiana University AT South Bend, South Bend, IN, 2011; M.B.A., cum laude, University of Notre Dame, Notre Dame, IN, 2019","military_service":null,"opening":"of Granger, IN; born on February 24, 1984","professional_history":"sales manager, Omnicity, 2010-11; staffer, campaign of U.S. Representative Jackie Walorski, 2011-12; vice president, Bradley Company, 2013-19; member, Indiana State Judicial Nominating Commission; director, Kem Krest, 2019-22"},
   "bioguide_id": "Y000067",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":23,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM06","name":"Oversight","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":5,"side":"majority","title":null},

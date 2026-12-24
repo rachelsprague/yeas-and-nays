@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., business administration and political science, Xavier University, New Orleans, LA, 1986; attended Harvard JFK School of Government and Carnegie Mellon's School of Urban and Public Affairs; M.S., Holy Cross University, New Orleans, LA, 2021","military_service":null,"opening":"of New Orleans, LA; born in New Orleans, LA, October 26, 1963","professional_history":"business consultant; entrepreneur; member, Louisiana House of Representatives, 1992-94; member, New Orleans City Council, 1994-2002; member, Louisiana State Senate, 2016-21"},
   "bioguide_id": "C001125",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":20,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSIF16","name":"Communications and Technology","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":9,"side":"minority","title":null},

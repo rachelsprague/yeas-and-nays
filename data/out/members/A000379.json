@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"diploma, Ross S. Sterling High School, Baytown, TX, 1982","military_service":null,"opening":"of Lake Winnebago, MO; born in Baytown, TX, October 4, 1963","professional_history":"television reporter / anchor, 1986-2021 (anchor, WDAF-TV, Kansas City, MO, 1998-2021); realtor; business owner"},
   "bioguide_id": "A000379",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":30,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAP19","name":"Commerce, Justice, Science, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":5,"side":"majority","title":null},

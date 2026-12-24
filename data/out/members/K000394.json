@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of Chicago, Chicago, IL, 2004; international relations, Rhodes Scholar, Truman Scholar, Oxford University, Oxford, England; M.Phil., University of Oxford, Oxford, England, 2007; D.Phil., University of Oxford, Oxford, England, 2010","military_service":null,"opening":"of Moorestown, NJ; born in Boston, MA, July 12, 1982","professional_history":"conflict management specialist, U.S. Agency for International Development, 2005; foreign affairs officer, civilian advisor, U.S. Department of State, 2009-13; strategic adviser to the Commander, North Atlantic Treaty Organization, International Security Assistance Force, 2011; Iraq Country Director, Office of the Secretary of Defense, U.S. Department of Defense, 2013; director for Iraq, National Security Council, Executive Office of the President of the United States, 2013-15"},
   "bioguide_id": "K000394",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":8,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSBK08","name":"Financial Institutions and Consumer Protection","parent_committee_id":"SSBK","parent_name":"Senate Committee on Banking, Housing, and Urban Affairs","rank":5,"side":"minority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Towson University, Towson, MD, 2010; M.S., public policy, John Hopkins University, Baltimore, MD, 2012","military_service":null,"opening":"of Annapolis, MD; born in Barrington, NJ, September 9, 1988","professional_history":"staff, Office of Government and Community Affairs, Johns Hopkins Institutions, 2010-12; government affairs director, National Aquarium, 2012-16; adjunct professor, Towson University, 2019-24; member, Maryland State Senate, 2019-25"},
   "bioguide_id": "E000301",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":22,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS03","name":"Readiness","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":8,"side":"minority","title":null},

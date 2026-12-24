@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., civil engineering, Tennessee Technological University, Cookeville, TN, 1973; M.B.A., Tennessee Technological University, 1983","military_service":null,"opening":"of Wichita, KS; born in Topeka, KS, July 19, 1956","professional_history":"engineer; treasurer, Sedgwick County, 2004-10; treasurer, State of Kansas, 2010-17"},
   "bioguide_id": "E000298",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":8,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM01","name":"Social Security","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":1,"side":"majority","title":"Chair"},

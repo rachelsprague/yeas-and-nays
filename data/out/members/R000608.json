@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., psychology, University of Minnesota, Twin Cities, Minneapolis, MN, 1979; A.A., computing and information technology, Clark County Community College, Las Vegas, NV, 1995","military_service":null,"opening":"of Henderson, NV; born in Chicago, IL, August 2, 1957","professional_history":"computer programmer / software developer, Summa Corporation; Citibank; Southwest Gas Company, 1990-93; president, Congregation Ner Tamid"},
   "bioguide_id": "R000608",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":11,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAS21","name":"Cybersecurity","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":1,"side":"minority","title":"Ranking Member"},

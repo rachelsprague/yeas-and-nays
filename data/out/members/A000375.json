@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Texas Tech University, Lubbock, TX, 1994; master of public administration, Texas Tech University, Lubbock, TX, 1997; Certificate of International Business Management, McDonough School of Business, Georgetown University, Washington, DC, 2004","military_service":null,"opening":"of Lubbock, TX; born in Kansas City, MO, March 9, 1972","professional_history":"appointments manager, Texas Governor George W. Bush, Austin, TX, 1996-2000; special assistant to the president / associate director of presidential personnel, White House, Washington, DC, 2000-01; chief of staff, Chairman of the FDIC, Washington, DC, 2001-05; deputy federal coordinator / chief operating officer, Office of the Federal Coordinator for Gulf Coast Rebuilding, Washington, DC, 2005-06; chief of staff, Chancellor of the Texas Tech University System, Lubbock, TX, 2006-11; vice chancellor for research and commercialization, Texas Tech University System, Lubbock, TX, 2011-14; president, Scott Laboratories, Lubbock, TX, 2014-16"},
   "bioguide_id": "A000375",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM05","name":"Tax","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":3,"side":"majority","title":null},

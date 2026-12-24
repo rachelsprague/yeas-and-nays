@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., human ecology, College of the Atlantic, Bar Harbor, ME, 1979","military_service":null,"opening":"of North Haven, ME; born in Minneapolis, MN, April 2, 1955","professional_history":"farmer; businesswoman; member, North Haven Board of Assessors, 1981-87 (chairwoman, 1982-83); member, North Haven Planning Board, 1981-91; member, Maine State Senate, 1992-2000 (Majority Leader, 1996-2000)"},
   "bioguide_id": "P000597",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":23,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG15","name":"Forestry and Horticulture","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":6,"side":"minority","title":null},

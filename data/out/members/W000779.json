@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Stanford University, Stanford, CA, 1971; J.D., University of Oregon Law School, Eugene, OR, 1974","military_service":null,"opening":"of Portland, OR; born in Wichita, KS, May 3, 1949","professional_history":"attorney; member, American Bar Association; director, Oregon Legal Services for the Elderly; public member, Oregon State Board of Examiners of Nursing Home Administrators; co-founder and co-director, Oregon Gray Panthers, 1974-80"},
   "bioguide_id": "W000779",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSTX","name":"Joint Committee on Taxation","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSEG","name":"Senate Committee on Energy and Natural Resources","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},

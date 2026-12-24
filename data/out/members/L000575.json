@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., secondary education, University of Texas, Austin, TX, 1990; master of divinity, Southwestern Baptist Theological Seminary, Fort Worth, TX, 1994","military_service":null,"opening":"of Oklahoma City, OK; born in Dallas, TX, March 4, 1968","professional_history":"youth ministry specialist, Baptist General Convention of Oklahoma, 1995-2009; director, Falls Creek Youth Camp, 1995-2009"},
   "bioguide_id": "L000575",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSFI","name":"Senate Committee on Finance","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSFI12","name":"Energy, Natural Resources, and Infrastructure","parent_committee_id":"SSFI","parent_name":"Senate Committee on Finance","rank":1,"side":"majority","title":"Chairman"},

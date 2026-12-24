@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.A., Lane Community College, Eugene, OR, 1978; B.A., journalism, University of Oregon, Eugene, OR, 1980; J.D., University of Oregon, Eugene, OR, 1983","military_service":null,"opening":"of Beaverton, OR; born in Michigan, October 14, 1954","professional_history":"lawyer, Federal Trade Commission, Washington, DC; lawyer, private practice; staffer, Oregon House of Representatives, 2001-06; member, Oregon House of Representatives, 2007-08; member, Oregon State Senate, 2008-11"},
   "bioguide_id": "B001278",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":4,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSED14","name":"Early Childhood, Elementary, and Secondary Education","parent_committee_id":"HSED","parent_name":"House Committee on Education and Workforce","rank":1,"side":"minority","title":"Ranking Member"},

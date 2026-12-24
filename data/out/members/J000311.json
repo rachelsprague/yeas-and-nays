@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Pepperdine University, Malibu, CA, 2010","military_service":null,"opening":"of Peachtree City, GA; born in Atlanta, GA, February 17, 1988","professional_history":"campaign staff, presidential campaign of Ben Carson; 2016; campaign staff, presidential campaign of Donal J. Trump, 2016; staff, White House Office of Political Affairs, 2017-21; staff, Speaker of the House, Kevin McCarthy, 2021-23"},
   "bioguide_id": "J000311",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSGO","name":"House Committee on Oversight and Government Reform","parent_committee_id":null,"parent_name":null,"rank":23,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSGO16","name":"Delivering on Government Efficiency","parent_committee_id":"HSGO","parent_name":"House Committee on Oversight and Government Reform","rank":9,"side":"majority","title":null},

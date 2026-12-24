@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": null,
   "bioguide_id": "F000485",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSSM","name":"House Committee on Small Business","parent_committee_id":null,"parent_name":null,"rank":14,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSSM22","name":"Innovation, Entrepreneurship, and Workforce Development","parent_committee_id":"HSSM","parent_name":"House Committee on Small Business","rank":6,"side":"majority","title":null},

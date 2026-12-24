@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended College of the Sequoias, Visalia, CA, 1996-98","military_service":null,"opening":"of Hanford, CA; born in Hanford, CA, April 14, 1977","professional_history":"dairy farmer; member, California Milk Advisory Board, Western States Dairy Trade Association; chairman, Regional Leadership Council for Land O'Lakes Inc.; member, California State Assembly, 2010-12"},
   "bioguide_id": "V000129",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":29,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG15","name":"Forestry and Horticulture","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":7,"side":"majority","title":null},

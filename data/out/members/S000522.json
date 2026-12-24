@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Worcester College, Oxford, England, 1974; B.A., The College of New Jersey, Ewing, NJ, 1975","military_service":null,"opening":"of Manchester, NJ; born in Rahway, NJ, March 4, 1953","professional_history":"executive director, New Jersey Right to Life Committee, Inc.; businessman, family-owned sport wholesale business"},
   "bioguide_id": "S000522",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":2,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSFA16","name":"Africa","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":1,"side":"majority","title":"Chair"},

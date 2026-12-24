@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., geology, University of Oregon, Eugene, OR, 1984; M.B.A., National University, San Diego, CA, 1991; M.S., University of San Diego, CA, 2003","military_service":"SEAL officer, U.S. Navy, 1986-2008 (retired with rank of Commander)","opening":"of Whitefish, MT; born in Bozeman, MT, November 1, 1961","professional_history":"business executive; member, Montana State Senate, 2009-12; U.S. Secretary of the Interior, 2017-19"},
   "bioguide_id": "Z000018",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":23,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAP06","name":"Interior, Environment, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":5,"side":"majority","title":null},

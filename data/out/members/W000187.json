@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., sociology, California State University at Los Angeles, Los Angeles, CA, 1971","military_service":null,"opening":"of Los Angeles, CA; born in St. Louis, MO, August 15, 1938","professional_history":"teacher; chief deputy, staff of Los Angeles city councilman David S. Cunningham, Jr., 1973; member, California State Assembly, 1976-90"},
   "bioguide_id": "W000187",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"}
   ],

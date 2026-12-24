@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Western Michigan University, Kalamazoo, MI, 2007","military_service":"U.S. Army, 2000-22","opening":"of Charlotte, MI; born in Southfield, MI, April 30, 1981","professional_history":"Michigan Department of Treasury, 2009-14; member, Michigan State House of Representatives, 2015-19; member, Michigan State Senate, 2019-23"},
   "bioguide_id": "B001321",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSPW","name":"House Committee on Transportation and Infrastructure","parent_committee_id":null,"parent_name":null,"rank":24,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSPW05","name":"Aviation","parent_committee_id":"HSPW","parent_name":"House Committee on Transportation and Infrastructure","rank":12,"side":"majority","title":null},

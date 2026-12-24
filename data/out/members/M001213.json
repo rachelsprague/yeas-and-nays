@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., behavioral science, University of Utah, Salt Lake City, UT, 2005; M.P.P.A., Northwestern University, Evanston, IL, 2018","military_service":null,"opening":"of Salt Lake City, UT; born in Ogden, UT, June 22, 1980","professional_history":"foreign service officer, U.S. Department of State; consultant, Cicero Group"},
   "bioguide_id": "M001213",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":18,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":9,"side":"majority","title":null},

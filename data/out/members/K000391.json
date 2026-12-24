@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S.E., summa cum laude, mechanical engineering and certificate in public policy, Princeton University, Princeton, NJ, 1995; J.D., with honors, Harvard Law School, Cambridge, MA, 2000","military_service":null,"opening":"of Schaumburg, IL; born in New Delhi, India, July 19, 1973","professional_history":"lawyer, private practice; law clerk, U.S. District Court for Northern District of Illinois, 2000-02; campaign staffer, Barack Obama presidential campaigns, 2004 and 2008; staffer, Illinois Housing Development Authority, 2005-07; special assistant, Illinois Attorney General, 2006-07; deputy state treasurer, Illinois State Treasurer, 2007-09; president of research-oriented small businesses"},
   "bioguide_id": "K000391",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSGO","name":"House Committee on Oversight and Government Reform","parent_committee_id":null,"parent_name":null,"rank":4,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSGO27","name":"Health Care and Financial Services","parent_committee_id":"HSGO","parent_name":"House Committee on Oversight and Government Reform","rank":1,"side":"minority","title":"Ranking Member"},

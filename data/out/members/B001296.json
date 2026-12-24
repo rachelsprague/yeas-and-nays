@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., government, University of Notre Dame, South Bend, IN, 1999; M.P.P., John F. Kennedy School of Government, Harvard University, Cambridge, MA, 2005","military_service":null,"opening":"of Philadelphia, PA; born in Philadelphia, PA, February 6, 1977","professional_history":"member, Pennsylvania House of Representatives, 2009-15"},
   "bioguide_id": "B001296",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":11,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":7,"side":"minority","title":null},

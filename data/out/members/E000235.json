@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., criminal justice, University of Southern Mississippi, Hattiesburg, MS, 1997","military_service":null,"opening":"of Pascagoula, MS; born in Pascagoula, MS, April 6, 1959","professional_history":"law enforcement officer, Pascagoula Police Department, Pascagoula, MS, 1980-92 (captain of detective division, 1992-98); chief of police, Ocean Springs, 1998-2000; sheriff, Jackson County, 2014-22"},
   "bioguide_id": "E000235",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSII","name":"House Committee on Natural Resources","parent_committee_id":null,"parent_name":null,"rank":18,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSII06","name":"Energy and Mineral Resources","parent_committee_id":"HSII","parent_name":"House Committee on Natural Resources","rank":11,"side":"majority","title":null},

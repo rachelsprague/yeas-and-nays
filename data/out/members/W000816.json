@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Texas Christian University, Fort Worth, TX, 1972","military_service":null,"opening":"of Austin, TX; born in Evanston, IL, September 13, 1949","professional_history":"professional athlete, Atlanta Braves; professional baseball coach; baseball coach, Texas Christian University, 1974-76; business owner, Roger Williams Car Dealerships; secretary of state, Texas, 2004-07; regional finance chair, Governor Bush, 1994, 1998; North Texas chairman, Bush / Cheney 2000, campaign; North Texas finance chairman / national grassroots fundraising chairman, Bush / Cheney, 2004, Inc.; chairman, Republican National Finance Committee's Eagles Program by President George W. Bush, 2001; state finance chair, John Cornyn for U.S. Senate, Inc., 2002; chief liaison, Texas Border and Mexican Affairs, 2005; chair, Texas Base Realignment and Closure Response Strike Force"},
   "bioguide_id": "W000816",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA20","name":"Financial Institutions","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":4,"side":"majority","title":null},

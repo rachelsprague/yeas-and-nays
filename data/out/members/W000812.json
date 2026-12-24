@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A.B.S., University of Missouri, Columbia, MO, 1984","military_service":null,"opening":"of Ballwin, MO; born in St. Louis, MO, September 13, 1962","professional_history":"Hallmark Cards; Ralston Purina; committeewoman, Lafayette Township; chair, Missouri Republican Party, 1999-2005; co-chair, Republican National Committee, 2001-05; U.S. Ambassador to Luxembourg, 2005-09"},
   "bioguide_id": "W000812",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":5,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA16","name":"Capital Markets","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":1,"side":"majority","title":"Chairman"},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., University of Dayton, Dayton, OH, 1979; J.D., University of Dayton, Dayton, OH, 1982","military_service":null,"opening":"of Geauga, OH; born in Cleveland, OH, March 17, 1957","professional_history":"prosecuting attorney, Geauga County, 1988-2012"},
   "bioguide_id": "J000295",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAP02","name":"Defense","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":7,"side":"majority","title":null},

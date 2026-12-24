@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Oregon State University, Corvallis, OR, 1990; M.B.A., National University, San Diego, CA, 1999; M.D., Morehouse School of Medicine, Atlanta, GA, 2010","military_service":"enlisted, U.S. Marine Corps, 1990-2006; officer, U.S. Navy, 2013-17 (retired with the rank of Commander)","opening":"of Suwanee, GA; born in Las Vegas, NV, October 7, 1968","professional_history":"instructor, Morehouse College; instructor, Georgia Institute of Technology; physician"},
   "bioguide_id": "M001218",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":21,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAS35","name":"Cyber, Information Technologies, and Innovation","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":7,"side":"majority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.B., University of North Carolina, Chapel Hill, NC, 1968; M.A.C.T., University of North Carolina, Chapel Hill, NC, 1972; Ed.D., University of North Carolina, Greensboro, NC, 1985","military_service":null,"opening":"of Banner Elk, NC; born in New York, NY, June 29, 1943","professional_history":"instructor, Caldwell Community College, Hudson, NC; instructor, Appalachian State University, Boone, NC; assistant dean, Appalachian State University, Boone, NC; president, Mayland Community College, Spruce Pine, NC, 1987-94; nursery operator; deputy secretary for management, North Carolina Department of Administration; member, Watauga County Board of Education, 1967-88; member, North Carolina State Senate, 1994-2004"},
   "bioguide_id": "F000450",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":3,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSED02","name":"Health, Employment, Labor, and Pensions","parent_committee_id":"HSED","parent_name":"House Committee on Education and Workforce","rank":4,"side":"majority","title":null},

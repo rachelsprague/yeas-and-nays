@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Vanderbilt University, Nashville, TN, 1981; J.D., Vanderbilt University, Nashville, TN, 1984","military_service":null,"opening":"of Nashville, TN; born in Gallatin, TN, August 14, 1959","professional_history":"management consultant; White House Fellow / staff member, George H.W. Bush administration; co-founder / managing director, private equity investment firm; commissioner, Tennessee Department of Economic and Community Development, 2011-14; U.S. Ambassador to Japan, 2017-19"},
   "bioguide_id": "H000601",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSPR","name":"Joint Committee on Printing","parent_committee_id":null,"parent_name":null,"rank":3,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAP","name":"Senate Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},

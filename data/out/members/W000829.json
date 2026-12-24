@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"St. Norbert College, De Pere, WI, 1998","military_service":null,"opening":"of De Pere, WI; born in Lincoln, NE, May 3, 1976","professional_history":"business owner"},
   "bioguide_id": "W000829",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":24,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG15","name":"Forestry and Horticulture","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":6,"side":"majority","title":null},

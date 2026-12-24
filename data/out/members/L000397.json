@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Stanford University, Stanford, CA, 1970; J.D., Santa Clara Law School, Santa Clara, CA, 1975","military_service":null,"opening":"of San Jose, CA; born in San Mateo, CA, December 21, 1947","professional_history":"staffer, U.S. Representative Don Edwards, 1970-78; attorney; immigration law instructor, University of Santa Clara School of Law, 1978; partner, Webber & Lofgren, 1978; member, San Jose Evergreen Community College Board of Trustees, 1979-81; member, Santa Clara County Board of Supervisors, 1981-94"},
   "bioguide_id": "L000397",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSSY","name":"House Committee on Science, Space, and Technology","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"},
     {"chamber":"house","committee_id":"HSJU","name":"House Committee on the Judiciary","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},

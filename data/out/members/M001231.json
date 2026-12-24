@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Binghamton University, Binghamton, NY, 1985; M.S., State University of New York at Oswego, Oswego, NY","military_service":null,"opening":"of Geddes, NY; born in Syracuse, NY, July 8, 1968","professional_history":"teacher; member, New York State Senate"},
   "bioguide_id": "M001231",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":21,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":9,"side":"minority","title":null},

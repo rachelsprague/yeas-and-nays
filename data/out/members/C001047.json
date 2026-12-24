@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Duke University, Durham, NC; M.Ed., University of Virginia, Charlottesville, VA","military_service":null,"opening":"of Charleston, WV; born in Glen Dale, WV, November 26, 1953","professional_history":"career counselor, West Virginia State College, director, Educational Information Center, West Virginia Board of Regents"},
   "bioguide_id": "C001047",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAP","name":"Senate Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAP16","name":"Commerce, Justice, Science, and Related Agencies","parent_committee_id":"SSAP","parent_name":"Senate Committee on Appropriations","rank":4,"side":"majority","title":null},

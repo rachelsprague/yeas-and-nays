@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Excelsior University, Albany, NY","military_service":"enlisted officer, U.S. Navy, 1988-2014 (retired with the rank of Senior Chief Petty Officer)","opening":"of Prairie du Chien, WI; born in Hennepin County, MN, September 15, 1969","professional_history":"actor; former business owner"},
   "bioguide_id": "V000135",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":22,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG29","name":"Livestock, Dairy, and Poultry","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":2,"side":"majority","title":"Vice Chair"},

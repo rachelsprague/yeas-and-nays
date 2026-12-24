@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., magna cum laude, government, Harvard University, Cambridge, MA, 1983; J.D., magna cum laude, Harvard Law School, Cambridge, MA, 1987","military_service":null,"opening":"of Takoma Park, MD; born in Washington, DC, December 13, 1962","professional_history":"teaching fellow, Harvard University Government Department, 1985-87; assistant attorney general, Commonwealth of Massachusetts, 1987-89; general counsel, National Rainbow Coalition, 1989-90; law professor, American University Washington College of Law, 1990-2016; founder, Marshall-Brennan Fellowship Program, 1999-2016; member, Maryland State Senate, 2007-16"},
   "bioguide_id": "R000606",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSJU","name":"House Committee on the Judiciary","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"}
   ],

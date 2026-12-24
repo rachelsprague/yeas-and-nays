@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., philosophy, Missouri State University, Springfield, MO, 2000; M.B.A., Missouri State University, Springfield, MO, 2002","military_service":null,"opening":"of Ozark, MO; born in Springfield, MO, October 2, 1976","professional_history":"software engineer / business analyst, CoxHealth; investment advisor, Wealthcare, LLC; tax consultant, American Tax Strategies, LLC; process architect, Cerner, Inc.; member, Missouri House of Representatives, 2009-17; member, Missouri State Senate, 2019-23"},
   "bioguide_id": "B001316",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSGO","name":"House Committee on Oversight and Government Reform","parent_committee_id":null,"parent_name":null,"rank":21,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSGO12","name":"Cybersecurity, Information Technology, and Government Innovation","parent_committee_id":"HSGO","parent_name":"House Committee on Oversight and Government Reform","rank":3,"side":"majority","title":null},

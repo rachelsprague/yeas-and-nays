@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., University of South Dakota, Vermillion, SD, 1999; M.P.A., University of Kansas, Lawrence, KS, 2002","military_service":null,"opening":"of Mitchell, SD; born in Pierre, SD, September 30, 1976","professional_history":"vice president of consulting, Vantage Point Solutions, 2014-18; chief of staff, Governor Dennis Daugaard, 2011-14; commissioner, South Dakota Public Utilities, 2005-11; senior policy advisor, Governor Mike Rounds, 2003-05"},
   "bioguide_id": "J000301",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":1,"side":"majority","title":"Chair"},

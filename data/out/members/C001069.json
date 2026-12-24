@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Tufts University, Boston, MA, 1975; J.D., University of Connecticut School of Law, Hartford, CT, 1978","military_service":null,"opening":"of Vernon, CT; born in Hartford, CT, April 6, 1953","professional_history":"member, Connecticut House of Representatives, 1987-94; attorney, Courtney, Boyan, and Foran, LLC, 1978-2006; public defender; attorney, Town of Vernon, 2003-06"},
   "bioguide_id": "C001069",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS28","name":"Seapower and Projection Forces","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":1,"side":"minority","title":"Ranking Member"},

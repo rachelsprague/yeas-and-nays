@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Miami University, Miami, OH, 1980","military_service":null,"opening":"of Edmonds, WA; born in Indianapolis, IN, October 13, 1958","professional_history":"businesswoman; member, Washington House of Representatives, 1987-92"},
   "bioguide_id": "C000127",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSTX","name":"Joint Committee on Taxation","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSCM","name":"Senate Committee on Commerce, Science, and Transportation","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"},

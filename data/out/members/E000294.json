@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of Alaska-Fairbanks, Fairbanks, AK, 1984; J.D., William Mitchell College of Law, St. Paul, MN, 1988","military_service":null,"opening":"of Delano, MN; born in South Bend, IN, March 3, 1961","professional_history":"lawyer, private practice; member, Minnesota House of Representatives, 2004-08; radio host, Twin Cities News Talk AM 1130"},
   "bioguide_id": "E000294",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":8,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA21","name":"Digital Assets, Financial Technology, and Artificial Intelligence","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":2,"side":"majority","title":"Vice Chairman"}

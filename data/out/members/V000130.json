@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., magna cum laude, University of San Diego, San Diego, CA, 1983; M.A., humanities, Fordham University, New York, NY, 1987; J.D., Harvard University, Cambridge, MA, 1991","military_service":null,"opening":"of San Diego, CA; born in National City, CA, March 7, 1961","professional_history":"Jesuit seminarian; lawyer; business executive; member, San Diego City Council, 1993-2000; member, California State Assembly, 2000-06; member, California State Senate, 2010-12"},
   "bioguide_id": "V000130",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":11,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSBA16","name":"Capital Markets","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":3,"side":"minority","title":null},

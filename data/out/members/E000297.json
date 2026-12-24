@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Queens College, Queens, NY, 1979","military_service":null,"opening":"of New York, NY; born in Santiago, Dominican Republic, September 27, 1954","professional_history":"Manhattan Court Services coordinator, NYC Criminal Justice Agency, 1980; director, Washington Heights Victims Services Community Office, 1992; member, New York State Assembly, 1997-2010 (chair, New York State Black, Puerto Rican, Hispanic and Asian Legislative Caucus, 2002); member, New York State Senate, 2011-16 (ranking member, Housing, Construction, and Community Development Committee; chair, Puerto Rican Latino Caucus)"},
   "bioguide_id": "E000297",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":18,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP24","name":"Legislative Branch","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":1,"side":"minority","title":"Ranking Member"},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., agricultural economics, Washington State University, Pullman, WA, 1977; graduate, Washington Agriculture and Forestry Leadership Program, 1981","military_service":null,"opening":"of Sunnyside, WA; born in Sunnyside, WA, July 10, 1955","professional_history":"farmer; member, Washington House of Representatives, 2003-09; director, Washington State Department of Agriculture, 2009-13"},
   "bioguide_id": "N000189",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":23,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG14","name":"Conservation, Research, and Biotechnology","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":8,"side":"majority","title":null},

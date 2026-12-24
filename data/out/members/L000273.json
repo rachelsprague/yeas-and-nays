@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.B., Yale University, New Haven, CT, 1982; J.D., Stanford University, Stanford, CA, 1987","military_service":null,"opening":"of Santa Fe, NM; born in Las Vegas, NM, July 1, 1959","professional_history":"lawyer, private practice; White House fellow, Clinton administration"},
   "bioguide_id": "L000273",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSII","name":"House Committee on Natural Resources","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSII10","name":"Federal Lands","parent_committee_id":"HSII","parent_name":"House Committee on Natural Resources","rank":2,"side":"minority","title":null},

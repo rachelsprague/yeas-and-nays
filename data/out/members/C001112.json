@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Iberian studies, University of California, Santa Barbara, CA, 1990; M.A., organizational management, Fielding Graduate University, Santa Barbara, CA, 2004","military_service":"enlisted officer, U.S. Marine Corps Reserve, 1984-92 (retired with the rank of Sergeant)","opening":"of Santa Barbara, CA; born in Moroleon, Mexico, November 11, 1956","professional_history":"assistant executive director, Zona Seca Inc; counselor, Devereux Advanced Behavioral Health; program director, Santa Barbara County Public Health Department; chief of staff, Santa Barbara County First District Supervisor; Santa Barbara County Board of Supervisors (first district supervisor, 2004-16)"},
   "bioguide_id": "C001112",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":24,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":6,"side":"minority","title":null},

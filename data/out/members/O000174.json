@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Georgetown University School of Foreign Service, Washington, DC, 2009; M.Sc., London School of Economics, London, United Kingdom, 2013","military_service":null,"opening":"of Atlanta, GA; born in Atlanta, GA, February 16, 1987","professional_history":"national security aide, U.S. Representative Hank Johnson, 2007-12; managing director / chief executive officer, Insight: The World Investigates, 2013-21"},
   "bioguide_id": "O000174",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAP","name":"Senate Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":14,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAP01","name":"Agriculture, Rural Development, Food and Drug Administration, and Related Agencies","parent_committee_id":"SSAP","parent_name":"Senate Committee on Appropriations","rank":7,"side":"minority","title":null},

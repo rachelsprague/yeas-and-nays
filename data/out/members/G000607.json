@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": null,
   "bioguide_id": "G000607",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":28,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSSY","name":"House Committee on Science, Space, and Technology","parent_committee_id":null,"parent_name":null,"rank":22,"side":"majority","title":null},

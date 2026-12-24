@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.S., economics, Marion Military Institute, Marion, AL, 1991; B.A., history, Ohio State University, Columbus, OH, 1993","military_service":"officer, U.S. Army Reserve, 1989-99","opening":"of Columbus, OH; born in Sabina, OH, March 13, 1971","professional_history":"staffer, Ohio Senator Merle Grace Kearns, 1991-93; staffer, U.S. Representative Robert William Ney, 1995-98; professional advocate; business executive"},
   "bioguide_id": "C001126",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHA","name":"House Committee on House Administration","parent_committee_id":null,"parent_name":null,"rank":6,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSHA27","name":"Modernization and Innovation","parent_committee_id":"HSHA","parent_name":"House Committee on House Administration","rank":2,"side":"majority","title":null},

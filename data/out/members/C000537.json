@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., history, South Carolina State University, Orangeburg, SC, 1962; attended University of South Carolina Law School, Columbia, SC, 1972-74","military_service":null,"opening":"of Columbia, SC; born in Sumter, SC, July 21, 1940","professional_history":"teacher; counselor, South Carolina Employment Security Commission, 1965-66; director, Neighborhood Youth Corps and New Careers, 1966-68; executive director, South Carolina Commission for Farm Workers, Inc., 1968-71; assistant, South Carolina Governor John C. West, 1971-74; commissioner, South Carolina State Human Affairs, 1974-92"},
   "bioguide_id": "C000537",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":4,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP10","name":"Energy and Water Development and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":2,"side":"minority","title":null},

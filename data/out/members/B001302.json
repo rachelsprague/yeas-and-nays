@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Asian studies, Brigham Young University, Provo, UT, 1982; J.D., University of Arizona, Tucson, AZ, 1984; M.A., political science, Arizona State University, Phoenix, AZ, 1999","military_service":null,"opening":"of Gilbert, AZ; born in Tucson, AZ","professional_history":"attorney; member, Arizona House of Representatives, 2002-10; member, Arizona State Senate, 2010-16 (Senate President, 2012-16)"},
   "bioguide_id": "B001302",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSGO","name":"House Committee on Oversight and Government Reform","parent_committee_id":null,"parent_name":null,"rank":11,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSGO33","name":"Federal Law Enforcement","parent_committee_id":"HSGO","parent_name":"House Committee on Oversight and Government Reform","rank":3,"side":"majority","title":null},

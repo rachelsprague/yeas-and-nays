@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., mechanical engineering, University of Missouri, Columbia, MO, 1995","military_service":null,"opening":"of Albuquerque, NM; born in Fallon, NV, October 17, 1971","professional_history":"executive director, Cottonwood Gulch Foundation, 1996-2001; member, Albuquerque City Council, 2003-07; State of New Mexico Natural Resources Trustee, 2006-07"},
   "bioguide_id": "H001046",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSEC","name":"Joint Economic Committee","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAP","name":"Senate Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":11,"side":"minority","title":null},

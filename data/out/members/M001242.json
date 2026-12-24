@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., business, University of Michigan, Ann Arbor, MI, 1989","military_service":null,"opening":"of Cleveland, OH, born in Bogota, Columbia; February 14, 1967","professional_history":"car dealership and technology company founder and chief executive officer"},
   "bioguide_id": "M001242",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":12,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSBK13","name":"Digital Assets","parent_committee_id":"SSBK","parent_name":"Senate Committee on Banking, Housing, and Urban Affairs","rank":4,"side":"majority","title":null},

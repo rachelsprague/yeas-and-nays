@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., California State University at Fresno, Fresno, 1974","military_service":null,"opening":"of Fresno, CA; born in Fresno, CA, April 13, 1952","professional_history":"special assistant, U.S. Representative John Krebs, 1975-76; administrative assistant, California Assemblyman Richard Lehman, 1976-78; member, California State Assembly, 1978-94; member, California State Senate, 1994-2002; chief executive officer, Costa Group, 2002-03"},
   "bioguide_id": "C001059",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG15","name":"Forestry and Horticulture","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":2,"side":"minority","title":null},

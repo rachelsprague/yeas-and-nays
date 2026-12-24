@@ -4,6 +4,7 @@
   ],
   "bio": null,
   "bioguide_id": "H001082",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":5,"side":"majority","title":null},

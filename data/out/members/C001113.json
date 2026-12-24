@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., finance, University of Nevada, Reno, NV, 1986; J.D., Gonzaga University, Spokane, WA, 1990","military_service":null,"opening":"of Las Vegas, NV; born in Las Vegas, NV, March 29, 1964","professional_history":"attorney; chief of staff, Governor Bob Miller; criminal prosecutor, U.S. Attorney's Office, Washington, DC; attorney general, Nevada, 2007-15; executive vice chancellor, Nevada System of Higher Education"},
   "bioguide_id": "C001113",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":5,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSBK08","name":"Financial Institutions and Consumer Protection","parent_committee_id":"SSBK","parent_name":"Senate Committee on Banking, Housing, and Urban Affairs","rank":1,"side":"minority","title":"Ranking Member"},

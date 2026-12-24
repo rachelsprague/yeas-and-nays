@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., international relations major and Japanese minor, George Washington University, Washington, DC, 1997","military_service":null,"opening":"of Kane`ohe, HI; born in Kane`ohe, HI, March 3, 1976","professional_history":"consultant; business owner; staffer, Lieutenant Governor Mazie Hirono; non-profit executive, Nisei Veterans Memorial Center, 2019-22; member, Hawai`i State Senate, 2007-18 (Majority Whip, 2009-14)"},
   "bioguide_id": "T000487",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":10,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG14","name":"Conservation, Research, and Biotechnology","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":1,"side":"minority","title":"Ranking Member"},

@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Brown University, Providence, RI, 1980; J.D., Northeastern University School of Law, Boston, MA, 1985","military_service":null,"opening":"of Newfields, NH; born in Boston, MA, February 27, 1958","professional_history":"attorney; member, New Hampshire State Senate, 2004-10 (Majority Leader, 2008-10); governor, New Hampshire, 2013-17"},
   "bioguide_id": "H001076",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSEC","name":"Joint Economic Committee","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"},
     {"chamber":"senate","committee_id":"SSFI","name":"Senate Committee on Finance","parent_committee_id":null,"parent_name":null,"rank":6,"side":"minority","title":null},

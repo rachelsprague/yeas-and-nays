@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Harvard University, Cambridge, MA, 1993; B.P.A., Barry University, Miami, FL, 1999","military_service":null,"opening":"of Miami, FL; born in Cuba, January 17, 1954","professional_history":"firefighter; chief, City of Miami Fire Department, 1991-2000; manager, City of Miami, 2000-03; commissioner, Miami-Dade County, 2004-11; mayor, Miami-Dade County, 2011-20"},
   "bioguide_id": "G000593",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":14,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAS03","name":"Readiness","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":4,"side":"majority","title":null},

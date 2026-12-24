@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business administration, Biola University, CA; M.B.A., University of South Dakota, 1984","military_service":null,"opening":"of Murdo, SD; born in Pierre, SD, January 7, 1961","professional_history":"executive director, South Dakota Municipal League; board of directors, National League of Cities; executive director, South Dakota Republican Party, 1989-91; State Railroad Director, 1991"},
   "bioguide_id": "T000250",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAF","name":"Senate Committee on Agriculture, Nutrition, and Forestry","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAF13","name":"Commodities, Derivatives, Risk Management, and Trade","parent_committee_id":"SSAF","parent_name":"Senate Committee on Agriculture, Nutrition, and Forestry","rank":6,"side":"majority","title":null},

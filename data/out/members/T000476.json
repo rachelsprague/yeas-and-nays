@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., University of Maryland University College, Adelphi, MD, 1997","military_service":null,"opening":"of Huntersville, NC; born in Jacksonville, FL, August 30, 1960","professional_history":"partner, IBM Global Business Services, 2002-09; partner, PricewaterhouseCoopers, 1990-2002; member, North Carolina House of Representatives, 2009-15 (House Speaker, 2011-15)"},
   "bioguide_id": "T000476",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JCSE","name":"Commission on Security and Cooperation in Europe","parent_committee_id":null,"parent_name":null,"rank":3,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},

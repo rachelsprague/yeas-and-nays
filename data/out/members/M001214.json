@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., journalism, Ball State University, Muncie, IN, 1992","military_service":null,"opening":"of Highland, IN; born in Hammond, IN, April 16, 1969","professional_history":"mortgage broker; sales representative; trustee, North Township, 2005-20"},
   "bioguide_id": "M001214",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":26,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP19","name":"Commerce, Justice, Science, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":5,"side":"minority","title":null},

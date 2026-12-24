@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., therapeutic recreation, Pennsylvania State University, University Park, PA, 1981; M.Ed., health science therapeutic recreation, Temple University, Philadelphia, PA, 1998; NHAL, nursing home administrator, Marywood University, Dunmore, PA, 2006","military_service":null,"opening":"of Howard, PA; born in Bellefonte, PA, July 27, 1959","professional_history":"rehabilitation services manager, Susquehanna Health Services, adjunct faculty for Cambria County Community College; chief recreational therapist, Williamsport Hospital; residential services aid, Hope Enterprises; orderly, Centre Crest Nursing Home"},
   "bioguide_id": "T000467",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":1,"side":"majority","title":"Chair"},
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},

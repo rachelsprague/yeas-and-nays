@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., animal science, University of Wyoming, Laramie, WY, 1976; B.S., biology, University of Wyoming, 1978; J.D., University of Wyoming, 1985","military_service":null,"opening":"of Cheyenne, WY; born in Cheyenne, WY, September 10, 1954","professional_history":"attorney; rancher; member, Wyoming House of Representatives, 1979-82 and 1985-93; clerk, Wyoming Supreme Court, 1985; member, Wyoming State Senate, 1993-94; interim director of state lands, Wyoming, 1997-98; general counsel, Office of the Governor, 1995-97; treasurer, Wyoming, 1998-2006"},
   "bioguide_id": "L000571",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSBK13","name":"Digital Assets","parent_committee_id":"SSBK","parent_name":"Senate Committee on Banking, Housing, and Urban Affairs","rank":1,"side":"majority","title":"Chairman"},

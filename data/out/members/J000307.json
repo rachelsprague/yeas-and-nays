@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., legal studies, United States Military Academy, West Point, NY, 2004; M.P.A., supply-chain management and information systems, Pennsylvania State University, State College, PA, 2014; M.B.A., University of Michigan, Ann Arbor, MI, 2015","military_service":"officer, U.S. Army, 2004-12 (retired with the rank of Captain)","opening":"of Shelby Township, MI; born in Southfield, MI, June 8, 1981","professional_history":"president, James Group International; CEO, Renaissance Global Logistics"},
   "bioguide_id": "J000307",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":20,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF17","name":"Commerce, Manufacturing, and Trade","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":6,"side":"majority","title":null},

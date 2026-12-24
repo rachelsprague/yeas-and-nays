@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": null,
   "bioguide_id": "V000139",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHM","name":"House Committee on Homeland Security","parent_committee_id":null,"parent_name":null,"rank":17,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSHM05","name":"Counterterrorism and Intelligence","parent_committee_id":"HSHM","parent_name":"House Committee on Homeland Security","rank":6,"side":"majority","title":null},

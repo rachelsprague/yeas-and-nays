@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of Florida, Gainesville, FL, 1988; M.A., political science, University of Florida, Gainesville, FL, 1990","military_service":null,"opening":"of Weston, FL; born in Forest Hills, NY, September 27, 1966","professional_history":"public policy curriculum specialist, Nova Southeastern University; adjunct instructor, political science, Broward Community College; aide, Florida House of Representatives, Peter Deutsch, 1989-92; member, Florida House of Representatives, 1992-2000; member, Florida State Senate, 2000-04"},
   "bioguide_id": "W000797",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":7,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP01","name":"Agriculture, Rural Development, Food and Drug Administration, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":6,"side":"minority","title":null},

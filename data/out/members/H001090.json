@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Stanford University, Stanford, CA; M.B.A., Harvard University, Cambridge, MA; M.P.P., Harvard University, Cambridge, MA","military_service":null,"opening":"of Tracy, CA; born in Turlock, CA, August 1, 1986","professional_history":"entrepreneur; consultant, The Boston Consulting Group, 2008-11; vice president, Bessemer Venture Partners, 2014-17; instructor, Modesto Junior College"},
   "bioguide_id": "H001090",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":19,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP06","name":"Interior, Environment, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":3,"side":"minority","title":null},

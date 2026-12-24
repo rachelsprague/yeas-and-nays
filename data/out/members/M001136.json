@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Lansing Community College, Lansing, MI; B.B.A., Northwood University, Midland, MI, 1997","military_service":null,"opening":"of Bruce, MI; born in Stockbridge, MI, April 7, 1966","professional_history":"business executive, American Express, 1987-97; senior vice president, Hantz Group, 1998-2019; financial consultant"},
   "bioguide_id": "M001136",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSED02","name":"Health, Employment, Labor, and Pensions","parent_committee_id":"HSED","parent_name":"House Committee on Education and Workforce","rank":7,"side":"majority","title":null},

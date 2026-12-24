@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., magna cum laude, Morgan State University, Baltimore, MD, 1976; M.A., Johns Hopkins University, Baltimore, MD, 1984","military_service":null,"opening":"of Baltimore, MD; born in Baltimore, MD, October 24, 1948","professional_history":"member, Baltimore City Council, 1979-86; Chairman of the Board of Regents, Morgan State University; founding director, WEAA-FM Radio; host, \"The Remarkable Journey\" syndicated TV series, Hearst Broadcasting; member, Pi Sigma Alpha National Political Honor Society; former president and CEO, National Association for the Advancement of Colored People (NAACP); former executive director, National Medical Association"},
   "bioguide_id": "M000687",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":15,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA13","name":"Middle East and North Africa","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":3,"side":"minority","title":null},

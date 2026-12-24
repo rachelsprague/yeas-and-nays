@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., pre-medical studies and religion, Davidson College, Davidson, NC, 1985; M.D., University of North Carolina School of Medicine, Chapel Hill, NC, 1989","military_service":null,"opening":"of Greenville, NC; born in 1963","professional_history":"chief of staff, Vidant Medical Center; division chief of urology, Department of Surgery, East Carolina University School of Medicine, Greenville, NC; president and senior management partner, Eastern Urological Associates, P.A., Greenville, NC"},
   "bioguide_id": "M001210",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHA","name":"House Committee on House Administration","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSHA08","name":"Elections","parent_committee_id":"HSHA","parent_name":"House Committee on House Administration","rank":3,"side":"majority","title":null},

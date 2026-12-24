@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., sociology, Prairie View A&M University, Prairie View, TX, 1972; M.Div., Saint Paul School of Theology, Kansas City, MO, 1974","military_service":null,"opening":"of Kansas City, MO; born in Waxahachie, TX, October 26, 1944","professional_history":"senior pastor, St. James United Methodist Church, 1973-2009; councilman, Kansas City, 5th District, 1979-91; founder, Harmony in a World of Difference, 1991; founder, Southern Christian Leadership Conference, Kansas City Chapter; mayor, City of Kansas, 1991-99; member, President-elect Bill Clinton's transitional team, 1992; host, Under the Clock, KCUR Radio, 1999-2004; chairman, Congressional Black Caucus, 2010-12; national co-chair, President Barack Obama Campaign Committee, 2012"},
   "bioguide_id": "C001061",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":7,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSBA16","name":"Capital Markets","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":7,"side":"minority","title":null},

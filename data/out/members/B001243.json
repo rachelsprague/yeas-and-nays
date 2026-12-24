@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Mississippi State University, Starkville, MS, 1973","military_service":null,"opening":"of Brentwood, TN; born in Laurel, MS, June 6, 1952","professional_history":"retail marketing; executive director, Tennessee Film, Entertainment, and Music Commission; chairman, Governor's Prayer Breakfast; member, Tennessee State Senate, 1998-2002 (eventually serving as Minority Whip)"},
   "bioguide_id": "B001243",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSEC","name":"Joint Economic Committee","parent_committee_id":null,"parent_name":null,"rank":5,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSCM","name":"Senate Committee on Commerce, Science, and Transportation","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},

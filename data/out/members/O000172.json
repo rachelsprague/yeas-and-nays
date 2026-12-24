@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., international relations and economics, Boston University, Boston, MA, 2011","military_service":null,"opening":"of East Elmhurst, NY; born in New York City, NY, October 13, 1989","professional_history":"community organizer; organizer, Bernie Sanders for President; educational director, National Hispanic Institute; founder, Brook Avenue Press; Foreign Affairs and Immigration Liaison Constituent Services, Office of U.S. Senator Ted Kennedy; bartender; waitress front of house manager"},
   "bioguide_id": "O000172",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":18,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSIF03","name":"Energy","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":12,"side":"minority","title":null},

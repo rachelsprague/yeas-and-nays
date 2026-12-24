@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S.F.S., Georgetown University, Washington, DC, 1988; J.D., American University School of Law, Washington, DC, 1994","military_service":null,"opening":"of St. Croix, VI; born in New York, NY, May 13, 1966","professional_history":"assistant attorney, Bronx District; counsel, U.S. House of Representatives' Committee on Ethics; senior counsel, Deputy Attorney General at U.S. Department of Justice; deputy general counsel, United Health Group; general counsel, Virgin Islands Economic Development Authority"},
   "bioguide_id": "P000610",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":18,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSWM01","name":"Social Security","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":5,"side":"minority","title":null},

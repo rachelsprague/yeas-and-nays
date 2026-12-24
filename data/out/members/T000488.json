@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., chemistry, Karnatak University, Dharwad, India, 1973; M.S., chemistry, University of Bombay, Bombay, India, 1977; Ph.D., polymers and organometallic chemistry, University of Akron, Akron, OH, 1982; postdoctoral research, University of Michigan, Ann Arbor, MI, 1982-84; M.B.A., management and human resources, Fontbonne University, St. Louis, MO, 1987","military_service":null,"opening":"of Detroit, MI; born in Karnataka, India, February 22, 1955","professional_history":"chemist; business owner, Chemir, 1991-2011; CEO, founder, and business owner, Avomeen Analytical Services, 2010-16; member, Michigan House of Representatives, 2021-23"},
   "bioguide_id": "T000488",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":15,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":4,"side":"minority","title":null},

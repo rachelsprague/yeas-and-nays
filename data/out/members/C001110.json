@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., economics, California State University Fullerton, Fullerton, CA; J.D. and M.B.A., University of California Los Angeles, Los Angeles, CA","military_service":null,"opening":"of Santa Ana, CA; born in East Los Angeles, CA, January 24, 1958","professional_history":"investment banker; real estate broker; member, California State Assembly, 1998-2004; member, Orange County Board of Supervisors, 2005-06; member, California State Senate, 2006-14"},
   "bioguide_id": "C001110",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHM","name":"House Committee on Homeland Security","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSHM11","name":"Border Security and Enforcement","parent_committee_id":"HSHM","parent_name":"House Committee on Homeland Security","rank":1,"side":"minority","title":"Ranking Member"},

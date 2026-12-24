@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, American International College, Springfield, MA, 1972; M.A., public administration, University of Hartford Barney School of Business and Public Administration, West Hartford, CT, 1976","military_service":null,"opening":"of Springfield, MA; born in Springfield, MA, February 14, 1949","professional_history":"instructor / lecturer; assistant, Mayor William C. Sullivan, 1973-78; member, Springfield City Council, 1978-84 (president, 1979); mayor, City of Springfield, 1983-89"},
   "bioguide_id": "N000015",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"},
     {"chamber":"joint","committee_id":"JSTX","name":"Joint Committee on Taxation","parent_committee_id":null,"parent_name":null,"rank":4,"side":"minority","title":null}

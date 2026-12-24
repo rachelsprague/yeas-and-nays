@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S.B.A., La Salle University, Philadelphia, PA, 1996; J.D., Pennsylvania State University Dickinson School of Law, Carlisle, PA, 2001; M.B.A., Pennsylvania State University, State College, PA, 2001","military_service":null,"opening":"of Levittown, PA; born in Philadelphia, PA, December 17, 1973","professional_history":"supervisory special agent, Federal Bureau of Investigation; special assistant, U.S. Attorney; certified public accountant; emergency medical technician"},
   "bioguide_id": "F000466",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":14,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":7,"side":"majority","title":null},

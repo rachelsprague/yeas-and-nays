@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., Brigham Young University, Provo, UT, 1994; J.D., Brigham Young University, Provo, UT, 1997","military_service":null,"opening":"of Alpine, UT; born in Mesa, AZ, June 4, 1971","professional_history":"law clerk, Judge Dee Benson, U.S. District Court for the District of Utah; law clerk, Judge Samuel A. Alito, Jr., U.S. Court of Appeals for the Third Circuit Court; attorney, Sidley & Austin; Assistant U.S. Attorney in Salt Lake City; general counsel, Governor of Utah; law clerk, Supreme Court Justice Samuel A. Alito; partner, Howrey law firm"},
   "bioguide_id": "L000577",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSEG","name":"Senate Committee on Energy and Natural Resources","parent_committee_id":null,"parent_name":null,"rank":1,"side":"majority","title":"Chairman"},
     {"chamber":"senate","committee_id":"SSEG01","name":"Energy","parent_committee_id":"SSEG","parent_name":"Senate Committee on Energy and Natural Resources","rank":9,"side":"majority","title":"Ex Officio"},

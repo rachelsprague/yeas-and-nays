@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., honorary Doctor of Laws (LL.D.), University of Guam","military_service":null,"opening":"of Pago Pago, AS; born in Washington, DC, December 29, 1947; holds the high chief title of Uifa'atali from the village of Pago Pago, AS","professional_history":"scheduling director, U.S. House of Representatives Majority Leadership for 8 years; scheduling director, U.S. Representative Philip Crane of Illinois; appointed by President George W. Bush in 2001 as a White House Commissioner for Asian Americans and Pacific Islanders (AAPI); chairman, Community Security Committee"},
   "bioguide_id": "R000600",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":13,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSFA16","name":"Africa","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":5,"side":"majority","title":null},

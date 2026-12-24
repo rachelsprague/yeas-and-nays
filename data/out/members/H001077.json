@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Louisiana State University, Baton Rouge, LA","military_service":"enlisted, Military Police Corps, Louisiana National Guard, 1979-85 (retired with the rank of Staff Sergeant)","opening":"of Lafayette, LA; born in New Orleans, LA, August 24, 1961","professional_history":"manager, auto dealership; patrol officer, Opelousas Police Department, 2004-07; officer, Port Barre Police Department, 2007-10; deputy sheriff, St. Landry Parish, 2011-16; reserve deputy marshal, Lafayette City, 2016-19; reserve officer, Louisiana Attorney General's Office, 2019-present"},
   "bioguide_id": "H001077",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":23,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAS03","name":"Readiness","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":7,"side":"majority","title":null},

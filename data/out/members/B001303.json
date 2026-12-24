@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Fairleigh Dickinson University, Rutherford, NJ, 1985; M.A., University of Delaware, Newark, DE, 2003","military_service":null,"opening":"of Wilmington, DE; born in Philadelphia, PA, February 10, 1962","professional_history":"staffer, U.S. Representative Tom Carper; deputy secretary, Delaware Department of Health and Social Services, 1993-98; secretary, Delaware Department of Labor, 1998-2001; director, Delaware State Personnel Office, 2001-04; chief executive officer, Metropolitan Wilmington Urban League, 2004-07; senior fellow, University of Massachusetts Boston, 2012-15"},
   "bioguide_id": "B001303",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":10,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSBK12","name":"Economic Policy","parent_committee_id":"SSBK","parent_name":"Senate Committee on Banking, Housing, and Urban Affairs","rank":4,"side":"minority","title":null},

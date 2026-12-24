@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Wheaton College, Norton, MA, 2010; Marshall Scholar, Oxford University, Oxford, England, 2010","military_service":null,"opening":"of Providence, RI; raised in Pawtucket, RI, December 11, 1987","professional_history":"campaign staffer, presidential campaign of Barack Obama, 2012; staffer, White House Office of Intergovernmental Affairs, 2013-15; senior staff, Rhode Island Governor Gina Raimondo, 2015-19; senior advisor, presidential campaign of Joseph R. Biden Jr., 2020; special assistant to the President and Deputy Director, White House Office of Intergovernmental Affairs, 2021-23"},
   "bioguide_id": "A000380",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":14,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA05","name":"East Asia and Pacific","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":5,"side":"minority","title":null},

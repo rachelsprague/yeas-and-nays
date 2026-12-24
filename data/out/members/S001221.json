@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., sociology, Gordon College, Wenham, MA, 2004; J.D., University of Maryland School of Law, Baltimore, MD, 2011","military_service":null,"opening":"of Grand Rapids, MI; born in Grand Rapids, MI, February 22, 1982","professional_history":"social worker; lawyer; law clerk, U.S. Court of Appeals, Second Circuit, 2012-13; staff, U.S. Department of Justice, 2013-17; senior counsel, Miller Johnson, 2021-22"},
   "bioguide_id": "S001221",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSSM","name":"House Committee on Small Business","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSSM23","name":"Contracting and Infrastructure","parent_committee_id":"HSSM","parent_name":"House Committee on Small Business","rank":2,"side":"minority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., accounting, Boston College 1984; J.D., Fordham Law School, 1989","military_service":null,"opening":"of Glen Cove, NY; born in Glen Cove, NY, August 31, 1962","professional_history":"certified public accountant; attorney; mayor, City of Glen Cove, 1994-2002; Nassau County executive, 2002-10"},
   "bioguide_id": "S001201",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":19,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSWM06","name":"Oversight","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":4,"side":"minority","title":null},

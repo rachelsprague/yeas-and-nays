@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Indiana University, Bloomington, IN, 2004; M.B.A, Grace College, Winona Lake, IN, 2013","military_service":"supply corps officer, U.S. Navy Reserve, 2012-15 (retired with the rank of Lieutenant)","opening":"of Columbia City, IN; born in Columbia City, IN, July 16, 1979","professional_history":"business development director, Hagerman Group, 2008-13; member, Whitley County Council, 2008-10; member, Indiana State Senate, 2010-16; broker, Bradley Company, 2013-16"},
   "bioguide_id": "B001299",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":12,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAS17","name":"Personnel","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":5,"side":"majority","title":null},

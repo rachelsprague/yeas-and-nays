@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.A., Naugatuck Valley Community College, Waterbury, CT, 2002; B.A., Southern Connecticut State University, New Haven, CT, 2005; M.A., University of Saint Joseph, West Hartford, CT, 2012; Sixth-Year Certificate in Educational Leadership, University of Bridgeport, Bridgeport, CT, 2014","military_service":null,"opening":"of Wolcott, CT; born in Waterbury, CT, March 8, 1973","professional_history":"teacher, government and history, John F. Kennedy High School, Waterbury, CT; public school administrator"},
   "bioguide_id": "H001081",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":5,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG29","name":"Livestock, Dairy, and Poultry","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":2,"side":"minority","title":null},

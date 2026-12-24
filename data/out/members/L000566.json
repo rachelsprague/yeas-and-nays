@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, Bowling Green State University, Bowling Green, OH, 1978; J.D., University of Toledo College of Law, Toledo, OH, 1981","military_service":null,"opening":"of Bowling Green, OH; born in Bluffton, OH, April 18, 1956","professional_history":"legislator; lawyer; commissioner, Wood County, 1990-96; member, Ohio State Senate, 1996; member, Ohio House of Representatives, 2000-07"},
   "bioguide_id": "L000566",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":2,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF16","name":"Communications and Technology","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":3,"side":"majority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., University of Missouri-Columbia, Columbia, MO, 1986","military_service":null,"opening":"of Tarkio, MO; born in Fairfax, MO, November 7, 1963","professional_history":"farmer; member, Missouri House of Representatives, 1992-93; member, Missouri State Senate, 1994-2000 election history: elected to the 107th Congress on November 7, 2000; reelected to each succeeding Congress"},
   "bioguide_id": "G000546",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":6,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAS25","name":"Tactical Air and Land Forces","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":3,"side":"majority","title":null},

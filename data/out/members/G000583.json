@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, University of Pennsylvania, PA, 1997; J.D., Harvard Law School, Boston, MA, 2004; Thouron Fellow","military_service":null,"opening":"of Tenafly, NJ; born in Livingston, NJ, March 8, 1975","professional_history":"speechwriter, President Bill Clinton, 1998-2001; senior advisor, Chairman of the U.S. Commission on Civil Rights; senior counselor, Chairman of the Federal Communications Commission; strategic communications director, Ford Motor Company; general manager, corporate strategy at Microsoft"},
   "bioguide_id": "G000583",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":12,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSBA16","name":"Capital Markets","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":4,"side":"minority","title":null},

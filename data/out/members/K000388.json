@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.A., East Central Community College, Decatur, MS, 1986; B.S., business administration and marketing, University of Mississippi, Oxford, MS, 1989; J.D., University of Mississippi, Oxford, MS, 1994; M.S., strategic studies, U.S. Army War College, Carlisle, PA, 2010","military_service":"combat engineer, Mississippi Army National Guard, 1985-present (currently Major General / Assistant Adjutant General)","opening":"of Saltillo, MS; born in Union, MS, March 1, 1966","professional_history":"private law practice, Saltillo, MS, 1995-99; prosecutor, Tupelo, MS, 1999-2011; forfeiture attorney, North Mississippi Narcotics Unit, 2000-11; district attorney, Lee, Pontotoc, Alcorn, Monroe, Itawamba, Prentiss, and Tishomingo Counties, 2012-15"},
   "bioguide_id": "K000388",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG15","name":"Forestry and Horticulture","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":4,"side":"majority","title":null},

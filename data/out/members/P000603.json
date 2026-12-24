@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Baylor University, Waco, TX, 1981-84; M.D., Duke University School of Medicine, 1988","military_service":null,"opening":"of Bowling Green, KY; born in Pittsburgh, PA, January 7, 1963","professional_history":"ophthalmologist"},
   "bioguide_id": "P000603",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSFR","name":"Senate Committee on Foreign Relations","parent_committee_id":null,"parent_name":null,"rank":8,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSFR09","name":"Africa and Global Health Policy","parent_committee_id":"SSFR","parent_name":"Senate Committee on Foreign Relations","rank":3,"side":"majority","title":null},

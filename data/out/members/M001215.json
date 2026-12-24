@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S.N., Texas Christian University, Fort Worth, TX, 1976; M.S., University of Southern California, Los Angeles, CA, 1980; M.D., University of Texas Science Center, San Antonio, TX, 1986","military_service":"officer, U.S. Army and Army Reserves, 1973-97 (retiring with the rank of Lieutenant Colonel)","opening":"of Ottumwa, IA; born in Herlong, CA, September 6, 1955","professional_history":"assistant professor, University of Michigan, Ann Arbor, MI, 1991-94; assistant professor, University of Iowa, Iowa City, IA, 1994-97; ophthalmologist; director, Iowa Department of Public Health, 2010-13; member, Iowa State Senate, 2019-20"},
   "bioguide_id": "M001215",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":17,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF03","name":"Energy","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":8,"side":"majority","title":null},

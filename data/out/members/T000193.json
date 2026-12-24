@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Tougaloo College, Jackson, MS, 1968; M.S., educational administration, Jackson State University, Jackson, MS, 1972","military_service":null,"opening":"of Bolton, MS; born in Bolton, MS, January 28, 1948","professional_history":"teacher; member, Bolton Board of Aldermen, 1969-73; mayor, City of Bolton, 1973-79; member, Hinds County Board of Supervisors, 1980-93; member, Housing Assistance Council; NAACP 100 Black Men of Jackson, MS; Southern Regional Council; Kappa Alpha Psi Fraternity"},
   "bioguide_id": "T000193",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHM","name":"House Committee on Homeland Security","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"}
   ],

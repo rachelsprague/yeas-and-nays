@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., building construction, Auburn University, Auburn, AL, 1973","military_service":null,"opening":"of Augusta, GA; born in Augusta, GA, November 7, 1951","professional_history":"founder / owner, R.W. Allen & Associates construction company, 1976-present"},
   "bioguide_id": "A000372",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":7,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSED02","name":"Health, Employment, Labor, and Pensions","parent_committee_id":"HSED","parent_name":"House Committee on Education and Workforce","rank":1,"side":"majority","title":"Chairman"},

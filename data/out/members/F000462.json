@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Boston University, Boston, MA, 1970; J.D., Georgetown University Law Center, Washington, DC, 1973","military_service":"enlisted, U.S. Army, 2000-11 (retired with the rank of Staff Sergeant)","opening":"of West Palm Beach, FL; born in New York City, NY, May 16, 1948","professional_history":"assistant public defender; member, Florida House of Representatives, 1986-92, 1994-2002 (Minority Leader, 2000-02); mayor, City of West Palm Beach, 2003-11"},
   "bioguide_id": "F000462",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":14,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP07","name":"Labor, Health and Human Services, Education, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":4,"side":"minority","title":null},

@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Boston College, Boston, MA, 1968; J.D., Boston College, Boston, 1972","military_service":"enlisted, U.S. Army Reserves, 1968-73","opening":"of Malden, MA; born in Malden, MA, July 11, 1946","professional_history":"member, Massachusetts House of Representatives, 1973-76"},
   "bioguide_id": "M000133",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSCM","name":"Senate Committee on Commerce, Science, and Transportation","parent_committee_id":null,"parent_name":null,"rank":4,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSCM35","name":"Consumer Protection, Technology, and Data Privacy","parent_committee_id":"SSCM","parent_name":"Senate Committee on Commerce, Science, and Transportation","rank":4,"side":"minority","title":null},

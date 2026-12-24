@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., magna cum laude, Harvard University, Cambridge, MA, 1971; J.D. with honors, Harvard Law School, 1974","military_service":null,"opening":"of Brooklyn and Queens, NY; born in Brooklyn, NY, November 23, 1950","professional_history":"member, New York State Assembly, 1974-80"},
   "bioguide_id": "S000148",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSRA","name":"Senate Committee on Rules and Administration","parent_committee_id":null,"parent_name":null,"rank":2,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SLIN","name":"Senate Select Committee on Intelligence","parent_committee_id":null,"parent_name":null,"rank":10,"side":"minority","title":"Ex Officio"}

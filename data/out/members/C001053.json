@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, Grinnell College, Grinnell, IA, 1971; M.A., British history, Yale University, New Haven, CT, 1974; Ph.D., British history, University of Oklahoma, Norman, OK, 1984; Watson Fellow, 1971-72; Fulbright Fellow, 1977-78","military_service":null,"opening":"of Moore, OK; born in Shreveport, LA, April 28, 1949","professional_history":"college professor of history and politics; president, Cole Hargrave Snodgrass & Associates (political consulting firm); member, Oklahoma State Senate, 1988-91; secretary, Oklahoma Office of the Secretary of State, 1995-99; chief of staff, Republican National Committee, 1999-2001; chairman / executive director, Oklahoma Republican Party; chairman, National Republican Congressional Committee"},
   "bioguide_id": "C001053",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":1,"side":"majority","title":"Chair"}
   ],

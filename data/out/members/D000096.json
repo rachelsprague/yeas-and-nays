@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, Arkansas AM&N College, 1961; M.S., guidance, Chicago State University, 1968; Ph.D., public administration, Union Institute, Cincinnati, OH, 1977","military_service":null,"opening":"of Chicago, IL; born in Parkdale, AR, September 6, 1941","professional_history":"clerk, Chicago Post Office, 1961-65; teacher / counselor, Chicago public schools, 1962-68; executive director, Greater Lawndale Conservation Commission, 1969; training director, Martin L. King Neighborhood Health Center, 1969-1971; executive director, Westside Health Planning Organization, 1975-1981; board of directors, National Housing Partnership; alderman, Chicago City Council, 29th Ward, 1979-90; commissioner, Cook County, 1st District, 1990-96; co-chair, Clinton-Gore-Braun '92, 1992; founder / president, Westside Association for Community Action; president, National Association of Community Health Centers"},
   "bioguide_id": "D000096",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":5,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":5,"side":"minority","title":null},

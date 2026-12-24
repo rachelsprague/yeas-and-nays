@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Pacific Lutheran University, Tacoma, WA, 1987; M.P.A., University of Minnesota, Minneapolis, MN, 1990","military_service":null,"opening":"of Everett, WA; born in Arlington, WA, June 15, 1965","professional_history":"economic development official, Port of Everett, WA, 1990-91; director of public affairs, Washington State Dental Association, 1991-98; member, Snohomish County Council, 1998-2001"},
   "bioguide_id": "L000560",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSPW","name":"House Committee on Transportation and Infrastructure","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"}
   ],

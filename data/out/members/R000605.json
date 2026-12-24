@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., political science, South Dakota State University, Brookings, SD, 1977","military_service":null,"opening":"of Fort Pierre, SD; born in Huron, SD, October 24, 1954","professional_history":"member, South Dakota State Senate, 1990-2000 (Minority Whip, 1993; Majority Leader, 1995); governor, South Dakota, 2002-10"},
   "bioguide_id": "R000605",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JCSE","name":"Commission on Security and Cooperation in Europe","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAP","name":"Senate Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":13,"side":"majority","title":null},

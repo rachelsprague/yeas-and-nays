@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Pennsylvania State University Erie, the Behrend College, Erie, PA, 2004; J.D., Duquesne University School of Law, Pittsburgh, PA, 2007","military_service":"Judge Advocate General Corps, U.S. Navy, 2007-12","opening":"of Peters Township, PA; born in Pittsburgh, PA, April 17, 1983","professional_history":"lawyer, Brennan, Robins & Daley, P.C.; judge, Allegheny County Magisterial District, 2013-15; member, Pennsylvania State Senate, 2015-19"},
   "bioguide_id": "R000610",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":18,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAP10","name":"Energy and Water Development and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":5,"side":"majority","title":null},

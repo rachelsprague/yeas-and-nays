@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": null,
   "bioguide_id": "B001328",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":24,"side":"minority","title":null}
   ],

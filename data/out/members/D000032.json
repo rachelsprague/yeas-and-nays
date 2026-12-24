@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Florida A&M University, Tallahassee, FL, 1996; B.S., finance and marketing, Florida State University, Tallahassee, FL, 2002","military_service":null,"opening":"of Naples, FL; born in Brooklyn, NY, October 28, 1978","professional_history":"credit manager / assistant vice president, TIB Bank of the Keys, 2003-07; director of premium management, CMG Life Service Inc., 2007-15; financial advisor, Wells Fargo Clearing Services LLC, 2015-20; member, Florida House of Representatives, 2016-21"},
   "bioguide_id": "D000032",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":18,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA21","name":"Digital Assets, Financial Technology, and Artificial Intelligence","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":8,"side":"majority","title":null},

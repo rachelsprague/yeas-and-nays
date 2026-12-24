@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business administration, University of Missouri-Kansas City, Kansas City, MO; J.D., Southern Methodist University, Dallas, TX","military_service":"enlisted officer, U.S. Navy, 1971-74 (retired with the rank of Petty Officer Third Class)","opening":"of Naples, FL; born in Bloomington, IL, December 1, 1952","professional_history":"attorney, Johnson & Swanson, Dallas, TX; founder, Columbia Hospital Corporation; governor, Florida, 2011-19"},
   "bioguide_id": "S001217",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":8,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAS17","name":"Personnel","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":3,"side":"majority","title":null},

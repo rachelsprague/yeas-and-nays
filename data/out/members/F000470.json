@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science and economics, Saint Cloud State University, St. Cloud, MN, 1989; J.D., William Mitchell School of Law, St. Paul, MN, 2011","military_service":null,"opening":"of Regal, MN; born in MN, November 3, 1965","professional_history":"member, Paynesville City Council, 1995-96; member, Minnesota State Senate, 1996-2018 (Assistant Minority Leader, 2001-02, 2007-08 / Deputy Minority Leader, 2009-10 / President, 2011-13, 2017-18); lieutenant governor, Minnesota, 2018-19"},
   "bioguide_id": "F000470",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSRU","name":"House Committee on Rules","parent_committee_id":null,"parent_name":null,"rank":2,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSRU04","name":"Rules and Organization of the House","parent_committee_id":"HSRU","parent_name":"House Committee on Rules","rank":1,"side":"majority","title":"Chair"},

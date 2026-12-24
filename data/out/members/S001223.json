@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., psychology, Kent State University, Kent, OH, 2007; J.D., University of Florida, Gainesville, FL, 2011; M.P.H., University of Florida, Gainesville, FL, 2011","military_service":null,"opening":"of Akron, OH; born in Akron, OH, January 4, 1986","professional_history":"administrative staff advisor, Summit County Fiscal Office; law clerk, U.S. Bankruptcy Court for the Northern District of Georgia; member, Ohio House of Representatives, 2015-23 (Minority Leader, 2019-21)"},
   "bioguide_id": "S001223",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSSY","name":"House Committee on Science, Space, and Technology","parent_committee_id":null,"parent_name":null,"rank":7,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSSY21","name":"Investigations and Oversight","parent_committee_id":"HSSY","parent_name":"House Committee on Science, Space, and Technology","rank":1,"side":"minority","title":"Ranking Member"},

@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., business administration, Albright College, Reading, PA, 1991; M.B.A., University of Connecticut, Storrs, CT, 1993; M.P.P., Kennedy School of Government, Harvard University, Cambridge, MA, 1999","military_service":null,"opening":"of Braddock, PA; born in Reading, PA, August 15, 1969","professional_history":"insurance underwriter; social worker; founder, Braddock Redux; mayor, City of Braddock, 2006-19; lieutenant governor, Pennsylvania, 2019-23"},
   "bioguide_id": "F000479",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JCSE","name":"Commission on Security and Cooperation in Europe","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAF","name":"Senate Committee on Agriculture, Nutrition, and Forestry","parent_committee_id":null,"parent_name":null,"rank":9,"side":"minority","title":null},

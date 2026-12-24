@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., University of South Carolina, Columbia, SC, 2007; J.D., Charleston School of Law, Charleston, SC, 2011","military_service":null,"opening":"of Murrells Inlet, SC; born in Surfside Beach, SC, January 31, 1985","professional_history":"lawyer; member, South Carolina House of Representatives, 2015-22"},
   "bioguide_id": "F000478",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":23,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSIF17","name":"Commerce, Manufacturing, and Trade","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":9,"side":"majority","title":null},

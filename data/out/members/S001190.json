@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., industrial engineering, Northwestern University, Evanston, IL, 1983; M.B.A., Kellogg School of Management, Evanston, IL, 1988","military_service":null,"opening":"of Deerfield, IL; born in Denver, CO, August 20, 1961","professional_history":"managing principal, Davis Dann Adler Schneider, LLC, 1997-2003; director, Family Business Center, Blackman Kallick, LLP, 2003-08; owner, Cadence Consulting Group, LLC"},
   "bioguide_id": "S001190",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":21,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA13","name":"Middle East and North Africa","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":6,"side":"minority","title":null},

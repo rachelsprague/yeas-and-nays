@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., University of Kansas, Lawrence, KS, 1976; J.D., University of Kansas School of Law, Lawrence, KS, 1981; M.B.A., candidate, Fort Hays State University, Hays, KS","military_service":null,"opening":"of Hays, KS; born in Plainville, KS, May 29, 1954","professional_history":"banker; attorney; special assistant attorney general, Kansas State, 1982-85; deputy attorney, Rooks County, 1987-95; president, University of Kansas School of Law Board of Governors, 1994-95 (vice president, 1993-94); member, Kansas State Senate, 1989-97 (vice president, 1993-95, majority leader, 1995-97)"},
   "bioguide_id": "M000934",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAF","name":"Senate Committee on Agriculture, Nutrition, and Forestry","parent_committee_id":null,"parent_name":null,"rank":12,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAF13","name":"Commodities, Derivatives, Risk Management, and Trade","parent_committee_id":"SSAF","parent_name":"Senate Committee on Agriculture, Nutrition, and Forestry","rank":3,"side":"majority","title":null},

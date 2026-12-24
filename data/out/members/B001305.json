@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., business management, Appalachian State University, Boone, NC, 1994; M.A., educational leadership and family life, Dallas Theological Seminary, Dallas, TX, 1998; M.B.A., Wake Forest University, Winston-Salem, NC, 2007","military_service":null,"opening":"of Advance, NC; born in Winston-Salem, NC, October 21, 1971","professional_history":"executive vice president, The Budd Group; owner, ProShots Indoor Range & Training"},
   "bioguide_id": "B001305",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSEC","name":"Joint Economic Committee","parent_committee_id":null,"parent_name":null,"rank":3,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},

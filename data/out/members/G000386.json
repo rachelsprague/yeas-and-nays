@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of Northern Iowa, Cedar Falls, IA, 1955; M.A., political science, University of Northern Iowa, Cedar Falls, IA, 1956","military_service":null,"opening":"of New Hartford, IA; born in New Hartford, IA, September 17, 1933","professional_history":"farmer; member, Iowa State Legislature, 1959-74"},
   "bioguide_id": "G000386",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSTX","name":"Joint Committee on Taxation","parent_committee_id":null,"parent_name":null,"rank":2,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAF","name":"Senate Committee on Agriculture, Nutrition, and Forestry","parent_committee_id":null,"parent_name":null,"rank":9,"side":"majority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., University of Texas at El Paso, El Paso, TX, 1991; M.A., New York University, New York City, NY, 1993","military_service":null,"opening":"of El Paso, TX; born in El Paso, TX, September 15, 1969","professional_history":"college professor; non-profit executive; communications director; El Paso County Commissioner, 2006-10; judge, El Paso County, 2011-17"},
   "bioguide_id": "E000299",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":25,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP15","name":"Homeland Security","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":4,"side":"minority","title":null},

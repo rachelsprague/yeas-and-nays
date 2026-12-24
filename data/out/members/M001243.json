@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., mechanical engineering, United States Military Academy, West Point, NY, 1987; M.P.A., Princeton University, Princeton, NJ, 1994; Ph.D., international relations, Princeton University, Princeton, NJ, 1996","military_service":"U.S. Army, 1987-1992; served in Operation Desert Storm during the First Gulf War, attaining the rank of Captain","opening":"of Bloomsburg, PA; born in Washington, PA, August 17, 1965","professional_history":"software company and investment firm president and chief executive officer; under secretary for export administration, Department of Commerce, 2005-06; deputy national security advisor for international economic affairs in the George W. Bush administration, 2006-07; under secretary for international affairs, Department of the Treasury, 2007-09"},
   "bioguide_id": "M001243",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSEC","name":"Joint Economic Committee","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":13,"side":"majority","title":null},

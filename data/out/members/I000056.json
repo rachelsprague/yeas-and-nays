@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., business, Siena Heights College, Adrian, MI, 1976","military_service":"enlisted officer, U.S. Army, 1970-72; officer, U.S. Army Reserves 1976-80 (retiring with the rank of Captain)","opening":"of Bonsall, CA; born in Cleveland, OH, November 1, 1953","professional_history":"businessman; founder and CEO of Directed Electronics, Inc.; past chairman, Consumer Electronics Association; previously on the Board of Directors, Electronics Industry Association"},
   "bioguide_id": "I000056",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":6,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSFA13","name":"Middle East and North Africa","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":3,"side":"majority","title":null},

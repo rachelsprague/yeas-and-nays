@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Gustavus Adolphus College, St. Peter, MN, 1969; M.B.A., University of West Florida, Pensacola, FL, 1975; Naval Aviation Flight Training; Marine Corps Command and Staff College; Combined Forces Air Component Command","military_service":"Lieutenant, U.S. Marine Corps Forces Reserve, 1969-75; Lieutenant, Rhode Island National Guard, 1975-78; Lieutenant General, U.S. Marine Corps, 1978-2009 (retired with the rank of Lieutenant General)","opening":"of Watersmeet, MI; born in Savage, MN, on February 2, 1947","professional_history":"commercial pilot; business owner"},
   "bioguide_id": "B001301",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":11,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAS03","name":"Readiness","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":1,"side":"majority","title":"Chairman"},

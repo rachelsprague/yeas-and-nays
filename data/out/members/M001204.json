@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Maritime College, New York, NY, 1982-83; B.A., economics government studies, Cornell University, Ithaca, NY, 1986","military_service":null,"opening":"of Dallas, PA; born in New York, NY, February 10, 1964","professional_history":"management, Pride Mobility Products, 1988-2008 (regional manager, 1988-89; national sales manager, 1989-92, vice president of sales, 1992-95, senior vice president of sales and marketing, 1995-2001, and president, 2001-08); secretary of revenue, Pennsylvania Department of Revenue, 2011-15"},
   "bioguide_id": "M001204",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":16,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA20","name":"Financial Institutions","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":8,"side":"majority","title":null},

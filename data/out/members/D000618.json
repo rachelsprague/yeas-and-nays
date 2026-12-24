@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., chemical engineering, Montana State University, Bozeman, MT, 1984","military_service":null,"opening":"of Bozeman, MT; born in Van Nuys, CA, August 20, 1962","professional_history":"businessman"},
   "bioguide_id": "D000618",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSEG","name":"Senate Committee on Energy and Natural Resources","parent_committee_id":null,"parent_name":null,"rank":4,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSEG04","name":"National Parks","parent_committee_id":"SSEG","parent_name":"Senate Committee on Energy and Natural Resources","rank":1,"side":"majority","title":"Chairman"},

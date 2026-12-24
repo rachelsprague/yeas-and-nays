@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., economics, University of Chicago, Chicago, IL, 1998; J.D., Yale Law School, New Haven, CT, 2001","military_service":null,"opening":"of Fremont, CA; born in Philadelphia, PA, September 13, 1976","professional_history":"lawyer, O'Melveny & Myers LLP, 2004-09; deputy assistant secretary, U.S. Department of Commerce, 2009-11; author, Entrepreneurial Nation: Why Manufacturing is Still Key to America's Future, 2012; visiting lecturer (Stanford University) and law professor (Santa Clara University and San Francisco State University), 2012-16; member, California Workforce Investment Board, 2012-16"},
   "bioguide_id": "K000389",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":7,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS35","name":"Cyber, Information Technologies, and Innovation","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":1,"side":"minority","title":"Ranking Member"},

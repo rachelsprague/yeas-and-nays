@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., United States Naval Academy, 2008","military_service":"U.S. Navy SEAL officer, combat veteran of Iraq and Afghanistan Wars; Mini Submarine Pilot and graduate of Army Ranger School","opening":"of Bozeman, MT; born in St. Paul, MN, November 18, 1985","professional_history":"aerial firefighter, commercial pilot, entrepreneur, rancher"},
   "bioguide_id": "S001232",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":13,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAS20","name":"Emerging Threats and Capabilities","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":7,"side":"majority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, University of Texas, Austin, TX, 1987; J.D., University of Houston Law Center, Houston, TX, 1991","military_service":null,"opening":"of Farmers Branch, TX; born in Kansas City, KS, May 2, 1966","professional_history":"lawyer, private practice; member, Texas House of Representatives, 2019-25"},
   "bioguide_id": "J000310",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":19,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA14","name":"Europe","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":5,"side":"minority","title":null},

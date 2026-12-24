@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., economics, Harvard University, Cambridge, MA, 1987; J.D. and joint masters of science in foreign service, Georgetown University, Washington, DC, 1993","military_service":"officer, U.S. Marine Corps, 1993-97; U.S. Marine Corps Reserve, 1997-present (currently holding the rank of Colonel)","opening":"of Anchorage, AK; born in Fairview Park, OH, November 13, 1964","professional_history":"attorney, private law practice, 1997-2001; director, National Security Council Staff, 2002-04; U.S. Assistant Secretary of State for Economic, Energy and Business Affairs, 2006-09; attorney general, State of Alaska, 2009-10; commissioner, Alaska Department of Natural Resources, 2011-13; chairman, International Republican Institute (IRI), 2018-present"},
   "bioguide_id": "S001198",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":6,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAS14","name":"Airland","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":4,"side":"majority","title":null},

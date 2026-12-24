@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., American history, United States Military Academy, West Point, NY, 1995; M.B.A., University of Notre Dame, South Bend, IN, 2005","military_service":"U.S. Army, 1988-2000","opening":"of Troy, OH; born in Sidney, OH, March 1, 1970","professional_history":"managing director, West Troy, 2000-15; president, Global Source Manufacturing, 2002-15; founder, Factory Techs, 2008-15; managing director, RK Metals, 2014-15; managing director, Integral Manufacturing, 2015-16"},
   "bioguide_id": "D000626",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA16","name":"Capital Markets","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":5,"side":"majority","title":null},

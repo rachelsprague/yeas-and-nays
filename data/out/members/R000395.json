@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Western Kentucky University, Bowling Green, KY, 1956-57; A.B., University of Kentucky, Lexington, KY, 1962; LL.B., University of Kentucky Law School, Lexington, KY, 1964","military_service":"enlisted, North Carolina and Kentucky National Guard, 1957-64 (retiring with the rank of Staff Sergeant)","opening":"of Somerset, KY; born in Barrier, KY, December 31, 1937","professional_history":"lawyer; associate, Smith and Blackburn, 1964-67; private practice, 1967-69; Commonwealth Attorney, Pulaski and Rockcastle Counties, 1969-80; delegate, Republican National Convention, 1972, 1976, 1980, 1984, 1988, 1992, 1996, 2000, 2004 and 2008"},
   "bioguide_id": "R000395",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":2,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAP19","name":"Commerce, Justice, Science, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":1,"side":"majority","title":"Chair"},

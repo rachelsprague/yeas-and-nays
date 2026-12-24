@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"A.A., Copiah-Lincoln Community College, Wesson, MS; B.A., University of Southern Mississippi, Hattiesburg, MS, 1981","military_service":null,"opening":"of Brookhaven, MS; born in Brookhaven, MS, May 10, 1959","professional_history":"cattle farmer; member, Mississippi State Senate, 2000-12; commissioner, Agriculture and Commerce, State of Mississippi, 2012-18"},
   "bioguide_id": "H001079",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"joint","committee_id":"JSLC","name":"Joint Committee of Congress on the Library","parent_committee_id":null,"parent_name":null,"rank":3,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSAF","name":"Senate Committee on Agriculture, Nutrition, and Forestry","parent_committee_id":null,"parent_name":null,"rank":5,"side":"majority","title":null},

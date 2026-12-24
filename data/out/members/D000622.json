@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of Hawaii, 1989; M.A., George Washington University, Washington, DC, 1992; Ph.D., human services, Capella University, 2014","military_service":"officer, U.S. Army Reserve and U.S. Army National Guard, 1992-96; officer, Illinois National Guard, 1996-2014 (retiring with the rank of Lieutenant Colonel)","opening":"of Hoffman Estates, IL; born in Bangkok, Thailand","professional_history":"staff supervisor, Rotary International; director, Illinois Department of Veterans Affairs; assistant secretary, Public and Intergovernmental Affairs, U.S. Department of Veterans Affairs, 2009-11"},
   "bioguide_id": "D000622",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":10,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAS14","name":"Airland","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":5,"side":"minority","title":null},

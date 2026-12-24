@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., political science, U.S. Naval Academy, Annapolis, MD, 1995; M.B.A., University of Chicago, Chicago, IL, 2000; M.A., American history, School of Advanced Study, University of London, UK, 2001; J.D., Indiana University, Bloomington, IN, 2005","military_service":"officer, U.S. Navy (1990-95) and U.S. Marine Corps (1995-2000), (resigned with the rank of Captain)","opening":"of Bargersville, IN; born in Lancaster, PA, August 24, 1972","professional_history":"legislative assistant, U.S. Senate, 2002-03; management consultant, Crowe Chizek, 2003-05; attorney, Tucker and Tucker, PC, 2005-09"},
   "bioguide_id": "Y000064",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSCM","name":"Senate Committee on Commerce, Science, and Transportation","parent_committee_id":null,"parent_name":null,"rank":8,"side":"majority","title":null},
     {"chamber":"senate","committee_id":"SSCM35","name":"Consumer Protection, Technology, and Data Privacy","parent_committee_id":"SSCM","parent_name":"Senate Committee on Commerce, Science, and Transportation","rank":5,"side":"majority","title":null},

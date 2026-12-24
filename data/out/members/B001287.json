@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., University of California at Irvine, Irvine, CA; M.D., University of California at Irvine, Irvine, CA, 1991","military_service":null,"opening":"of Elk Grove, CA; born in Los Angeles, CA, March 2, 1965","professional_history":"medical director for care management, Mercy Hospital, Sacramento, CA; chief medical officer, Sacramento, CA; associate dean of admissions, University of California at Davis Medical School, 2004-07"},
   "bioguide_id": "B001287",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":4,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA05","name":"East Asia and Pacific","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":1,"side":"minority","title":"Ranking Member"},

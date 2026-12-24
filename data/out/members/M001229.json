@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., english literature, Bloomfield College, Bloomfield, NJ, 2008; M.A., educational leadership and policy, Seton Hall University, South Orange, NJ, 2011","military_service":null,"opening":"of Newark, NJ; born in Newark, NJ, June 20, 1986","professional_history":"staff, Newark Public Schools, Newark, NJ, 2006-13; human resources manager; non-profit executive; member, Newark City Council, 2018-24 (president 2022-24)"},
   "bioguide_id": "M001229",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHM","name":"House Committee on Homeland Security","parent_committee_id":null,"parent_name":null,"rank":8,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSHM08","name":"Cybersecurity and Infrastructure Protection","parent_committee_id":"HSHM","parent_name":"House Committee on Homeland Security","rank":3,"side":"minority","title":null},

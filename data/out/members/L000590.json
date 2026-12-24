@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., policy management, Carnegie Mellon University, Pittsburgh, PA, 1989; M.P.M., Carnegie Mellon University, Pittsburgh, PA, 1990","military_service":null,"opening":"of Las Vegas, NV; born in Canton, OH, November 7, 1966","professional_history":"founding executive director, Mobilized Assistance and Shelter for the Homeless (M.A.S.H.) Crisis Intervention Unit, 1995-2002; president, Communities in Schools of Nevada, 2010-18"},
   "bioguide_id": "L000590",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":21,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP02","name":"Defense","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":6,"side":"minority","title":null},

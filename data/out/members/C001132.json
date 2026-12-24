@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":null,"military_service":"Navy SEAL","opening":"of Arizona; born in Tucson, AZ, January 3, 1980","professional_history":"business owner"},
   "bioguide_id": "C001132",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHM","name":"House Committee on Homeland Security","parent_committee_id":null,"parent_name":null,"rank":9,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSHM11","name":"Border Security and Enforcement","parent_committee_id":"HSHM","parent_name":"House Committee on Homeland Security","rank":3,"side":"majority","title":null},

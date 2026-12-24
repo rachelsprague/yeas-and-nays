@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, University of North Carolina, Chapel Hill, NC, 1992; J.D., Oklahoma City University School of Law, Oklahoma City, OK, 1995","military_service":null,"opening":"of Kings Mountain, NC; born in Kings Mountain, NC, October 2, 1970","professional_history":"lawyer, private practice; member, North Carolina House of Representatives, 2003-24 (speaker, 2015-24)"},
   "bioguide_id": "M001236",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":30,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA21","name":"Digital Assets, Financial Technology, and Artificial Intelligence","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":12,"side":"majority","title":null},

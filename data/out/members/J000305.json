@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, 2011, M.I.A., Columbia University, New York, NY, 2012","military_service":null,"opening":"of San Diego, CA; born in San Diego, CA, February 1, 1989","professional_history":"staffer, United Nations, 2012-14; staffer, U.S. Department of State, 2014-15; presidential campaign aide; non-profit executive"},
   "bioguide_id": "J000305",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":12,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS26","name":"Intelligence and Special Operations","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":4,"side":"minority","title":null},

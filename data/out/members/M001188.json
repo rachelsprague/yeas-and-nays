@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., University of Michigan, Ann Arbor, MI, 1997; J.D., Yeshiva University's Benjamin Cardozo School of Law, New York, NY, 2002","military_service":null,"opening":"of Queens, NY; born in Elmhurst, NY, October 1, 1975","professional_history":"lawyer; member, New York State Assembly, 2008-12"},
   "bioguide_id": "M001188",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":11,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAP19","name":"Commerce, Justice, Science, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":1,"side":"minority","title":"Ranking Member"},

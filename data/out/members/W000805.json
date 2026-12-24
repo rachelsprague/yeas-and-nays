@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, George Washington University, 1977; J.D., Harvard Law School, 1980","military_service":null,"opening":"of Alexandria, VA; born in Indianapolis, IN, December 15, 1954","professional_history":"governor, Virginia, 2002-06; chairman, National Governor's Association, 2004-05"},
   "bioguide_id": "W000805",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSBK","name":"Senate Committee on Banking, Housing, and Urban Affairs","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSBK13","name":"Digital Assets","parent_committee_id":"SSBK","parent_name":"Senate Committee on Banking, Housing, and Urban Affairs","rank":2,"side":"minority","title":null},

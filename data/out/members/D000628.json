@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., interdisciplinary sciences, Washington and Lee University, Lexington, VA, 1975; M.D., George Washington University Medical School, Washington, DC, 1979","military_service":"officer, U.S. Army (retired with the rank of Major)","opening":"of Panama City, FL; born in New Haven, CT, February 16, 1953","professional_history":"surgeon; founding president, Advanced Urology Institute; president, County Medical Society; chief of staff, Gulf Coast Medical Center; director, Bay Medical Center Sacred Heart; founding chair, Summit Bank; member, board of governors, Florida Medical Association"},
   "bioguide_id": "D000628",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSIF","name":"House Committee on Energy and Commerce","parent_committee_id":null,"parent_name":null,"rank":8,"side":"majority","title":"Vice Chair"},
     {"chamber":"house","committee_id":"HSIF17","name":"Commerce, Manufacturing, and Trade","parent_committee_id":"HSIF","parent_name":"House Committee on Energy and Commerce","rank":3,"side":"majority","title":null},

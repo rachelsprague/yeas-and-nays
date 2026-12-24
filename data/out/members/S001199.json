@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Franklin & Marshall College, Lancaster, PA","military_service":null,"opening":"of Lancaster, PA; born in Lancaster, PA, January 23, 1964","professional_history":"small business owner, Smucker Company; member, West Lampeter Planning Commission, 2001-05; member, West Lampeter Township Board of Supervisors, 2005-09; member, Pennsylvania State Senate, 2009-16"},
   "bioguide_id": "S001199",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":9,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM01","name":"Social Security","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":6,"side":"majority","title":null},

@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, George Washington University, Washington, DC, 2003; J.D., Nova Southeastern University, Davie, FL, 2007","military_service":null,"opening":"of Parkland, FL; born in Coral Springs, FL, December 18, 1980","professional_history":"campaign staff; lawyer, private practice; business executive; commissioner, City of Parkland, 2006-12; member, Florida House of Representatives, 2012-19; director, Department of Emergency Management, 2019-21; commissioner, Broward County, 2022"},
   "bioguide_id": "M001217",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":10,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA05","name":"East Asia and Pacific","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":4,"side":"minority","title":null},

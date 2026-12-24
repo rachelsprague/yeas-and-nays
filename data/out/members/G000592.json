@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., politics and history, Bates College, Lewiston, ME, 2011","military_service":null,"opening":"of Lewiston, ME; born in Lewiston, ME, July 25, 1982","professional_history":"staffer, U.S. Senate Committee on Homeland Security and Governmental Affairs, 2011-12; staffer, U.S. Senator Susan Collins, 2013; staffer, Maine House of Representatives, 2013-14; member, Maine House of Representatives, 2014-19"},
   "bioguide_id": "G000592",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":11,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS26","name":"Intelligence and Special Operations","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":3,"side":"minority","title":null},

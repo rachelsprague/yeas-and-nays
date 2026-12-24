@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., international politics, United States Military Academy, West Point, NY, 2004; M.A., security studies, Georgetown University, Washington, DC, 2013","military_service":"intelligence officer, U.S. Army, 2004-09 (retired with the rank of Captain)","opening":"of Gardiner, NY; born in Kingston, NY, March 28, 1982","professional_history":"business executive; business owner; county executive, 2019-22"},
   "bioguide_id": "R000579",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAS","name":"House Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":14,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAS35","name":"Cyber, Information Technologies, and Innovation","parent_committee_id":"HSAS","parent_name":"House Committee on Armed Services","rank":6,"side":"minority","title":null},

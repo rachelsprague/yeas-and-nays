@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Columbia University, New York, NY, 1969; J.D., Fordham University School of Law, New York, NY, 1978","military_service":null,"opening":"of New York, NY; born in Brooklyn, NY, June 13, 1947","professional_history":"member, New York State Assembly, 1976-92 (legislative assistant, 1972)"},
   "bioguide_id": "N000002",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSPW","name":"House Committee on Transportation and Infrastructure","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSPW12","name":"Highways and Transit","parent_committee_id":"HSPW","parent_name":"House Committee on Transportation and Infrastructure","rank":13,"side":"minority","title":null},

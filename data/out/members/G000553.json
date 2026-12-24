@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended Florida A&M University, Tallahassee, FL, 1966-71; attended Tuskegee University, Tuskegee, AL; J.D., Texas Southern University, Houston, TX, 1974","military_service":null,"opening":"of Houston, TX; born in New Orleans, LA, September 1, 1947","professional_history":"co-founder / co-manager, Green, Wilson, Dewberry and Fitch; justice of the peace, Harris County, 1977-2004"},
   "bioguide_id": "G000553",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":6,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSBA20","name":"Financial Institutions","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":5,"side":"minority","title":null},

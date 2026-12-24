@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., agribusiness economics, Tennessee Technological University, Cookeville, TN, 1988; M.S., agricultural economics, Purdue University, West Lafayette, IN, 1990; J.D., Vanderbilt University Law School, Nashville, TN, 1993","military_service":null,"opening":"of Cookeville, TN; born in Cookeville, TN, February 23, 1965","professional_history":"co-founder / president, Transcender Corporation, 1992-2000; owner / operator, Rose Farm, 1999-present; president, Boson Software LLC, 2005-present; commissioner of Agriculture, State of Tennessee, 2002-03"},
   "bioguide_id": "R000612",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":18,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":2,"side":"majority","title":"Vice Chair"},

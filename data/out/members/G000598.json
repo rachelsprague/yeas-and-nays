@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., communications, California State University, Long Beach, CA, 2002; M.A., communications, University of Southern California, Los Angeles, CA, 2005; Ed.D., higher education, California State University, Long Beach, CA, 2010","military_service":null,"opening":"of Long Beach, CA; born in Lima, Peru, December 2, 1977","professional_history":"lecturer / communications director, Long Beach City College, 2007-12; lecturer, California State University and University of Southern California; founder / newspaper publisher, Long Beach Post; member, Long Beach City Council, 2009-14; (vice mayor, 2012-14); mayor, City of Long Beach, 2014-22"},
   "bioguide_id": "G000598",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSGO","name":"House Committee on Oversight and Government Reform","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"},
     {"chamber":"house","committee_id":"HSPW","name":"House Committee on Transportation and Infrastructure","parent_committee_id":null,"parent_name":null,"rank":25,"side":"minority","title":null},

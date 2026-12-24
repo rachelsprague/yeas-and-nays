@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., American studies, University of Notre Dame, Notre Dame, IN, 1997; J.D., University of Nebraska College of Law, Lincoln, NE, 2001","military_service":null,"opening":"of Norfolk, NE, born in Omaha, NE, February 23, 1975","professional_history":"business owner; attorney, Jewell Collins & Flood, 2001-22; member, Nebraska Legislature, 2005-13, 2021-22 (Speaker, 2007-13)"},
   "bioguide_id": "F000474",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":21,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA20","name":"Financial Institutions","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":12,"side":"majority","title":null},

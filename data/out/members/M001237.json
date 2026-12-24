@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, Michigan State University, East Lansing, MI, 1992; M.P.A., University of Michigan Flint, Flint, MI, 2010","military_service":null,"opening":"of Bay City, MI; born in Portland, MI, July 11, 1970","professional_history":"non-profit executive; professional advocate; staff, Michigan Department of Human Services, 2004-06; chief of staff, Michigan Department of Education, 2006-07; city commissioner, Bay City, MI, 2019-22; member, Michigan State Senate, 2023-25 (assistant majority floor leader, 2023-25)"},
   "bioguide_id": "M001237",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":17,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":6,"side":"minority","title":null},

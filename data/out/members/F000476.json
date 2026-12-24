@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"graduated from Osceola County School for the Arts, Kissimmee, FL; attended Valencia College, Orlando, FL","military_service":null,"opening":"of Orlando, FL; born in Orlando, FL, January 17, 1997","professional_history":"field organizer, Hillary for America, 2016; deputy Florida director, MoveOn, 2016; special projects professional, Brian Cunningham for City Council, 2017; field director, Margaret Good for Florida House, 2017; deputy communications director, Floridians for a Fair Shake, 2018; field manager, American Civil Liberties Union of Florida, 2018; production dispatch professional, Coachella Music Festival LLC, 2017-19; national advance manager, Bernie 2020, 2019-20; national organizing director, March for Our Lives, 2019-21; production dispatcher, Goldenvoice LLC; driver, Uber Technologies, 2021-22"},
   "bioguide_id": "F000476",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSGO","name":"House Committee on Oversight and Government Reform","parent_committee_id":null,"parent_name":null,"rank":9,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSGO16","name":"Delivering on Government Efficiency","parent_committee_id":"HSGO","parent_name":"House Committee on Oversight and Government Reform","rank":3,"side":"minority","title":null},

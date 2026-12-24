@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., occupational therapy, D'Youville College, Buffalo, NY, 1999; M.S., occupational therapy, D'Youville, College, Buffalo, NY, 1999","military_service":null,"opening":"of Buffalo, NY; born in Buffalo, NY, October 20, 1976","professional_history":"occupational therapist, 1999-2010; member, Erie County, New York legislature, 2004-10; member, New York State Senate, 2011-24"},
   "bioguide_id": "K000402",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSHM","name":"House Committee on Homeland Security","parent_committee_id":null,"parent_name":null,"rank":7,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSHM12","name":"Emergency Management and Technology","parent_committee_id":"HSHM","parent_name":"House Committee on Homeland Security","rank":1,"side":"minority","title":"Ranking Member"},

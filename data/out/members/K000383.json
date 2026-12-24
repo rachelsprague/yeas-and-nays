@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Dartmouth College, Hanover, NH, 1966; J.D., University of Virginia Law School, 1969","military_service":null,"opening":"of Brunswick, ME; born in Alexandria, VA, March 31, 1944","professional_history":"chief counsel, U.S. Senate Subcommittee on Alcoholism and Narcotics; founder, Northeast Energy Management, Inc., 1989; governor, Maine, 1994-2002"},
   "bioguide_id": "K000383",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAS","name":"Senate Committee on Armed Services","parent_committee_id":null,"parent_name":null,"rank":7,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAS14","name":"Airland","parent_committee_id":"SSAS","parent_name":"Senate Committee on Armed Services","rank":3,"side":"minority","title":null},

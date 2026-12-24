@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"attended London School of Economics, Queen Mary College, London, 1962-63; B.A., cum laude, history and political science, Marymount College, New York, NY, 1964; M.A., international politics, Columbia University, New York, NY, 1966","military_service":null,"opening":"of New Haven, CT; born in New Haven, CT, March 2, 1943","professional_history":"executive assistant, Mayor Frank Logue, 1976-77; executive assistant / development administrator, City of New Haven, 1977-78; chief of staff, U.S. Senator Christopher Dodd, 1980-87; executive director, Countdown `87, 1987-88; executive director, Emily's List, 1989-90"},
   "bioguide_id": "D000216",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAP","name":"House Committee on Appropriations","parent_committee_id":null,"parent_name":null,"rank":1,"side":"minority","title":"Ranking Member"},
     {"chamber":"house","committee_id":"HSAP07","name":"Labor, Health and Human Services, Education, and Related Agencies","parent_committee_id":"HSAP","parent_name":"House Committee on Appropriations","rank":1,"side":"minority","title":"Ranking Member"}

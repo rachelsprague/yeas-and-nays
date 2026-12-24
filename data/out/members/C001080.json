@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., math, University of California Los Angeles, Los Angeles, CA, 1974; Ph.D., psychology, California School of Professional Psychology, Los Angeles, CA, 1979","military_service":null,"opening":"of Pasadena, CA; born in Los Angeles, CA, July 7, 1953","professional_history":"member, Garvey School District Board, 1985-88; member, Monterey Park City Council, 1988-89; mayor, Monterey Park, 1989-2001; member, California State Assembly, 2001-06; member, California State Board of Equalization, 2006-09"},
   "bioguide_id": "C001080",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":9,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":3,"side":"minority","title":null},

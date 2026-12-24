@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., journalism, University of Wisconsin-Oshkosh, WI, 1985","military_service":"officer, U.S. Army Reserve, 1981-2009 (retired with the rank of Lieutenant Colonel)","opening":"of Clyman, WI; born in Chicago, IL, November 16, 1963","professional_history":"owner / publisher, Dodge County Independent News, 1990-96; chair, Dodge County Republican Party, 1992-94; member, Wisconsin State Senate, 1994-2020 (Majority Leader: 2004, 2011-12, 2013-20; Minority Leader: 2007, 2009, 2012-13)"},
   "bioguide_id": "F000471",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSBA","name":"House Committee on Financial Services","parent_committee_id":null,"parent_name":null,"rank":20,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSBA20","name":"Financial Institutions","parent_committee_id":"HSBA","parent_name":"House Committee on Financial Services","rank":11,"side":"majority","title":null},

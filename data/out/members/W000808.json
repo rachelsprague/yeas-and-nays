@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.S., elementary education, Fisk University, Nashville, TN, 1963; M.S., University of Miami, Coral Gables, FL, 1972; honorary doctorate of humane letters, Florida Memorial University and Bethune-Cookman University","military_service":null,"opening":"of Miami, FL; born in Miami, FL, November 5, 1942","professional_history":"executive director, Office of Alternative Education and Dropout Prevention, Miami-Dade County Schools; assistant principal, Skyway Elementary School (principal, 1980-92); member, Miami-Dade County School Board, 1992-98; member, Florida House of Representatives, 1998-2002 (Minority Whip); member, Florida State Senate, 2002-10 (Democratic Whip, 2002-04 / Minority Leader pro tempore, 2002-10 / Minority Whip, 2008-10)"},
   "bioguide_id": "W000808",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":3,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSED14","name":"Early Childhood, Elementary, and Secondary Education","parent_committee_id":"HSED","parent_name":"House Committee on Education and Workforce","rank":5,"side":"minority","title":null},

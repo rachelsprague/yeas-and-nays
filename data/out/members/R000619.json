@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"Emerson College, Boston, MA, 1991","military_service":null,"opening":"of Salem, OH; born in Mahoning County, OH, March 11, 1969","professional_history":"business executive; member, Leetonia Exempted Village School District Board of Education, Leetonia, OH, 2009-17; member, Ohio State Senate, 2019-24"},
   "bioguide_id": "R000619",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSED","name":"House Committee on Education and Workforce","parent_committee_id":null,"parent_name":null,"rank":14,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSED14","name":"Early Childhood, Elementary, and Secondary Education","parent_committee_id":"HSED","parent_name":"House Committee on Education and Workforce","rank":5,"side":"majority","title":null},

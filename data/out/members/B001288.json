@@ -4,6 +4,7 @@
   ],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., political science, Stanford University, Stanford, CA, 1991; M.A., sociology, Stanford University, 1992; Oxford University Rhodes Scholar, Oxford, England, 1994; J.D., Yale Law School, New Haven, CT, 1997","military_service":null,"opening":"of Newark, NJ; born in Washington, DC, April 27, 1969","professional_history":"staff attorney, Urban Justice Center, New York, NY, 1997; member, Newark City Council, 1998-2002; partner, Booker, Rabinowitz, Trenk, Lubetkin, Tully, DiPasquale & Webster, P.C., 2002-06; mayor, City of Newark, 2006-13"},
   "bioguide_id": "B001288",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"senate","committee_id":"SSAF","name":"Senate Committee on Agriculture, Nutrition, and Forestry","parent_committee_id":null,"parent_name":null,"rank":5,"side":"minority","title":null},
     {"chamber":"senate","committee_id":"SSAF13","name":"Commodities, Derivatives, Risk Management, and Trade","parent_committee_id":"SSAF","parent_name":"Senate Committee on Agriculture, Nutrition, and Forestry","rank":1,"side":"minority","title":"Ranking Member"},

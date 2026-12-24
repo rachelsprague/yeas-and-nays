@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., English language and literature / letters, Georgetown University, Washington, DC; M.B.A., marketing and non-profit management, Northwestern University, Evanston, IL","military_service":null,"opening":"of Seattle, WA; born in Chennai, Tamil Nadu, India, September, 21, 1965","professional_history":"technology transfer director, Program for Appropriate Technology in Health (PATH); founder and executive director, OneAmerica (originally Hate Free Zone), 2004-12"},
   "bioguide_id": "J000298",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":16,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA16","name":"Africa","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":3,"side":"minority","title":null},

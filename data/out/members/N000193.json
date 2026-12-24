@@ -2,6 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., Drake University, Des Moines, IA, 2002; M.S., Air Command and Staff College, Montgomery, AL; M.St., Cambridge University, Cambridge, England, 2007","military_service":"officer, Airborne Intelligence, U.S. Air Force; Iowa National Guard; U.S. Air Force Reserves (having attained the rank of Colonel)","opening":"of Ankeny, IA; born in Story City, IA, May 4, 1979","professional_history":"staffer, U.S. Senator Chuck Grassley, 2003; staffer, National Security Council; staffer, Office of the Director of National Intelligence; cybersecurity consultant; adjunct professor, Drake University; member, Iowa House of Representatives, 2015-19; member, Iowa State Senate, 2019-23"},
   "bioguide_id": "N000193",
+  "campaign_finance": null,
   "committees": [
     {"chamber":"house","committee_id":"HSAG","name":"House Committee on Agriculture","parent_committee_id":null,"parent_name":null,"rank":21,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSAG22","name":"Commodity Markets, Digital Assets, and Rural Development","parent_committee_id":"HSAG","parent_name":"House Committee on Agriculture","rank":9,"side":"majority","title":null},
