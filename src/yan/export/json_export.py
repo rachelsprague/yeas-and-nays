@@ -529,6 +529,7 @@ def _write_votes(out: _Writer, w: SimpleNamespace, today: dt.date, latest_votes:
                  senate_log: list[dict]) -> None:
     """Each vote's file and corrections.json."""
     v = w.votes
+    # After _write_roster, which adds each member's `congresses` to these same dicts.
     members_by_id = {m["bioguide_id"]: m for m in w.people.members}
     by_vote = defaultdict(list)
     for p in v.positions:
@@ -639,6 +640,7 @@ def _write_meetings(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -
 
 
 def _write_meta(out: _Writer, w: SimpleNamespace) -> None:
+    """meta.json: the counts and latest roll numbers."""
     meta = meta_document(w.votes.votes, w.people.members)
     # False when no Congress.gov sponsored list has been fetched (e.g. no API key), so the
     # site can hide the section instead of showing every member with no bills.
