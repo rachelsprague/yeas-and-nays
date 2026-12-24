@@ -5,7 +5,6 @@ heading: One bill's versions
 title: One bill's versions
 about: "One file per bill or resolution whose two chambers passed different versions and had to resolve the differences, named by its bill ID (e.g. bills/119-hr-1.json): each official text version, and each Congressional Research Service summary of a version, oldest first. Only measures with a roll call on the site are included."
 example: bills/119-hr-1.json
-pending: true
 fields:
   - name: bill_id
     type: string

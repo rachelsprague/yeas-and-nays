@@ -9,7 +9,8 @@
     9), whose action codes mark milestones (8000 passed in the House, 17000
     passed in the Senate, 28000 presented to the President, ...). Actions of
     type Committee are reports and discharges. Actions on resolving
-    differences between the chambers come from any source.
+    differences between the chambers come from any source, for a measure
+    that has passed both chambers.
   - This site's own roll calls: a passage vote that carried, a passage vote
     that failed, a vote on concurring in the other chamber's amendment or
     on a conference report, and a veto override vote. Congress.gov adds its
@@ -57,12 +58,6 @@ from_senate_unamended as (
         and action_text ilike '%Passed Senate without amendment%'
 ),
 
-from_resolving_differences as (
-    select congress, bill_type, bill_number, action_date, 'differences' as milestone
-    from actions
-    where action_type = 'ResolvingDifferences' or action_text ilike 'Resolving differences%'
-),
-
 votes as (
     select vote_id, chamber, congress, bill_type, bill_number, vote_date, question, carried
     from {{ ref('votes') }}
@@ -92,6 +87,36 @@ from_votes as (
                 then 'differences'
         end as milestone
     from votes
+),
+
+passed_both_chambers as (
+    select congress, bill_type, bill_number
+    from (
+        select congress, bill_type, bill_number, milestone from from_library_of_congress
+        union all
+        select congress, bill_type, bill_number, milestone from from_senate_unamended
+        union all
+        select congress, bill_type, bill_number, milestone from from_votes
+    )
+    where milestone in ('passed_house', 'passed_senate', 'passed_unamended_senate')
+    group by all
+    having bool_or(milestone = 'passed_house')
+        and bool_or(milestone in ('passed_senate', 'passed_unamended_senate'))
+),
+
+{#- Congress.gov also types some floor actions on a measure neither chamber has passed
+    as ResolvingDifferences (H.J.Res. 117 in the 119th: a motion to discharge it from
+    committee and a motion to table that motion). Differences exist only once both
+    chambers have passed it, so such an action counts only for a measure passed in
+    both, by Congress.gov's codes or this site's votes. (A carried vote to concur or
+    on a conference report, in from_votes, counts on its own: it is itself a step in
+    resolving differences.) #}
+from_resolving_differences as (
+    select a.congress, a.bill_type, a.bill_number, a.action_date, 'differences' as milestone
+    from actions as a
+    semi join passed_both_chambers as p
+        on a.congress = p.congress and a.bill_type = p.bill_type and a.bill_number = p.bill_number
+    where a.action_type = 'ResolvingDifferences' or a.action_text ilike 'Resolving differences%'
 ),
 
 {#- The chambers agree on one text when one concurs in the other's amendment
