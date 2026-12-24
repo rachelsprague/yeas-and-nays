@@ -837,7 +837,16 @@ def test_only_a_sample_of_unlogged_changes_is_checked(artifact, committed, offic
     unlogged_change(artifact, "s119-2-0262", yea_count=51, nay_count=48)
     unlogged_change(artifact, "h119-2-0324", yea_count=217, nay_count=213)
     assert cda.check(artifact, committed) == []
-    assert len(fetched) == 1
+    assert len(fetched) == 1 and fetched[0] in (SENATE_262, HOUSE_324)
+    # A new correction is always checked, on top of the sample of unlogged changes.
+    fetched.clear()
+    files[SENATE_120] = senate_xml(congress="120", session="1", number="00001", yeas="51", nays="48")
+    export_corrections(artifact, [correction("s120-1-0001")])
+    assert cda.check(artifact, committed) == []
+    assert SENATE_120 in fetched and len(fetched) == 2
+
+
+SENATE_120 = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1201/vote_120_1_00001.xml"
 
 
 HOUSE_324 = "https://clerk.house.gov/evs/2026/roll324.xml"
@@ -1274,7 +1283,13 @@ def test_a_vote_file_must_match_its_row_in_votes_json(artifact, committed):
     assert len(problems) == 2 and all("vote_id h119-2-0324 isn't in votes.json" in p for p in problems)
     # A votes.json that isn't a list of rows can't be compared with, so it fails (once, if it isn't JSON at all).
     path.write_text(json.dumps({"votes": {}}))
-    assert cda.check(artifact, committed) == ['votes.json: must be {"votes": [...]}, each row with a vote_id']
+    assert cda.check(artifact, committed) == ['votes.json: must be {"votes": [...]}, each row with its own vote ID']
+    # A repeated row could hide a forged one from the official check; an ID that isn't a vote ID
+    # would be read as a path.
+    for rows in ([row, {**row, "yea_count": 1}], [row, {**row, "vote_id": "../votes/h119-2-0324"}]):
+        path.write_text(json.dumps({"votes": rows}))
+        assert cda.check(artifact, committed) == [
+            'votes.json: must be {"votes": [...]}, each row with its own vote ID']
     path.write_text("{")
     problems = cda.check(artifact, committed)
     assert len(problems) == 1 and "not valid JSON" in problems[0], problems

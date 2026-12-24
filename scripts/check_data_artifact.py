@@ -453,7 +453,9 @@ def check_official(entries: dict[str, dict[str, dict]]) -> list[str]:
 # yan.export.corrections.MAX_VOTES votes change in one run (a change in this site's code), and
 # the official check must stay within OFFICIAL_BUDGET_SECONDS. A sample still catches a forged
 # batch: a vote's values change legitimately only when the committed ones were wrong, so a
-# forged vote can't hide among real changes unless the committed data was wrong too.
+# forged vote can't hide among real changes unless the committed data was wrong too. Then
+# it's a matter of chance: one forged vote among N changed ones escapes with probability
+# 1 - MAX_UNLOGGED_CHECKS / N, and a rerun draws again.
 MAX_UNLOGGED_CHECKS = 20
 
 
@@ -1187,16 +1189,19 @@ def load_json_ok(path: Path) -> bool:
 
 
 def read_vote_rows(path: Path) -> dict | None:
-    """votes.json's rows by vote ID, or None if the file isn't the shape export writes
-    (check_json reports an unreadable one; there are then no rows to compare with)."""
+    """votes.json's rows by vote ID, or None if the file isn't the shape export writes, each
+    row with its own vote ID (check_json reports an unreadable one; there are then no rows to
+    compare with). A repeated ID would let one row hide another from changed_tallies."""
     try:
         doc = load_json(path)
     except (OSError, UnicodeDecodeError, ValueError, RecursionError):
         return None
     rows = doc.get("votes") if isinstance(doc, dict) else None
-    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("vote_id"), str) for r in rows):
+    if not isinstance(rows, list) or not all(isinstance(r, dict) and isinstance(r.get("vote_id"), str)
+                                             and VOTE_ID.fullmatch(r["vote_id"]) for r in rows):
         return None
-    return {r["vote_id"]: r for r in rows}
+    by_id = {r["vote_id"]: r for r in rows}
+    return by_id if len(by_id) == len(rows) else None
 
 
 def check_measure_votes(root: Path, vote_files: list[Path], entries: list, name: str,
@@ -1281,7 +1286,7 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     problems += confirm_official(corrected, changed_tallies({f.stem: f for f in vote_files}, vote_rows,
                                                             committed_votes))
     if votes_path in files and vote_rows is None and load_json_ok(votes_path):
-        problems.append('votes.json: must be {"votes": [...]}, each row with a vote_id')
+        problems.append('votes.json: must be {"votes": [...]}, each row with its own vote ID')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
     outcomes = None
     if outcomes_path in files:
