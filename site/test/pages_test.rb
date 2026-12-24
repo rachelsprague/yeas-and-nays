@@ -46,6 +46,7 @@ class PagesTest < Minitest::Test
     File.write(path, JSON.generate(doc))
     write_trends(dir, doc["votes"])
     write_policy_area_introduced(dir, doc["votes"])
+    write_two_colleague_agreement(dir)
     # No next sittings, so the live floor data writes no notes beside the
     # fixtures below (GeneratedNotesTest covers those notes).
     schedule_path = File.join(dir, "floor_schedule.json")
@@ -127,6 +128,28 @@ class PagesTest < Minitest::Test
       "with_roll_call_pct" => (100.0 * with / introduced).round(1), "areas" => areas
     }]))
   end
+
+  # The export's senators each have one same-state colleague at a time, so no
+  # member file shows the plural heading of the agreement section. Gives the
+  # second member file (by name) with agreement rows one more colleague, so the
+  # build has one member of each kind. See agreement_member_files.
+  def self.write_two_colleague_agreement(dir)
+    files = agreement_member_files(dir)
+    return if files.size < 2
+
+    doc = JSON.parse(File.read(files[1]))
+    group = doc["agreement"].first
+    taken = group["colleagues"].map { |c| c["bioguide_id"] } << doc["bioguide_id"]
+    extra = JSON.parse(File.read(File.join(dir, "members.json")))["members"]
+                .map { |m| m["bioguide_id"] }.find { |id| id && !taken.include?(id) }
+    group["colleagues"] << group["colleagues"].first.merge("bioguide_id" => extra)
+    File.write(files[1], JSON.generate(doc))
+  end
+
+  # The member files in a data directory that have agreement rows, by name.
+  def self.agreement_member_files(dir)
+    Dir.glob(File.join(dir, "members", "*.json")).sort.select { |f| JSON.parse(File.read(f))["agreement"].to_a.any? }
+  end
   DATA = data_with_caucus_counts
 
   # A copy of DATA for a build that needs a different export, with the block
@@ -158,11 +181,14 @@ class PagesTest < Minitest::Test
 
   # Both caucuses voting Yea on every roll call: each has a majority position
   # on every vote, and never on the side opposite the other's. Only the caucus
-  # counts change, so it suits /votes/parties/ only (not trends or vote pages).
-  DATA_WITH_NO_OPPOSITE_SIDES = data_variant("yan-pages-data-same-side") do |votes, _dir|
+  # counts change (trends.json is summed again from them), so it suits
+  # /votes/parties/ and /trends/, not vote pages (yea_count stays as it was).
+  DATA_WITH_NO_OPPOSITE_SIDES = data_variant("yan-pages-data-same-side") do |votes, dir|
     votes.each do |v|
       v.merge!("d_caucus_yeas" => 1, "d_caucus_nays" => 0, "r_caucus_yeas" => 1, "r_caucus_nays" => 0)
     end
+    FileUtils.rm_f(File.join(dir, "trends.json"))
+    write_trends(dir, votes)
   end
 
   # Entries as _data/corrections.yml holds them, deliberately out of order.
@@ -740,6 +766,30 @@ class PagesTest < Minitest::Test
     assert_includes html, %(<td class="r">19</td><td class="r">19</td><td class="r">0</td><td class="r">—</td>)
     assert_includes html, %(<td class="r">20</td><td class="r">0</td><td class="r">20</td><td class="r">0.0%</td>)
     refute_includes html, "100.0%"
+  end
+
+  # The section on built member pages, from the export's agreement rows: the
+  # first senator with rows has one colleague, the second has two (the fixture
+  # adds one; see write_two_colleague_agreement).
+  def test_member_page_agreement_heading_is_singular_for_one_colleague
+    id = agreement_member_ids.first
+    skip "no member in data/out has agreement rows yet" unless id
+    html = built_page("members/#{id}")
+    assert_includes html, "Compared with the other senator from"
+    refute_includes html, "Compared with the other senators from"
+    assert_equal 1, html[/<table class="roll nums m-agreement">.*?<\/table>/m].scan("<tr><th scope=\"row\">").size
+  end
+
+  def test_member_page_agreement_heading_is_plural_for_two_colleagues
+    id = agreement_member_ids[1]
+    skip "fewer than two members in data/out have agreement rows" unless id
+    html = built_page("members/#{id}")
+    assert_includes html, "Compared with the other senators from"
+    assert_equal 2, html[/<table class="roll nums m-agreement">.*?<\/table>/m].scan("<tr><th scope=\"row\">").size
+  end
+
+  def agreement_member_ids
+    self.class.agreement_member_files(self.class::DATA).map { |f| File.basename(f, ".json") }
   end
 
   def test_vote_areas_pluralize_the_more_area_summary
