@@ -14,11 +14,9 @@ nav: votes
 <div class="wrap" aria-hidden="true"><div class="rule-ink"></div></div>
 
 {%- comment -%}
-  Six blocks, in order: find your members (a compact row, first), then
-  latest votes and this week (live floor, the lead vote, the week's
-  figures, more recent votes), coming up, new to roll calls (the
-  /how/ hub's "Start here" path), closest votes and votes against party
-  majority (three rows each), and Explore with the status board.
+  In order: find your members (a compact row, first, outside <main> so the
+  chamber tabs never hide it), the chamber tabs, the floor, meeting and note
+  bands, then five groups (see below).
 {%- endcomment %}
 <div class="wrap findrow">
   <p class="findlabel">Find your members of Congress</p>
@@ -89,40 +87,101 @@ nav: votes
     {%- endfor %}
   </section>
   {%- endif %}
-  <h1 class="module-h">Latest recorded votes</h1>
 
-  <div class="front{% if home.week %} has-side{% endif %}">
-    <article class="lead">
-      {% include lead.html view=leads.all key="all" %}
-      {%- if leads.house %}{% include lead.html view=leads.house key="house" %}{% endif %}
-      {%- if leads.senate %}{% include lead.html view=leads.senate key="senate" %}{% endif %}
-    </article>
+  {%- comment -%}
+    Groups: related modules inside one ink frame, the group's name set into
+    its top rule (.group, site.css). In order: latest votes (the lead, this
+    week, more recent votes, coming up), new members (the Congress's first
+    100 days only), a closer look (closest, against party majority, most
+    viewed), new to roll calls (Start here and common questions), and ways
+    around the site (calls to action, Explore, the status board).
+  {%- endcomment %}
+  <section class="group" aria-labelledby="latest-h">
+    <h1 id="latest-h" class="group-h">Latest recorded votes</h1>
 
-    {%- assign week = home.week %}
-    {%- if week %}
-    <aside class="side" aria-labelledby="week-h">
-      <section class="week">
-        <h2 id="week-h" class="module-h">On the floor · Week of {{ week.start | ap_date }}</h2>
-        <div class="week-figs nums">
-          {%- for c in week.chambers %}
-          <div data-row data-chamber="{{ c.chamber | escape }}"><span class="fig-sm">{{ c.total }}</span><span class="small soft">{{ c.name | escape }} roll call{% if c.total != 1 %}s{% endif %}</span></div>
-          {%- endfor %}
-        </div>
-        {%- for c in week.chambers %}
-        <div class="spark" data-row data-chamber="{{ c.chamber | escape }}">
-          <span class="small muted">{{ c.name | escape }}, by week</span>
-          <div class="spark-bars" role="img" aria-label="{{ c.label | escape }}">
-            {%- for b in c.bars %}<span style="height: {{ b.pct | escape }}%"{% if forloop.last %} class="now"{% endif %}></span>{% endfor -%}
+    <div class="front{% if home.week %} has-side{% endif %}">
+      <article class="lead">
+        {% include lead.html view=leads.all key="all" %}
+        {%- if leads.house %}{% include lead.html view=leads.house key="house" %}{% endif %}
+        {%- if leads.senate %}{% include lead.html view=leads.senate key="senate" %}{% endif %}
+      </article>
+
+      {%- assign week = home.week %}
+      {%- if week %}
+      <aside class="side" aria-labelledby="week-h">
+        <section class="week">
+          <h2 id="week-h" class="module-h">On the floor · Week of {{ week.start | ap_date }}</h2>
+          <div class="week-figs nums">
+            {%- for c in week.chambers %}
+            <div data-row data-chamber="{{ c.chamber | escape }}"><span class="fig-sm">{{ c.total }}</span><span class="small soft">{{ c.name | escape }} roll call{% if c.total != 1 %}s{% endif %}</span></div>
+            {%- endfor %}
           </div>
-        </div>
-        {%- endfor %}
-        <div class="spark-axis small muted nums" aria-hidden="true"><span>{{ week.first | ap_date }}</span><span>{{ week.start | ap_date }}</span></div>
-        <p class="small muted">Weeks with no bar had no roll calls, such as during a recess.</p>
-        <a class="more" href="/activity/">Congress so far →</a>
+          {%- for c in week.chambers %}
+          <div class="spark" data-row data-chamber="{{ c.chamber | escape }}">
+            <span class="small muted">{{ c.name | escape }}, by week</span>
+            <div class="spark-bars" role="img" aria-label="{{ c.label | escape }}">
+              {%- for b in c.bars %}<span style="height: {{ b.pct | escape }}%"{% if forloop.last %} class="now"{% endif %}></span>{% endfor -%}
+            </div>
+          </div>
+          {%- endfor %}
+          <div class="spark-axis small muted nums" aria-hidden="true"><span>{{ week.first | ap_date }}</span><span>{{ week.start | ap_date }}</span></div>
+          <p class="small muted">Weeks with no bar had no roll calls, such as during a recess.</p>
+          <a class="more" href="/activity/">Congress so far →</a>
+        </section>
+      </aside>
+      {%- endif %}
+    </div>
+
+    <div class="modules two">
+      <section aria-labelledby="more-h">
+        <h2 id="more-h" class="module-h">More recent votes</h2>
+        <ul class="ruled" data-limit="5">
+          {%- for v in site.data.votes limit: 40 %}
+            {%- capture attrs -%}
+              {%- assign skip = "" -%}
+              {%- if v.vote_id == leads.all.vote.vote_id %}{% assign skip = skip | append: " chamber:all" %}{% endif -%}
+              {%- if v.vote_id == leads.house.vote.vote_id %}{% assign skip = skip | append: " chamber:house" %}{% endif -%}
+              {%- if v.vote_id == leads.senate.vote.vote_id %}{% assign skip = skip | append: " chamber:senate" %}{% endif -%}
+              {%- if skip != "" %} data-skip-when="{{ skip | strip }}"{% endif -%}
+              {%- if forloop.index > 6 or v.vote_id == leads.all.vote.vote_id %} hidden{% endif -%}
+            {%- endcapture -%}
+            {%- include vote_item.html vote=v attrs=attrs %}
+          {%- endfor %}
+        </ul>
+        <a class="more" href="/votes/">All votes →</a>
       </section>
-    </aside>
-    {%- endif %}
-  </div>
+
+      {%- assign schedule = site.data.schedule %}
+      {%- if schedule.upcoming_senate.size > 0 or schedule.upcoming_house.size > 0 %}
+      <section aria-labelledby="soon-h" data-row data-chamber="{% if schedule.upcoming_senate.size > 0 %}senate{% if schedule.upcoming_house.size > 0 %} house{% endif %}{% else %}house{% endif %}">
+        <h2 id="soon-h" class="module-h">Coming up</h2>
+        {%- comment -%} Each chamber's block is a data-row too, so the chamber tabs hide its heading with its list. {%- endcomment %}
+        {%- if schedule.upcoming_senate.size > 0 %}
+        <div data-row data-chamber="senate">
+          <h3 class="small soft nums">Senate{% if schedule.senate_next_convene %} · Convenes {{ schedule.senate_next_convene }}{% endif %}</h3>
+          <ul class="ruled" data-limit="3">
+            {%- for item in schedule.upcoming_senate %}
+              {%- include schedule_item.html item=item place=forloop.index %}
+            {%- endfor %}
+          </ul>
+        </div>
+        {%- endif %}
+        {%- if schedule.upcoming_house.size > 0 %}
+        <div data-row data-chamber="house">
+          <h3 class="small soft nums">House · Week of {{ schedule.upcoming_week | ap_date }}</h3>
+          <ul class="ruled" data-limit="3">
+            {%- for item in schedule.upcoming_house %}
+              {%- include schedule_item.html item=item show_category=true place=forloop.index %}
+            {%- endfor %}
+          </ul>
+        </div>
+        {%- endif %}
+        <p class="small muted">From the House floor schedule and Senate cloture motions on file. Listed items may or may not come up for a vote.</p>
+        <a class="more" href="/schedule/">Full schedule →</a>
+      </section>
+      {%- endif %}
+    </div>
+  </section>
 
   {%- comment -%}
     Members new to their chamber this Congress (Yan.new_members), for its first
@@ -130,8 +189,8 @@ nav: votes
   {%- endcomment %}
   {%- assign fresh = home.new_members %}
   {%- if fresh %}
-  <section class="new-members" aria-labelledby="newm-h" data-row data-chamber="{{ fresh.chambers | map: "chamber" | join: " " | escape }}">
-    <h2 id="newm-h" class="module-h">New in the {{ fresh.congress | ordinal }} Congress</h2>
+  <section class="new-members group" aria-labelledby="newm-h" data-row data-chamber="{{ fresh.chambers | map: "chamber" | join: " " | escape }}">
+    <h2 id="newm-h" class="group-h">New in the {{ fresh.congress | ordinal }} Congress</h2>
     <p class="small soft">Members serving their first term in their chamber, by state. The {{ fresh.congress | ordinal }} Congress began {{ fresh.start | ap_date }}.</p>
     {%- for c in fresh.chambers %}
     <div class="new-members-group" data-row data-chamber="{{ c.chamber | escape }}">
@@ -170,64 +229,123 @@ nav: votes
   </section>
   {%- endif %}
 
-  <div class="modules two">
-    <section aria-labelledby="more-h">
-      <h2 id="more-h" class="module-h">More recent votes</h2>
-      <ul class="ruled" data-limit="5">
-        {%- for v in site.data.votes limit: 40 %}
-          {%- capture attrs -%}
-            {%- assign skip = "" -%}
-            {%- if v.vote_id == leads.all.vote.vote_id %}{% assign skip = skip | append: " chamber:all" %}{% endif -%}
-            {%- if v.vote_id == leads.house.vote.vote_id %}{% assign skip = skip | append: " chamber:house" %}{% endif -%}
-            {%- if v.vote_id == leads.senate.vote.vote_id %}{% assign skip = skip | append: " chamber:senate" %}{% endif -%}
-            {%- if skip != "" %} data-skip-when="{{ skip | strip }}"{% endif -%}
-            {%- if forloop.index > 6 or v.vote_id == leads.all.vote.vote_id %} hidden{% endif -%}
-          {%- endcapture -%}
-          {%- include vote_item.html vote=v attrs=attrs %}
-        {%- endfor %}
-      </ul>
-      <a class="more" href="/votes/">All votes →</a>
-    </section>
+  {%- comment -%}
+    Closest votes, votes against party majority and the most viewed votes.
+    .only-modules: hidden, frame and all, when a chamber tab hides all three.
+  {%- endcomment %}
+  <section class="group only-modules" aria-labelledby="closer-h">
+    <h2 id="closer-h" class="group-h">A closer look</h2>
+    <div class="modules three">
 
-    {%- assign schedule = site.data.schedule %}
-    {%- if schedule.upcoming_senate.size > 0 or schedule.upcoming_house.size > 0 %}
-    <section aria-labelledby="soon-h" data-row data-chamber="{% if schedule.upcoming_senate.size > 0 %}senate{% if schedule.upcoming_house.size > 0 %} house{% endif %}{% else %}house{% endif %}">
-      <h2 id="soon-h" class="module-h">Coming up</h2>
-      {%- comment -%} Each chamber's block is a data-row too, so the chamber tabs hide its heading with its list. {%- endcomment %}
-      {%- if schedule.upcoming_senate.size > 0 %}
-      <div data-row data-chamber="senate">
-        <h3 class="small soft nums">Senate{% if schedule.senate_next_convene %} · Convenes {{ schedule.senate_next_convene }}{% endif %}</h3>
+      {%- assign closest = home.closest %}
+      {%- if closest and closest.rows.size > 0 %}
+      <section aria-labelledby="close-h" data-row data-chamber="{{ closest.rows | map: "vote" | map: "chamber" | uniq | join: " " | escape }}">
+        <h3 id="close-h" class="module-h">Closest votes</h3>
+        <p class="small muted nums">Roll calls from {{ closest.range }}</p>
         <ul class="ruled" data-limit="3">
-          {%- for item in schedule.upcoming_senate %}
-            {%- include schedule_item.html item=item place=forloop.index %}
+          {%- for r in closest.rows %}
+          {%- assign v = r.vote %}
+          <li class="close-item" data-row data-chamber="{{ v.chamber | escape }}"{% if forloop.index > 3 %} hidden{% endif %}>
+            <a class="headline-link" href="{{ v.url | escape }}">
+              <span class="kicker muted nums">{{ v.chamber_name | escape }} · Roll {{ v.roll_number }} · {{ v.vote_date | ap_date }}</span>
+              <span class="small soft">{{ v.question | escape }}</span>
+              <span class="t">{% include vote_title.html vote=v %}</span>
+            </a>
+            <div class="close-bar" aria-hidden="true"><span class="yea" style="width: {{ r.yea_pct | escape }}%"></span>{% unless v.tie_breaker_by %}<span class="tick" style="left: {{ r.tick_pct | escape }}%"></span>{% endunless %}</div>
+            <p class="small nums">{{ v.yea_count }} {{ r.words.yes | escape }}, {{ v.nay_count }} {{ r.words.no | escape }} · {% if v.tie_breaker_by %}Tie broken by the {{ v.tie_breaker_by | escape }}{% else %}{{ r.needed | escape }} needed, {{ r.share | escape }}{% endif %}</p>
+            <p class="small soft">{{ v.result_label | escape }}</p>
+          </li>
           {%- endfor %}
         </ul>
-      </div>
+        <p class="small muted">Sorted by how far the votes in favor fell from the number needed to carry the question, over or under. The mark on each bar shows that number. <a href="/about/#procedural-votes">How votes work</a></p>
+      </section>
       {%- endif %}
-      {%- if schedule.upcoming_house.size > 0 %}
-      <div data-row data-chamber="house">
-        <h3 class="small soft nums">House · Week of {{ schedule.upcoming_week | ap_date }}</h3>
+
+      {%- assign against = home.against %}
+      {%- if against and against.size > 0 %}
+      <section aria-labelledby="against-h" data-row data-chamber="{{ against | map: "vote" | map: "chamber" | uniq | join: " " | escape }}">
+        <h3 id="against-h" class="module-h">Voted against their party's majority</h3>
         <ul class="ruled" data-limit="3">
-          {%- for item in schedule.upcoming_house %}
-            {%- include schedule_item.html item=item show_category=true place=forloop.index %}
+          {%- for r in against %}
+          {%- assign v = r.vote %}
+          <li class="against-item" data-row data-chamber="{{ v.chamber | escape }}"{% if forloop.index > 3 %} hidden{% endif %}>
+            <span class="against-n nums"><span class="fig-sm">{{ r.count | escape }}</span><span class="small soft">member{% if r.count != 1 %}s{% endif %}</span></span>
+            <span class="against-v">
+              <a class="headline-link" href="{{ v.url | escape }}">
+                <span class="kicker muted nums">{{ v.chamber_name | escape }} · {{ v.vote_date | ap_date }}</span>
+                <span class="t">{% include vote_title.html vote=v %}</span>
+              </a>
+              <span class="small soft nums">{{ v.result_label | escape }} · {{ v.yea_count }}–{{ v.nay_count }}</span>
+              {%- if r.names.size > 0 %}
+              <span class="against-who small">
+                {%- for a in r.names %}
+                <a class="against-member" href="{{ a.url | escape }}">
+                  {% include portrait.html member=a size="sm" %}
+                  <span class="against-member-text"><span class="n">{{ a.name | escape }}</span> <span class="soft">({{ a.code | escape }})</span></span>
+                </a>
+                {%- endfor %}
+              </span>
+              {%- endif %}
+            </span>
+          </li>
           {%- endfor %}
         </ul>
-      </div>
+        <p class="small muted">Recent passage, confirmation, cloture and other votes that decide a measure, not rules or other procedural motions. Independents count with the party they caucus with. <a href="/about/#party-majority">Party majority</a></p>
+      </section>
       {%- endif %}
-      <p class="small muted">From the House floor schedule and Senate cloture motions on file. Listed items may or may not come up for a vote.</p>
-      <a class="more" href="/schedule/">Full schedule →</a>
-    </section>
-    {%- endif %}
-  </div>
+
+      {%- comment -%}
+        The vote pages viewed most on this site over the past week, from
+        _data/most_viewed.json (`yan most-viewed`, src/yan/most_viewed.py, run
+        at deploy; absent when that fails, which leaves this out). Only paths
+        that match a vote page are listed.
+      {%- endcomment %}
+      {%- assign viewed = site.data.most_viewed %}
+      {%- assign viewed_shown = 0 %}
+      {%- assign viewed_chambers = "" %}
+      {%- capture viewed_rows %}
+        {%- for r in viewed.votes %}
+        {%- assign v = site.data.votes | where: "url", r.path | first %}
+        {%- if v %}
+        {%- assign viewed_shown = viewed_shown | plus: 1 %}
+        {%- assign viewed_chambers = viewed_chambers | append: " " | append: v.chamber %}
+          <li class="against-item viewed-item" data-row data-chamber="{{ v.chamber | escape }}"{% if viewed_shown > 3 %} hidden{% endif %}>
+            <span class="against-n nums"><span class="fig-sm">{{ r.views | with_commas }}</span><span class="small soft">view{% if r.views != 1 %}s{% endif %}</span></span>
+            <span class="against-v">
+              <a class="headline-link" href="{{ v.url | escape }}">
+                <span class="kicker muted nums">{{ v.chamber_name | escape }} · Roll {{ v.roll_number }} · {{ v.vote_date | ap_date }}</span>
+                <span class="t">{% include vote_title.html vote=v %}</span>
+              </a>
+              <span class="small soft nums">{{ v.result_label | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
+            </span>
+          </li>
+        {%- endif %}
+        {%- endfor %}
+      {%- endcapture %}
+      {%- if viewed_shown > 0 %}
+      <section aria-labelledby="viewed-h" data-row data-chamber="{{ viewed_chambers | split: " " | uniq | join: " " | strip | escape }}">
+        <h3 id="viewed-h" class="module-h">Most viewed votes</h3>
+        <p class="small muted nums">Past {{ viewed.days }} days</p>
+        <ul class="ruled" data-limit="3">
+          {{- viewed_rows }}
+        </ul>
+        <p class="small muted">Views of each vote's page on this site, most first, for votes with at least {{ viewed.min_views }}. Counted by Umami; updated every hour. <a href="/privacy/">Privacy</a></p>
+      </section>
+      {%- endif %}
+    </div>
+  </section>
 
   {%- comment -%}
-    Block 4: the /how/ hub's "Start here" reading order, each page's own
-    title. Not a data-row, so the chamber tabs never hide it.
+    The /how/ hub's "Start here" reading order, each page's own title, then
+    common questions (_data/common_questions.yml), each answer linking the
+    page that explains it. A question with a `procedure` key shows that
+    procedures.yml definition, the same wording as everywhere else. Not
+    data-rows, so the chamber tabs never hide them.
   {%- endcomment %}
   {%- assign start = "/how/bills/,/how/voting/,/how/house-and-senate/,/how/dictionary/" | split: "," %}
-  <section class="new-here" aria-labelledby="new-h">
+  <section class="new-here group" aria-labelledby="new-h">
+    <h2 id="new-h" class="group-h">New to roll calls?</h2>
     <div>
-      <h2 id="new-h" class="section-h sm">New to roll calls?</h2>
       <p class="soft">Many recorded votes are not on whether to pass a measure, but on how the chamber handles it: whether to take it up, end debate, change it or send it to a committee. Start with these four pages, in order.</p>
       <a class="more" href="/how/">How it works →</a>
     </div>
@@ -237,131 +355,56 @@ nav: votes
       <li><a href="{{ p.url }}">{{ p.title | escape }}</a><span class="small muted">{{ p.description | escape }}</span></li>
       {%- endfor %}
     </ol>
+    {%- assign questions = site.data.common_questions %}
+    {%- if questions.size > 0 %}
+    <div class="faq">
+      <h3 id="faq-h" class="module-h">Common questions</h3>
+      {%- for q in questions %}
+      {%- if q.procedure %}{% assign proc = site.data.procedures.questions | where: "key", q.procedure | first %}{% endif %}
+      <details class="faq-item">
+        <summary>{{ q.question | escape }}</summary>
+        <p>{% if q.procedure %}{{ proc.definition | escape }}{% else %}{{ q.answer | escape }}{% endif %} <a href="{{ q.url | escape }}">{{ q.link | escape }} →</a></p>
+      </details>
+      {%- endfor %}
+    </div>
+    {%- endif %}
   </section>
 
-  <div class="modules three">
-
-    {%- assign closest = home.closest %}
-    {%- if closest and closest.rows.size > 0 %}
-    <section aria-labelledby="close-h" data-row data-chamber="{{ closest.rows | map: "vote" | map: "chamber" | uniq | join: " " | escape }}">
-      <h2 id="close-h" class="module-h">Closest votes</h2>
-      <p class="small muted nums">Roll calls from {{ closest.range }}</p>
-      <ul class="ruled" data-limit="3">
-        {%- for r in closest.rows %}
-        {%- assign v = r.vote %}
-        <li class="close-item" data-row data-chamber="{{ v.chamber | escape }}"{% if forloop.index > 3 %} hidden{% endif %}>
-          <a class="headline-link" href="{{ v.url | escape }}">
-            <span class="kicker muted nums">{{ v.chamber_name | escape }} · Roll {{ v.roll_number }} · {{ v.vote_date | ap_date }}</span>
-            <span class="small soft">{{ v.question | escape }}</span>
-            <span class="t">{% include vote_title.html vote=v %}</span>
-          </a>
-          <div class="close-bar" aria-hidden="true"><span class="yea" style="width: {{ r.yea_pct | escape }}%"></span>{% unless v.tie_breaker_by %}<span class="tick" style="left: {{ r.tick_pct | escape }}%"></span>{% endunless %}</div>
-          <p class="small nums">{{ v.yea_count }} {{ r.words.yes | escape }}, {{ v.nay_count }} {{ r.words.no | escape }} · {% if v.tie_breaker_by %}Tie broken by the {{ v.tie_breaker_by | escape }}{% else %}{{ r.needed | escape }} needed, {{ r.share | escape }}{% endif %}</p>
-          <p class="small soft">{{ v.result_label | escape }}</p>
-        </li>
-        {%- endfor %}
-      </ul>
-      <p class="small muted">Sorted by how far the votes in favor fell from the number needed to carry the question, over or under. The mark on each bar shows that number. <a href="/about/#procedural-votes">How votes work</a></p>
-    </section>
-    {%- endif %}
-
-    {%- assign against = home.against %}
-    {%- if against and against.size > 0 %}
-    <section aria-labelledby="against-h" data-row data-chamber="{{ against | map: "vote" | map: "chamber" | uniq | join: " " | escape }}">
-      <h2 id="against-h" class="module-h">Voted against their party's majority</h2>
-      <ul class="ruled" data-limit="3">
-        {%- for r in against %}
-        {%- assign v = r.vote %}
-        <li class="against-item" data-row data-chamber="{{ v.chamber | escape }}"{% if forloop.index > 3 %} hidden{% endif %}>
-          <span class="against-n nums"><span class="fig-sm">{{ r.count | escape }}</span><span class="small soft">member{% if r.count != 1 %}s{% endif %}</span></span>
-          <span class="against-v">
-            <a class="headline-link" href="{{ v.url | escape }}">
-              <span class="kicker muted nums">{{ v.chamber_name | escape }} · {{ v.vote_date | ap_date }}</span>
-              <span class="t">{% include vote_title.html vote=v %}</span>
-            </a>
-            <span class="small soft nums">{{ v.result_label | escape }} · {{ v.yea_count }}–{{ v.nay_count }}</span>
-            {%- if r.names.size > 0 %}
-            <span class="against-who small">
-              {%- for a in r.names %}
-              <a class="against-member" href="{{ a.url | escape }}">
-                {% include portrait.html member=a size="sm" %}
-                <span class="against-member-text"><span class="n">{{ a.name | escape }}</span> <span class="soft">({{ a.code | escape }})</span></span>
-              </a>
-              {%- endfor %}
-            </span>
-            {%- endif %}
-          </span>
-        </li>
-        {%- endfor %}
-      </ul>
-      <p class="small muted">Recent passage, confirmation, cloture and other votes that decide a measure, not rules or other procedural motions. Independents count with the party they caucus with. <a href="/about/#party-majority">Party majority</a></p>
-    </section>
-    {%- endif %}
-
-    {%- comment -%}
-      The vote pages viewed most on this site over the past week, from
-      _data/most_viewed.json (`yan most-viewed`, src/yan/most_viewed.py, run
-      at deploy; absent when that fails, which leaves this out). Only paths
-      that match a vote page are listed.
-    {%- endcomment %}
-    {%- assign viewed = site.data.most_viewed %}
-    {%- assign viewed_shown = 0 %}
-    {%- assign viewed_chambers = "" %}
-    {%- capture viewed_rows %}
-      {%- for r in viewed.votes %}
-      {%- assign v = site.data.votes | where: "url", r.path | first %}
-      {%- if v %}
-      {%- assign viewed_shown = viewed_shown | plus: 1 %}
-      {%- assign viewed_chambers = viewed_chambers | append: " " | append: v.chamber %}
-        <li class="against-item viewed-item" data-row data-chamber="{{ v.chamber | escape }}"{% if viewed_shown > 3 %} hidden{% endif %}>
-          <span class="against-n nums"><span class="fig-sm">{{ r.views | with_commas }}</span><span class="small soft">view{% if r.views != 1 %}s{% endif %}</span></span>
-          <span class="against-v">
-            <a class="headline-link" href="{{ v.url | escape }}">
-              <span class="kicker muted nums">{{ v.chamber_name | escape }} · Roll {{ v.roll_number }} · {{ v.vote_date | ap_date }}</span>
-              <span class="t">{% include vote_title.html vote=v %}</span>
-            </a>
-            <span class="small soft nums">{{ v.result_label | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
-          </span>
-        </li>
-      {%- endif %}
-      {%- endfor %}
-    {%- endcapture %}
-    {%- if viewed_shown > 0 %}
-    <section aria-labelledby="viewed-h" data-row data-chamber="{{ viewed_chambers | split: " " | uniq | join: " " | strip | escape }}">
-      <h2 id="viewed-h" class="module-h">Most viewed votes</h2>
-      <p class="small muted nums">Past {{ viewed.days }} days</p>
-      <ul class="ruled" data-limit="3">
-        {{- viewed_rows }}
-      </ul>
-      <p class="small muted">Views of each vote's page on this site, most first, for votes with at least {{ viewed.min_views }}. Counted by Umami; updated every hour. <a href="/privacy/">Privacy</a></p>
-    </section>
-    {%- endif %}
-  </div>
-
   {%- comment -%}
-    Block 6: Explore's pages, each with its own title, and the status board
-    (for a TV or second monitor; called "status board", not "live": it
-    updates hourly, as /keep-up/ says). Not data-rows, so never hidden.
+    Ways around the site: four calls to action, each headed by what a reader
+    likely came for (site navigation only, never a call to act; STYLE.md),
+    then Explore's pages, each with its own title, and the status board (for
+    a TV or second monitor; called "status board", not "live": it updates
+    hourly, as /keep-up/ says). Not data-rows, so never hidden.
   {%- endcomment %}
   {%- assign explore = "/activity/,/policy-areas/,/bills/,/votes/laws/" | split: "," %}
-  <div class="modules three">
-    <section aria-labelledby="explore-h">
-      <h2 id="explore-h" class="module-h">Explore</h2>
-      <p class="soft">Counts and lists across the whole Congress.</p>
-      <ul class="ruled thin">
-        {%- for url in explore %}
-        {%- assign p = site.pages | where: "url", url | first %}
-        <li><a href="{{ p.url }}">{{ p.title | escape }}</a></li>
-        {%- endfor %}
-      </ul>
-      <a class="more" href="/explore/">Explore →</a>
-    </section>
+  <section class="group" aria-labelledby="around-h">
+    <h2 id="around-h" class="group-h">Find your way around</h2>
+    <ul class="ctas">
+      <li><a href="/find/"><span class="cta-h">Find your members</span><span class="cta-d">Your representative and senators, by {% if site.data.zip_lookup %}ZIP code or {% endif %}map, and how they voted.</span></a></li>
+      <li><a href="/votes/"><span class="cta-h">See every vote</span><span class="cta-d">Every recorded vote in the House and Senate, newest first.</span></a></li>
+      <li><a href="/schedule/"><span class="cta-h">What's coming up</span><span class="cta-d">The House floor schedule and Senate cloture motions on file.</span></a></li>
+      <li><a href="/how/"><span class="cta-h">How Congress votes</span><span class="cta-d">How the House and Senate vote, and what each kind of vote decides.</span></a></li>
+    </ul>
+    <div class="modules three">
+      <section aria-labelledby="explore-h">
+        <h3 id="explore-h" class="module-h">Explore</h3>
+        <p class="soft">Counts and lists across the whole Congress.</p>
+        <ul class="ruled thin">
+          {%- for url in explore %}
+          {%- assign p = site.pages | where: "url", url | first %}
+          <li><a href="{{ p.url }}">{{ p.title | escape }}</a></li>
+          {%- endfor %}
+        </ul>
+        <a class="more" href="/explore/">Explore →</a>
+      </section>
 
-    <section class="board-block" aria-labelledby="board-h">
-      <h2 id="board-h" class="module-h">Status board</h2>
-      <p class="soft">Today's floor, the latest recorded votes and the schedule, full screen for a TV or second monitor. Updated every hour.</p>
-      <a class="more" href="/board/">Open the board →</a>
-      <a class="more" href="/keep-up/">Keep up with votes →</a>
-    </section>
-  </div>
+      <section class="board-block" aria-labelledby="board-h">
+        <h3 id="board-h" class="module-h">Status board</h3>
+        <p class="soft">Today's floor, the latest recorded votes and the schedule, full screen for a TV or second monitor. Updated every hour.</p>
+        <a class="more" href="/board/">Open the board →</a>
+        <a class="more" href="/keep-up/">Keep up with votes →</a>
+      </section>
+    </div>
+  </section>
 </main>

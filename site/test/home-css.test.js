@@ -122,3 +122,34 @@ test("each chamber tab hides the modules with no rows for it, and the row follow
   click("all");
   assert.deepEqual(shown(), ["both", "senate-only", "house-only"]);
 });
+
+// Home groups (.group): a frame around modules, named in its top rule.
+const group = (inner, cls = "group only-modules") =>
+  `<section class="${cls}" id="grp"><h2 class="group-h">A closer look</h2>${inner}</section>`;
+
+test("a group of filtered modules is hidden, frame and all, when every module is", () => {
+  const { show } = page(group(row(mod("a", "hidden") + mod("b", "hidden"))));
+  assert.equal(show("#grp"), "none");
+});
+
+test("a group of filtered modules stays while any module shows", () => {
+  assert.equal(page(group(row(mod("a", "hidden") + mod("b")))).show("#grp"), "flex");
+  // With no modules at all (no data for any), the group goes too.
+  assert.equal(page(group(row(""))).show("#grp"), "none");
+});
+
+test("a group that isn't only modules always shows", () => {
+  const { show } = page(group(row(mod("a", "hidden")), "group"));
+  assert.equal(show("#grp"), "flex");
+});
+
+test("the first block under a group's name has no rule of its own; a later one keeps its rule", () => {
+  // The rules' colors come from tokens.css; jsdom drops a border whose var() is undefined.
+  const tokens = "<style>:root { --ink: #1c1c1c; --line: #cfcabd; }</style>";
+  const body = tokens + group(row(mod("a")) + `<div class="modules two" id="second">${mod("c")}</div>`);
+  const { window } = page(body, { media: false });
+  const style = (id) => window.getComputedStyle(window.document.getElementById(id));
+  assert.equal(style("row").borderTopStyle, "none");
+  assert.equal(parseFloat(style("row").paddingTop), 0);
+  assert.equal(style("second").borderTopStyle, "solid");
+});

@@ -306,7 +306,7 @@ class NewMembersTest < Minitest::Test
     ohio = (1..5).map { |i| member(format("M%06d", i), "house", "OH", "2027-01-03", district: i) }
     built = ->(time) { build_site(fresh + ohio, [[EscapingTest::VOTE, EscapingTest::DOC]], congress: 120, time: time).fetch("/index.html") }
     html = built.call("2027-01-10 12:00:00 -0500")
-    section = html[%r{<section class="new-members".*?</section>}m]
+    section = html[%r{<section class="new-members group".*?</section>}m]
     assert section, "the section is shown"
     assert_includes section, 'data-row data-chamber="senate house"'
     assert_includes section, "New in the 120th Congress"
@@ -322,9 +322,9 @@ class NewMembersTest < Minitest::Test
     more = section[%r{<details class="new-members-more">.*?</details>}m]
     assert_includes more, "Show all 9 new House members"
     assert_equal ['href="/members/N000001/"'], more.scan(%r{href="/members/[^"]*"})
-    # It sits between the lead and the modules.
-    assert html.index('<div class="front') < html.index(section)
-    assert html.index(section) < html.index('<div class="modules two">')
+    # A group of its own, after the latest votes group and before "A closer look".
+    assert html.index('<div class="modules two">') < html.index(section)
+    assert html.index(section) < html.index('aria-labelledby="closer-h"')
 
     refute_includes built.call("2027-04-13 12:00:00 -0400"), 'class="new-members"'
   end
