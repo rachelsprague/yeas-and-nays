@@ -130,7 +130,26 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    (120, 'AL', 'A000001', 'C000003', 4, 0, 0, 0, null))
                    t(congress, state, bioguide_id_a, bioguide_id_b, shared_roll_calls, both_voted, same_votes,
                      different_votes, same_votes_pct)""")
+    con.execute(f"create table member_campaign_finance as select * from ({CAMPAIGN_FINANCE_SQL})")
     con.close()
+
+
+# One FEC election for A000001; test_export_members checks its block.
+CAMPAIGN_FINANCE_SQL = """
+    select 'A000001' as bioguide_id, 'house' as chamber, 'H0AL00001' as candidate_id,
+           2026 as election_year, true as is_latest, true as is_full_period,
+           date '2025-01-01' as period_start, date '2025-01-01' as coverage_start_date,
+           date '2026-11-23' as coverage_end_date, 'POST-GENERAL' as last_report_type,
+           1000::double as receipts, 800::double as disbursements, 300::double as cash_on_hand,
+           650::double as individual_contributions, 500::double as individual_itemized_contributions,
+           150::double as individual_unitemized_contributions,
+           200::double as other_political_committee_contributions,
+           10::double as political_party_committee_contributions, 0::double as candidate_contribution,
+           0::double as loans_made_by_candidate, 140::double as other_receipts,
+           350::double as in_state_itemized, 100::double as out_of_state_itemized,
+           date '2026-09-30' as transaction_coverage_date,
+           900::double as chamber_median_receipts, 400::bigint as chamber_median_count
+"""
 
 
 def _committee_tables(con, with_rows: bool) -> None:

@@ -234,6 +234,19 @@ models:
     description: >
       One row per case on a term's list of Supreme Court argument transcripts or audio,
       with its date argued.
+  - name: stg_fec__totals
+    description: >
+      One row per FEC candidate per election (election_full), with the FEC's reported totals.
+      fec_rows_unique checks the grain.
+    columns:
+      - name: candidate_id
+        data_tests: [not_null]
+      - name: election_year
+        data_tests: [not_null]
+  - name: stg_fec__contributions_by_state
+    description: >
+      One row per FEC candidate, election and contributor state: itemized individual
+      contributions, from the FEC's processed records. fec_rows_unique checks the grain.
   - name: stg_billstatus__bills
     description: >
       One row per bill and resolution number from GovInfo's BILLSTATUS bulk data, 108th

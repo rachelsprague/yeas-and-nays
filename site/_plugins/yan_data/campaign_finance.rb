@@ -1,0 +1,102 @@
+# Part of _plugins/yan_data.rb (which loads every part): the member page's campaign finance
+# section, from members/{id}.json campaign_finance. STYLE.md's campaign finance rules apply:
+# its own section, FEC labels, every figure dated and linked, context by median only.
+module Yan
+  # Receipts by source, in the order the bar draws them, with the FEC's labels.
+  RECEIPT_SOURCES = [
+    ["individual_unitemized_contributions", "Individual contributions, unitemized ($200 or less)"],
+    ["individual_itemized_contributions", "Individual contributions, itemized (over $200)"],
+    ["other_political_committee_contributions", "Other committee contributions (such as PACs)"],
+    ["political_party_committee_contributions", "Party committee contributions"],
+    ["candidate_contribution", "Candidate contributions"],
+    ["loans_made_by_candidate", "Candidate loans"],
+    ["other", "Transfers, other loans and other receipts"],
+  ].freeze
+
+  def self.dollars(amount)
+    return nil if amount.nil?
+
+    n = amount.to_f.round
+    "#{"-" if n.negative?}$#{with_commas(n.abs)}"
+  end
+
+  def self.share(part, whole)
+    return nil unless part && whole && whole.to_f.positive?
+
+    (100.0 * part.to_f / whole.to_f).round(1)
+  end
+
+  # The section's view, or nil when the member has no saved FEC totals.
+  def self.member_campaign_finance(cf, member)
+    return nil unless cf && cf["latest"]
+
+    latest = cf["latest"]
+    receipts = latest["receipts"]
+    year = latest["election_year"]
+    senate = member["chamber"] == "senate"
+    sources = RECEIPT_SOURCES.map do |key, label|
+      amount = latest.dig("sources", key)
+      { "key" => key, "label" => label, "amount" => dollars(amount), "pct" => share(amount, receipts),
+        "index" => RECEIPT_SOURCES.index { |k, _| k == key } }
+    end
+    # The bar needs every part: with `other` null the parts don't add up to receipts, and a
+    # negative part (refunds over contributions) can't be drawn.
+    drawable = receipts.to_f.positive? && !latest.dig("sources", "other").nil? &&
+               latest["sources"].values.none? { |v| v.to_f.negative? }
+    individual = %w[individual_unitemized_contributions individual_itemized_contributions]
+                 .map { |k| latest.dig("sources", k).to_f }.sum
+    bar = drawable ? sources.select { |s| s["pct"]&.positive? } : nil
+    {
+      "election_year" => year,
+      "period" => senate ? "six-year" : "two-year",
+      "period_start" => latest["period_start"],
+      "coverage_start" => latest["coverage_start_date"],
+      "coverage_end" => latest["coverage_end_date"],
+      # The FEC's report type in title case: "OCTOBER QUARTERLY" -> "October Quarterly".
+      "report_type" => latest["last_report_type"]&.gsub(/[A-Za-z]+/, &:capitalize),
+      "receipts" => dollars(receipts),
+      "disbursements" => dollars(latest["disbursements"]),
+      "cash_on_hand" => dollars(latest["cash_on_hand"]),
+      "sources" => sources,
+      "bar" => bar,
+      "bar_label" => bar&.map { |s| "#{s["label"]} #{s["pct"]}%" }&.join(", "),
+      "unitemized_share" => individual.positive? ? share(latest.dig("sources", "individual_unitemized_contributions"), individual) : nil,
+      "by_state" => member_by_state(latest["individual_by_state"], member),
+      "median" => member_median(latest["median"], member, year),
+      "history" => (cf["elections"] || []).reject { |e| e["election_year"] == year }.map do |e|
+        { "election_year" => e["election_year"], "receipts" => dollars(e["receipts"]),
+          "disbursements" => dollars(e["disbursements"]), "url" => fec_candidate_url(cf["candidate_id"], e["election_year"]) }
+      end,
+      "url" => fec_candidate_url(cf["candidate_id"], year),
+    }
+  end
+
+  def self.member_by_state(by_state, member)
+    return nil unless by_state
+
+    total = by_state["in_state"].to_f + by_state["out_of_state"].to_f
+    return nil unless total.positive?
+
+    { "in_state" => dollars(by_state["in_state"]), "out_of_state" => dollars(by_state["out_of_state"]),
+      "in_state_pct" => share(by_state["in_state"], total), "state" => STATE_NAMES.fetch(member["state"], member["state"]),
+      "through" => by_state["through"] }
+  end
+
+  def self.member_median(median, member, year)
+    return nil unless median
+
+    # Members on the site who ran in that election, not every candidate in it.
+    chamber = member["chamber"] == "senate" ? "senators who ran in the #{year} election" : "House members who ran in the #{year} election"
+    { "receipts" => dollars(median["receipts"]), "members" => median["members"], "group" => chamber,
+      "counted" => median["counted"] }
+  end
+
+  FEC_CANDIDATE_ID = /\A[HSP][0-9][A-Z0-9]{7}\z/
+
+  # The FEC's page for the candidate's totals in one election; nil for an ID not in the FEC's form.
+  def self.fec_candidate_url(candidate_id, year)
+    return nil unless candidate_id.is_a?(String) && candidate_id.match?(FEC_CANDIDATE_ID) && year.is_a?(Integer)
+
+    "https://www.fec.gov/data/candidate/#{candidate_id}/?cycle=#{year}&election_full=true"
+  end
+end

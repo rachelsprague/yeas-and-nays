@@ -220,6 +220,46 @@ models:
           Title as listed (Chairman, Chair, Ranking Member, Vice Chair, Ex Officio, ...); null
           for most members.
 
+  - name: member_campaign_finance
+    description: >
+      One row per member per election their campaign reported to the FEC (election_full
+      totals: two years for the House, six for the Senate), with the chamber median for
+      the same election among full-period members. fec_rows_unique checks the grain.
+      Shown on member pages only, never beside a vote (STYLE.md).
+    columns:
+      - name: bioguide_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('members')
+                field: bioguide_id
+      - name: election_year
+        data_tests: [not_null]
+      - name: is_latest
+        description: The member's newest election with reports, shown in full on the member page.
+        data_tests: [not_null]
+      - name: is_full_period
+        description: >
+          False when the member took the seat partway through the election period (special
+          election, appointment) or left before it ended; such members aren't in the median.
+        data_tests: [not_null]
+      - name: receipts
+        description: Total receipts reported for the election period, in dollars.
+        data_tests:
+          - not_null:
+              config:
+                where: "is_latest"
+                severity: warn
+      - name: in_state_itemized
+        description: >
+          Itemized individual contributions from the member's state, newest election only,
+          from the FEC's processed records through transaction_coverage_date.
+      - name: chamber_median_receipts
+        description: >
+          Median receipts among full-period members of the same chamber in the same
+          election; null with fewer than 10 such members.
+
   - name: member_bios
     description: >
       One row per member with a biography in the newest Congressional Directory (GovInfo),

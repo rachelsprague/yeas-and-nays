@@ -108,6 +108,71 @@ layout: default
   </section>
   {%- endif %}
 
+  {%- comment -%} Campaign finance (Yan.member_campaign_finance). STYLE.md: its own section, never
+  beside a vote, a tally or a position; FEC labels; dated and linked; context by median only. {%- endcomment -%}
+  {%- if page.campaign_finance %}
+  {%- assign cf = page.campaign_finance %}
+  <section aria-labelledby="money-h" class="facts money" data-pagefind-ignore>
+    <div class="head-row">
+      <h2 id="money-h" class="kicker soft">Campaign finance: {{ cf.election_year }} election</h2>
+      <a class="link small" href="/how/campaign-finance/">What these reports show</a>
+    </div>
+    <p>What the campaign reported to the Federal Election Commission for the {{ cf.period }} period leading up to the {{ cf.election_year }} election{% if cf.coverage_end %}, through {{ cf.coverage_end | ap_date }}{% endif %}.</p>
+    <div class="tiles nums">
+      <div>
+        <span class="fig">{{ cf.receipts | default: "—" }}</span>
+        <span class="what">Total receipts</span>
+        {%- if cf.median %}<span class="med">Median for {{ cf.median.group }}: {{ cf.median.receipts }}</span>{% endif %}
+      </div>
+      <div>
+        <span class="fig">{{ cf.disbursements | default: "—" }}</span>
+        <span class="what">Total disbursements</span>
+      </div>
+      <div>
+        <span class="fig">{{ cf.cash_on_hand | default: "—" }}</span>
+        <span class="what">Cash on hand</span>
+        {%- if cf.coverage_end %}<span class="of">as of {{ cf.coverage_end | ap_date }}</span>{% endif %}
+      </div>
+    </div>
+    {%- if cf.median %}
+    <p class="small soft">The median covers {{ cf.median.members }} {{ cf.median.group }}, leaving out members who took the seat by special election or appointment, or left it, partway through the period{% unless cf.median.counted %}, as this member did, so this member isn't one of them{% endunless %}.</p>
+    {%- endif %}
+
+    <h3 class="small">Receipts by source</h3>
+    {%- if cf.bar %}
+    <div class="bar money-bar" role="img" aria-label="{{ cf.bar_label | escape }}">
+      {%- for s in cf.bar %}
+      <div class="src-{{ s.index }}" style="width: {{ s.pct }}%"></div>
+      {%- endfor %}
+    </div>
+    {%- endif %}
+    <dl>
+      {%- for s in cf.sources %}
+      <div><dt>{% if cf.bar %}<span class="swatch src-{{ s.index }}" aria-hidden="true"></span>{% endif %}{{ s.label }}</dt><dd class="nums">{{ s.amount | default: "Not reported" }}{% if s.pct %} · {{ s.pct }}%{% endif %}</dd></div>
+      {%- endfor %}
+    </dl>
+    {%- if cf.unitemized_share %}
+    <p class="small">{{ cf.unitemized_share }}% of individual contributions came from contributors who gave $200 or less in the period, which campaigns report as a total without names.</p>
+    {%- endif %}
+    {%- if cf.by_state %}
+    <p class="small">Itemized individual contributions{% if cf.by_state.through %} processed by the FEC through {{ cf.by_state.through | ap_date }}{% endif %}: {{ cf.by_state.in_state }} ({{ cf.by_state.in_state_pct }}%) from contributors in {{ cf.by_state.state | escape }} and {{ cf.by_state.out_of_state }} from contributors elsewhere. The FEC processes itemized records after filing, so these can add up to less than the itemized total above.</p>
+    {%- endif %}
+
+    {%- if cf.history.size > 0 %}
+    <h3 class="small">Earlier elections</h3>
+    <table class="roll nums">
+      <thead><tr><th scope="col">Election</th><th scope="col">Total receipts</th><th scope="col">Total disbursements</th></tr></thead>
+      <tbody>
+        {%- for e in cf.history %}
+        <tr><td>{% if e.url %}<a class="link" href="{{ e.url | escape }}">{{ e.election_year }}</a>{% else %}{{ e.election_year }}{% endif %}</td><td>{{ e.receipts | default: "—" }}</td><td>{{ e.disbursements | default: "—" }}</td></tr>
+        {%- endfor %}
+      </tbody>
+    </table>
+    {%- endif %}
+    <p class="small soft">From reports filed with the FEC by the candidate's authorized committees{% if cf.report_type %}, through the {{ cf.report_type | escape }} report{% endif %}, as published in the FEC's data. {% if cf.url %}<a class="link" href="{{ cf.url | escape }}">FEC totals for the {{ cf.election_year }} election</a>{% endif %}</p>
+  </section>
+  {%- endif %}
+
   {%- if page.committees.size > 0 %}
   <section aria-labelledby="committees-h" class="facts">
     <h2 id="committees-h" class="kicker soft">Committees</h2>
