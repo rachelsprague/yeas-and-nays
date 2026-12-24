@@ -358,8 +358,9 @@ nav: votes
     {%- assign questions = site.data.common_questions %}
     {%- if questions.size > 0 %}
     <div class="faq">
-      <h3 id="faq-h" class="module-h">Common questions</h3>
+      <h3 class="module-h">Common questions</h3>
       {%- for q in questions %}
+      {%- assign proc = nil %}
       {%- if q.procedure %}{% assign proc = site.data.procedures.questions | where: "key", q.procedure | first %}{% endif %}
       <details class="faq-item">
         <summary>{{ q.question | escape }}</summary>

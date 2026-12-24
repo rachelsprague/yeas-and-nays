@@ -708,7 +708,9 @@ table.roll { border-collapse: collapse; width: 100%; }
   font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 600;
   letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink);
 }
-.group :is(.ruled, .modules, .side, .modules > section) { border-top-color: var(--line); }
+.group :is(.ruled, .modules, .side) { border-top-color: var(--line); }
+/* As specific as the rule between modules (.modules, above), so it wins on phones. */
+.group .modules > section:not([hidden]) ~ section { border-top-color: var(--line); }
 .group .has-side .lead { border-right-color: var(--line); }
 .group > .group-h + * { border-top: 0; padding-top: 0; }
 .group.new-here { display: grid; }

@@ -18,8 +18,7 @@
 
 - question: How many votes does a question need?
   answer: >-
-    It depends on the question, and each vote page says how many were needed.
-    For example, a motion to suspend the rules in the House and a veto
+    It depends on the question. For example, a motion to suspend the rules in the House and a veto
     override need two-thirds of those voting, and cloture on most legislation
     in the Senate needs three-fifths of all senators.
   url: /about/#procedural-votes

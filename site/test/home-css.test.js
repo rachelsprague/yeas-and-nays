@@ -153,3 +153,13 @@ test("the first block under a group's name has no rule of its own; a later one k
   assert.equal(parseFloat(style("row").paddingTop), 0);
   assert.equal(style("second").borderTopStyle, "solid");
 });
+
+test("inside a group, the rule between stacked modules is the thin line color, not ink", () => {
+  const tokens = "<style>:root { --ink: #1c1c1c; --line: #cfcabd; }</style>";
+  const { window } = page(tokens + group(row(mod("a") + mod("b"))), { media: false });
+  const color = (id) => window.getComputedStyle(window.document.getElementById(id)).borderTopColor;
+  assert.equal(color("b"), "rgb(207, 202, 189)");
+  // Outside a group, the same rule stays ink.
+  const { window: plain } = page(tokens + row(mod("x") + mod("y")), { media: false });
+  assert.equal(plain.getComputedStyle(plain.document.getElementById("y")).borderTopColor, "rgb(28, 28, 28)");
+});
