@@ -1,7 +1,9 @@
 """bills/{bill_id}.json: text versions and CRS summaries of measures whose chambers had
 differences to resolve (yan.export.bill_versions)."""
 
+import importlib.util
 import json
+from pathlib import Path
 
 import duckdb
 
@@ -64,6 +66,16 @@ def test_run_writes_a_file_for_a_measure_whose_chambers_had_differences(tmp_path
              "same_as_previous": False, "html": "<p>Second link</p>"},
         ],
     }
+    # The data artifact check, which the pipeline runs on this file, accepts what export writes.
+    assert _artifact_check().check_bill(out / "bills" / "119-hr-1.json") == []
+
+
+def _artifact_check():
+    script = Path(__file__).resolve().parent.parent / "scripts" / "check_data_artifact.py"
+    spec = importlib.util.spec_from_file_location("check_data_artifact", script)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def test_no_file_for_a_measure_both_chambers_passed_the_same(tmp_path):

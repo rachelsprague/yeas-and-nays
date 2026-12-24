@@ -219,12 +219,109 @@ def test_unexpected_files_fail(artifact, committed, rel):
     assert cda.check(artifact, committed) == [f"{rel!r}: unexpected file"]
 
 
-@pytest.mark.parametrize("rel", ["out/bills/119-hr-1.json", "out/bills/118-hconres-14.json"])
-def test_bill_version_files_are_allowed(artifact, committed, rel):
-    path = artifact / rel
+def bill_doc(bill_id="119-hr-1", text=None, summary=None):
+    """A bills/{bill_id}.json document, as export writes it, with one text version and one summary."""
+    return {
+        "bill_id": bill_id,
+        "text_versions": [{"version": "Engrossed in House", "date": "2026-05-22",
+                           "text_url": "https://www.congress.gov/119/bills/hr1/BILLS-119hr1eh.htm",
+                           "pdf_url": "https://www.govinfo.gov/content/pkg/BILLS-119hr1eh/pdf/BILLS-119hr1eh.pdf",
+                           **(text or {})}],
+        "summaries": [{"version": "Passed House", "version_code": "81", "date": "2026-05-22",
+                       "same_as_previous": False, "html": "<p><strong>One Act</strong></p><ul><li>A &amp; B</li></ul>",
+                       **(summary or {})}],
+    }
+
+
+def write_bill(artifact, doc, name=None):
+    path = artifact / "out" / "bills" / f"{name or doc['bill_id']}.json"
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text("{}")
+    path.write_text(json.dumps(doc))
+
+
+@pytest.mark.parametrize("bill_id", ["119-hr-1", "118-hconres-14"])
+def test_bill_version_files_are_allowed(artifact, committed, bill_id):
+    write_bill(artifact, bill_doc(bill_id))
     assert cda.check(artifact, committed) == []
+
+
+def test_bill_files_may_have_no_links_dates_or_summary_text(artifact, committed):
+    doc = bill_doc(text={"date": None, "text_url": None, "pdf_url": None},
+                   summary={"version": None, "version_code": None, "date": None, "html": None})
+    doc["summaries"].append({**doc["summaries"][0], "same_as_previous": True})
+    write_bill(artifact, doc)
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("url", [
+    "http://www.congress.gov/119/bills/hr1/BILLS-119hr1eh.htm",
+    "https://congress.gov/119/bills/hr1/BILLS-119hr1eh.htm",
+    "https://www.congress.gov.example.com/x",
+    "https://www.example.com/https://www.congress.gov/",
+    'https://www.congress.gov/x"onmouseover="y',
+    "https://www.congress.gov/x\ny",
+    "https://www.congress.gov/x y",
+    "javascript:alert(1)",
+    "",
+])
+@pytest.mark.parametrize("field", ["text_url", "pdf_url"])
+def test_bill_links_must_be_official(artifact, committed, field, url):
+    write_bill(artifact, bill_doc(text={field: url}))
+    assert cda.check(artifact, committed) == [
+        f"out/bills/119-hr-1.json: text version 0: {field} isn't an https link on www.congress.gov or www.govinfo.gov"]
+
+
+@pytest.mark.parametrize("html", [
+    "<p onclick=x>Text</p>",
+    "<script>alert(1)</script>",
+    '<a href="https://example.com">x</a>',
+    "<img src=x onerror=y>",
+    "<p>1 < 2</p>",
+    "<P>Text</P>",
+    "<p >Text</p>",
+    "",
+])
+def test_bill_summary_html_must_use_only_bare_allowed_tags(artifact, committed, html):
+    write_bill(artifact, bill_doc(summary={"html": html}))
+    assert cda.check(artifact, committed) == [
+        "out/bills/119-hr-1.json: summary 0: html must use only the bare tags "
+        "p, ul, ol, li, strong, em, b, i, br, sub, sup"]
+
+
+def test_summary_tags_match_the_export_cleaner():
+    from yan.export import summary_html
+
+    assert set(cda.SUMMARY_TAGS) == summary_html.ALLOWED
+
+
+def test_bill_summary_html_passes_what_the_cleaner_writes(artifact, committed):
+    from yan.export import summary_html
+
+    html = summary_html.clean('<p class="x">A <a href="y">link</a> &lt;b&gt; 1 < 2 <br/> <sup>3</sup></p>'
+                              '<script>z</script><ol><li><em>i</em></li></ol>')
+    write_bill(artifact, bill_doc(summary={"html": html}))
+    assert cda.check(artifact, committed) == []
+
+
+BILL_SHAPE = "keys must be exactly bill_id, summaries, text_versions, with lists of versions and summaries"
+
+
+@pytest.mark.parametrize("doc, expected", [
+    ([], BILL_SHAPE),
+    ({**bill_doc(), "extra": 1}, BILL_SHAPE),
+    ({**bill_doc(), "summaries": {}}, BILL_SHAPE),
+    (bill_doc("119-hr-2"), "bill_id isn't the file's"),
+    (bill_doc(text={"extra": 1}), "text version 0: keys must be exactly date, pdf_url, text_url, version"),
+    (bill_doc(text={"version": None}), "text version 0: version has the wrong type"),
+    (bill_doc(text={"date": "May 22"}), "text version 0: date isn't a date"),
+    (bill_doc(summary={"same_as_previous": 1}), "summary 0: same_as_previous has the wrong type"),
+    (bill_doc(summary={"html": ["<p>"]}), "summary 0: html has the wrong type"),
+    (bill_doc(summary={"date": "2026-13-01"}), "summary 0: date isn't a date"),
+    (bill_doc(summary={"same_as_previous": True}), "summary 0: html must be null when same_as_previous"),
+])
+def test_malformed_bill_files_fail(artifact, committed, doc, expected):
+    write_bill(artifact, doc, name="119-hr-1")
+    assert cda.check(artifact, committed) == [f"out/bills/119-hr-1.json: {expected}"]
 
 
 @pytest.mark.parametrize("rel", ["out/extra", ".github", "bot/nested", "out/bills/119-hr-1"])
