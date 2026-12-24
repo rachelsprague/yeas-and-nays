@@ -12,6 +12,9 @@ malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
 with a malformed session-day log, voice-vote confirmations log or bill funnel, or
 lock in a session date out of range, or drop one or an old day of confirmations.
+A new correction to a vote's result or counts must also match the vote's official roll call
+file, fetched from the House Clerk or senate.gov (check_official): the only network requests
+the check makes, and only on a run that logs such a correction.
 It uses only the standard library and runs from the commit job's fresh checkout of main:
 
     python3 -I scripts/check_data_artifact.py <artifact dir>
@@ -28,6 +31,11 @@ import os
 import re
 import stat
 import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
+import xml.etree.ElementTree as ET
 from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
@@ -270,6 +278,138 @@ def correction_problems(entry) -> list[str]:
     return problems
 
 
+# The official roll call files (yan.ingest.house.URL, yan.ingest.senate.VOTE_URL), which a new
+# correction to a vote's result or counts is checked against: the artifact's vote files, its
+# corrections log and the bot's reply all come from the job that runs third-party code, so
+# nothing in it can vouch for a correction's new values.
+HOUSE_URL = "https://clerk.house.gov/evs/{year}/roll{roll:03d}.xml"
+SENATE_URL = ("https://www.senate.gov/legislative/LIS/roll_call_votes/"
+              "vote{congress}{session}/vote_{congress}_{session}_{roll:05d}.xml")
+USER_AGENT = "yeas-and-nays-data (+https://yeasandnaysdata.com)"  # yan.http.USER_AGENT
+OFFICIAL_TIMEOUT_SECONDS = 30
+# A roll call file is about 100 KB; anything much larger isn't one.
+OFFICIAL_MAX_BYTES = 5 * 1024 * 1024
+# senate.gov intermittently answers 403 when throttling (yan.http); ingest fetched the same
+# file minutes ago, so a failure here is most likely brief. Seconds to wait before each retry.
+OFFICIAL_RETRY_WAITS = (5, 15, 45)
+# Where each correction field is in each chamber's file (yan.stage.house, yan.stage.senate).
+HOUSE_PATHS = {"result": "vote-metadata/vote-result",
+               "yea_count": "vote-metadata/vote-totals/totals-by-vote/yea-total",
+               "nay_count": "vote-metadata/vote-totals/totals-by-vote/nay-total",
+               "present_count": "vote-metadata/vote-totals/totals-by-vote/present-total",
+               "not_voting_count": "vote-metadata/vote-totals/totals-by-vote/not-voting-total"}
+SENATE_PATHS = {"result": "vote_result", "yea_count": "count/yeas", "nay_count": "count/nays",
+                "present_count": "count/present", "not_voting_count": "count/absent"}
+
+
+def official_url(vote_id: str) -> str:
+    """The official file for a vote, built from its ID alone: never from the vote file's
+    source_url, which comes from the artifact."""
+    chamber, congress, session, roll = VOTE_ID.fullmatch(vote_id).groups()
+    congress, session, roll = int(congress), int(session), int(roll)
+    if chamber == "h":
+        # The Clerk files votes by calendar year: a Congress's first session is the odd year.
+        return HOUSE_URL.format(year=1787 + 2 * congress + session - 1, roll=roll)
+    return SENATE_URL.format(congress=congress, session=session, roll=roll)
+
+
+class _SameHostRedirects(urllib.request.HTTPRedirectHandler):
+    """Follows a redirect only on the same https host, so the check reads only the official site."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        old, new = urllib.parse.urlsplit(req.full_url), urllib.parse.urlsplit(newurl)
+        if new.scheme != "https" or new.hostname != old.hostname:
+            raise urllib.error.HTTPError(req.full_url, code, f"redirect off {old.hostname}", headers, fp)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+def fetch_official(url: str) -> bytes:
+    """The file at an official URL, retried after a failure (OFFICIAL_RETRY_WAITS). Raises
+    OSError (urllib's errors are OSErrors) or ValueError if every attempt fails."""
+    opener = urllib.request.build_opener(_SameHostRedirects)
+    request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
+    for wait in (*OFFICIAL_RETRY_WAITS, None):
+        try:
+            with opener.open(request, timeout=OFFICIAL_TIMEOUT_SECONDS) as resp:
+                content = resp.read(OFFICIAL_MAX_BYTES + 1)
+            if len(content) > OFFICIAL_MAX_BYTES:
+                raise ValueError(f"larger than {OFFICIAL_MAX_BYTES} bytes")
+            return content
+        except (OSError, ValueError):
+            if wait is None:
+                raise
+            time.sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def _text(root, path: str) -> str | None:
+    """An element's text with runs of whitespace made one space, or None if it's missing or
+    empty, as yan.stage reads it."""
+    value = root.findtext(path)
+    value = " ".join(value.split()) if value is not None else ""
+    return value or None
+
+
+def parse_official(vote_id: str, content: bytes) -> dict:
+    """The correction fields as a vote's official file gives them, read as yan.stage and the
+    staging models read them: the result as text, counts as ints (a count the House file
+    leaves out, as on a Speaker election, is None; one the Senate file leaves empty is 0).
+    Raises ValueError for a file that isn't that vote's roll call. A file declaring entities
+    is refused unparsed (as defusedxml refuses it at ingest), so none can expand."""
+    if b"<!ENTITY" in content:
+        raise ValueError("declares entities")
+    try:
+        root = ET.fromstring(content)
+    except ET.ParseError as e:
+        raise ValueError(f"isn't XML ({e})") from None
+    chamber, congress, session, roll = VOTE_ID.fullmatch(vote_id).groups()
+    house = chamber == "h"
+    number = _text(root, "vote-metadata/rollcall-num" if house else "vote_number")
+    found = (_text(root, "vote-metadata/congress" if house else "congress"),
+             _text(root, "vote-metadata/session" if house else "session"), number)
+    # The House file writes its session as "1st", the Senate file its vote number padded.
+    digits = tuple(re.sub(r"\D", "", v or "", flags=re.ASCII) for v in found)
+    if tuple(int(d) if d else None for d in digits) != (int(congress), int(session), int(roll)):
+        raise ValueError(f"is for congress, session and roll {found!r}, not {vote_id}'s")
+    fields = {}
+    for field, path in (HOUSE_PATHS if house else SENATE_PATHS).items():
+        value = _text(root, path)
+        if field != "result" and value is not None:
+            if not re.fullmatch(r"\d+", value, re.ASCII):
+                raise ValueError(f"{field} {value!r} isn't a count")
+            value = int(value)
+        elif field != "result" and not house:
+            value = 0
+        fields[field] = value
+    return fields
+
+
+def official_fields(vote_id: str) -> dict | str:
+    """The vote's correction fields from its official file, or why they can't be read."""
+    url = official_url(vote_id)
+    try:
+        return parse_official(vote_id, fetch_official(url))
+    except (OSError, ValueError) as e:
+        return f"official file {url} can't be read ({show(str(e) or type(e).__name__)})"
+
+
+def check_official(entries: dict[str, dict]) -> list[str]:
+    """Each vote's corrected fields (vote_id -> {field: new value}) are what its official
+    file says now. Positions aren't checked: the Senate file names members by LIS ID, not
+    member ID, and the bot replies only to corrections to the result or counts."""
+    problems = []
+    for vote_id, fields in entries.items():
+        official = official_fields(vote_id)
+        if isinstance(official, str):
+            problems.append(f"corrections.json: {vote_id}: {official}")
+            continue
+        for field, value in sorted(fields.items()):
+            if not same(official[field], value):
+                problems.append(f"corrections.json: {vote_id} {field} new value {show(value)} isn't the "
+                                f"official record's {show(official[field])}")
+    return problems
+
+
 def correction_ids(corrections: list) -> list[str]:
     """Each logged correction's ID, as yan.bot.corrections.correction_ids gives it (this
     script doesn't import yan): vote_id:seen_on, then :2, :3, ... for the same vote's later
@@ -332,8 +472,12 @@ def check_correction_values(new: list[tuple[int, dict]], vote_files: dict[str, P
     values are the vote's in main's committed vote file, as updated by the vote's earlier
     new entries in order, and after its last new entry every value they changed is the
     exported vote file's. So an artifact can't log a correction, which the bot replies
-    with under the vote's post, with tallies or positions the vote files don't hold.
-    Entries on a vote with no exported file are reported by check_corrections."""
+    with under the vote's post, with tallies or positions the vote files don't hold. A
+    consistent edit of the exported vote file and the log would still pass that, so a
+    vote's new result and counts must also be what its official roll call file says now
+    (check_official). Entries on a vote with no exported file are reported by
+    check_corrections."""
+    to_confirm: dict[str, dict] = {}
     by_vote: dict[str, list[tuple[int, dict]]] = {}
     for i, entry in new:
         if entry["vote_id"] in vote_files:
@@ -373,7 +517,9 @@ def check_correction_values(new: list[tuple[int, dict]], vote_files: dict[str, P
             if not same(exported[kind].get(key), current[kind][key]):
                 problems.append(f"corrections.json: {vote_id} {key} new value {show(current[kind][key])} isn't "
                                 f"out/votes/{vote_id}.json's {show(exported[kind].get(key))}")
-    return problems
+        if fields := {key: current["fields"][key] for kind, key in changed if kind == "fields"}:
+            to_confirm[vote_id] = fields
+    return problems + check_official(to_confirm)
 
 
 def check_corrections(new_path: Path, committed_path: Path, vote_files: dict[str, Path],
