@@ -76,17 +76,33 @@ class CampaignFinanceTest < Minitest::Test
     assert_nil Yan.member_campaign_finance(block.merge("candidate_id" => "H0KY\"><x"), HOUSE)["url"]
   end
 
+  def test_the_latest_report_is_dated_and_linked_only_to_the_fec
+    v = Yan.member_campaign_finance(block({ "filed_date" => "2026-12-03",
+                                            "filing_url" => "https://docquery.fec.gov/pdf/123/456.pdf" }), HOUSE)
+    assert_equal "2026-12-03", v["filed"]
+    assert_equal "https://docquery.fec.gov/pdf/123/456.pdf", v["filing_url"]
+    ["https://example.com/x.pdf", "http://docquery.fec.gov/x.pdf", "https://fec.gov.example.com/x",
+     "https://docquery.fec.gov/x\"><b>", "javascript:alert(1)"].each do |bad|
+      assert_nil Yan.member_campaign_finance(block({ "filing_url" => bad }), HOUSE)["filing_url"], bad
+    end
+    assert_nil Yan.member_campaign_finance(block, HOUSE)["filed"]
+  end
+
   def test_no_section_without_totals
     assert_nil Yan.member_campaign_finance(nil, HOUSE)
     assert_nil Yan.member_campaign_finance({ "latest" => nil }, HOUSE)
   end
 
   def test_the_member_page_shows_the_section_apart_from_votes
-    files = { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => block } }
+    filed = block({ "filed_date" => "2026-12-03", "filing_url" => "https://docquery.fec.gov/pdf/123/456.pdf" })
+    files = { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => filed } }
     page = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], member_files: files)
            .fetch("/members/Z000001/index.html")
     section = page[%r{<section aria-labelledby="money-h".*?</section>}m]
     refute_nil section
+    # STYLE.md: every figure says when it was filed and links the FEC record.
+    assert_includes section, 'through the <a class="link" href="https://docquery.fec.gov/pdf/123/456.pdf">' \
+                             "Post-General report</a> filed Dec. 3, 2026, as published"
     assert_includes section, "Campaign finance: 2026 election"
     assert_includes section, 'href="/how/campaign-finance/"'
     assert_includes section, "Total receipts"
@@ -97,5 +113,10 @@ class CampaignFinanceTest < Minitest::Test
                           member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [] } })
                .fetch("/members/Z000001/index.html")
     refute_includes no_money, 'aria-labelledby="money-h"'
+    # No matching report: the line names the report type, with no date or link.
+    unfiled = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                         member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => block } })
+              .fetch("/members/Z000001/index.html")
+    assert_includes unfiled, "through the Post-General report, as published"
   end
 end

@@ -7,6 +7,8 @@ the contributor's state. Two tables come out:
 
 - fec_totals: one row per candidate per election, with the FEC's own figures
   for receipts, disbursements, cash on hand, and receipts by source category.
+  The newest election's row also carries when its latest report was filed and
+  a link to it (filed_date, filing_url), from the saved latest_filing.
 - fec_contributions_by_state: one row per candidate, election and state.
 
 A figure that isn't a number is logged and staged as null; a row with no
@@ -17,6 +19,7 @@ import datetime as dt
 import json
 import logging
 import math
+import re
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -61,12 +64,14 @@ def parse(doc, source_file: str) -> tuple[list[dict], list[dict]]:
         log.warning("fec: %s has no candidate_id; skipping", source_file)
         return [], []
     candidate_id = doc["candidate_id"]
+    filing = doc.get("latest_filing") if isinstance(doc.get("latest_filing"), dict) else {}
     totals = []
     for row in doc.get("totals") if isinstance(doc.get("totals"), list) else []:
         year = row.get("candidate_election_year") if isinstance(row, dict) else None
         if type(year) is not int:
             log.warning("fec: %s has a totals row with no election year; skipping", source_file)
             continue
+        filed_date, filing_url = _filing(filing, year, source_file)
         totals.append({
             "source_file": source_file,
             "candidate_id": candidate_id,
@@ -74,6 +79,8 @@ def parse(doc, source_file: str) -> tuple[list[dict], list[dict]]:
             "last_report_type": _text(row.get("last_report_type_full")),
             **{col: _amount(row.get(field), field, source_file) for col, field in AMOUNTS.items()},
             **{col: _date(row.get(field), field, source_file) for col, field in DATES.items()},
+            "filed_date": filed_date,
+            "filing_url": filing_url,
         })
 
     by_state = []
@@ -92,6 +99,22 @@ def parse(doc, source_file: str) -> tuple[list[dict], list[dict]]:
                 "contribution_count": count if type(count) is int else None,
             })
     return totals, by_state
+
+
+# A filing link goes into an href, so only the FEC's own https pages are kept.
+FEC_URL = re.compile(r"https://(?:[a-z0-9-]+\.)*fec\.gov/[^\s\"'<>]*")
+
+
+def _filing(filing: dict, year: int, source_file: str) -> tuple[str | None, str | None]:
+    """The date the FEC received the report the election's totals run through, and a
+    link to it (its PDF, else its HTML page, else its .fec file), when the saved
+    latest_filing is for this election; (None, None) otherwise."""
+    if filing.get("election_year") != year:
+        return None, None
+    filed = _date(filing.get("receipt_date"), "receipt_date", source_file)
+    url = next((u for u in (filing.get(k) for k in ("pdf_url", "html_url", "fec_url"))
+                if isinstance(u, str) and FEC_URL.fullmatch(u)), None)
+    return filed, url
 
 
 def _amount(value, field: str, source_file: str) -> float | None:

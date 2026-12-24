@@ -251,6 +251,15 @@ models:
               config:
                 where: "is_latest"
                 severity: warn
+      - name: filed_date
+        description: >
+          Date the FEC received the report the totals run through (the latest Form 3 whose
+          coverage ends on coverage_end_date, amendments included), newest election only.
+          Null when no report matched.
+      - name: filing_url
+        description: >
+          Link to that report on fec.gov (its PDF, else its HTML page, else its .fec file).
+          Null when filed_date is.
       - name: in_state_itemized
         description: >
           Itemized individual contributions from the member's state, newest election only,

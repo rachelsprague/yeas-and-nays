@@ -33,6 +33,8 @@ def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
     }
     assert a["campaign_finance"]["latest"]["sources"]["other"] == 140.0
     assert a["campaign_finance"]["latest"]["coverage_end_date"] == "2026-11-23"
+    assert a["campaign_finance"]["latest"]["filed_date"] == "2026-12-03"
+    assert a["campaign_finance"]["latest"]["filing_url"] == "https://docquery.fec.gov/pdf/1/1.pdf"
     [committee] = json.loads((out / "committees.json").read_text())["committees"]
     assert committee["committee_id"] == "HSXX"
     assert committee["members"] == [{"bioguide_id": "A000001", "side": "majority", "rank": 1, "title": "Chair"}]
@@ -253,7 +255,9 @@ def _finance_row(**changes):
         "bioguide_id": "A000001", "chamber": "house", "candidate_id": "H0AL00001", "election_year": 2026,
         "is_latest": True, "is_full_period": True, "period_start": dt.date(2025, 1, 1),
         "coverage_start_date": dt.date(2025, 1, 1), "coverage_end_date": dt.date(2026, 11, 23),
-        "last_report_type": "POST-GENERAL", "receipts": 1000.0, "disbursements": 800.0, "cash_on_hand": 300.0,
+        "last_report_type": "POST-GENERAL", "filed_date": dt.date(2026, 12, 3),
+        "filing_url": "https://docquery.fec.gov/pdf/1/1.pdf",
+        "receipts": 1000.0, "disbursements": 800.0, "cash_on_hand": 300.0,
         "individual_contributions": 650.0, "individual_itemized_contributions": 500.0,
         "individual_unitemized_contributions": 150.0, "other_political_committee_contributions": 200.0,
         "political_party_committee_contributions": 10.0, "candidate_contribution": None,

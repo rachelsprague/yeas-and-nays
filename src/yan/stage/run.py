@@ -147,6 +147,7 @@ SCHEMAS["fec_totals"] = pa.schema(
      ("last_report_type", pa.string())]
     + [(c, pa.float64()) for c in fec.AMOUNTS]
     + [(c, pa.string()) for c in fec.DATES]
+    + [("filed_date", pa.string()), ("filing_url", pa.string())]
 )
 SCHEMAS["fec_contributions_by_state"] = pa.schema([
     ("source_file", pa.string()), ("candidate_id", pa.string()), ("election_year", pa.int64()),

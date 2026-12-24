@@ -22,7 +22,35 @@ DOC = {
         {"state": None, "total": 1.0},
         {"state": "YY", "total": float("inf"), "count": "2"},
     ]},
+    "latest_filing": {"election_year": 2026, "receipt_date": "2026-10-15T00:00:00",
+                      "pdf_url": "https://docquery.fec.gov/pdf/1/1.pdf", "html_url": None},
 }
+
+
+def test_the_latest_filing_dates_and_links_only_its_election():
+    totals, _ = fec.parse(DOC, "S0XX00001.json")
+    assert (totals[0]["filed_date"], totals[0]["filing_url"]) == ("2026-10-15", "https://docquery.fec.gov/pdf/1/1.pdf")
+    assert (totals[1]["filed_date"], totals[1]["filing_url"]) == (None, None)
+
+
+def test_a_filing_link_is_kept_only_on_the_fecs_https_site():
+    def url(**links):
+        doc = {**DOC, "latest_filing": {"election_year": 2026, "receipt_date": "2026-10-15", **links}}
+        return fec.parse(doc, "x.json")[0][0]["filing_url"]
+
+    # No PDF: the HTML page, then the .fec file.
+    assert url(html_url="https://docquery.fec.gov/cgi-bin/forms/C1/1/") == "https://docquery.fec.gov/cgi-bin/forms/C1/1/"
+    assert url(pdf_url=None, fec_url="https://docquery.fec.gov/dcdev/posted/1.fec") == \
+        "https://docquery.fec.gov/dcdev/posted/1.fec"
+    for bad in ("http://docquery.fec.gov/1.pdf", "https://fec.gov.example.com/1.pdf", "https://example.com/1.pdf",
+                'https://docquery.fec.gov/1.pdf"><b>', "javascript:alert(1)", 5):
+        assert url(pdf_url=bad) is None, bad
+
+
+def test_no_filing_saved_leaves_the_date_and_link_null():
+    for filing in (None, "nope", {"election_year": 2024, "receipt_date": "2024-10-15"}):
+        totals, _ = fec.parse({**DOC, "latest_filing": filing}, "x.json")
+        assert (totals[0]["filed_date"], totals[0]["filing_url"]) == (None, None)
 
 
 def test_parse_stages_each_election_and_state():
