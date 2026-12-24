@@ -19,11 +19,12 @@ description: Short videos on how the House and Senate work, one for each term th
   </section>
 
   <div class="prose">
+    <p class="small soft">Playing a video here loads YouTube's player (<a href="/privacy/#video">privacy</a>). Each card is also a link to the video on YouTube.</p>
     <section id="videos">
       {%- for v in site.data.videos %}
       {%- assign term = site.data.dictionary | where: "key", v.key | first %}
       <div class="video-item">
-        {% include video.html id=v.youtube_id title=v.title %}
+        {% include video.html id=v.youtube_id title=v.title caption="none" %}
         {%- if term %}
         <p>Read the definition: <a href="{{ term.url | escape }}">{{ term.term | escape }}</a></p>
         {%- endif %}

@@ -698,6 +698,9 @@ class PagesTest < Minitest::Test
       assert_includes html, %(href="/how/dictionary/#{v["key"]}/"), v["key"]
     end
     assert_equal videos.size, html.scan("data-video=").size
+    # The privacy note is said once for the page, not under every card.
+    assert_equal 1, html.scan(%(href="/privacy/#video")).size
+    refute_includes html, "<figcaption"
     refute_match(/<iframe|ytimg\.com|youtube-nocookie\.com|src="[^"]*youtube/, html)
     assert_includes built_page("how"), %(<a href="/how/videos/">Explainer videos</a>)
   end

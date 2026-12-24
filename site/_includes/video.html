@@ -8,7 +8,9 @@
 
     {% include video.html id="I8rdIg9KsDU" title="What is cloture?" %}
 
-  id is the part after youtu.be/.
+  id is the part after youtu.be/. Pass caption="none" to leave out the
+  privacy caption under the card, when the page says it once for all its
+  videos (/how/videos/).
 {%- endcomment -%}
 <figure class="video" data-pagefind-ignore>
   <a class="video-card" href="https://youtu.be/{{ include.id | escape }}" data-video="{{ include.id | escape }}" data-video-title="{{ include.title | escape }}">
@@ -16,6 +18,8 @@
     <span class="video-title">{{ include.title | escape }}</span>
     <span class="video-label">Play video</span>
   </a>
+  {%- unless include.caption == "none" %}
   <figcaption class="small soft">Playing it here loads YouTube's player (<a href="/privacy/#video">privacy</a>). Or <a href="https://youtu.be/{{ include.id | escape }}">watch on YouTube</a>.</figcaption>
+  {%- endunless %}
 </figure>
 <script src="/assets/js/video.js" defer></script>
