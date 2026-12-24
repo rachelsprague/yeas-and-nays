@@ -120,7 +120,7 @@ def no_official_fetch(monkeypatch):
     (official_files), and then it reads fakes."""
     monkeypatch.setattr(cda, "check_official", lambda entries: [])
 
-    def refuse(url):
+    def refuse(url, deadline):
         raise AssertionError(f"tried to fetch {url}")
     monkeypatch.setattr(cda, "fetch_official", refuse)
 
@@ -661,6 +661,9 @@ def test_official_files_are_read_as_staging_reads_them():
     assert cda.parse_official("s119-2-0262", senate_xml()) == {
         "result": "Bill Passed", "yea_count": 51, "nay_count": 48, "present_count": 0, "not_voting_count": 1}
     assert cda.parse_official("s119-2-0262", senate_xml(absent=""))["not_voting_count"] == 0
+    # Only present and absent: an empty yeas or nays stays null, as staging keeps it.
+    empty = cda.parse_official("s119-2-0262", senate_xml(yeas="", nays=""))
+    assert (empty["yea_count"], empty["nay_count"]) == (None, None)
     # A Speaker election has no totals by vote.
     speaker = house_xml().replace(b"totals-by-vote", b"totals-by-candidate")
     assert cda.parse_official("h119-2-0324", speaker) == {
@@ -676,6 +679,13 @@ def test_official_files_are_read_as_staging_reads_them():
                                                 "h119-2-0324's"),
     ("h119-2-0324", b"<rollcall-vote>", "isn't XML"),
     ("h119-2-0324", b'<!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>', "declares entities"),
+    # Another encoding can't hide a declaration from the search.
+    ("h119-2-0324", '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>'
+     .encode("utf-16"), "isn't UTF-8"),
+    ("h119-2-0324", '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>'
+     .encode("utf-16-le"), "has NUL characters"),  # valid UTF-8 too, so the NULs give it away
+    ("h119-2-0324", '<!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>'.encode("utf-32-le"), "has NUL characters"),
+    ("h119-2-0324", "<x>é</x>".encode("latin-1"), "isn't UTF-8"),
 ])
 def test_a_file_that_isnt_the_votes_roll_call_is_refused(vote_id, content, expected):
     with pytest.raises(ValueError) as e:
@@ -689,7 +699,7 @@ def official_files(monkeypatch):
     files, fetched = {}, []
     monkeypatch.setattr(cda, "check_official", CHECK_OFFICIAL)
 
-    def fetch(url):
+    def fetch(url, deadline):
         fetched.append(url)
         if isinstance(files.get(url), Exception):
             raise files[url]
@@ -747,12 +757,50 @@ def test_positions_only_and_committed_corrections_fetch_nothing(artifact, commit
     assert fetched == []
 
 
+HOUSE_324 = "https://clerk.house.gov/evs/2026/roll324.xml"
+
+
+def test_a_house_correction_is_checked_against_the_clerks_file(artifact, committed, official_files):
+    files, fetched = official_files
+    files[HOUSE_324] = house_xml(result="Passed", yeas="216", nays="214")
+    entry = correction("h119-2-0324", fields={"result": ["Failed", "Passed"], "yea_count": [214, 216],
+                                              "nay_count": [216, 214]}, positions={})
+    export_corrections(artifact, [entry])
+    assert cda.check(artifact, committed) == []
+    assert fetched == [HOUSE_324]
+    files[HOUSE_324] = house_xml(result="Failed", yeas="214", nays="216")
+    assert cda.check(artifact, committed) == [
+        "corrections.json: h119-2-0324 nay_count new value 214 isn't the official record's 216",
+        "corrections.json: h119-2-0324 result new value 'Passed' isn't the official record's 'Failed'",
+        "corrections.json: h119-2-0324 yea_count new value 216 isn't the official record's 214",
+    ]
+
+
+def test_a_count_the_official_file_leaves_out_matches_a_null_new_value(artifact, committed, official_files):
+    # As on a Speaker election, whose file has totals by candidate, not by vote.
+    files, _ = official_files
+    files[HOUSE_324] = house_xml().replace(b"totals-by-vote", b"totals-by-candidate")
+    export_corrections(artifact, [correction("h119-2-0324", fields={"yea_count": [216, None]}, positions={})])
+    assert cda.check(artifact, committed) == []
+    files[HOUSE_324] = house_xml()
+    assert cda.check(artifact, committed) == [
+        "corrections.json: h119-2-0324 yea_count new value None isn't the official record's 216"]
+
+
+FETCH_OFFICIAL = cda.fetch_official
+
+
 class FakeResponse:
-    def __init__(self, content):
-        self.content = content
+    """An answer read in pieces, each piece taking `seconds_per_read` of the fake clock."""
+
+    def __init__(self, content, clock=None, seconds_per_read=0):
+        self.content, self.clock, self.seconds_per_read = content, clock, seconds_per_read
 
     def read(self, limit):
-        return self.content[:limit]
+        if self.clock:
+            self.clock.now += self.seconds_per_read
+        piece, self.content = self.content[:limit], self.content[limit:]
+        return piece
 
     def __enter__(self):
         return self
@@ -761,30 +809,86 @@ class FakeResponse:
         return False
 
 
-def test_fetching_retries_then_gives_up(monkeypatch):
-    real_fetch = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(real_fetch)
-    answers = [OSError("timed out"), OSError("HTTP Error 403"), FakeResponse(b"<x/>")]
-    sleeps = []
+class FakeClock:
+    def __init__(self):
+        self.now, self.sleeps = 1000.0, []
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+@pytest.fixture
+def opener(monkeypatch):
+    """fetch_official's opener, answering from `answers` (a response, or an exception to raise),
+    and its clock."""
+    answers, clock = [], FakeClock()
 
     class Opener:
         def open(self, request, timeout):
-            assert request.get_header("User-agent") == real_fetch.USER_AGENT
+            assert request.get_header("User-agent") == cda.USER_AGENT
+            assert 0 < timeout <= cda.OFFICIAL_TIMEOUT_SECONDS
             answer = answers.pop(0)
             if isinstance(answer, Exception):
                 raise answer
             return answer
-    monkeypatch.setattr(real_fetch.urllib.request, "build_opener", lambda *handlers: Opener())
-    monkeypatch.setattr(real_fetch.time, "sleep", sleeps.append)
-    assert real_fetch.fetch_official(SENATE_262) == b"<x/>"
-    assert sleeps == [5, 15]
+    monkeypatch.setattr(cda.urllib.request, "build_opener", lambda *handlers: Opener())
+    monkeypatch.setattr(cda, "time", clock)
+    return answers, clock
+
+
+def http_error(code):
+    return cda.urllib.error.HTTPError(SENATE_262, code, "error", {}, None)
+
+
+def test_fetching_retries_what_may_pass_then_gives_up(opener):
+    answers, clock = opener
+    answers[:] = [OSError("timed out"), http_error(403), cda.http.client.IncompleteRead(b"<x"),
+                  FakeResponse(b"<x/>")]
+    assert FETCH_OFFICIAL(SENATE_262, clock.now + 240) == b"<x/>"
+    assert clock.sleeps == [5, 15, 45]
+    clock.sleeps.clear()
+    answers[:] = [http_error(503)] * 4
+    with pytest.raises(cda.urllib.error.HTTPError):
+        FETCH_OFFICIAL(SENATE_262, clock.now + 240)
+    assert clock.sleeps == [5, 15, 45]
+
+
+@pytest.mark.parametrize("answer", [http_error(404), http_error(302), "oversized"])
+def test_fetching_doesnt_retry_what_wont_pass(opener, answer):
+    answers, clock = opener
+    if answer == "oversized":
+        answer = FakeResponse(b"x" * (cda.OFFICIAL_MAX_BYTES + 1))
+    answers[:] = [answer, FakeResponse(b"<x/>")]
+    with pytest.raises((cda.urllib.error.HTTPError, ValueError)):
+        FETCH_OFFICIAL(SENATE_262, clock.now + 240)
+    assert clock.sleeps == []
+
+
+def test_fetching_stops_at_the_deadline(opener):
+    answers, clock = opener
+    # No retry whose wait would end past the deadline.
     answers[:] = [OSError("down")] * 4
     with pytest.raises(OSError, match="down"):
-        real_fetch.fetch_official(SENATE_262)
-    assert sleeps == [5, 15, 5, 15, 45]
-    answers[:] = [FakeResponse(b"x" * (real_fetch.OFFICIAL_MAX_BYTES + 1))] * 4
-    with pytest.raises(ValueError, match="larger than"):
-        real_fetch.fetch_official(SENATE_262)
+        FETCH_OFFICIAL(SENATE_262, clock.now + 30)
+    assert clock.sleeps == [5, 15]
+    # A slow answer is cut off between pieces.
+    answers[:] = [FakeResponse(b"x" * 1_000_000, clock, seconds_per_read=10)]
+    with pytest.raises(TimeoutError, match="out of time"):
+        FETCH_OFFICIAL(SENATE_262, clock.now + 25)
+    # Out of time before it starts.
+    with pytest.raises(TimeoutError, match="out of time"):
+        FETCH_OFFICIAL(SENATE_262, clock.now)
+
+
+def test_the_official_check_shares_one_deadline(monkeypatch):
+    deadlines = []
+    monkeypatch.setattr(cda, "official_fields", lambda vote_id, deadline: deadlines.append(deadline) or "down")
+    assert len(CHECK_OFFICIAL({"s119-2-0262": {"yea_count": 51}, "h119-2-0324": {"yea_count": 216}})) == 2
+    assert len(set(deadlines)) == 1
 
 
 @pytest.mark.parametrize("new_url", ["https://example.com/roll324.xml", "http://clerk.house.gov/evs/2026/roll324.xml"])

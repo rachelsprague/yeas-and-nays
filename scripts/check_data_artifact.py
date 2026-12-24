@@ -26,6 +26,7 @@ and session_days.json its committed logs, and data/out/votes its committed vote 
 repr(), so a file name can't start a log line with a workflow command.
 """
 
+import http.client
 import json
 import os
 import re
@@ -292,6 +293,9 @@ OFFICIAL_MAX_BYTES = 5 * 1024 * 1024
 # senate.gov intermittently answers 403 when throttling (yan.http); ingest fetched the same
 # file minutes ago, so a failure here is most likely brief. Seconds to wait before each retry.
 OFFICIAL_RETRY_WAITS = (5, 15, 45)
+# All the official files a run checks must be read within this, well inside the commit job's
+# 10 minutes, so a slow or failing site ends in a problem line, not a killed job.
+OFFICIAL_BUDGET_SECONDS = 240
 # Where each correction field is in each chamber's file (yan.stage.house, yan.stage.senate).
 HOUSE_PATHS = {"result": "vote-metadata/vote-result",
                "yea_count": "vote-metadata/vote-totals/totals-by-vote/yea-total",
@@ -323,20 +327,37 @@ class _SameHostRedirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def fetch_official(url: str) -> bytes:
-    """The file at an official URL, retried after a failure (OFFICIAL_RETRY_WAITS). Raises
-    OSError (urllib's errors are OSErrors) or ValueError if every attempt fails."""
+def _passing(error: Exception) -> bool:
+    """Whether a failed fetch may succeed if tried again: a network error, or an HTTP answer
+    that senate.gov gives when throttling (403, 429) or a server error. Not a missing file,
+    a refused redirect or an oversized file."""
+    if isinstance(error, urllib.error.HTTPError):
+        return error.code in (403, 429) or error.code >= 500
+    return isinstance(error, (OSError, http.client.HTTPException))
+
+
+def fetch_official(url: str, deadline: float) -> bytes:
+    """The file at an official URL, retried after a failure that may pass
+    (OFFICIAL_RETRY_WAITS), until time.monotonic() reaches `deadline`. Raises OSError
+    (urllib's errors are OSErrors), http.client.HTTPException or ValueError if it can't."""
     opener = urllib.request.build_opener(_SameHostRedirects)
     request = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
     for wait in (*OFFICIAL_RETRY_WAITS, None):
         try:
-            with opener.open(request, timeout=OFFICIAL_TIMEOUT_SECONDS) as resp:
-                content = resp.read(OFFICIAL_MAX_BYTES + 1)
-            if len(content) > OFFICIAL_MAX_BYTES:
-                raise ValueError(f"larger than {OFFICIAL_MAX_BYTES} bytes")
+            if (left := deadline - time.monotonic()) <= 0:
+                raise TimeoutError("out of time for official files")
+            content = b""
+            with opener.open(request, timeout=min(OFFICIAL_TIMEOUT_SECONDS, left)) as resp:
+                # In pieces, so a slow answer can't outlast the deadline.
+                while chunk := resp.read(64 * 1024):
+                    content += chunk
+                    if len(content) > OFFICIAL_MAX_BYTES:
+                        raise ValueError(f"larger than {OFFICIAL_MAX_BYTES} bytes")
+                    if time.monotonic() > deadline:
+                        raise TimeoutError("out of time for official files")
             return content
-        except (OSError, ValueError):
-            if wait is None:
+        except (OSError, http.client.HTTPException) as e:
+            if wait is None or not _passing(e) or time.monotonic() + wait >= deadline:
                 raise
             time.sleep(wait)
     raise AssertionError("unreachable")
@@ -352,14 +373,25 @@ def _text(root, path: str) -> str | None:
 
 def parse_official(vote_id: str, content: bytes) -> dict:
     """The correction fields as a vote's official file gives them, read as yan.stage and the
-    staging models read them: the result as text, counts as ints (a count the House file
-    leaves out, as on a Speaker election, is None; one the Senate file leaves empty is 0).
-    Raises ValueError for a file that isn't that vote's roll call. A file declaring entities
-    is refused unparsed (as defusedxml refuses it at ingest), so none can expand."""
-    if b"<!ENTITY" in content:
+    staging models read them: the result as text, counts as ints (a count the file leaves
+    out, as the House file does on a Speaker election, is None, except the Senate file's
+    present and absent, which are 0 when empty). Raises ValueError for a file that isn't
+    that vote's roll call. A file declaring entities is refused unparsed (as defusedxml
+    refuses it at ingest), so none can expand: the file must be UTF-8, and the text that's
+    searched is the text that's parsed (given text, the parser ignores the encoding the
+    file declares), so no other encoding can hide a declaration."""
+    try:
+        text = content.decode("utf-8").removeprefix("\ufeff")
+    except UnicodeDecodeError:
+        raise ValueError("isn't UTF-8") from None
+    # XML never holds NUL, and without it no UTF-16 or UTF-32 text (which the parser would
+    # detect from the NULs around ASCII characters) is also valid UTF-8.
+    if "\x00" in text:
+        raise ValueError("has NUL characters")
+    if "<!ENTITY" in text:
         raise ValueError("declares entities")
     try:
-        root = ET.fromstring(content)
+        root = ET.fromstring(text)
     except ET.ParseError as e:
         raise ValueError(f"isn't XML ({e})") from None
     chamber, congress, session, roll = VOTE_ID.fullmatch(vote_id).groups()
@@ -378,18 +410,18 @@ def parse_official(vote_id: str, content: bytes) -> dict:
             if not re.fullmatch(r"\d+", value, re.ASCII):
                 raise ValueError(f"{field} {value!r} isn't a count")
             value = int(value)
-        elif field != "result" and not house:
-            value = 0
+        elif field in ("present_count", "not_voting_count") and not house:
+            value = 0  # stg_senate__votes
         fields[field] = value
     return fields
 
 
-def official_fields(vote_id: str) -> dict | str:
+def official_fields(vote_id: str, deadline: float) -> dict | str:
     """The vote's correction fields from its official file, or why they can't be read."""
     url = official_url(vote_id)
     try:
-        return parse_official(vote_id, fetch_official(url))
-    except (OSError, ValueError) as e:
+        return parse_official(vote_id, fetch_official(url, deadline))
+    except (OSError, http.client.HTTPException, ValueError) as e:
         return f"official file {url} can't be read ({show(str(e) or type(e).__name__)})"
 
 
@@ -398,8 +430,9 @@ def check_official(entries: dict[str, dict]) -> list[str]:
     file says now. Positions aren't checked: the Senate file names members by LIS ID, not
     member ID, and the bot replies only to corrections to the result or counts."""
     problems = []
+    deadline = time.monotonic() + OFFICIAL_BUDGET_SECONDS
     for vote_id, fields in entries.items():
-        official = official_fields(vote_id)
+        official = official_fields(vote_id, deadline)
         if isinstance(official, str):
             problems.append(f"corrections.json: {vote_id}: {official}")
             continue
