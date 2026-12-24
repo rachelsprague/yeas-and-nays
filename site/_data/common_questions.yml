@@ -1,0 +1,45 @@
+# Common questions on the home page, under "New to roll calls?" (index.html),
+# in this order. Each answer links the page that explains it.
+#
+#   question:  the question, in sentence case
+#   answer:    one to three sentences, taken from the linked page's own wording
+#              (STYLE.md: facts only, neutral, official sources)
+#   procedure: instead of answer, a key in procedures.yml; its definition is
+#              shown, the same wording as on vote pages and the dictionary
+#   url:       a page on this site (a test checks it, and any #anchor, exists)
+#   link:      the link's text
+- question: What is a recorded (roll call) vote?
+  answer: >-
+    A vote in which each member's position is recorded by name. Many questions
+    are decided by a voice vote or a division vote instead, which do not record
+    how each member voted. This site covers recorded votes only.
+  url: /how/voting/
+  link: How the House and Senate vote
+
+- question: How many votes does a question need?
+  answer: >-
+    It depends on the question. For example, a motion to suspend the rules in the House and a veto
+    override need two-thirds of those voting, and cloture on most legislation
+    in the Senate needs three-fifths of all senators.
+  url: /about/#procedural-votes
+  link: How votes work
+
+- question: What is cloture?
+  procedure: cloture
+  url: /how/dictionary/#cloture
+  link: Dictionary of floor terms
+
+- question: What does Not Voting mean?
+  answer: >-
+    A member who does not answer the roll call is listed as Not Voting. The
+    record does not give a reason, and it does not distinguish an excused
+    absence from any other.
+  url: /how/missed-votes/
+  link: How missed votes work
+
+- question: What is a pro forma session?
+  answer: >-
+    A short session, often held during a long break, that usually only opens
+    and closes, with no recorded votes.
+  url: /how/when-congress-meets/
+  link: When Congress meets

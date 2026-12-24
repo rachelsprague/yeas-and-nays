@@ -84,13 +84,63 @@ class LayoutTest < Minitest::Test
     refute_includes block, "data-row"
   end
 
+  # The home page's groups, in order, each named by its heading (the first is
+  # the page's h1), and only the one of filtered modules can be hidden whole.
+  def test_home_groups_in_order_each_named_by_its_heading
+    html = build.fetch("/index.html")
+    groups = html.scan(%r{<section class="([^"]*\bgroup\b[^"]*)" aria-labelledby="([^"]+)"})
+    assert_equal %w[latest-h closer-h new-h around-h], groups.map(&:last)
+    assert_equal ["group", "group only-modules", "new-here group", "group"], groups.map(&:first)
+    groups.each { |_, id| assert_match %r{<h[12] id="#{id}" class="group-h">}, html }
+    assert_equal 1, html.scan("<h1").size
+    assert_includes html, '<h1 id="latest-h" class="group-h">Latest recorded votes</h1>'
+  end
+
+  # Calls to action: four links into the site, before Explore, each to a built page.
+  def test_home_calls_to_action_link_built_pages
+    pages = build
+    html = pages.fetch("/index.html")
+    ctas = html[%r{<ul class="ctas">.*?</ul>}m]
+    refute_nil ctas
+    assert_operator html.index(ctas), :<, html.index('aria-labelledby="explore-h"')
+    hrefs = ctas.scan(/<a href="([^"]+)">/).flatten
+    assert_equal %w[/find/ /votes/ /schedule/ /how/], hrefs
+    hrefs.each { |h| refute_nil pages["#{h}index.html"], h }
+    assert_equal 4, ctas.scan('<span class="cta-h">').size
+  end
+
+  # Common questions: one <details> per entry of _data/common_questions.yml,
+  # under the Start here list; each links a built page (and section), and a
+  # procedure entry shows that procedures.yml definition word for word.
+  def test_home_common_questions_link_built_pages_and_reuse_procedure_definitions
+    pages = build
+    html = pages.fetch("/index.html")
+    entries = YAML.safe_load_file(File.join(SOURCE, "_data", "common_questions.yml"))
+    faq = html[%r{<div class="faq">.*?</div>}m]
+    refute_nil faq
+    assert_operator html.index('<ol class="ruled thin">'), :<, html.index(faq)
+    assert_equal entries.size, faq.scan('<details class="faq-item">').size
+    procedures = YAML.safe_load_file(File.join(SOURCE, "_data", "procedures.yml"))["questions"]
+    entries.each do |e|
+      item = faq[%r{<summary>#{Regexp.escape(CGI.escapeHTML(e["question"]))}</summary>.*?</details>}m]
+      refute_nil item, e["question"]
+      answer = e["procedure"] ? procedures.find { |p| p["key"] == e["procedure"] }.fetch("definition") : e.fetch("answer")
+      assert_includes item, CGI.escapeHTML(answer), e["question"]
+      assert_includes item, %(<a href="#{e["url"]}">#{CGI.escapeHTML(e["link"])} →</a>)
+      path, id = e["url"].split("#")
+      target = pages["#{path}index.html"]
+      refute_nil target, e["url"]
+      assert_includes target, %(id="#{id}"), e["url"] if id
+    end
+  end
+
   # The find row comes first, ahead of <main>, so the chamber tabs never hide
   # it; "New to roll calls?" lists the /how/ hub's Start here pages in order,
   # and Explore lists its votes and bills pages, each by its own title.
   def test_home_blocks_link_find_start_here_and_explore
     html = build.fetch("/index.html")
     assert_operator html.index('<div class="wrap findrow">'), :<, html.index('<main id="main"')
-    start = html[%r{<section class="new-here".*?</section>}m]
+    start = html[%r{<section class="new-here group".*?</section>}m]
     hrefs = start.scan(%r{<li><a href="([^"]+)">}).flatten
     assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], hrefs
     refute_match %r{<li><a href="[^"]*"></a>}, start

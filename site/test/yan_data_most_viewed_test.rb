@@ -28,7 +28,7 @@ class MostViewedHomeTest < Minitest::Test
       { "path" => "/votes/119/house/1/1/", "views" => 12 }
     ] }))
     refute_nil s
-    assert_includes s, '<h2 id="viewed-h" class="module-h">Most viewed votes</h2>'
+    assert_includes s, '<h3 id="viewed-h" class="module-h">Most viewed votes</h3>'
     assert_includes s, "Past 7 days"
     assert_includes s, "for votes with at least 10."
     assert_includes s, 'data-chamber="senate house"'
