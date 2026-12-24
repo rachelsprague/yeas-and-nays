@@ -827,6 +827,54 @@ models:
       - name: pdf_url
         description: The version's PDF; null on the same terms as text_url.
 
+  - name: bill_lobbying_filings
+    description: >
+      One row per bill or resolution with a recorded vote and each current lobbying report
+      (LD-2) that names it: the newest filing for each registrant, client, year and quarter,
+      so an amendment replaces the report it amends. Matched by bill number as the filer
+      wrote it. Shown on bill pages only, never beside a vote (STYLE.md); no dollar amounts
+      and nothing about which side a client took. lda_rows_unique checks the grain.
+    columns:
+      - name: bill_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: quarter
+        description: The quarter the report covers, 1 to 4.
+      - name: posted_date
+        description: The day LDA.gov posted the filing (Eastern).
+      - name: filing_url
+        description: The filing on LDA.gov, built from its ID; null when the ID isn't a UUID.
+      - name: client_name
+        description: The organization the lobbying was for, as the filing names it.
+      - name: registrant_name
+        description: >
+          The organization that filed the report: a lobbying firm, or the client itself when
+          its own employees lobby.
+
+  - name: bill_lobbying
+    description: >
+      One row per bill or resolution with a recorded vote that any current lobbying report
+      names: how many organizations (clients, each once) and reports named it, its first and
+      last quarter named, and the median number of organizations among the measures with a
+      vote in the same Congress that any report named. No ranks (STYLE.md).
+      lda_rows_unique checks the grain.
+    columns:
+      - name: bill_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: organization_count
+        description: Distinct clients among the current reports that name the measure.
+      - name: filing_count
+        description: Current reports that name the measure (one per registrant, client and quarter).
+      - name: congress_measure_count
+        description: Measures with a vote in the same Congress that any current report names.
+      - name: congress_median_organizations
+        description: The median organization_count among those measures.
+
   - name: bill_version_summaries
     description: >
       One row per Congressional Research Service summary of a bill or resolution with a

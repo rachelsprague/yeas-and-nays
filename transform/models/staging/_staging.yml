@@ -247,6 +247,52 @@ models:
     description: >
       One row per FEC candidate, election and contributor state: itemized individual
       contributions, from the FEC's processed records. fec_rows_unique checks the grain.
+  - name: stg_lda__filings
+    description: >
+      One row per quarterly lobbying report (LD-2), amendment or termination from LDA.gov,
+      with its quarter, posting time and date (Eastern), and a link built from its ID.
+      Lobbying is secondary to votes, so these tests warn.
+    columns:
+      - name: filing_uuid
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+      - name: posted_at
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: quarter
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4]
+              config:
+                severity: warn
+  - name: stg_lda__filing_measures
+    description: >
+      One row per lobbying report and bill or resolution it names, matched by bill number
+      as the filer wrote it. lda_rows_unique checks the grain; these tests warn.
+    columns:
+      - name: filing_uuid
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_lda__filings')
+                field: filing_uuid
+              config:
+                severity: warn
+      - name: bill_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [hr, s, hres, sres, hjres, sjres, hconres, sconres]
+              config:
+                severity: warn
   - name: stg_billstatus__bills
     description: >
       One row per bill and resolution number from GovInfo's BILLSTATUS bulk data, 108th

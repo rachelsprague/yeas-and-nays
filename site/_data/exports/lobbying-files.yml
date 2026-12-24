@@ -1,0 +1,78 @@
+path: lobbying/{bill_id}.json
+id: lobbying-files
+order: 157
+heading: Lobbying reports that name one bill
+title: Lobbying reports that name one bill
+about: "One file per bill or resolution with a roll call on the site that a quarterly lobbying report (LD-2) filed under the Lobbying Disclosure Act names, named by its bill ID (e.g. lobbying/119-hr-1.json): how many organizations and reports named it, and each report by quarter, from LDA.gov. Reports are matched by bill number as the filer wrote it, so a report that wrote the number another way isn't counted. When a report was amended, only the newest version counts. Reports don't say whether an organization supported or opposed a measure, and their income and expenses cover every issue in them, so neither is here."
+example: lobbying/119-hr-1.json
+pending: true
+fields:
+  - name: bill_id
+    type: string
+    about: "The measure's ID: Congress, bill type and number, e.g. 119-hr-1."
+  - name: congress
+    type: integer
+    about: The Congress the measure belongs to.
+  - name: organization_count
+    type: integer
+    about: How many organizations (clients) the reports were for, each counted once, even if it hired more than one registrant.
+  - name: filing_count
+    type: integer
+    about: How many reports name the measure, one per registrant, client and quarter.
+  - name: first_quarter
+    type: object
+    about: The first quarter a report names the measure.
+  - name: first_quarter.year
+    type: integer
+    about: The year.
+  - name: first_quarter.quarter
+    type: integer
+    about: The quarter, 1 to 4.
+  - name: last_quarter
+    type: object
+    about: The latest quarter a report names the measure.
+  - name: last_quarter.year
+    type: integer
+    about: The year.
+  - name: last_quarter.quarter
+    type: integer
+    about: The quarter, 1 to 4.
+  - name: congress_measure_count
+    type: integer
+    about: How many measures with a roll call on the site in the same Congress any report names.
+  - name: congress_median_organizations
+    type: number
+    about: The median organization_count among those measures.
+  - name: quarters
+    type: list
+    about: Each quarter a report names the measure, newest first.
+  - name: "quarters[].year"
+    type: integer
+    about: The year the reports cover.
+  - name: "quarters[].quarter"
+    type: integer
+    about: The quarter the reports cover, 1 to 4.
+  - name: "quarters[].organization_count"
+    type: integer
+    about: How many organizations the quarter's reports were for.
+  - name: "quarters[].filing_count"
+    type: integer
+    about: How many of the quarter's reports name the measure.
+  - name: "quarters[].filings"
+    type: list
+    about: Every report for the quarter that names the measure, alphabetically by client, then registrant.
+  - name: "quarters[].filings[].client_name"
+    type: string or null
+    about: The organization the lobbying was for, as the report names it.
+  - name: "quarters[].filings[].registrant_name"
+    type: string or null
+    about: The organization that filed the report, a lobbying firm or the client itself when its own employees lobby, as the report names it.
+  - name: "quarters[].filings[].filing_type"
+    type: string or null
+    about: "LDA.gov's filing type: Q1 to Q4 for a quarterly report, 1A to 4A for an amendment, 1T to 4T for a termination report."
+  - name: "quarters[].filings[].posted_date"
+    type: string or null
+    about: The day LDA.gov posted the report (Eastern), YYYY-MM-DD.
+  - name: "quarters[].filings[].filing_url"
+    type: string or null
+    about: The report on LDA.gov.

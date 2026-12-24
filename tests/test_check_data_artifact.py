@@ -207,6 +207,8 @@ def test_malformed_state_fails(artifact, committed, doc, expected):
     "out/bills/119-hr-1.json.bak",
     "out/bills/119-hr-01.json",
     "out/bills/0-hr-1.json",
+    "out/lobbying/119-HR-1.json",
+    "out/lobbying/119-hr-01.json",
     "out/index.html",
     "out/Extra.json",
     "bot/other.json",
@@ -334,6 +336,80 @@ BILL_SHAPE = "keys must be exactly bill_id, summaries, text_versions, with lists
 def test_malformed_bill_files_fail(artifact, committed, doc, expected):
     write_bill(artifact, doc, name="119-hr-1")
     assert cda.check(artifact, committed) == [f"out/bills/119-hr-1.json: {expected}"]
+
+
+FILING_URL = "https://lda.gov/filings/public/filing/dc649a37-b25b-4d27-8af2-f0de80b2094e/print/"
+
+
+def lobbying_doc(bill_id="119-hr-1", filing=None, quarter=None, **top):
+    """A lobbying/{bill_id}.json document, as export writes it, with one quarter and one report."""
+    return {
+        "bill_id": bill_id, "congress": 119, "organization_count": 1, "filing_count": 1,
+        "first_quarter": {"year": 2026, "quarter": 3}, "last_quarter": {"year": 2026, "quarter": 3},
+        "congress_measure_count": 4, "congress_median_organizations": 1.5,
+        "quarters": [{"year": 2026, "quarter": 3, "organization_count": 1, "filing_count": 1,
+                      "filings": [{"client_name": "EXAMPLE CLIENT", "registrant_name": "EXAMPLE FIRM LLC",
+                                   "filing_type": "Q3", "posted_date": "2026-10-15", "filing_url": FILING_URL,
+                                   **(filing or {})}],
+                      **(quarter or {})}],
+        **top,
+    }
+
+
+def write_lobbying(artifact, doc, name=None):
+    path = artifact / "out" / "lobbying" / f"{name or doc['bill_id']}.json"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(doc))
+
+
+@pytest.mark.parametrize("doc", [
+    lobbying_doc(),
+    lobbying_doc("118-hconres-14", congress_median_organizations=2),
+    lobbying_doc(filing={"client_name": None, "registrant_name": None, "filing_type": None, "posted_date": None,
+                         "filing_url": None}),
+    lobbying_doc(filing={"filing_type": "3AY"}),
+])
+def test_lobbying_files_are_allowed(artifact, committed, doc):
+    write_lobbying(artifact, doc)
+    assert cda.check(artifact, committed) == []
+
+
+LOBBYING_SHAPE = ("keys must be exactly bill_id, congress, congress_measure_count, congress_median_organizations, "
+                  "filing_count, first_quarter, last_quarter, organization_count, quarters, with a list of quarters")
+
+
+@pytest.mark.parametrize("doc, expected", [
+    ([], LOBBYING_SHAPE),
+    ({**lobbying_doc(), "extra": 1}, LOBBYING_SHAPE),
+    (lobbying_doc(quarters={}), LOBBYING_SHAPE),
+    (lobbying_doc("119-hr-2"), "bill_id isn't the file's"),
+    (lobbying_doc(congress="119"), "congress isn't a whole number"),
+    (lobbying_doc(organization_count=-1), "organization_count isn't a count"),
+    (lobbying_doc(filing_count=True), "filing_count isn't a count"),
+    (lobbying_doc(first_quarter={"year": 2026, "quarter": 5}), "first_quarter isn't a year and quarter"),
+    (lobbying_doc(congress_median_organizations="2"), "congress_median_organizations isn't a number"),
+    (lobbying_doc(quarter={"extra": 1}),
+     "quarter 0: keys must be exactly filing_count, filings, organization_count, quarter, year"),
+    (lobbying_doc(quarter={"quarter": 0}), "quarter 0: year or quarter isn't valid"),
+    (lobbying_doc(quarter={"filing_count": 1.5}), "quarter 0: filing_count isn't a count"),
+    (lobbying_doc(filing={"extra": 1}),
+     "quarter 0: filing 0: keys must be exactly client_name, filing_type, filing_url, posted_date, registrant_name"),
+    (lobbying_doc(filing={"client_name": 7}), "quarter 0: filing 0: client_name has the wrong type"),
+    (lobbying_doc(filing={"client_name": "A\nB"}),
+     f"quarter 0: filing 0: client_name must be one line of printable text, at most {cda.MAX_TITLE} characters"),
+    (lobbying_doc(filing={"filing_type": "RR"}), "quarter 0: filing 0: filing_type isn't a quarterly report type"),
+    (lobbying_doc(filing={"posted_date": "Oct 15"}), "quarter 0: filing 0: posted_date isn't a date"),
+    (lobbying_doc(filing={"filing_url": "https://lda.gov.example.com/filings/public/filing/x/print/"}),
+     "quarter 0: filing 0: filing_url isn't a filing's link on lda.gov"),
+    (lobbying_doc(filing={"filing_url": "http://lda.gov/filings/public/filing/"
+                                        "dc649a37-b25b-4d27-8af2-f0de80b2094e/print/"}),
+     "quarter 0: filing 0: filing_url isn't a filing's link on lda.gov"),
+    (lobbying_doc(filing={"filing_url": FILING_URL + "x"}),
+     "quarter 0: filing 0: filing_url isn't a filing's link on lda.gov"),
+])
+def test_malformed_lobbying_files_fail(artifact, committed, doc, expected):
+    write_lobbying(artifact, doc, name="119-hr-1")
+    assert cda.check(artifact, committed) == [f"out/lobbying/119-hr-1.json: {expected}"]
 
 
 @pytest.mark.parametrize("rel", ["out/extra", ".github", "bot/nested", "out/bills/119-hr-1"])

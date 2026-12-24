@@ -53,6 +53,14 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
     con.execute("""create table bill_version_summaries (bill_id varchar, congress integer, bill_type varchar,
                    bill_number varchar, summary_order bigint, version_code varchar, action_date date,
                    action_desc varchar, summary_html varchar, same_as_previous boolean)""")
+    con.execute("""create table bill_lobbying (bill_id varchar, congress integer, bill_type varchar,
+                   bill_number varchar, organization_count bigint, filing_count bigint, first_year bigint,
+                   first_quarter bigint, last_year bigint, last_quarter bigint, congress_measure_count bigint,
+                   congress_median_organizations double)""")
+    con.execute("""create table bill_lobbying_filings (bill_id varchar, congress integer, bill_type varchar,
+                   bill_number varchar, filing_uuid varchar, filing_type varchar, filing_year bigint,
+                   quarter integer, posted_date date, filing_url varchar, client_id bigint, client_name varchar,
+                   registrant_id bigint, registrant_name varchar)""")
     con.execute("""create table floor_schedule (chamber varchar, item_id varchar, week_date date, filed_date date,
                    category varchar, category_order integer, item_order integer, question varchar,
                    measure_number varchar, bill_type varchar, bill_number varchar, title varchar,

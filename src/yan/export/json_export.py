@@ -49,6 +49,11 @@
     data/out/bills/{bill_id}.json one bill or resolution whose chambers had differences
                                   to resolve: each official text version and each CRS
                                   summary of a version, oldest first (yan.export.bill_versions)
+    data/out/lobbying/{bill_id}.json  one bill or resolution with a roll call here that
+                                  current lobbying reports (LDA.gov) name: how many
+                                  organizations and reports, the Congress's median,
+                                  and each report by quarter, newest quarter first,
+                                  clients alphabetically (yan.export.lobbying)
     data/out/corrections.json     every correction seen to a vote's result, tally
                                   or positions, oldest first (yan.export.corrections)
     data/out/senate_floor_actions.json  bills and resolutions the Senate passed, agreed
@@ -84,8 +89,8 @@
                                   (vote_trends_monthly mart)
 
 run() reads the warehouse and writes every file; the documents are built by area, in
-yan.export.members, votes, committees, senate_log, laws, floor and bill_versions
-(plus corrections and bill_path).
+yan.export.members, votes, committees, senate_log, laws, floor, bill_versions and
+lobbying (plus corrections and bill_path).
 
 Each file and field is described on the site's /data/ page, from
 site/_data/exports/ (one file per export); `make datatest` fails when a field
@@ -128,6 +133,7 @@ from yan.export.floor import (
     floor_schedule_document, load_session_days, merge_session_days, schedule_names, session_days_document,
 )
 from yan.export.laws import awaiting_document, bill_funnel_document, laws_document, policy_area_introduced_document
+from yan.export.lobbying import lobbying_documents
 from yan.export.members import member_agreement, member_campaign_finance, member_lists, member_vote_areas
 from yan.export.senate_log import (
     load_senate_actions, load_voice_confirmations, merge_senate_actions, merge_voice_confirmations,
@@ -205,7 +211,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         w = SimpleNamespace(
             people=_read_people(con), votes=_read_votes(con), floor=_read_floor(con),
             committees=_read_committees(con), senate=_read_senate_log(con), laws=_read_laws_and_stats(con),
-            bill_versions=_read_bill_versions(con),
+            bill_versions=_read_bill_versions(con), lobbying=_read_lobbying(con),
         )
     finally:
         con.close()
@@ -229,6 +235,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     assignments_by = _write_committees(out, w)
     _write_members(out, w, assignments_by)
     _write_bill_versions(out, w)
+    _write_lobbying(out, w)
     _write_floor(out, w, logged)
     _write_meetings(out, w, logged)
     _write_meta(out, w)
@@ -360,6 +367,17 @@ def _read_bill_versions(con) -> SimpleNamespace:
         where {differed}
     """)
     return SimpleNamespace(text_versions=text_versions, summaries=summaries)
+
+
+def _read_lobbying(con) -> SimpleNamespace:
+    """The measures with a vote that current lobbying reports name, and those reports."""
+    measures = _rows(con, "select * from bill_lobbying")
+    filings = _rows(con, """
+        select bill_id, filing_uuid, filing_type, filing_year, quarter, posted_date, filing_url,
+               client_id, client_name, registrant_name
+        from bill_lobbying_filings
+    """)
+    return SimpleNamespace(measures=measures, filings=filings)
 
 
 def _read_floor(con) -> SimpleNamespace:
@@ -661,6 +679,17 @@ def _write_bill_versions(out: _Writer, w: SimpleNamespace) -> None:
         expected.add(name)
         out.write(f"bills/{name}", doc)
     out.remove_other_files("bills", expected)
+
+
+def _write_lobbying(out: _Writer, w: SimpleNamespace) -> None:
+    """One file per measure with a vote that current lobbying reports name."""
+    docs = lobbying_documents(w.lobbying.measures, w.lobbying.filings)
+    expected = set()
+    for bill_id, doc in docs.items():
+        name = f"{bill_id}.json"
+        expected.add(name)
+        out.write(f"lobbying/{name}", doc)
+    out.remove_other_files("lobbying", expected)
 
 
 def _write_floor(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -> None:

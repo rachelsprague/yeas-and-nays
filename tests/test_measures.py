@@ -1,6 +1,6 @@
 import pytest
 
-from yan.measures import bill_label, parse_amended_measure, parse_measure
+from yan.measures import bill_label, find_measures, parse_amended_measure, parse_measure
 from yan.stage.run import with_bill
 
 
@@ -66,6 +66,53 @@ def test_only_floor_items_are_staged_with_the_bill_an_amendment_amends():
     item = {"legis_num": "Senate amendment to H.R. 2347"}
     assert with_bill([dict(item)], "legis_num") == [{**item, "bill_type": None, "bill_number": None}]
     assert with_bill([dict(item)], "legis_num", amended=True) == [{**item, "bill_type": "hr", "bill_number": "2347"}]
+
+
+@pytest.mark.parametrize("text, expected", [
+    # The ways lobbying reports write numbers (examples from LDA filings).
+    ("H.R. 1897, The Endangered Species Amendment Act;", [("hr", "1897", None)]),
+    ("funding for kidney research H.R.10282 - Expanding Support", [("hr", "10282", None)]),
+    ("(HR3149 App Store Accountability Act, HR 6333 Parents Over Platforms Act, S.4349 - Pa",
+     [("hr", "3149", None), ("hr", "6333", None), ("s", "4349", None)]),
+    ("H.R. 717/S. 4953, the Wildlife Movement", [("hr", "717", None), ("s", "4953", None)]),
+    ("HR-349, S-1538 / HR 3112, 2026 Farm Bill", [("hr", "349", None), ("s", "1538", None), ("hr", "3112", None)]),
+    ("SECURE Act (H. R. 1777), SECURE Act (S.1561)", [("hr", "1777", None), ("s", "1561", None)]),
+    ("Elections Act (HR 8988/S 4666)", [("hr", "8988", None), ("s", "4666", None)]),
+    ("opposed H.R 1 for many reasons", [("hr", "1", None)]),
+    # A possessive "'s 10" isn't S. 10.
+    ("opposed H.R. 1's 10 year moratorium", [("hr", "1", None)]),
+    ("H.Con.Res. 14, the Resolution on the Budget", [("hconres", "14", None)]),
+    ("pursuant to title II of H. Con. Res. 1", [("hconres", "1", None)]),
+    ("H.J. Res. 61, which seeks", [("hjres", "61", None)]),
+    ("S.J.Res. 7; H.Res. 12; S.Res. 9", [("sjres", "7", None), ("hres", "12", None), ("sres", "9", None)]),
+    ("HRES 5 and SCONRES 3", [("hres", "5", None), ("sconres", "3", None)]),
+    # Each once, in order of first mention.
+    ("H.R. 1; HR 1; S. 2; H.R.1", [("hr", "1", None), ("s", "2", None)]),
+    # A Congress named right after the number goes with it.
+    ("H.R. 5376 (117th Congress) and H.R. 5376", [("hr", "5376", 117), ("hr", "5376", None)]),
+    ("S. 12, 118th Congress", [("s", "12", 118)]),
+    # Only the number right after a prefix.
+    ("H.R. 1, 2 and 3", [("hr", "1", None)]),
+    ("H.R. 007", [("hr", "7", None)]),
+])
+def test_find_measures_reads_numbers_as_filers_write_them(text, expected):
+    assert find_measures(text) == expected
+
+
+@pytest.mark.parametrize("text", [
+    "numerical cap on H-2B temporary worker visas",  # letter-hyphen forms are left alone
+    "H-1477",
+    "under 26 U.S.C. 45 and U.S. 1",  # S after a period
+    "Form S-1 registration statements; Forms S-3",  # securities filings
+    "s. 12 and hr 5",  # lower case
+    "H.R. 123456",  # longer than any bill number
+    "H.R. 12a",  # followed by a letter
+    "H.R. １２３",  # full-width digits
+    "SS 12, US 5, HRS 7",
+    "", None,
+])
+def test_find_measures_skips_what_isnt_a_measure(text):
+    assert find_measures(text) == []
 
 
 def test_bill_label_is_the_citation_form():

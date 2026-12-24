@@ -58,16 +58,18 @@ COMMITTED_CONFIRMATIONS = ROOT / "data" / "out" / "senate_voice_confirmations.js
 
 # What export writes (src/yan/export/json_export.py): a few top-level files, a
 # file per vote, a file per member and a file per bill whose chambers had
-# differences to resolve (e.g. out/bills/119-hr-1.json). A new kind of file
+# differences to resolve (e.g. out/bills/119-hr-1.json), and a file per bill
+# that lobbying reports name (out/lobbying/119-hr-1.json). A new kind of file
 # needs a pattern here. ASCII only: \d alone would also match other scripts' digits.
 ALLOWED = [
     re.compile(r"out/[a-z0-9_]+\.json", re.ASCII),
     re.compile(r"out/votes/[hs]\d{1,3}-\d-\d{1,5}\.json", re.ASCII),
     re.compile(r"out/members/[A-Z]\d{6}\.json", re.ASCII),
     re.compile(r"out/bills/[1-9]\d{0,2}-[a-z]{1,8}-[1-9]\d{0,5}\.json", re.ASCII),
+    re.compile(r"out/lobbying/[1-9]\d{0,2}-[a-z]{1,8}-[1-9]\d{0,5}\.json", re.ASCII),
     re.compile(r"bot/state\.json", re.ASCII),
 ]
-ALLOWED_DIRS = {"out", "out/votes", "out/members", "out/bills", "bot"}
+ALLOWED_DIRS = {"out", "out/votes", "out/members", "out/bills", "out/lobbying", "bot"}
 # Export writes these on every run; without them, replacing data/out would
 # empty the site, or drop the history of corrections (out/corrections.json) or
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).
@@ -1318,6 +1320,78 @@ def check_bill(path: Path) -> list[str]:
     return problems
 
 
+LOBBYING_KEYS = {"bill_id", "congress", "organization_count", "filing_count", "first_quarter", "last_quarter",
+                 "congress_measure_count", "congress_median_organizations", "quarters"}
+LOBBYING_QUARTER_KEYS = {"year", "quarter", "organization_count", "filing_count", "filings"}
+LOBBYING_FILING_KEYS = {"client_name", "registrant_name", "filing_type", "posted_date", "filing_url"}
+# A filing's link, as stg_lda__filings builds it from the filing's ID.
+LDA_FILING_URL = re.compile(
+    r"https://lda\.gov/filings/public/filing/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/print/",
+    re.ASCII)
+LDA_FILING_TYPE = re.compile(r"(?:Q[1-4]|[1-4][AT@])Y?", re.ASCII)
+
+
+def _count(value) -> bool:
+    return type(value) is int and value >= 0
+
+
+def _year_quarter(value) -> bool:
+    return (isinstance(value, dict) and set(value) == {"year", "quarter"}
+            and type(value["year"]) is int and type(value["quarter"]) is int and 1 <= value["quarter"] <= 4)
+
+
+def lobbying_filing_problems(entry) -> list[str]:
+    """What's wrong with one listed report, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != LOBBYING_FILING_KEYS:
+        return [f"keys must be exactly {', '.join(sorted(LOBBYING_FILING_KEYS))}"]
+    problems = [f"{k} has the wrong type" for k in LOBBYING_FILING_KEYS
+                if entry[k] is not None and not isinstance(entry[k], str)]
+    if problems:
+        return problems
+    problems += label_problems(entry, ("client_name", "registrant_name"))
+    if entry["filing_type"] is not None and not LDA_FILING_TYPE.fullmatch(entry["filing_type"]):
+        problems.append("filing_type isn't a quarterly report type")
+    if entry["posted_date"] is not None and not _is_date(entry["posted_date"]):
+        problems.append("posted_date isn't a date")
+    if entry["filing_url"] is not None and not LDA_FILING_URL.fullmatch(entry["filing_url"]):
+        problems.append("filing_url isn't a filing's link on lda.gov")
+    return problems
+
+
+def check_lobbying(path: Path) -> list[str]:
+    """A lobbying file is the shape export writes, for the bill its name gives, with counts that
+    are whole numbers and only LDA.gov filing links. Export already ensures it, and the site
+    checks again, but they run in the job that runs third-party code."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return []  # check_json reports it
+    name = f"out/lobbying/{path.name}"
+    if not isinstance(doc, dict) or set(doc) != LOBBYING_KEYS or not isinstance(doc["quarters"], list):
+        return [f"{name}: keys must be exactly {', '.join(sorted(LOBBYING_KEYS))}, with a list of quarters"]
+    problems = [] if doc["bill_id"] == path.stem else [f"{name}: bill_id isn't the file's"]
+    if type(doc["congress"]) is not int:
+        problems.append(f"{name}: congress isn't a whole number")
+    problems += [f"{name}: {k} isn't a count" for k in ("organization_count", "filing_count", "congress_measure_count")
+                 if not _count(doc[k])]
+    problems += [f"{name}: {k} isn't a year and quarter" for k in ("first_quarter", "last_quarter")
+                 if not _year_quarter(doc[k])]
+    median = doc["congress_median_organizations"]
+    if type(median) not in (int, float) or median != median or median < 0:
+        problems.append(f"{name}: congress_median_organizations isn't a number")
+    for i, q in enumerate(doc["quarters"]):
+        if not isinstance(q, dict) or set(q) != LOBBYING_QUARTER_KEYS or not isinstance(q["filings"], list):
+            problems.append(f"{name}: quarter {i}: keys must be exactly {', '.join(sorted(LOBBYING_QUARTER_KEYS))}")
+            continue
+        if not _year_quarter({"year": q["year"], "quarter": q["quarter"]}):
+            problems.append(f"{name}: quarter {i}: year or quarter isn't valid")
+        problems += [f"{name}: quarter {i}: {k} isn't a count" for k in ("organization_count", "filing_count")
+                     if not _count(q[k])]
+        problems += [f"{name}: quarter {i}: filing {j}: {p}"
+                     for j, entry in enumerate(q["filings"]) for p in lobbying_filing_problems(entry)]
+    return problems
+
+
 def load_json_ok(path: Path) -> bool:
     """Whether the file parses as JSON (check_json reports one that doesn't)."""
     try:
@@ -1473,6 +1547,8 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     for path in files:
         if path.parent == root / "out" / "bills":
             problems += check_bill(path)
+        elif path.parent == root / "out" / "lobbying":
+            problems += check_lobbying(path)
     return problems
 
 
