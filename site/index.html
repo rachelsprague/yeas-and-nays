@@ -281,7 +281,14 @@ nav: votes
             </a>
             <span class="small soft nums">{{ v.result_label | escape }} · {{ v.yea_count }}–{{ v.nay_count }}</span>
             {%- if r.names.size > 0 %}
-            <span class="small">{% for a in r.names %}<a class="link" href="{{ a.url | escape }}">{{ a.name | escape }} ({{ a.code | escape }})</a>{% unless forloop.last %}, {% endunless %}{% endfor %}</span>
+            <span class="against-who small">
+              {%- for a in r.names %}
+              <a class="against-member" href="{{ a.url | escape }}">
+                {% include portrait.html member=a size="sm" %}
+                <span class="against-member-text"><span class="n">{{ a.name | escape }}</span> <span class="soft">({{ a.code | escape }})</span></span>
+              </a>
+              {%- endfor %}
+            </span>
             {%- endif %}
           </span>
         </li>

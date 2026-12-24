@@ -146,6 +146,20 @@ class VotePageTest < Minitest::Test
     assert_includes built.fetch("/members/A000001/index.html"), "R majority voted Yea"
   end
 
+  # The home page shows a portrait for each member who voted against their party's
+  # majority, so each entry carries the bioguide ID the portrait is keyed by and the
+  # initials it falls back to.
+  def test_against_entries_carry_the_bioguide_id_and_initials_for_the_portrait
+    m = member("A000001", "AL", 1)
+    d = doc({ "A000001" => "Nay" }, { "no" => 1 }).merge(
+      "caucus_majority_position" => { "R" => "yes" },
+      "against_party_majority" => [{ "bioguide_id" => "A000001", "position" => "Nay" }]
+    )
+    entry = Yan.vote_view(vote(1, "On Passage"), d, { "A000001" => m }).fetch("against").first
+    assert_equal "A000001", entry["bioguide_id"]
+    assert_equal "MA", entry["initials"]
+  end
+
   def test_a_speaker_election_names_the_top_candidate_by_party_and_seat_as_of_the_vote
     now = member("A000001", "AL", 7).merge("party" => "I", "caucus_party" => "D")
     then_seat = { "chamber" => "house", "state" => "AL", "district" => 1, "party" => "R", "caucus_party" => "R" }

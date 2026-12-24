@@ -266,6 +266,7 @@ module Yan
       caucus = m["caucus_party"]
       majority = doc["caucus_majority_position"][caucus]
       { "name" => member_name(m), "url" => member_url(a["bioguide_id"]),
+        "bioguide_id" => a["bioguide_id"], "initials" => initials(m),
         "code" => "#{m["party"]}-#{seat(m)}", "position" => a["position"],
         "caucus" => caucus, "majority" => majority && words[majority],
         "sort" => [m["last_name"].to_s, m["first_name"].to_s] }
