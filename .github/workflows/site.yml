@@ -27,17 +27,26 @@ jobs:
     # The deploy doesn't need the test gems (tests run in test.yml).
     env:
       BUNDLE_WITHOUT: test
+      BUNDLE_FROZEN: "true"
     steps:
       # ref: main picks up the data commit the update run just pushed.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
 
+      # No gem cache: a job on main that runs third-party code (the pipeline's
+      # update job) can write cache entries under main's scope, and the key is
+      # predictable from Gemfile.lock, so a restored cache could hold planted
+      # gems. Install from rubygems.org against the lockfile instead.
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "4.0"
-          bundler-cache: true
+          bundler-cache: false
           working-directory: site
+
+      - name: Install gems
+        working-directory: site
+        run: bundle install --jobs 4
 
       # Vote pages' link card images (site/assets/cards/, not committed), drawn
       # before the build so it copies them and points each vote page at its own.

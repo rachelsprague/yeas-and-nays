@@ -43,11 +43,19 @@ jobs:
           ref: ${{ github.event_name == 'workflow_run' && 'main' || '' }}
           persist-credentials: false
 
+      # No gem cache, as in site.yml: the update job could plant gems that
+      # make this check pass.
       - uses: ruby/setup-ruby@d04e0ade5751d863a3a446549819cebffb0a6973 # v1.349.0
         with:
           ruby-version: "4.0"
-          bundler-cache: true
+          bundler-cache: false
           working-directory: site
+
+      - name: Install gems
+        working-directory: site
+        env:
+          BUNDLE_FROZEN: "true"
+        run: bundle install --jobs 4
 
       - name: Data tests
         working-directory: site
