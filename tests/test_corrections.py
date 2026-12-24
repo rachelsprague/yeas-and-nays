@@ -1,6 +1,7 @@
 import datetime as dt
 import importlib.util
 import json
+import shutil
 from pathlib import Path
 
 import duckdb
@@ -16,11 +17,19 @@ check_data_artifact = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_data_artifact)
 
 
-def check_export(out, committed):
-    """The data check's problems with export's corrections in `out`, against `committed`."""
+def check_export(out, committed, committed_votes):
+    """The data check's problems with export's corrections in `out`, against `committed` and
+    the vote files in `committed_votes`."""
     log, vote_files = out / "corrections.json", sorted((out / "votes").glob("*.json"))
-    return (check_data_artifact.check_corrections(log, committed, {p.stem for p in vote_files})
+    return (check_data_artifact.check_corrections(log, committed, {p.stem: p for p in vote_files}, committed_votes)
             + check_data_artifact.check_vote_corrections(log, vote_files))
+
+
+def commit(out, committed, committed_votes):
+    """What the commit job leaves on main: the corrections log and the vote files."""
+    committed.write_bytes((out / "corrections.json").read_bytes())
+    shutil.rmtree(committed_votes, ignore_errors=True)
+    shutil.copytree(out / "votes", committed_votes)
 
 
 def doc(positions, **vote):
@@ -113,8 +122,8 @@ def test_run_logs_a_correction_and_keeps_it_on_later_runs(tmp_path):
     vote_file = out / "votes" / "h119-1-0001.json"
     assert "corrections" not in json.loads(vote_file.read_text())
     assert json.loads((out / "corrections.json").read_text()) == {"corrections": []}
-    committed = tmp_path / "committed_corrections.json"
-    committed.write_bytes((out / "corrections.json").read_bytes())
+    committed, committed_votes = tmp_path / "committed_corrections.json", tmp_path / "committed_votes"
+    commit(out, committed, committed_votes)
 
     con = duckdb.connect(str(warehouse))
     con.execute("update votes set result = 'Failed', yea_count = 0")
@@ -126,12 +135,12 @@ def test_run_logs_a_correction_and_keeps_it_on_later_runs(tmp_path):
     assert json.loads(vote_file.read_text())["corrections"] == [entry]
     assert json.loads((out / "corrections.json").read_text()) == {"corrections": [{"vote_id": "h119-1-0001", **entry}]}
     # The commit job's check passes what export writes: the shape, appended to the
-    # committed file, and each vote file's own entries.
-    assert check_export(out, committed) == []
-    committed.write_bytes((out / "corrections.json").read_bytes())
+    # committed file, each vote file's own entries, and the values the entry records.
+    assert check_export(out, committed, committed_votes) == []
+    commit(out, committed, committed_votes)
 
     # A run with nothing new changes no file.
     before = {p: p.read_bytes() for p in out.rglob("*.json")}
     run(warehouse, out, today=dt.date(2026, 11, 29))
     assert {p: p.read_bytes() for p in out.rglob("*.json")} == before
-    assert check_export(out, committed) == []
+    assert check_export(out, committed, committed_votes) == []

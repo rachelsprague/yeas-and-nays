@@ -107,6 +107,8 @@ def no_committed_corrections(tmp_path, monkeypatch):
     monkeypatch.setattr(cda, "COMMITTED_SENATE_ACTIONS", tmp_path / "no_committed_senate_actions.json")
     monkeypatch.setattr(cda, "COMMITTED_SESSION_DAYS", tmp_path / "no_committed_session_days.json")
     monkeypatch.setattr(cda, "COMMITTED_CONFIRMATIONS", tmp_path / "no_committed_confirmations.json")
+    (tmp_path / "committed_votes").mkdir()
+    monkeypatch.setattr(cda, "COMMITTED_VOTES", tmp_path / "committed_votes")
 
 
 @pytest.fixture
@@ -376,7 +378,7 @@ def test_corrections_handled_start_with_those_on_file_and_never_drop_or_jump_ahe
 
 def test_a_votes_later_corrections_the_same_day_are_numbered(artifact, committed):
     first = correction(vote_id="s119-2-0262")
-    second = correction(vote_id="s119-2-0262", fields={"yea_count": [51, 50], "nay_count": [48, 49]})
+    second = correction(vote_id="s119-2-0262", fields={"yea_count": [51, 50], "nay_count": [48, 49]}, positions={})
     export_corrections(artifact, [first, second])
     path = artifact / "bot" / "state.json"
     votes = state("h119-2-0324", "s119-2-0262")
@@ -444,13 +446,35 @@ def write_corrections(path, entries):
 
 
 def export_corrections(artifact, entries):
-    """corrections.json, and each exported vote's own entries in its file, as export writes them."""
+    """corrections.json, and each exported vote's own entries in its file, as export writes them;
+    and the values the entries record: each vote's committed file (cda.COMMITTED_VOTES) with
+    the first old value of each field and position, and its exported file with the last new one."""
     write_corrections(artifact / "out" / "corrections.json", entries)
+    rows_path = artifact / "out" / "votes.json"
+    rows = json.loads(rows_path.read_text()).get("votes", [])
     for path in (artifact / "out" / "votes").glob("*.json"):
-        own = [{k: v for k, v in e.items() if k != "vote_id"} for e in entries if e["vote_id"] == path.stem]
+        own = [e for e in entries if e["vote_id"] == path.stem]
         doc = {"vote": {}, **json.loads(path.read_text())}
         doc.pop("corrections", None)
+        committed_path = cda.COMMITTED_VOTES / path.name
+        before = json.loads(committed_path.read_text()) if committed_path.exists() else {"vote": {}, "positions": {}}
+        positions = dict(doc.get("positions") or {})
+        for e in own:
+            for key, (old, new) in e["fields"].items():
+                before["vote"].setdefault(key, old)
+                doc["vote"][key] = new
+            for member, (old, new) in e["positions"].items():
+                if old is not None:
+                    before["positions"].setdefault(member, old)
+                positions[member] = new
+        if own:
+            committed_path.write_text(json.dumps(before))
+            doc["positions"] = {m: p for m, p in positions.items() if p is not None}
+            # votes.json's row is the vote file's "vote" (check_measure_votes).
+            rows = [doc["vote"] if r["vote_id"] == path.stem else r for r in rows]
+        own = [{k: v for k, v in e.items() if k != "vote_id"} for e in own]
         path.write_text(json.dumps({**doc, **({"corrections": own} if own else {})}))
+    rows_path.write_text(json.dumps({"votes": rows}))
 
 
 @pytest.fixture
@@ -496,6 +520,113 @@ def test_a_new_correction_must_be_on_an_exported_vote(artifact, committed, commi
     assert cda.check(artifact, committed, committed_corrections) == [
         "corrections.json: entry 2: h119-2-0400 has no out/votes/h119-2-0400.json"
     ]
+
+
+def edit_vote_file(path, vote=None, positions=None):
+    doc = json.loads(path.read_text())
+    doc["vote"].update(vote or {})
+    doc["positions"] = {**doc.get("positions", {}), **(positions or {})}
+    path.write_text(json.dumps(doc))
+
+
+def test_a_new_corrections_new_values_must_be_the_exported_votes(artifact, committed):
+    export_corrections(artifact, [correction("s119-2-0262")])
+    assert cda.check(artifact, committed) == []
+    # A forged tally or position: the exported vote doesn't say what the correction says.
+    edit_vote_file(artifact / "out" / "votes" / "s119-2-0262.json", {"yea_count": 50}, {"S000001": "Yea"})
+    assert cda.check(artifact, committed) == [
+        "corrections.json: s119-2-0262 yea_count new value 51 isn't out/votes/s119-2-0262.json's 50",
+        "corrections.json: s119-2-0262 S000001 new value 'Nay' isn't out/votes/s119-2-0262.json's 'Yea'",
+    ]
+
+
+def test_a_new_corrections_old_values_must_be_the_committed_votes(artifact, committed):
+    export_corrections(artifact, [correction("s119-2-0262")])
+    edit_vote_file(cda.COMMITTED_VOTES / "s119-2-0262.json", {"nay_count": 46})
+    assert cda.check(artifact, committed) == [
+        "corrections.json: entry 0: s119-2-0262 nay_count old value 47 isn't the committed vote's 46"]
+    # A member the committed vote doesn't list has no old position.
+    export_corrections(artifact, [correction("s119-2-0262", fields={}, positions={"S000002": ["Nay", "Yea"]})])
+    (cda.COMMITTED_VOTES / "s119-2-0262.json").write_text(json.dumps({"vote": {}, "positions": {}}))
+    assert cda.check(artifact, committed) == [
+        "corrections.json: entry 0: s119-2-0262 S000002 old value 'Nay' isn't the committed vote's None"]
+
+
+def test_a_votes_new_corrections_apply_in_order(artifact, committed):
+    first = correction("s119-2-0262", positions={})
+    second = correction("s119-2-0262", fields={"yea_count": [51, 50]}, positions={})
+    export_corrections(artifact, [first, second])
+    assert cda.check(artifact, committed) == []
+    # The second must start from the first's new values, not the committed file's.
+    export_corrections(artifact, [first, {**second, "fields": {"yea_count": [52, 50]}}])
+    assert cda.check(artifact, committed) == [
+        "corrections.json: entry 1: s119-2-0262 yea_count old value 52 isn't the committed vote's 51"]
+
+
+def test_a_new_correction_needs_a_committed_vote_file(artifact, committed):
+    export_corrections(artifact, [correction("s119-2-0262")])
+    (cda.COMMITTED_VOTES / "s119-2-0262.json").unlink()
+    assert cda.check(artifact, committed) == [
+        "corrections.json: entry 0: s119-2-0262 has no committed data/out/votes/s119-2-0262.json to correct"]
+
+
+def test_a_member_in_only_one_version_with_a_changed_count_passes(artifact, committed):
+    # As export logs it: the tally moved, and a member added on the new side has no old position.
+    export_corrections(artifact, [correction("s119-2-0262", fields={"nay_count": [47, 48]},
+                                             positions={"S000002": [None, "Nay"]})])
+    assert json.loads((cda.COMMITTED_VOTES / "s119-2-0262.json").read_text())["positions"] == {}
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("text", ["[]", '{"vote": []}', '{"vote": {}, "positions": ["x"]}', "{"])
+def test_a_vote_file_that_isnt_a_vote_fails_without_a_crash(artifact, committed, text):
+    export_corrections(artifact, [correction("s119-2-0262")])
+    committed_path = cda.COMMITTED_VOTES / "s119-2-0262.json"
+    good = committed_path.read_text()
+    committed_path.write_text(text)
+    assert cda.check(artifact, committed) == [
+        "corrections.json: entry 0: committed data/out/votes/s119-2-0262.json isn't a vote file that can be read"]
+    committed_path.write_text(good)
+    exported = artifact / "out" / "votes" / "s119-2-0262.json"
+    exported.write_text(text)
+    problems = cda.check(artifact, committed)
+    assert ("corrections.json: out/votes/s119-2-0262.json isn't a vote file the corrections can be checked against"
+            in problems)
+
+
+def test_values_must_be_the_same_type_and_change(artifact, committed):
+    export_corrections(artifact, [correction("s119-2-0262", positions={})])
+    edit_vote_file(artifact / "out" / "votes" / "s119-2-0262.json", {"yea_count": 51.0})
+    assert cda.check(artifact, committed) == [
+        "corrections.json: s119-2-0262 yea_count new value 51 isn't out/votes/s119-2-0262.json's 51.0"]
+    export_corrections(artifact, [correction("s119-2-0262", fields={"yea_count": [51, 51]}, positions={})])
+    assert cda.check(artifact, committed) == [
+        "corrections.json: entry 0: s119-2-0262 yea_count old and new values are the same"]
+
+
+def test_a_long_value_is_cut_short_in_the_problem(artifact, committed):
+    export_corrections(artifact, [correction("s119-2-0262", fields={"result": ["Passed", "Failed"]}, positions={})])
+    edit_vote_file(artifact / "out" / "votes" / "s119-2-0262.json", {"result": "x" * 10_000})
+    [problem] = cda.check(artifact, committed)
+    assert problem.endswith("out/votes/s119-2-0262.json's '" + "x" * 76 + "...")
+
+
+def test_committed_corrections_values_arent_checked_again(artifact, committed, committed_corrections):
+    # Their votes' files have moved on since; only new entries are checked against them.
+    old = json.loads(committed_corrections.read_text())["corrections"]
+    (artifact / "out" / "votes" / "s119-1-0201.json").write_text(json.dumps({"vote": {"yea_count": 60}}))
+    export_corrections(artifact, old)
+    (cda.COMMITTED_VOTES / "s119-1-0201.json").write_text(json.dumps({"vote": {"yea_count": 60}}))
+    assert cda.check(artifact, committed, committed_corrections) == []
+
+
+def test_a_new_correction_cant_be_seen_after_today(artifact, committed):
+    today = dt.datetime.now(dt.timezone.utc).date()
+    export_corrections(artifact, [correction("s119-2-0262", today.isoformat())])
+    assert cda.check(artifact, committed) == []
+    later = (today + dt.timedelta(days=1)).isoformat()
+    export_corrections(artifact, [correction("h119-2-0324", later)])
+    assert cda.check(artifact, committed) == [f"corrections.json: entry 0: seen_on {later} is later than today"]
 
 
 @pytest.mark.parametrize("listed", [
