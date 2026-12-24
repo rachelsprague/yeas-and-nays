@@ -106,6 +106,7 @@ import json
 import logging
 from collections import defaultdict
 from pathlib import Path
+from types import SimpleNamespace
 
 import duckdb
 
@@ -185,276 +186,376 @@ def _rows(con, sql: str) -> list[dict]:
 
 
 def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.date | None = None) -> None:
-    """`today` (the Eastern date by default) dates any correction first seen this run."""
+    """`today` (the Eastern date by default) dates any correction first seen this run.
+
+    Three phases: read every table, check what's on disk (nothing has been written yet,
+    so a failure leaves the files as they were), then write one area at a time. Each
+    area has a `_read_*` and a `_write_*` function; a new export adds one of each and
+    a line to the phase it belongs in. A writer may use only what the writers before
+    it return, in the order below."""
     today = today or dt.datetime.now(EASTERN).date()
     con = duckdb.connect(str(warehouse), read_only=True)
     try:
-        # A member's top-level stats are for their last Congress; `congresses` has each one.
-        members = _rows(con, """
-            select members.*,
-                   stats.* exclude (bioguide_id, congress, served_in_congress, served_from, served_to)
-            from members
-            left join member_congresses as stats
-                on stats.bioguide_id = members.bioguide_id and stats.congress = members.last_congress
-            order by bioguide_id
-        """)
-        member_congresses = _rows(con, "select * from member_congresses order by bioguide_id, congress desc")
-        votes = [with_bot_posts(with_measure_label(v)) for v in _rows(con, f"select * from votes order by {VOTE_ORDER}")]
-        positions = _rows(con, """
-            select vote_id, bioguide_id, member_label, chamber, state, district, party, caucus_party, position_raw,
-                   position, caucus_majority_position, voted_against_party_majority
-            from positions
-            order by vote_id, member_label, bioguide_id
-        """)
-        sponsored = _rows(con, """
-            select bioguide_id, cast(congress as integer) as congress, bill_id, bill_type, bill_number,
-                   title, introduced_date, latest_action_date, latest_action_text, policy_area,
-                   congress_gov_url, latest_vote_id, sponsor_bioguide_id
-            from sponsored_bills
-            order by bioguide_id, introduced_date desc, bill_type, try_cast(bill_number as integer) desc
-        """)
-        cosponsored = _rows(con, """
-            select bioguide_id, cast(congress as integer) as congress, bill_id, bill_type, bill_number,
-                   title, introduced_date, cosponsored_date, latest_action_date, latest_action_text, policy_area,
-                   congress_gov_url, latest_vote_id, sponsor_bioguide_id
-            from cosponsored_bills
-            order by bioguide_id, introduced_date desc, bill_type, try_cast(bill_number as integer) desc
-        """)
-        bios = {
-            row.pop("bioguide_id"): row
-            for row in _rows(con, """
-                select bioguide_id, edition, date_issued, opening, education, professional_history,
-                       military_service
-                from member_bios
-            """)
-        }
-        vote_areas = member_vote_areas(_rows(con, """
-            select bioguide_id, congress, area, area_kind, roll_calls, yes_votes, no_votes, present_votes,
-                   missed_votes, with_party_majority_pct
-            from member_policy_area_stats
-            order by bioguide_id, congress desc, roll_calls desc, area
-        """))
-        agreement = member_agreement(_rows(con, """
-            select congress, bioguide_id_a, bioguide_id_b, shared_roll_calls, both_voted, same_votes,
-                   different_votes, same_votes_pct
-            from senator_pair_agreement
-        """))
-        sponsored_fetched = _fetched_lists(con, "sponsored_lists")
-        cosponsored_fetched = _fetched_lists(con, "cosponsored_lists")
-        floor_items = _rows(con, """
-            select chamber, item_id, week_date, filed_date, category, question, measure_number,
-                   bill_type, bill_number, title, amends, congress_gov_url, vote_id,
-                   decided_date, decided_question, decided_outcome
-            from floor_schedule
-            order by chamber, week_date, category_order, item_order, filed_date,
-                -- Numbers in numeric order: PN1272-3 before PN1272-13.
-                regexp_extract(measure_number, '^\\D*'),
-                try_cast(regexp_extract(measure_number, '(\\d+)', 1) as integer),
-                try_cast(regexp_extract(measure_number, '-(\\d+)', 1) as integer),
-                item_id
-        """)
-        senate_sessions = _rows(con, """
-            select convene_time_et, adjourn_time_et, next_convene_time_et, next_convene_pro_forma
-            from senate_sessions
-            order by convene_time_et
-        """)
-        house_days = _rows(con, """
-            select convene_time_et, adjourned, next_convene_time_et
-            from house_floor_days
-            order by legislative_day
-        """)
-        session_days = _rows(con, """
-            select chamber, congress, session_date, convene_time_et, adjourn_time_et, pro_forma
-            from session_days
-            order by chamber, convene_time_et
-        """)
-        milestones = defaultdict(dict)
-        for row in _rows(con, """
-            select congress, bill_type, bill_number, milestone, first_date, last_date
-            from bill_milestones
-        """):
-            bill = (row["congress"], row["bill_type"], row["bill_number"])
-            milestones[bill][row["milestone"]] = (row["first_date"], row["last_date"])
-        # Only joint resolutions can propose a constitutional amendment (bill_path.track).
-        joint_resolution_titles = {
-            (row["congress"], row["bill_type"], row["bill_number"]): row["title"]
-            for row in _rows(con, "select congress, bill_type, bill_number, title from bills "
-                                  "where bill_type in ('hjres', 'sjres')")
-        }
-        summaries = {
-            row.pop("vote_id"): row
-            for row in _rows(con, """
-                select vote_id, version_code, action_date, action_desc, summary_html
-                from vote_summaries
-            """)
-        }
-        committees = _rows(con, """
-            select committee_id, parent_committee_id, chamber, name, url, minority_url,
-                   jurisdiction, jurisdiction_source, member_count
-            from committees
-            order by committee_id
-        """)
-        committee_members = _rows(con, """
-            select committee_id, bioguide_id, side, rank, title
-            from committee_members
-            order by committee_id, side, rank nulls last, bioguide_id
-        """)
-        closed_meetings = _rows(con, f"""
-            select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
-                   meeting_status, title, building, room, closed_basis, url
-            from committee_meetings
-            where is_closed and congress >= {CONGRESS} and meeting_time_et is not null
-            order by meeting_time_et, chamber, meeting_id
-        """)
-        # Every meeting the warehouse has, closed or not: a logged closed meeting missing
-        # from it is kept (merge_logged_meetings), as is a logged hearing or open meeting.
-        meeting_ids = {row["meeting_id"] for row in _rows(con, "select meeting_id from committee_meetings")}
-        senate_actions = _rows(con, """
-            select action_id, congress, bill_type, bill_number, action_date, kind, method,
-                   action_text, title, source, congress_gov_url
-            from senate_floor_actions
-        """)
-        # Days the floor log on hand covers: a logged entry on one of them is replaced by
-        # what the log says now, so an entry the Senate has since corrected doesn't linger.
-        floor_log_days = {row["activity_date"].isoformat()
-                          for row in _rows(con, "select activity_date from senate_floor_log_days")}
-        voice_confirmations = _rows(con, """
-            select congress, action_date, nominees, is_military
-            from senate_voice_confirmations
-        """)
-        hearings = _rows(con, f"""
-            select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
-                   meeting_status, title, building, room, url, videos.video_url
-            from committee_meetings
-            left join committee_meeting_videos as videos using (meeting_id)
-            where is_hearing and congress >= {CONGRESS} and meeting_time_et is not null
-            order by meeting_time_et, chamber, meeting_id
-        """)
-        open_meetings = _rows(con, f"""
-            select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
-                   meeting_status, title, building, room, url, videos.video_url
-            from committee_meetings
-            left join committee_meeting_videos as videos using (meeting_id)
-            where is_open_meeting and congress >= {CONGRESS} and meeting_time_et is not null
-            order by meeting_time_et, chamber, meeting_id
-        """)
-        meeting_committees = _rows(con, """
-            select meeting_id, committee_id, name
-            from committee_meeting_committees
-            order by meeting_id, name, committee_id
-        """)
-        outcomes = _rows(con, """
-            select outcome_id, outcome, outcome_date, congress, bill_type, bill_number, title,
-                   law_type, law_number, over_veto, congress_gov_url
-            from laws_and_vetoes
-        """)
-        awaiting = _rows(con, """
-            select bill_id, congress, bill_type, bill_number, presented_date, deadline_date,
-                   title, congress_gov_url
-            from awaiting_president
-        """)
-        meeting_witnesses = _rows(con, """
-            select meeting_id, name, organization, position
-            from committee_meeting_witnesses
-            order by meeting_id, ordinal
-        """)
-        funnel = _rows(con, """
-            select funnel_id, congress, measure_group, stage, stage_order, measures,
-                   measures_at_same_point, is_newest_congress, term_start_date, days_into_term,
-                   same_point_date, as_of_date
-            from bill_funnel
-            order by congress desc, measure_group, stage_order
-        """)
-        area_counts = _rows(con, """
-            select congress, area, area_kind, introduced, with_roll_call, with_roll_call_pct, as_of_date
-            from policy_area_introduced
-            order by congress desc, area_kind = 'unassigned', introduced desc, area
-        """)
-        trends = _rows(con, """
-            select congress, chamber, month, roll_calls, both_majorities_votes,
-                   majorities_opposed_votes, majorities_agreed_votes, member_positions,
-                   not_voting_positions, margin_votes, margin_1_votes, margin_2_5_votes,
-                   margin_6_10_votes, margin_11_25_votes, margin_over_25_votes
-            from vote_trends_monthly
-            order by congress desc, chamber, month
-        """)
-        court_arguments = _rows(con, """
-            select docket, case_name, case_name_source, argument_date, is_argued, term, lower_court,
-                   docket_url, question_presented_url, transcript_url, audio_url, argued_with
-            from supreme_court_arguments
-            where argument_date is not null and case_name is not null
-            order by argument_date, docket
-        """)
+        w = SimpleNamespace(
+            people=_read_people(con), votes=_read_votes(con), floor=_read_floor(con),
+            committees=_read_committees(con), senate=_read_senate_log(con), laws=_read_laws_and_stats(con),
+        )
     finally:
         con.close()
 
-    check_past_votes_kept(out_dir, votes)
+    check_past_votes_kept(out_dir, w.votes.votes)
     # Read before anything is written, so a malformed file fails the run with nothing changed.
-    logged_closed_meetings = load_logged_meetings(out_dir / "closed_meetings.json", "meetings")
-    logged_hearings = load_logged_meetings(out_dir / "hearings.json", "hearings")
-    logged_open_meetings = load_logged_meetings(out_dir / "open_meetings.json", "meetings")
-    logged_session_days = load_session_days(out_dir / "session_days.json")
-    logged_confirmations = load_voice_confirmations(out_dir / "senate_voice_confirmations.json")
+    logged = SimpleNamespace(
+        closed_meetings=load_logged_meetings(out_dir / "closed_meetings.json", "meetings"),
+        hearings=load_logged_meetings(out_dir / "hearings.json", "hearings"),
+        open_meetings=load_logged_meetings(out_dir / "open_meetings.json", "meetings"),
+        session_days=load_session_days(out_dir / "session_days.json"),
+        confirmations=load_voice_confirmations(out_dir / "senate_voice_confirmations.json"),
+    )
 
-    by_vote = defaultdict(list)
-    for p in positions:
-        by_vote[p["vote_id"]].append(p)
+    out = _Writer(out_dir)
+    _write_roster(out, w)
+    latest_votes = _latest_votes(w.votes.votes)
+    senate_log = _write_senate_log(out, w, logged, latest_votes)
+    _write_laws_and_stats(out, w, latest_votes)
+    _write_votes(out, w, today, latest_votes, senate_log)
+    assignments_by = _write_committees(out, w)
+    _write_members(out, w, assignments_by)
+    _write_floor(out, w, logged)
+    _write_meetings(out, w, logged)
+    _write_meta(out, w)
+    log.info("export: %d votes, %d members, %d files changed", len(w.votes.votes), len(w.people.members), out.changed)
 
-    congresses_by = defaultdict(list)
-    for row in member_congresses:
-        congresses_by[row.pop("bioguide_id")].append(row)
-    for member in members:
-        member["congresses"] = congresses_by[member["bioguide_id"]]
 
-    members_by_id = {m["bioguide_id"]: m for m in members}
+class _Writer:
+    """Writes the export's files and counts those that changed."""
 
-    changed = 0
-    changed += write_if_changed(out_dir / "members.json", dumps({"congress": CONGRESS, "members": members}))
-    changed += write_if_changed(out_dir / "votes.json", dumps({"congress": CONGRESS, "votes": votes}))
+    def __init__(self, out_dir: Path):
+        self.dir = out_dir
+        self.changed = 0
 
-    latest_votes = {}
+    def write(self, path: str | Path, document: dict) -> None:
+        self.changed += write_if_changed(self.dir / path, dumps(document))
+
+    def remove_other_files(self, folder: str, keep: set[str]) -> None:
+        """Delete the folder's files that aren't in `keep` (a vote or member no longer exported)."""
+        for path in (self.dir / folder).glob("*.json"):
+            if path.name not in keep:
+                path.unlink()
+                self.changed += 1
+
+
+def _read_people(con) -> SimpleNamespace:
+    """Members, their stats, bills and biographies."""
+    # A member's top-level stats are for their last Congress; `congresses` has each one.
+    members = _rows(con, """
+        select members.*,
+               stats.* exclude (bioguide_id, congress, served_in_congress, served_from, served_to)
+        from members
+        left join member_congresses as stats
+            on stats.bioguide_id = members.bioguide_id and stats.congress = members.last_congress
+        order by bioguide_id
+    """)
+    member_congresses = _rows(con, "select * from member_congresses order by bioguide_id, congress desc")
+    sponsored = _rows(con, """
+        select bioguide_id, cast(congress as integer) as congress, bill_id, bill_type, bill_number,
+               title, introduced_date, latest_action_date, latest_action_text, policy_area,
+               congress_gov_url, latest_vote_id, sponsor_bioguide_id
+        from sponsored_bills
+        order by bioguide_id, introduced_date desc, bill_type, try_cast(bill_number as integer) desc
+    """)
+    cosponsored = _rows(con, """
+        select bioguide_id, cast(congress as integer) as congress, bill_id, bill_type, bill_number,
+               title, introduced_date, cosponsored_date, latest_action_date, latest_action_text, policy_area,
+               congress_gov_url, latest_vote_id, sponsor_bioguide_id
+        from cosponsored_bills
+        order by bioguide_id, introduced_date desc, bill_type, try_cast(bill_number as integer) desc
+    """)
+    bios = {
+        row.pop("bioguide_id"): row
+        for row in _rows(con, """
+            select bioguide_id, edition, date_issued, opening, education, professional_history,
+                   military_service
+            from member_bios
+        """)
+    }
+    vote_areas = member_vote_areas(_rows(con, """
+        select bioguide_id, congress, area, area_kind, roll_calls, yes_votes, no_votes, present_votes,
+               missed_votes, with_party_majority_pct
+        from member_policy_area_stats
+        order by bioguide_id, congress desc, roll_calls desc, area
+    """))
+    agreement = member_agreement(_rows(con, """
+        select congress, bioguide_id_a, bioguide_id_b, shared_roll_calls, both_voted, same_votes,
+               different_votes, same_votes_pct
+        from senator_pair_agreement
+    """))
+    return SimpleNamespace(
+        members=members, member_congresses=member_congresses, sponsored=sponsored, cosponsored=cosponsored,
+        bios=bios, vote_areas=vote_areas, agreement=agreement,
+        sponsored_fetched=_fetched_lists(con, "sponsored_lists"),
+        cosponsored_fetched=_fetched_lists(con, "cosponsored_lists"),
+    )
+
+
+def _read_votes(con) -> SimpleNamespace:
+    """Votes, every member's position, and what each vote's page shows about its measure."""
+    votes = [with_bot_posts(with_measure_label(v)) for v in _rows(con, f"select * from votes order by {VOTE_ORDER}")]
+    positions = _rows(con, """
+        select vote_id, bioguide_id, member_label, chamber, state, district, party, caucus_party, position_raw,
+               position, caucus_majority_position, voted_against_party_majority
+        from positions
+        order by vote_id, member_label, bioguide_id
+    """)
+    milestones = defaultdict(dict)
+    for row in _rows(con, """
+        select congress, bill_type, bill_number, milestone, first_date, last_date
+        from bill_milestones
+    """):
+        bill = (row["congress"], row["bill_type"], row["bill_number"])
+        milestones[bill][row["milestone"]] = (row["first_date"], row["last_date"])
+    # Only joint resolutions can propose a constitutional amendment (bill_path.track).
+    joint_resolution_titles = {
+        (row["congress"], row["bill_type"], row["bill_number"]): row["title"]
+        for row in _rows(con, "select congress, bill_type, bill_number, title from bills "
+                              "where bill_type in ('hjres', 'sjres')")
+    }
+    summaries = {
+        row.pop("vote_id"): row
+        for row in _rows(con, """
+            select vote_id, version_code, action_date, action_desc, summary_html
+            from vote_summaries
+        """)
+    }
+    return SimpleNamespace(votes=votes, positions=positions, milestones=milestones,
+                           joint_resolution_titles=joint_resolution_titles, summaries=summaries)
+
+
+def _read_floor(con) -> SimpleNamespace:
+    """The floor schedules and when each chamber convened."""
+    items = _rows(con, """
+        select chamber, item_id, week_date, filed_date, category, question, measure_number,
+               bill_type, bill_number, title, amends, congress_gov_url, vote_id,
+               decided_date, decided_question, decided_outcome
+        from floor_schedule
+        order by chamber, week_date, category_order, item_order, filed_date,
+            -- Numbers in numeric order: PN1272-3 before PN1272-13.
+            regexp_extract(measure_number, '^\\D*'),
+            try_cast(regexp_extract(measure_number, '(\\d+)', 1) as integer),
+            try_cast(regexp_extract(measure_number, '-(\\d+)', 1) as integer),
+            item_id
+    """)
+    senate_sessions = _rows(con, """
+        select convene_time_et, adjourn_time_et, next_convene_time_et, next_convene_pro_forma
+        from senate_sessions
+        order by convene_time_et
+    """)
+    house_days = _rows(con, """
+        select convene_time_et, adjourned, next_convene_time_et
+        from house_floor_days
+        order by legislative_day
+    """)
+    session_days = _rows(con, """
+        select chamber, congress, session_date, convene_time_et, adjourn_time_et, pro_forma
+        from session_days
+        order by chamber, convene_time_et
+    """)
+    return SimpleNamespace(items=items, senate_sessions=senate_sessions, house_days=house_days,
+                           session_days=session_days)
+
+
+def _read_committees(con) -> SimpleNamespace:
+    """Committees, their members, and their meetings and hearings."""
+    committees = _rows(con, """
+        select committee_id, parent_committee_id, chamber, name, url, minority_url,
+               jurisdiction, jurisdiction_source, member_count
+        from committees
+        order by committee_id
+    """)
+    members = _rows(con, """
+        select committee_id, bioguide_id, side, rank, title
+        from committee_members
+        order by committee_id, side, rank nulls last, bioguide_id
+    """)
+    closed_meetings = _rows(con, f"""
+        select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
+               meeting_status, title, building, room, closed_basis, url
+        from committee_meetings
+        where is_closed and congress >= {CONGRESS} and meeting_time_et is not null
+        order by meeting_time_et, chamber, meeting_id
+    """)
+    # Every meeting the warehouse has, closed or not: a logged closed meeting missing
+    # from it is kept (merge_logged_meetings), as is a logged hearing or open meeting.
+    meeting_ids = {row["meeting_id"] for row in _rows(con, "select meeting_id from committee_meetings")}
+    hearings = _rows(con, f"""
+        select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
+               meeting_status, title, building, room, url, videos.video_url
+        from committee_meetings
+        left join committee_meeting_videos as videos using (meeting_id)
+        where is_hearing and congress >= {CONGRESS} and meeting_time_et is not null
+        order by meeting_time_et, chamber, meeting_id
+    """)
+    open_meetings = _rows(con, f"""
+        select meeting_id, chamber, congress, meeting_time_et, meeting_date, meeting_type,
+               meeting_status, title, building, room, url, videos.video_url
+        from committee_meetings
+        left join committee_meeting_videos as videos using (meeting_id)
+        where is_open_meeting and congress >= {CONGRESS} and meeting_time_et is not null
+        order by meeting_time_et, chamber, meeting_id
+    """)
+    meeting_committees = _rows(con, """
+        select meeting_id, committee_id, name
+        from committee_meeting_committees
+        order by meeting_id, name, committee_id
+    """)
+    meeting_witnesses = _rows(con, """
+        select meeting_id, name, organization, position
+        from committee_meeting_witnesses
+        order by meeting_id, ordinal
+    """)
+    return SimpleNamespace(
+        committees=committees, members=members, closed_meetings=closed_meetings, meeting_ids=meeting_ids,
+        hearings=hearings, open_meetings=open_meetings, meeting_committees=meeting_committees,
+        meeting_witnesses=meeting_witnesses,
+    )
+
+
+def _read_senate_log(con) -> SimpleNamespace:
+    """What the Senate did without a roll call, from its daily floor log."""
+    actions = _rows(con, """
+        select action_id, congress, bill_type, bill_number, action_date, kind, method,
+               action_text, title, source, congress_gov_url
+        from senate_floor_actions
+    """)
+    # Days the floor log on hand covers: a logged entry on one of them is replaced by
+    # what the log says now, so an entry the Senate has since corrected doesn't linger.
+    floor_log_days = {row["activity_date"].isoformat()
+                      for row in _rows(con, "select activity_date from senate_floor_log_days")}
+    voice_confirmations = _rows(con, """
+        select congress, action_date, nominees, is_military
+        from senate_voice_confirmations
+    """)
+    return SimpleNamespace(actions=actions, floor_log_days=floor_log_days, voice_confirmations=voice_confirmations)
+
+
+def _read_laws_and_stats(con) -> SimpleNamespace:
+    """Laws and vetoes, bill counts, trends and Supreme Court arguments."""
+    outcomes = _rows(con, """
+        select outcome_id, outcome, outcome_date, congress, bill_type, bill_number, title,
+               law_type, law_number, over_veto, congress_gov_url
+        from laws_and_vetoes
+    """)
+    awaiting = _rows(con, """
+        select bill_id, congress, bill_type, bill_number, presented_date, deadline_date,
+               title, congress_gov_url
+        from awaiting_president
+    """)
+    funnel = _rows(con, """
+        select funnel_id, congress, measure_group, stage, stage_order, measures,
+               measures_at_same_point, is_newest_congress, term_start_date, days_into_term,
+               same_point_date, as_of_date
+        from bill_funnel
+        order by congress desc, measure_group, stage_order
+    """)
+    area_counts = _rows(con, """
+        select congress, area, area_kind, introduced, with_roll_call, with_roll_call_pct, as_of_date
+        from policy_area_introduced
+        order by congress desc, area_kind = 'unassigned', introduced desc, area
+    """)
+    trends = _rows(con, """
+        select congress, chamber, month, roll_calls, both_majorities_votes,
+               majorities_opposed_votes, majorities_agreed_votes, member_positions,
+               not_voting_positions, margin_votes, margin_1_votes, margin_2_5_votes,
+               margin_6_10_votes, margin_11_25_votes, margin_over_25_votes
+        from vote_trends_monthly
+        order by congress desc, chamber, month
+    """)
+    court_arguments = _rows(con, """
+        select docket, case_name, case_name_source, argument_date, is_argued, term, lower_court,
+               docket_url, question_presented_url, transcript_url, audio_url, argued_with
+        from supreme_court_arguments
+        where argument_date is not null and case_name is not null
+        order by argument_date, docket
+    """)
+    return SimpleNamespace(outcomes=outcomes, awaiting=awaiting, funnel=funnel, area_counts=area_counts,
+                           trends=trends, court_arguments=court_arguments)
+
+
+def _latest_votes(votes: list[dict]) -> dict:
+    """(congress, bill type, bill number) -> the measure's latest vote ID."""
+    latest = {}
     for vote in votes:  # newest first
         if vote["bill_type"]:
-            latest_votes.setdefault((vote["congress"], vote["bill_type"], vote["bill_number"]), vote["vote_id"])
-    senate_log = merge_senate_actions(
-        load_senate_actions(out_dir / "senate_floor_actions.json"),
-        [a for a in senate_actions if a["source"] == "floor_log"], floor_log_days, latest_votes,
-    )
-    changed += write_if_changed(out_dir / "senate_floor_actions.json", dumps({"actions": senate_log}))
-    changed += write_if_changed(
-        out_dir / "senate_voice_confirmations.json",
-        dumps({"days": merge_voice_confirmations(logged_confirmations, voice_confirmations, floor_log_days)}),
-    )
-    changed += write_if_changed(out_dir / "laws_and_vetoes.json",
-                                dumps({"outcomes": laws_document(outcomes, latest_votes),
-                                       "awaiting": awaiting_document(awaiting, latest_votes)}))
-    changed += write_if_changed(out_dir / "supreme_court_arguments.json", dumps({"arguments": court_arguments}))
-    changed += write_if_changed(out_dir / "bill_funnel.json", dumps(bill_funnel_document(funnel)))
-    changed += write_if_changed(out_dir / "policy_area_introduced.json",
-                                dumps(policy_area_introduced_document(area_counts)))
-    changed += write_if_changed(out_dir / "trends.json", dumps({"months": trends}))
-    passages = senate_passages(senate_actions, senate_log)
+            latest.setdefault((vote["congress"], vote["bill_type"], vote["bill_number"]), vote["vote_id"])
+    return latest
 
-    vote_dir = out_dir / "votes"
+
+def _write_roster(out: _Writer, w: SimpleNamespace) -> None:
+    """members.json and votes.json."""
+    congresses_by = defaultdict(list)
+    for row in w.people.member_congresses:
+        congresses_by[row.pop("bioguide_id")].append(row)
+    for member in w.people.members:
+        member["congresses"] = congresses_by[member["bioguide_id"]]
+    out.write("members.json", {"congress": CONGRESS, "members": w.people.members})
+    out.write("votes.json", {"congress": CONGRESS, "votes": w.votes.votes})
+
+
+def _write_senate_log(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace, latest_votes: dict) -> list[dict]:
+    """The Senate's floor actions and voice confirmations; returns the merged floor actions."""
+    senate_log = merge_senate_actions(
+        load_senate_actions(out.dir / "senate_floor_actions.json"),
+        [a for a in w.senate.actions if a["source"] == "floor_log"], w.senate.floor_log_days, latest_votes,
+    )
+    out.write("senate_floor_actions.json", {"actions": senate_log})
+    out.write("senate_voice_confirmations.json",
+              {"days": merge_voice_confirmations(logged.confirmations, w.senate.voice_confirmations,
+                                                 w.senate.floor_log_days)})
+    return senate_log
+
+
+def _write_laws_and_stats(out: _Writer, w: SimpleNamespace, latest_votes: dict) -> None:
+    """Laws and vetoes, Supreme Court arguments, the bill funnel, policy-area counts and trends."""
+    laws = w.laws
+    out.write("laws_and_vetoes.json", {"outcomes": laws_document(laws.outcomes, latest_votes),
+                                       "awaiting": awaiting_document(laws.awaiting, latest_votes)})
+    out.write("supreme_court_arguments.json", {"arguments": laws.court_arguments})
+    out.write("bill_funnel.json", bill_funnel_document(laws.funnel))
+    out.write("policy_area_introduced.json", policy_area_introduced_document(laws.area_counts))
+    out.write("trends.json", {"months": laws.trends})
+
+
+def _write_votes(out: _Writer, w: SimpleNamespace, today: dt.date, latest_votes: dict,
+                 senate_log: list[dict]) -> None:
+    """Each vote's file and corrections.json."""
+    v = w.votes
+    # After _write_roster, which adds each member's `congresses` to these same dicts.
+    members_by_id = {m["bioguide_id"]: m for m in w.people.members}
+    by_vote = defaultdict(list)
+    for p in v.positions:
+        by_vote[p["vote_id"]].append(p)
+    passages = senate_passages(w.senate.actions, senate_log)
+
+    vote_dir = out.dir / "votes"
     docs = {}
-    for vote in votes:
+    for vote in v.votes:
         bill = (vote["congress"], vote["bill_type"], vote["bill_number"])
         docs[vote["vote_id"]] = vote_document(vote, by_vote[vote["vote_id"]], members_by_id,
-                                              summaries.get(vote["vote_id"]),
-                                              vote_path(vote, milestones.get(bill, {}), passages.get(bill),
-                                                        joint_resolution_titles.get(bill)))
+                                              v.summaries.get(vote["vote_id"]),
+                                              vote_path(vote, v.milestones.get(bill, {}), passages.get(bill),
+                                                        v.joint_resolution_titles.get(bill)))
 
     # Compared with the files from the last export before they're overwritten.
-    corrections = merge_corrections(corrections_log.load(out_dir / "corrections.json"),
+    corrections = merge_corrections(corrections_log.load(out.dir / "corrections.json"),
                                     corrections_log.find(vote_dir, docs, today.isoformat()))
     corrections_by = defaultdict(list)
     for c in corrections:
-        corrections_by[c["vote_id"]].append({k: v for k, v in c.items() if k != "vote_id"})
-    changed += write_if_changed(out_dir / "corrections.json", dumps({"corrections": corrections}))
+        corrections_by[c["vote_id"]].append({k: x for k, x in c.items() if k != "vote_id"})
+    out.write("corrections.json", {"corrections": corrections})
 
     # The House keeps only this week's and next week's floor schedules on hand, so a name
     # found once is kept from the vote's last export after its week drops off.
-    names = schedule_names(floor_items, {v["vote_id"]: v for v in votes})
+    names = schedule_names(w.floor.items, {x["vote_id"]: x for x in v.votes})
     expected = set()
     for vote_id, doc in docs.items():
         name = f"{vote_id}.json"
@@ -467,26 +568,30 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         listed = names.get(vote_id) or (path.exists() and json.loads(path.read_text()).get("floor_schedule_name"))
         if listed:
             doc["floor_schedule_name"] = listed
-        changed += write_if_changed(path, dumps(doc))
+        out.write(path.relative_to(out.dir), doc)
 
     # Remove files for votes no longer in the warehouse.
-    for path in vote_dir.glob("*.json"):
-        if path.name not in expected:
-            path.unlink()
-            changed += 1
+    out.remove_other_files("votes", expected)
 
+
+def _write_committees(out: _Writer, w: SimpleNamespace) -> dict:
+    """committees.json; returns each member's current assignments, for their files."""
+    c = w.committees
+    out.write("committees.json", {"committees": committees_document(c.committees, c.members)})
+    return member_assignments(c.committees, c.members)
+
+
+def _write_members(out: _Writer, w: SimpleNamespace, assignments_by: dict) -> None:
+    """One file per member: bills, biography, committees, votes by policy area and agreement."""
+    p = w.people
     sponsored_by, cosponsored_by = defaultdict(list), defaultdict(list)
-    for bills, by_list in ((sponsored, sponsored_by), (cosponsored, cosponsored_by)):
+    for bills, by_list in ((p.sponsored, sponsored_by), (p.cosponsored, cosponsored_by)):
         for bill in bills:
             bill["measure_label"] = bill_label(bill["bill_type"], bill["bill_number"])
             by_list[(bill.pop("bioguide_id"), bill.pop("congress"))].append(bill)
-    changed += write_if_changed(out_dir / "committees.json",
-                                dumps({"committees": committees_document(committees, committee_members)}))
-    assignments_by = member_assignments(committees, committee_members)
 
-    member_dir = out_dir / "members"
     expected = set()
-    for member in members:
+    for member in p.members:
         name = f"{member['bioguide_id']}.json"
         expected.add(name)
         bioguide_id = member["bioguide_id"]
@@ -495,62 +600,52 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
             # One list per Congress, newest first, for each Congress whose list has been
             # fetched. Null until any is (a fetch can fail, and cosponsored lists fill in over
             # several runs), so the site can leave the section out rather than show none.
-            "sponsored": member_lists(bioguide_id, sponsored_fetched, sponsored_by),
-            "cosponsored": member_lists(bioguide_id, cosponsored_fetched, cosponsored_by),
+            "sponsored": member_lists(bioguide_id, p.sponsored_fetched, sponsored_by),
+            "cosponsored": member_lists(bioguide_id, p.cosponsored_fetched, cosponsored_by),
             # From the newest Congressional Directory, as printed; null when it has none.
-            "bio": bios.get(bioguide_id),
+            "bio": p.bios.get(bioguide_id),
             # Current assignments only (congress-legislators publishes no others); empty
             # for former members and before committees are assigned.
             "committees": assignments_by.get(bioguide_id, []),
             # How the member voted by policy area, one group per Congress, newest first.
-            "votes_by_area": vote_areas.get(bioguide_id, []),
+            "votes_by_area": p.vote_areas.get(bioguide_id, []),
             # How often the member voted the same way as each senator from their state who
             # served at the same time, one group per Congress, newest first. Empty for House
             # members.
-            "agreement": agreement.get(bioguide_id, []),
+            "agreement": p.agreement.get(bioguide_id, []),
         }
-        changed += write_if_changed(member_dir / name, dumps(doc))
-    for path in member_dir.glob("*.json"):
-        if path.name not in expected:
-            path.unlink()
-            changed += 1
+        out.write(Path("members") / name, doc)
+    out.remove_other_files("members", expected)
 
-    changed += write_if_changed(
-        out_dir / "floor_schedule.json", dumps(floor_schedule_document(floor_items, senate_sessions, house_days))
-    )
-    changed += write_if_changed(
-        out_dir / "session_days.json",
-        dumps(merge_session_days(logged_session_days, session_days_document(session_days))),
-    )
 
-    changed += write_if_changed(
-        out_dir / "closed_meetings.json",
-        dumps({"meetings": merge_logged_meetings(
-            logged_closed_meetings,
-            closed_meetings_document(closed_meetings, meeting_committees), meeting_ids,
-        )}),
-    )
-    changed += write_if_changed(
-        out_dir / "hearings.json",
-        dumps({"hearings": merge_logged_meetings(
-            logged_hearings,
-            hearings_document(hearings, meeting_committees, meeting_witnesses), meeting_ids,
-        )}),
-    )
-    changed += write_if_changed(
-        out_dir / "open_meetings.json",
-        dumps({"meetings": merge_logged_meetings(
-            logged_open_meetings,
-            closed_meetings_document(open_meetings, meeting_committees), meeting_ids,
-        )}),
-    )
+def _write_floor(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -> None:
+    """The floor schedule and the days each chamber convened."""
+    f = w.floor
+    out.write("floor_schedule.json", floor_schedule_document(f.items, f.senate_sessions, f.house_days))
+    out.write("session_days.json", merge_session_days(logged.session_days, session_days_document(f.session_days)))
 
-    meta = meta_document(votes, members)
+
+def _write_meetings(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -> None:
+    """Closed meetings, hearings and open meetings."""
+    c = w.committees
+    out.write("closed_meetings.json", {"meetings": merge_logged_meetings(
+        logged.closed_meetings, closed_meetings_document(c.closed_meetings, c.meeting_committees), c.meeting_ids,
+    )})
+    out.write("hearings.json", {"hearings": merge_logged_meetings(
+        logged.hearings, hearings_document(c.hearings, c.meeting_committees, c.meeting_witnesses), c.meeting_ids,
+    )})
+    out.write("open_meetings.json", {"meetings": merge_logged_meetings(
+        logged.open_meetings, closed_meetings_document(c.open_meetings, c.meeting_committees), c.meeting_ids,
+    )})
+
+
+def _write_meta(out: _Writer, w: SimpleNamespace) -> None:
+    """meta.json: the counts and latest roll numbers."""
+    meta = meta_document(w.votes.votes, w.people.members)
     # False when no Congress.gov sponsored list has been fetched (e.g. no API key), so the
     # site can hide the section instead of showing every member with no bills.
-    meta["has_sponsored_bills"] = bool(sponsored_fetched)
-    changed += write_if_changed(out_dir / "meta.json", dumps(meta))
-    log.info("export: %d votes, %d members, %d files changed", len(votes), len(members), changed)
+    meta["has_sponsored_bills"] = bool(w.people.sponsored_fetched)
+    out.write("meta.json", meta)
 
 
 def merge_corrections(logged: list[dict], found: list[dict]) -> list[dict]:
