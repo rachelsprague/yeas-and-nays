@@ -141,6 +141,7 @@ select
     people.first_name,
     people.last_name,
     people.official_full_name,
+    people.fec_candidate_id,
     latest.member_label,
     latest.chamber,
     latest.state,

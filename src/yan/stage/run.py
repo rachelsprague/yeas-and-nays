@@ -134,7 +134,8 @@ SCHEMAS["committee_meeting_videos"] = SCHEMAS["committee_meeting_videos"].append
 SCHEMAS["billstatus_bills"] = SCHEMAS["billstatus_bills"].append(pa.field("has_policy_areas", pa.bool_()))
 SCHEMAS["legislators"] = pa.schema([
     ("bioguide_id", pa.string()), ("lis_id", pa.string()), ("first_name", pa.string()),
-    ("last_name", pa.string()), ("official_full_name", pa.string()), ("is_current", pa.bool_()),
+    ("last_name", pa.string()), ("official_full_name", pa.string()), ("fec_candidate_id", pa.string()),
+    ("is_current", pa.bool_()),
 ])
 
 
