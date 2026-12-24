@@ -13,7 +13,8 @@ history of corrections (or log one whose values the vote files don't hold, which
 the bot would reply with, or break the site build with a malformed one, or a
 malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
-with a malformed session-day log, voice-vote confirmations log or bill funnel, or
+with a malformed session-day log, voice-vote confirmations log or bill funnel, or link a bill
+file's text to another site or put markup in its summaries beyond a few bare tags, or
 lock in a session date out of range, or drop one or an old day of confirmations.
 A new correction to a vote's result or counts must also match the vote's official roll call
 file, fetched from the House Clerk or senate.gov (check_official), and so must a vote's
@@ -1238,6 +1239,76 @@ def check_trends(path: Path) -> list[str]:
     return problems
 
 
+# bills/{bill_id}.json (yan.export.bill_versions.bill_versions_documents): a measure's text
+# versions and CRS summaries. The site links each text version and inserts each summary as HTML.
+BILL_KEYS = {"bill_id", "text_versions", "summaries"}
+# A version Congress.gov names no type for has a null version (the staging test only warns); the
+# site leaves it out.
+BILL_TEXT_FIELDS = {"version": (str, type(None)), "date": (str, type(None)), "text_url": (str, type(None)),
+                    "pdf_url": (str, type(None))}
+BILL_SUMMARY_FIELDS = {"version": (str, type(None)), "version_code": (str, type(None)),
+                       "date": (str, type(None)), "same_as_previous": bool, "html": (str, type(None))}
+# The links the bill_text_versions mart keeps (any other becomes null), with no ASCII control
+# characters; bill_text_problems also requires one_line, which refuses the others.
+BILL_TEXT_URL = re.compile(r'https://www\.(congress|govinfo)\.gov/[^\x00-\x20\x7f\s"<>]*', re.ASCII)
+# The tags yan.export.summary_html.clean keeps (ALLOWED), always bare. It escapes every other < and >,
+# so once these are taken out none is left.
+SUMMARY_TAGS = ("p", "ul", "ol", "li", "strong", "em", "b", "i", "br", "sub", "sup")
+SUMMARY_TAG = re.compile(f"</?(?:{'|'.join(SUMMARY_TAGS)})>")
+
+
+def bill_text_problems(entry) -> list[str]:
+    """What's wrong with one text version, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(BILL_TEXT_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(BILL_TEXT_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in BILL_TEXT_FIELDS.items() if not isinstance(entry[k], kind)]
+    if problems:
+        return problems
+    if entry["date"] is not None and not _is_date(entry["date"]):
+        problems.append("date isn't a date")
+    for field in ("text_url", "pdf_url"):
+        if entry[field] is not None and not (BILL_TEXT_URL.fullmatch(entry[field]) and one_line(entry[field])):
+            problems.append(f"{field} isn't an https link on www.congress.gov or www.govinfo.gov")
+    return problems
+
+
+def bill_summary_problems(entry) -> list[str]:
+    """What's wrong with one CRS summary, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(BILL_SUMMARY_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(BILL_SUMMARY_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in BILL_SUMMARY_FIELDS.items() if not isinstance(entry[k], kind)]
+    if problems:
+        return problems
+    if entry["date"] is not None and not _is_date(entry["date"]):
+        problems.append("date isn't a date")
+    html = entry["html"]
+    if entry["same_as_previous"] and html is not None:
+        problems.append("html must be null when same_as_previous")
+    if html is not None and (not html or re.search("[<>]", SUMMARY_TAG.sub("", html))):
+        problems.append(f"html must use only the bare tags {', '.join(SUMMARY_TAGS)}")
+    return problems
+
+
+def check_bill(path: Path) -> list[str]:
+    """A bill file is the shape export writes, for the bill its name gives, with only official
+    links and summary HTML in the allowed tags. The mart and export already ensure both, and the
+    site checks again, but they run in the job that runs third-party code."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return []  # check_json reports it
+    name = f"out/bills/{path.name}"
+    if (not isinstance(doc, dict) or set(doc) != BILL_KEYS
+            or not isinstance(doc["text_versions"], list) or not isinstance(doc["summaries"], list)):
+        return [f"{name}: keys must be exactly {', '.join(sorted(BILL_KEYS))}, with lists of versions and summaries"]
+    problems = [] if doc["bill_id"] == path.stem else [f"{name}: bill_id isn't the file's"]
+    problems += [f"{name}: text version {i}: {p}"
+                 for i, entry in enumerate(doc["text_versions"]) for p in bill_text_problems(entry)]
+    problems += [f"{name}: summary {i}: {p}"
+                 for i, entry in enumerate(doc["summaries"]) for p in bill_summary_problems(entry)]
+    return problems
+
+
 def load_json_ok(path: Path) -> bool:
     """Whether the file parses as JSON (check_json reports one that doesn't)."""
     try:
@@ -1390,6 +1461,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     trends = root / "out" / "trends.json"
     if trends in files:
         problems += check_trends(trends)
+    for path in files:
+        if path.parent == root / "out" / "bills":
+            problems += check_bill(path)
     return problems
 
 
