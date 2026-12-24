@@ -45,6 +45,15 @@ def test_gems_install_from_the_lockfile(workflow):
         assert env.get("BUNDLE_FROZEN") == "true", job
 
 
+@pytest.mark.parametrize("workflow", ["site.yml", "data-check.yml"])
+def test_no_setup_action_turns_on_a_cache(workflow):
+    # setup-node, setup-python and others take a cache input; setup-uv's is enable-cache.
+    for step in steps(workflow):
+        inputs = step.get("with", {})
+        assert "cache" not in inputs, step["uses"]
+        assert inputs.get("enable-cache", False) is False, step["uses"]
+
+
 def test_site_deploy_has_no_uv_cache():
     [uv] = using("site.yml", "astral-sh/setup-uv")
     assert uv["with"]["enable-cache"] is False
