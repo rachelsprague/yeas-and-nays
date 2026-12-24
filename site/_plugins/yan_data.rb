@@ -66,6 +66,7 @@ require_relative "yan_data/maps"
 require_relative "yan_data/activity"
 require_relative "yan_data/home"
 require_relative "yan_data/member_stats"
+require_relative "yan_data/campaign_finance"
 require_relative "yan_data/policy_areas"
 require_relative "yan_data/bills"
 require_relative "yan_data/trends"
@@ -270,6 +271,7 @@ module Yan
         lists["sponsored_areas"] = Yan.member_areas(lists["sponsored"])
         lists["cosponsored_areas"] = Yan.member_areas(lists["cosponsored"])
         lists["bio"] = Yan.member_bio(bills["bio"])
+        lists["campaign_finance"] = Yan.member_campaign_finance(bills["campaign_finance"], m)
         lists["committees"] = Yan.member_committees(bills["committees"], ctx.committees_by_id)
         lists["resolutions"] = ctx.resolutions.fetch(m["bioguide_id"], [])
         # Current members only, and they hold seats in meta's Congress, whose map this is.

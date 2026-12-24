@@ -1,0 +1,93 @@
+---
+search_type: How it works
+house_ad: true
+layout: default
+title: What campaign finance reports show
+description: What House and Senate campaigns report to the Federal Election Commission, how the figures on member pages are put together, and what the reports leave out.
+---
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">How things work</span>
+    <h1 class="vote-h">What campaign finance reports show</h1>
+    <p class="soft intro">Every candidate for the House or Senate who raises or spends more than $5,000 registers with the Federal Election Commission (FEC) and files regular reports on the campaign's money: what came in, from which kinds of sources, what went out and what is left. Member pages on this site show those reported figures.</p>
+    {% include share.html %}
+  </section>
+
+  {% include toc.html %}
+
+  <div class="prose">
+    <section id="who-reports">
+      <h2>Who reports</h2>
+      <p>A candidate designates a principal campaign committee, and may authorize other committees to raise money for the campaign. These authorized committees file the reports. House and Senate committees report on FEC Form 3.</p>
+      <dl>
+        <dt>Quarterly reports</dt>
+        <dd>Due April 15, July 15 and October 15, with a year-end report due January 31 of the next year.</dd>
+        <dt>Election reports</dt>
+        <dd>A pre-election report before each primary and general election the candidate runs in, and a post-general report covering the weeks around the general election.</dd>
+      </dl>
+    </section>
+
+    <section id="what-reports-show">
+      <h2>What a report shows</h2>
+      <p>Each report covers a period and gives totals for it. The FEC adds them up over an election period: the two years leading up to a House election, or the six years leading up to a Senate election.</p>
+      <dl>
+        <dt>Total receipts</dt>
+        <dd>All money the campaign took in, by source: contributions from individuals, from other political committees such as PACs, from party committees, from the candidate, and loans, plus transfers from the candidate's other committees and other receipts such as refunds.</dd>
+        <dt>Total disbursements</dt>
+        <dd>All money the campaign paid out: operating expenses, transfers, loan repayments and refunds of contributions.</dd>
+        <dt>Cash on hand</dt>
+        <dd>What the campaign had at the end of the latest report's period.</dd>
+      </dl>
+    </section>
+
+    <section id="limits">
+      <h2>Contribution limits</h2>
+      <p>For 2025 and 2026, the FEC's limits on contributions to a candidate's committee are:</p>
+      <ul>
+        <li>From an individual: $3,500 per election. The limit is adjusted for inflation in odd-numbered years.</li>
+        <li>From a multicandidate PAC: $5,000 per election.</li>
+        <li>From a party committee: $5,000 per election. National party committees may also give a Senate candidate up to a combined $62,000 per campaign.</li>
+        <li>From the candidate's own funds: no limit, though the contributions must be reported.</li>
+      </ul>
+      <p>A primary, a general election, a runoff and a special election are each a separate election with its own limit.</p>
+    </section>
+
+    <section id="itemized">
+      <h2>Itemized and unitemized contributions</h2>
+      <p>Once a contributor's contributions to a campaign add up to more than $200, the campaign identifies each of them with the contributor's name, mailing address, occupation and employer, and reports them one by one. These are itemized contributions. Contributions from people who gave $200 or less are reported as a single total, without names.</p>
+      <p>The FEC processes the itemized records after a report is filed. Figures built from those records, such as how much came from each state, run through a stated date and can add up to less than the itemized total in the latest report.</p>
+    </section>
+
+    <section id="not-shown">
+      <h2>What the reports don't show</h2>
+      <ul>
+        <li><strong>Spending by others.</strong> Money that outside groups, such as Super PACs (which the FEC calls independent expenditure-only committees), spend on their own to support or oppose a candidate is reported by those groups, not in the candidate's totals.</li>
+        <li><strong>Names of small contributors.</strong> Contributions from people who gave $200 or less appear only as a total.</li>
+        <li><strong>Why someone gave.</strong> A report records amounts and sources, not a contributor's reasons, and not how a member votes.</li>
+      </ul>
+    </section>
+
+    <section id="on-this-site">
+      <h2>On this site</h2>
+      <ul>
+        <li>A member's page shows the newest election their campaign has reported for, using the FEC candidate ID for their current chamber, with earlier elections in a table. Each election links to the FEC's own page for its totals.</li>
+        <li>Figures are the FEC's, as published in its data, with its category names. They are refreshed about once a week.</li>
+        <li>The median beside total receipts is for members of the same chamber who ran in the same election. For senators, that means senators who ran in the same year. It covers members in the Congress on this site, not every candidate in that election: those who lost, or who left before this Congress began, aren't in it. It leaves out members who took the seat by special election or appointment, or left it, partway through the period, and it is never broken out by party. There is no median when fewer than 10 members are left.</li>
+        <li>Campaign finance appears only on member pages, in its own section, and never beside a vote.</li>
+        <li>The figures are in each member's file on the <a href="/data/#member-files">data page</a>.</li>
+      </ul>
+    </section>
+
+    <section id="sources">
+      <h2>Sources</h2>
+      <ul>
+        <li>Federal Election Commission: <a href="https://www.fec.gov/help-candidates-and-committees/registering-candidate/">Registering as a candidate</a></li>
+        <li>Federal Election Commission: <a href="https://www.fec.gov/help-candidates-and-committees/candidate-taking-receipts/contribution-limits/">Contribution limits for candidates</a></li>
+        <li>Federal Election Commission: <a href="https://www.fec.gov/help-candidates-and-committees/candidate-taking-receipts/using-personal-funds-candidate/">Using personal funds</a></li>
+        <li>Federal Election Commission: <a href="https://www.fec.gov/help-candidates-and-committees/keeping-records/recording-receipts/">Recording receipts</a></li>
+        <li>Federal Election Commission: <a href="https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/2026-quarterly-filers/">2026 quarterly reporting dates</a> and <a href="https://www.fec.gov/help-candidates-and-committees/dates-and-deadlines/2026-reporting-dates/pre-and-post-general-reports-2026/">pre- and post-general reports</a></li>
+        <li>Federal Election Commission: <a href="https://api.open.fec.gov/developers/">OpenFEC API</a>, the source of the figures on member pages</li>
+      </ul>
+    </section>
+  </div>
+</main>

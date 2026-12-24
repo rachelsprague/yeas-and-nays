@@ -10,7 +10,8 @@ import pyarrow.parquet as pq
 from yan.config import RAW_DIR, STAGED_DIR
 from yan.measures import parse_amended_measure, parse_measure
 from yan.stage import (
-    billstatus, committee_meetings, committees, congress_gov, directory, floor, house, legislators, senate, supreme_court,
+    billstatus, committee_meetings, committees, congress_gov, directory, fec, floor, house, legislators, senate,
+    supreme_court,
 )
 
 log = logging.getLogger(__name__)
@@ -141,6 +142,16 @@ SCHEMAS["legislators"] = pa.schema([
     ("last_name", pa.string()), ("official_full_name", pa.string()), ("fec_candidate_id", pa.string()),
     ("is_current", pa.bool_()),
 ])
+SCHEMAS["fec_totals"] = pa.schema(
+    [("source_file", pa.string()), ("candidate_id", pa.string()), ("election_year", pa.int64()),
+     ("last_report_type", pa.string())]
+    + [(c, pa.float64()) for c in fec.AMOUNTS]
+    + [(c, pa.string()) for c in fec.DATES]
+)
+SCHEMAS["fec_contributions_by_state"] = pa.schema([
+    ("source_file", pa.string()), ("candidate_id", pa.string()), ("election_year", pa.int64()),
+    ("state", pa.string()), ("total", pa.float64()), ("contribution_count", pa.int64()),
+])
 
 
 def write(name: str, rows: list[dict]) -> None:
@@ -220,3 +231,7 @@ def run() -> None:
     write("billstatus_bills", billstatus_bills)
     write("billstatus_actions", billstatus_actions)
     write("billstatus_cosponsors", billstatus_cosponsors)
+
+    fec_totals, fec_by_state = fec.parse_dir(RAW_DIR / "fec")
+    write("fec_totals", fec_totals)
+    write("fec_contributions_by_state", fec_by_state)

@@ -8,7 +8,9 @@
                                   (each list is null until first fetched), their
                                   Congressional Directory biography (null if none),
                                   their current committee assignments, and how they
-                                  voted by policy area, per Congress, newest first
+                                  voted by policy area, per Congress, newest first,
+                                  and what their campaign reported to the FEC
+                                  (null if no totals are saved)
     data/out/committees.json      every current committee, with its members and its
                                   subcommittees and theirs (congress-legislators)
     data/out/floor_schedule.json  what may come up for a vote: the House's weekly
@@ -126,7 +128,7 @@ from yan.export.floor import (
     floor_schedule_document, load_session_days, merge_session_days, schedule_names, session_days_document,
 )
 from yan.export.laws import awaiting_document, bill_funnel_document, laws_document, policy_area_introduced_document
-from yan.export.members import member_agreement, member_lists, member_vote_areas
+from yan.export.members import member_agreement, member_campaign_finance, member_lists, member_vote_areas
 from yan.export.senate_log import (
     load_senate_actions, load_voice_confirmations, merge_senate_actions, merge_voice_confirmations,
     senate_passages,
@@ -296,9 +298,10 @@ def _read_people(con) -> SimpleNamespace:
                different_votes, same_votes_pct
         from senator_pair_agreement
     """))
+    campaign_finance = member_campaign_finance(_rows(con, "select * from member_campaign_finance"))
     return SimpleNamespace(
         members=members, member_congresses=member_congresses, sponsored=sponsored, cosponsored=cosponsored,
-        bios=bios, vote_areas=vote_areas, agreement=agreement,
+        bios=bios, vote_areas=vote_areas, agreement=agreement, campaign_finance=campaign_finance,
         sponsored_fetched=_fetched_lists(con, "sponsored_lists"),
         cosponsored_fetched=_fetched_lists(con, "cosponsored_lists"),
     )
@@ -641,6 +644,9 @@ def _write_members(out: _Writer, w: SimpleNamespace, assignments_by: dict) -> No
             # served at the same time, one group per Congress, newest first. Empty for House
             # members.
             "agreement": p.agreement.get(bioguide_id, []),
+            # What the member's campaign reported to the FEC: the newest election in full,
+            # and every election's totals. Null when no FEC totals are saved for them.
+            "campaign_finance": p.campaign_finance.get(bioguide_id),
         }
         out.write(Path("members") / name, doc)
     out.remove_other_files("members", expected)
