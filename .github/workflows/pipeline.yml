@@ -164,7 +164,7 @@ jobs:
 
   # The bot, in its own job so the update job's third-party code can't change
   # its code, its input or its credentials. Code from main's tip, data that
-  # verify checked. Its own dependencies (atproto and the rest of uv.lock)
+  # verify checked. Its own dependencies (atproto, httpx, pillow, pyyaml)
   # still run here with the credentials.
   post:
     needs: [update, verify]
@@ -173,11 +173,15 @@ jobs:
     runs-on: ubuntu-latest
     # At most five posts, ten minutes apart (src/yan/bot/run.py).
     timeout-minutes: 60
-    # As in update: keeps the dev group out of the job with the credentials.
-    # UV_LOCKED makes every `uv run` refuse a uv.lock that's out of date
-    # rather than resolve again.
+    # As in update: keeps the dev group out of the job with the credentials,
+    # and the pipeline group too (dbt, duckdb, pyarrow, defusedxml: the bot
+    # doesn't import them), so only the bot's own dependencies are installed
+    # here. Set for the whole job, since each `uv run` syncs again and would
+    # install the default groups. UV_LOCKED makes every `uv run` refuse a
+    # uv.lock that's out of date rather than resolve again.
     env:
       UV_NO_DEV: "1"
+      UV_NO_GROUP: pipeline
       UV_LOCKED: "1"
     outputs:
       state-artifact-id: ${{ steps.upload.outputs.artifact-id }}

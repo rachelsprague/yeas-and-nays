@@ -5,14 +5,12 @@ description = "Data pipeline for U.S. House and Senate roll call votes."
 readme = "README.md"
 license = "MIT"
 requires-python = ">=3.12,<3.13"
+# What the bot (`yan bot`) imports, and so what the post job installs: the job
+# that holds the Bluesky credentials. Everything else is in the pipeline group.
 dependencies = [
     "atproto>=0.0.55",
-    "dbt-duckdb>=1.9",
-    "defusedxml>=0.7",
-    "duckdb>=1.1",
     "httpx>=0.27",
     "pillow>=11",
-    "pyarrow>=17",
     "pyyaml>=6",
 ]
 
@@ -20,12 +18,23 @@ dependencies = [
 yan = "yan.cli:main"
 
 [dependency-groups]
+# Ingest, staging, dbt and export. A default group, so a plain `uv sync` installs
+# it; the post job leaves it out (UV_NO_GROUP in pipeline.yml).
+pipeline = [
+    "dbt-duckdb>=1.9",
+    "defusedxml>=0.7",
+    "duckdb>=1.1",
+    "pyarrow>=17",
+]
 dev = [
     "pyproj>=3.6",
     "pyshp>=2.3",
     "pytest>=8",
     "shapely>=2.1",
 ]
+
+[tool.uv]
+default-groups = ["dev", "pipeline"]
 
 [build-system]
 requires = ["hatchling"]

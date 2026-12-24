@@ -88,7 +88,20 @@ def test_commit_takes_only_a_numeric_state_artifact_id():
 
 
 def test_the_post_job_runs_the_lockfile_as_is():
-    assert JOBS["post"]["env"] == {"UV_NO_DEV": "1", "UV_LOCKED": "1"}
+    assert JOBS["post"]["env"] == {"UV_NO_DEV": "1", "UV_NO_GROUP": "pipeline", "UV_LOCKED": "1"}
+
+
+def test_the_pipeline_group_is_installed_by_default_but_not_by_the_post_job():
+    # Everything but the bot's own dependencies is in the pipeline group, which a plain `uv sync`
+    # (update job, tests, site build) still installs; the post job, which holds the Bluesky
+    # credentials, leaves it out through UV_NO_GROUP.
+    import tomllib
+    from pathlib import Path
+
+    project = tomllib.loads((Path(__file__).parent.parent / "pyproject.toml").read_text())
+    assert "pipeline" in project["tool"]["uv"]["default-groups"]
+    assert not any(dep.startswith(("dbt", "duckdb", "pyarrow", "defusedxml")) for dep in project["project"]["dependencies"])
+    assert JOBS["post"]["env"]["UV_NO_GROUP"] == "pipeline"
 
 
 def test_the_post_job_restores_no_cache():
