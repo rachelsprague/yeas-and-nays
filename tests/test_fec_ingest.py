@@ -141,8 +141,8 @@ def test_ingest_stops_the_batch_when_the_api_is_down(raw, monkeypatch):
 
 def test_ingest_stops_starting_candidates_after_the_time_budget(raw, monkeypatch):
     monkeypatch.setattr(ingest, "candidates", lambda: ["H0XX00001", "H0XX00002", "H0XX00003"])
-    # Each monotonic() reading is one budget-length later: the start, then the check
-    # before each candidate. The first candidate is within budget; the second isn't.
+    # Three monotonic() readings: the start, the check before the first candidate
+    # (within budget), and the check before the second (over budget).
     readings = iter([0, 0, ingest.TIME_BUDGET_SECONDS + 1])
 
     class Clock:
@@ -151,11 +151,14 @@ def test_ingest_stops_starting_candidates_after_the_time_budget(raw, monkeypatch
 
     monkeypatch.setattr(ingest, "time", Clock)
     routes = {TOTALS_PATH: TOTALS, BY_STATE_PATH: BY_STATE}
-    with client(routes) as c:
+    seen = []
+    with client(routes, seen) as c:
         ingest.ingest(c)
     assert ingest.path_for("H0XX00001").exists()
     assert not ingest.path_for("H0XX00002").exists()
     assert not ingest.path_for("H0XX00003").exists()
+    # Only the first candidate was requested.
+    assert {r.url.path for r in seen} == {TOTALS_PATH, BY_STATE_PATH}
 
 
 def test_api_unavailable_tells_an_outage_from_one_bad_candidate():

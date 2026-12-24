@@ -1358,10 +1358,11 @@ unit_tests:
 
   - name: member_campaign_finance_medians_allow_ten_days_of_slack_at_term_start
     description: >
-      A term starting within 10 days of the period's start (Jan. 4 and Jan. 10 here)
+      A term starting within 10 days of the period's start (Jan. 4, 10 and 11 here)
       counts as a regular start, since the date a term begins can run a few days past
-      Jan. 3. One starting Jan. 12 began partway through the period and isn't counted.
-      A rare appointment before Jan. 11 would also be counted as a full period.
+      Jan. 3. Jan. 11 is the last day that counts (the cutoff is after period start
+      plus 10 days). One starting Jan. 12 began partway through the period and isn't
+      counted. A rare appointment before Jan. 11 would also be counted as a full period.
     model: member_campaign_finance
     overrides:
       vars:
@@ -1372,21 +1373,25 @@ unit_tests:
           - {bioguide_id: D1, fec_candidate_id: H0XX00021, chamber: house, state: XX}
           - {bioguide_id: D2, fec_candidate_id: H0XX00022, chamber: house, state: XX}
           - {bioguide_id: D3, fec_candidate_id: H0XX00023, chamber: house, state: XX}
+          - {bioguide_id: D4, fec_candidate_id: H0XX00024, chamber: house, state: XX}
       - input: ref('stg_fec__totals')
         rows:
           - {candidate_id: H0XX00021, election_year: 2024, receipts: 100}
           - {candidate_id: H0XX00022, election_year: 2024, receipts: 300}
-          - {candidate_id: H0XX00023, election_year: 2024, receipts: 5000}
+          - {candidate_id: H0XX00023, election_year: 2024, receipts: 500}
+          - {candidate_id: H0XX00024, election_year: 2024, receipts: 5000}
       - input: ref('stg_legislators__terms')
         rows:
           - {bioguide_id: D1, chamber: house, term_start: "2023-01-04", term_end: "2025-01-03"}
           - {bioguide_id: D2, chamber: house, term_start: "2023-01-10", term_end: "2025-01-03"}
-          - {bioguide_id: D3, chamber: house, term_start: "2023-01-12", term_end: "2025-01-03"}
+          - {bioguide_id: D3, chamber: house, term_start: "2023-01-11", term_end: "2025-01-03"}
+          - {bioguide_id: D4, chamber: house, term_start: "2023-01-12", term_end: "2025-01-03"}
       - input: ref('stg_fec__contributions_by_state')
         rows:
           - {candidate_id: H0XX99999, election_year: 2024, state: XX, total: 1}
     expect:
       rows:
-        - {bioguide_id: D1, is_full_period: true, chamber_median_receipts: 200, chamber_median_count: 2}
-        - {bioguide_id: D2, is_full_period: true, chamber_median_receipts: 200, chamber_median_count: 2}
-        - {bioguide_id: D3, is_full_period: false, chamber_median_receipts: 200, chamber_median_count: 2}
+        - {bioguide_id: D1, is_full_period: true, chamber_median_receipts: 300, chamber_median_count: 3}
+        - {bioguide_id: D2, is_full_period: true, chamber_median_receipts: 300, chamber_median_count: 3}
+        - {bioguide_id: D3, is_full_period: true, chamber_median_receipts: 300, chamber_median_count: 3}
+        - {bioguide_id: D4, is_full_period: false, chamber_median_receipts: 300, chamber_median_count: 3}
