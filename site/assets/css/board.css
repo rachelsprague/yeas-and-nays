@@ -80,7 +80,7 @@ html { background: var(--surface); }
 /* The Today screen's schedule notes, above the chambers: a line each. */
 .board-notes { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
 .board-notes p, .board-notes ul { margin: 0; }
-.board-note { padding: 6px 0; font-size: 0.9em; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
+.board-note { padding: 6px 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 14px; }
 .board-note[hidden], .board-notes ul[hidden] { display: none; }
 /* "No recorded votes since ..." under a chamber's latest vote. */
 .board-quiet { margin: 0; font-size: 0.8em; color: var(--ink-soft); }
