@@ -93,7 +93,77 @@ class BillPagesTest < Minitest::Test
     assert_includes page, "S.Res. 7 · Senate resolution · 119th Congress"
     assert_includes page, "1 roll call: 1 in the House."
     assert_includes page, "No Congressional Research Service summary of S.Res. 7 is available."
-    %w[Introduced\ by Latest\ action Path\ of Official\ sources].each { |s| refute_includes page, s }
+    %w[Introduced\ by Latest\ action Path\ of Official\ sources Versions\ of].each { |s| refute_includes page, s }
+  end
+
+  VERSIONS = {
+    "bill_id" => "119-hr-1",
+    "text_versions" => [
+      { "version" => "Engrossed in House", "date" => "2025-05-22", "text_url" => "https://www.congress.gov/eh.htm",
+        "pdf_url" => "https://www.congress.gov/eh.pdf" },
+      { "version" => "Engrossed Amendment Senate", "date" => "2025-07-01", "text_url" => "javascript:alert(1)",
+        "pdf_url" => "https://www.congress.gov/eas.pdf" },
+      { "version" => "Enrolled Bill", "date" => nil, "text_url" => nil, "pdf_url" => nil },
+      { "version" => " ", "date" => "2025-07-04", "text_url" => nil, "pdf_url" => nil }
+    ],
+    "summaries" => [
+      { "version" => "Introduced in House", "version_code" => "00", "date" => "2025-05-20", "same_as_previous" => false,
+        "html" => "<p>First <b>one</b></p>" },
+      { "version" => "Reported to House", "version_code" => "07", "date" => "2025-05-20", "same_as_previous" => true,
+        "html" => nil },
+      { "version" => "Passed House", "version_code" => "53", "date" => "2025-05-22", "same_as_previous" => true,
+        "html" => nil },
+      { "version" => "Passed Senate", "version_code" => "55", "date" => "2025-07-01", "same_as_previous" => false,
+        "html" => "<p>\u200B</p>" },
+      { "version" => "Senate again", "version_code" => "55", "date" => "2025-07-02", "same_as_previous" => true,
+        "html" => nil },
+      { "version" => "Public Law", "version_code" => "49", "date" => "2025-07-04", "same_as_previous" => false,
+        "html" => "<p>Law <script>x</script></p>" }
+    ]
+  }.freeze
+
+  # Text versions keep only web links and named versions; a repeated summary points to the
+  # first of its run, and a blank one is left out with the repeats of it.
+  def test_versions_view_lists_text_versions_and_crs_summaries
+    view = Yan.bill_versions_view(VERSIONS)
+    assert_equal [["Engrossed in House", Date.new(2025, 5, 22), "https://www.congress.gov/eh.htm", "https://www.congress.gov/eh.pdf"],
+                  ["Engrossed Amendment Senate", Date.new(2025, 7, 1), nil, "https://www.congress.gov/eas.pdf"],
+                  ["Enrolled Bill", nil, nil, nil]],
+                 view["texts"].map { |t| t.values_at("version", "date", "text_url", "pdf_url") }
+    assert_equal [["Introduced in House", "<p>First <b>one</b></p>", nil],
+                  ["Reported to House", nil, "Introduced in House"],
+                  ["Passed House", nil, "Introduced in House"],
+                  ["Public Law", "<p>Law &lt;script&gt;x&lt;/script&gt;</p>", nil]],
+                 view["summaries"].map { |s| s.values_at("version", "html", "same_as") }
+  end
+
+  def test_versions_view_is_nil_without_a_file_or_anything_to_show
+    assert_nil Yan.bill_versions_view(nil)
+    assert_nil Yan.bill_versions_view({ "text_versions" => [], "summaries" => [] })
+    assert_nil Yan.bill_versions_view({ "text_versions" => [{ "version" => "" }],
+                                        "summaries" => [{ "html" => "<p> </p>", "same_as_previous" => false }] })
+  end
+
+  def test_page_lists_versions_when_the_chambers_passed_different_ones
+    v = EscapingTest::VOTE.merge("measure_label" => "H.R. 1", "bill_number" => "1")
+    built = build_site([EscapingTest::MEMBER], [[v, EscapingTest::DOC]], bill_files: { "119-hr-1" => VERSIONS })
+    page = without_footer(built.fetch("/bills/119/hr-1/index.html"))
+    assert_includes page, %(<h2 id="versions-h" class="section-h sm">Versions of H.R. 1</h2>)
+    assert_includes page, "The House and Senate passed different versions of H.R. 1."
+    assert_includes page, %(<a class="link" href="/how/amendments-between-chambers/">)
+    assert_includes page, %(Engrossed in House <span class="soft nums">· May 22, 2025</span>)
+    assert_includes page, %(<a class="link" href="https://www.congress.gov/eh.htm">Text</a> · <a class="link" href="https://www.congress.gov/eh.pdf">PDF</a>)
+    assert_includes page, %(<a class="link" href="https://www.congress.gov/eas.pdf">PDF</a>)
+    refute_includes page, "javascript:"
+    assert_includes page, %(<summary class="small">Introduced in House, May 20, 2025</summary>)
+    assert_includes page, "Passed House, May 22, 2025: same summary as for the Introduced in House version."
+    refute_includes page, "Passed Senate"
+    assert_includes page, "<p>Law &lt;script&gt;x&lt;/script&gt;</p>"
+    # Another measure, with no file, has no such section.
+    other = EscapingTest::VOTE.merge("vote_id" => "h119-1-0009", "roll_number" => 9, "bill_number" => "2",
+                                     "measure_label" => "H.R. 2")
+    built = build_site([EscapingTest::MEMBER], [[other, EscapingTest::DOC]], bill_files: { "119-hr-1" => VERSIONS })
+    refute_includes built.fetch("/bills/119/hr-2/index.html"), "Versions of"
   end
 end
 

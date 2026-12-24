@@ -762,6 +762,50 @@ models:
         description: CRS summary as published (HTML). Sanitized at export.
         data_tests: [not_null]
 
+  - name: bill_text_versions
+    description: >
+      One row per official text version of a bill or resolution with a recorded vote, oldest
+      first, with links to its text and PDF on Congress.gov. Bill pages list them when the
+      chambers resolved differences between their versions. One row per bill, version
+      name and date (singular test bill_text_versions_unique, which warns).
+    columns:
+      - name: bill_id
+        data_tests: [not_null]
+      - name: version_order
+        description: The version's place among the bill's versions, oldest first, from 1.
+        data_tests: [not_null]
+      - name: version_type
+        description: The version as Congress.gov names it (e.g. "Engrossed Amendment Senate").
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: version_date
+        description: The version's date (Eastern). Null when Congress.gov gives none, as for many enrolled bills.
+      - name: text_url
+        description: The version's formatted text on Congress.gov; null when there's none or it isn't on congress.gov or govinfo.gov.
+      - name: pdf_url
+        description: The version's PDF; null on the same terms as text_url.
+
+  - name: bill_version_summaries
+    description: >
+      One row per Congressional Research Service summary of a bill or resolution with a
+      recorded vote (CRS writes one per version it summarizes), oldest first. Shown verbatim
+      on bill pages when the chambers resolved differences. One row per bill, version
+      code and action date (singular test bill_version_summaries_unique, which warns).
+    columns:
+      - name: bill_id
+        data_tests: [not_null]
+      - name: summary_order
+        data_tests: [not_null]
+      - name: action_desc
+        description: The bill version summarized, as Congress.gov labels it (e.g. "Passed Senate").
+      - name: summary_html
+        description: CRS summary as published (HTML). Sanitized at export.
+      - name: same_as_previous
+        description: True when the summary's text is the same as the bill's previous summary (whitespace aside).
+        data_tests: [not_null]
+
   - name: bill_milestones
     description: >
       One row per bill or resolution with a recorded vote per step it has reached on its

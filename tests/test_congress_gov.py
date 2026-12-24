@@ -44,6 +44,10 @@ def test_refetches_bills_voted_on_recently_and_stale_files(tmp_path):
     assert needs_fetch(path, last_vote=dt.date(2025, 3, 1), today=TODAY)
 
 
+# A response that passes every bill endpoint's check (details, summaries, actions, text).
+_EMPTY_BILL = {"bill": {}, "summaries": [], "actions": [], "textVersions": []}
+
+
 class _ActionsClient:
     def __init__(self):
         self.urls = []
@@ -52,7 +56,7 @@ class _ActionsClient:
         import httpx
 
         self.urls.append(url)
-        return httpx.Response(200, json={"bill": {}, "summaries": [], "actions": []}, request=httpx.Request("GET", url))
+        return httpx.Response(200, json=_EMPTY_BILL, request=httpx.Request("GET", url))
 
 
 class _NotYetClient:
@@ -71,7 +75,7 @@ class _NotYetClient:
             return httpx.Response(404, request=request)
         if any(f"/{number}?" in url or f"/{number}/" in url for number in self.broken):
             return httpx.Response(self.other, request=request)
-        return httpx.Response(200, json={"bill": {}, "summaries": [], "actions": []}, request=request)
+        return httpx.Response(200, json=_EMPTY_BILL, request=request)
 
 
 def _voted(monkeypatch, tmp_path, caplog, numbers):
@@ -90,8 +94,8 @@ def test_a_bill_not_on_congress_gov_yet_is_skipped_and_tried_next_run(monkeypatc
 
     congress_gov.ingest(_NotYetClient(missing=["1678"]), TODAY)
     assert "119/hres1678 not found (HTTP 404)" in caplog.text
-    assert "3 files fetched, 1 not on Congress.gov yet" in caplog.text
-    for kind in ("bills", "summaries", "actions"):
+    assert "4 files fetched, 1 not on Congress.gov yet" in caplog.text
+    for kind in ("bills", "summaries", "actions", "text"):
         assert not congress_gov.raw_path(119, "hres", "1678", kind).exists()
         assert congress_gov.raw_path(119, "hres", "2", kind).exists()  # the rest still fetched
 
@@ -115,8 +119,8 @@ def test_a_404_after_a_bill_file_is_saved_keeps_it_and_counts_it(monkeypatch, tm
     assert congress_gov.raw_path(119, "hres", "5", "bills").exists()
     assert not congress_gov.raw_path(119, "hres", "5", "summaries").exists()
     assert not congress_gov.raw_path(119, "hres", "5", "actions").exists()
-    # H.Res. 5's details count, along with H.Res. 6's three files.
-    assert "4 files fetched, 1 not on Congress.gov yet" in caplog.text
+    # H.Res. 5's details count, along with H.Res. 6's four files.
+    assert "5 files fetched, 1 not on Congress.gov yet" in caplog.text
 
 
 @pytest.mark.parametrize("status", [401, 429, 500])
@@ -149,7 +153,7 @@ def test_a_bill_that_times_out_is_skipped_and_tried_next_run(monkeypatch, tmp_pa
 
     congress_gov.ingest(_TimingOutClient(slow=["1"]), TODAY)
     assert "119/hres1 failed (ReadTimeout); trying again next run" in caplog.text
-    assert "3 files fetched, 0 not on Congress.gov yet, 1 timed out or unreachable" in caplog.text
+    assert "4 files fetched, 0 not on Congress.gov yet, 1 timed out or unreachable" in caplog.text
     assert not congress_gov.raw_path(119, "hres", "1", "bills").exists()
     assert congress_gov.raw_path(119, "hres", "2", "bills").exists()
 
@@ -351,19 +355,55 @@ def test_no_warning_when_nothing_is_overdue(monkeypatch, tmp_path, caplog, capsy
     assert "::warning" not in capsys.readouterr().out
 
 
-def test_missing_actions_files_are_backfilled_a_few_per_run(monkeypatch, tmp_path):
+@pytest.mark.parametrize("kind", ["actions", "text"])
+def test_missing_actions_and_text_files_are_backfilled_a_few_per_run(monkeypatch, tmp_path, kind):
     from yan.ingest import congress_gov
 
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
     monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
-    monkeypatch.setattr(congress_gov, "ACTIONS_BACKFILL_PER_RUN", 2)
+    monkeypatch.setattr(congress_gov, "BACKFILL_PER_RUN", {"actions": 2, "text": 2})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
     old, recent = dt.date(2025, 3, 1), TODAY - dt.timedelta(days=1)
     monkeypatch.setattr(congress_gov, "voted_bills", lambda: {
         (119, "hr", "1"): old, (119, "hr", "2"): old, (119, "hr", "3"): old, (119, "hr", "4"): recent,
     })
-    # Every bill's details and summaries are on disk and fresh; only actions are missing.
+    # Every bill's other files are on disk and fresh; only this kind is missing.
     for number in "1234":
+        for other in ("bills", "summaries", "actions", "text"):
+            if other != kind:
+                path = congress_gov.raw_path(119, "hr", number, other)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text("{}")
+
+    def url(number):
+        if kind == "actions":
+            return congress_gov.ACTIONS_URL.format(congress=119, bill_type="hr", bill_number=number, offset=0)
+        return congress_gov.TEXT_URL.format(congress=119, bill_type="hr", bill_number=number)
+
+    def of_kind(urls):
+        return [u for u in urls if f"/{kind}?" in u]
+
+    client = _ActionsClient()
+    congress_gov.ingest(client, TODAY)
+    # Two backfilled, then H.R. 4, voted on recently (all its files are refetched), past the cap.
+    assert of_kind(client.urls) == [url(n) for n in "124"]
+
+    client = _ActionsClient()
+    congress_gov.ingest(client, TODAY)
+    assert url("3") in client.urls
+    assert url("1") not in client.urls
+
+
+def test_each_kind_has_its_own_backfill_cap(monkeypatch, tmp_path):
+    from yan.ingest import congress_gov
+
+    monkeypatch.setenv("CONGRESS_API_KEY", "k")
+    monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
+    monkeypatch.setattr(congress_gov, "BACKFILL_PER_RUN", {"actions": 1, "text": 1})
+    monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
+    old = dt.date(2025, 3, 1)
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(119, "hr", n): old for n in "12"})
+    for number in "12":
         for kind in ("bills", "summaries"):
             path = congress_gov.raw_path(119, "hr", number, kind)
             path.parent.mkdir(parents=True, exist_ok=True)
@@ -371,15 +411,9 @@ def test_missing_actions_files_are_backfilled_a_few_per_run(monkeypatch, tmp_pat
 
     client = _ActionsClient()
     congress_gov.ingest(client, TODAY)
-    actions = [u for u in client.urls if "/actions?" in u]
-    # Two backfilled, then H.R. 4, voted on recently, past the cap.
-    assert actions == [congress_gov.ACTIONS_URL.format(congress=119, bill_type="hr", bill_number=n, offset=0)
-                       for n in "124"]
-
-    client = _ActionsClient()
-    congress_gov.ingest(client, TODAY)
-    assert congress_gov.ACTIONS_URL.format(congress=119, bill_type="hr", bill_number="3", offset=0) in client.urls
-    assert congress_gov.ACTIONS_URL.format(congress=119, bill_type="hr", bill_number="1", offset=0) not in client.urls
+    # H.R. 1's actions use up the actions cap but not the text one.
+    assert client.urls == [congress_gov.ACTIONS_URL.format(congress=119, bill_type="hr", bill_number="1", offset=0),
+                           congress_gov.TEXT_URL.format(congress=119, bill_type="hr", bill_number="1")]
 
 
 def _action(date, code=None, text="", source="9"):
@@ -455,7 +489,7 @@ def test_actions_of_a_bill_awaiting_the_president_are_refetched_every_run(monkey
     }
     monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(c, "hr", n): old for c, n in bills})
     for (congress, number), actions in bills.items():
-        for kind in ("bills", "summaries", "actions"):
+        for kind in ("bills", "summaries", "actions", "text"):
             path = congress_gov.raw_path(congress, "hr", number, kind)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"actions": actions}) if kind == "actions" else "{}")

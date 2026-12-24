@@ -1,5 +1,5 @@
 """Parse Congress.gov responses: bills (details), CRS summaries (one per bill version), bill
-actions, and the bills each member sponsored and cosponsored."""
+actions, bill text versions, and the bills each member sponsored and cosponsored."""
 
 import json
 import logging
@@ -80,6 +80,39 @@ def parse_actions(content: bytes, source_file: str) -> list[dict]:
         }
         for a in actions
     ]
+
+
+def parse_text_versions(content: bytes, source_file: str) -> list[dict]:
+    """One row per official text version of a bill (Introduced in House, Engrossed
+    Amendment Senate, Enrolled Bill, Public Law...), in the API's order, with the links to
+    its formatted text and PDF. `version_date` is as the API gives it, a UTC time at the
+    start of the day in Washington (or null: an enrolled bill often has none); `position`
+    is the version's place in the API's list, counted from 0."""
+    doc = json.loads(content)
+    request = doc["request"]
+    rows = []
+    for position, v in enumerate(doc["textVersions"]):
+        urls = {f.get("type"): f.get("url") for f in v.get("formats") or [] if isinstance(f, dict)}
+        rows.append({
+            "source_file": source_file,
+            "congress": congress_number(request["congress"]),
+            "bill_type": bill_type(request["billType"]),
+            "bill_number": bill_number(request["billNumber"]),
+            "position": str(position),
+            "version_type": v.get("type"),
+            "version_date": v.get("date"),
+            "text_url": urls.get("Formatted Text"),
+            "pdf_url": urls.get("PDF"),
+        })
+    return rows
+
+
+def parse_text_versions_dir(raw_root: Path) -> list[dict]:
+    """Every bill's text versions from everything under data/raw/congress_gov/."""
+    rows = []
+    for path in sorted(raw_root.glob("*/text/*.json")):
+        rows += parse_text_versions(path.read_bytes(), str(path.relative_to(raw_root)))
+    return rows
 
 
 def parse_actions_dir(raw_root: Path) -> list[dict]:

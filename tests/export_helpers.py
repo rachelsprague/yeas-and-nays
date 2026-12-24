@@ -47,6 +47,12 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
             con.execute(f"insert into {table} values (?, ?, 0)", [bioguide_id, congress])
     con.execute("""create table vote_summaries (vote_id varchar, version_code varchar, action_date date,
                    action_desc varchar, summary_html varchar)""")
+    con.execute("""create table bill_text_versions (bill_id varchar, congress integer, bill_type varchar,
+                   bill_number varchar, version_order bigint, version_type varchar, version_date date,
+                   text_url varchar, pdf_url varchar)""")
+    con.execute("""create table bill_version_summaries (bill_id varchar, congress integer, bill_type varchar,
+                   bill_number varchar, summary_order bigint, version_code varchar, action_date date,
+                   action_desc varchar, summary_html varchar, same_as_previous boolean)""")
     con.execute("""create table floor_schedule (chamber varchar, item_id varchar, week_date date, filed_date date,
                    category varchar, category_order integer, item_order integer, question varchar,
                    measure_number varchar, bill_type varchar, bill_number varchar, title varchar,

@@ -19,13 +19,21 @@ module Yan
     "/bills/#{v["congress"]}/#{type}-#{number}/"
   end
 
+  # The measure's ID in the export ("119-hr-1"), naming its bills/{id}.json, or
+  # nil when Yan.bill_url refuses its fields.
+  def self.bill_id(v)
+    bill_url(v) && "#{v["congress"]}-#{v["bill_type"]}-#{v["bill_number"]}"
+  end
+
   # A page per bill or resolution with at least one roll call, at
   # Yan.bill_url, from its roll calls (any order) and each one's vote page view
   # (Yan.vote_view). Title, latest action, sponsor, path and CRS summary come
   # from its latest roll call, whose file is the freshest; a blank title or a
   # missing latest action falls back to the next newest roll call that has one.
   # The roll calls on it, both chambers, run in date order (Yan.measure_rows).
-  def self.bill_page(list, views)
+  # `versions` is its bills/{id}.json, when the chambers had differences to
+  # resolve (Yan.bill_versions_view).
+  def self.bill_page(list, views, versions = nil)
     newest = list.sort_by { |v| vote_order(v) }.reverse
     latest = newest.first
     view = views[latest["vote_id"]] || {}
@@ -43,8 +51,58 @@ module Yan
       "sponsor" => view["sponsor"], "introduced_date" => latest["introduced_date"],
       "cosponsor_count" => latest["cosponsor_count"], "policy_area_page" => latest["policy_area_page"],
       "latest_action" => action && { "text" => action["latest_action_text"].strip, "date" => action_date },
-      "bill_path" => view["bill_path"], "summary" => view["summary"],
+      "bill_path" => view["bill_path"], "summary" => view["summary"], "versions" => bill_versions_view(versions),
       "measure_votes" => { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) } }
+  end
+
+  # A bill page's "Versions of ..." section, from its bills/{id}.json
+  # (yan.export.bill_versions), or nil when there's no file or nothing in it
+  # to show. Each text version keeps its name, date and links (Yan.web_url, so
+  # only web addresses); each CRS summary its version, date and HTML, checked
+  # again as on vote pages (Yan.summary_html; a blank one is left out). A
+  # summary that repeats the one before has no text, and names the version
+  # whose summary it repeats (the first in a run of repeats); one that would
+  # repeat a left-out summary is left out too.
+  def self.bill_versions_view(doc)
+    return nil unless doc.is_a?(Hash)
+
+    texts = Array(doc["text_versions"]).filter_map do |t|
+      next unless t.is_a?(Hash) && t["version"].is_a?(String) && !t["version"].strip.empty?
+
+      { "version" => t["version"].strip, "date" => iso_date(t["date"]),
+        "text_url" => web_url(t["text_url"]), "pdf_url" => web_url(t["pdf_url"]) }
+    end
+    first_of_run = nil # the summary a repeat points to; nil after one left out
+    summaries = Array(doc["summaries"]).filter_map do |s|
+      next unless s.is_a?(Hash)
+
+      version = s["version"].strip if s["version"].is_a?(String)
+      version = nil if version.to_s.empty?
+      entry = { "version" => version, "date" => iso_date(s["date"]) }
+      if s["same_as_previous"] == true
+        next unless first_of_run
+
+        entry["same_as"] = first_of_run["version"]
+      else
+        html = summary_html(s["html"])
+        first_of_run = nil
+        next if html.nil? || blank_html?(html)
+
+        entry["html"] = html
+        first_of_run = entry
+      end
+      entry
+    end
+    return nil if texts.empty? && summaries.empty?
+
+    { "texts" => texts, "summaries" => summaries }
+  end
+
+  # A YYYY-MM-DD string as a Date, or nil for anything else.
+  def self.iso_date(value)
+    Date.iso8601(value) if value.is_a?(String) && value.match?(/\A\d{4}-\d{2}-\d{2}\z/)
+  rescue Date::Error
+    nil
   end
 
   # The kinds of resolution _data/member_resolutions.yml may list, each with

@@ -1,4 +1,4 @@
-"""Download bill details and CRS summaries from the Congress.gov API.
+"""Download bill details, CRS summaries, actions and text versions from the Congress.gov API.
 
 For every bill or resolution with a recorded vote, found by parsing the
 House and Senate roll calls already in data/raw/ (so run this after those
@@ -7,16 +7,19 @@ ingesters), fetches:
     /bill/{congress}/{type}/{number}            sponsor, cosponsor count, introduced date
     /bill/{congress}/{type}/{number}/summaries  Congressional Research Service summaries
     /bill/{congress}/{type}/{number}/actions    every recorded action (paged), newest first
+    /bill/{congress}/{type}/{number}/text       each official text version, with links to it
 
 All change over time (cosponsors are added; CRS writes summaries days to
-weeks after each version of a bill; actions are added as a bill moves), so
+weeks after each version of a bill; actions are added as a bill moves; each
+chamber's passage adds a text version), so
 each file is re-fetched once it's a week old, and for any bill voted on in the
 last week. A bill's actions are also re-fetched every run while they show it
 presented to the President (within PRESIDENT_WATCH_DAYS) with no signing, veto
 or pocket veto yet, so the outcome shows the run after Congress.gov records
 it. Bill files of a Congress that ended more than REFRESH_AFTER_END ago are
-fetched only when missing. Missing actions files of bills not voted on in
-the last week are fetched at most ACTIONS_BACKFILL_PER_RUN per run. A bill the
+fetched only when missing. Missing actions and text files of bills not voted
+on in the last week are fetched at most BACKFILL_PER_RUN of each kind per run
+(so adding a kind doesn't fetch it for every bill at once). A bill the
 API doesn't have yet (HTTP 404; a measure can get a floor vote the day it's
 filed, before Congress.gov lists it) is logged and skipped, and tried again next
 run. So is a bill whose request still times out or loses its connection after
@@ -76,11 +79,12 @@ BILL_URL = API + "/bill/{congress}/{bill_type}/{bill_number}?format=json"
 SUMMARIES_URL = API + "/bill/{congress}/{bill_type}/{bill_number}/summaries?format=json"
 ACTIONS_URL = API + "/bill/{congress}/{bill_type}/{bill_number}/actions?format=json&limit=250&offset={offset}"
 # Endpoint URL, raw subdirectory, and the key every valid response must have.
+TEXT_URL = API + "/bill/{congress}/{bill_type}/{bill_number}/text?format=json&limit=250"
 ENDPOINTS = [(BILL_URL, "bills", "bill"), (SUMMARIES_URL, "summaries", "summaries"),
-             (ACTIONS_URL, "actions", "actions")]
-# Missing actions files fetched per run for bills not voted on recently, so filling them
-# in for every bill at once (one request each) doesn't push a run past its timeout.
-ACTIONS_BACKFILL_PER_RUN = 100
+             (ACTIONS_URL, "actions", "actions"), (TEXT_URL, "text", "textVersions")]
+# Missing files of each of these kinds fetched per run for bills not voted on recently, so
+# filling them in for every bill at once (one request each) doesn't push a run past its timeout.
+BACKFILL_PER_RUN = {"actions": 100, "text": 100}
 MEMBER_LIST_URL = API + "/member/{bioguide_id}/{endpoint}?format=json&limit={limit}&offset={offset}"
 PAGE_SIZE = 250  # the API maximum
 REFETCH_AFTER = dt.timedelta(days=7)
@@ -362,7 +366,7 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
 
     today = today or dt.date.today()
     bills = voted_bills()
-    counts = {"fetched": 0, "backfilled": 0}
+    counts = {"fetched": 0, "backfilled": {}}
     not_yet = unreachable = in_a_row = 0
     stopped = False
     for (congress, bill_type, bill_number), last_vote in sorted(bills.items()):
@@ -412,8 +416,8 @@ def overdue_bills(bills: dict[tuple[int, str, str], dt.date], today: dt.date) ->
     late when both it and the vote are over OVERDUE_DAYS old; any other bill is due weekly,
     so its file is late past REFETCH_AFTER plus OVERDUE_DAYS. The summaries file is checked
     the same way (the older of the two counts), since its request can fail after the
-    details are saved. Actions files aren't: missing ones of older bills are backfilled
-    only ACTIONS_BACKFILL_PER_RUN per run. Most recently voted bills come first, so a new
+    details are saved. Actions and text files aren't: missing ones of older bills are
+    backfilled only BACKFILL_PER_RUN per run. Most recently voted bills come first, so a new
     failure isn't hidden behind bills that have been missing for months."""
     found = []
     grace = dt.timedelta(days=OVERDUE_DAYS)
@@ -457,9 +461,9 @@ def report_overdue(overdue: list[str]) -> None:
 
 
 def _fetch_bill(client: Client, key: str, congress: int, bill_type: str, bill_number: str,
-                last_vote: dt.date, today: dt.date, counts: dict[str, int]) -> None:
-    """Fetch a voted bill's stale files (details, summaries, actions), adding to the
-    run's `counts` of files fetched and actions backfilled as it goes, so they stay
+                last_vote: dt.date, today: dt.date, counts: dict) -> None:
+    """Fetch a voted bill's stale files (details, summaries, actions, text), adding to the
+    run's `counts` of files fetched and of each kind backfilled as it goes, so they stay
     right if a later fetch raises. A file is saved only once its fetch succeeds."""
     for url_template, kind, required_key in ENDPOINTS:
         path = raw_path(congress, bill_type, bill_number, kind)
@@ -470,10 +474,11 @@ def _fetch_bill(client: Client, key: str, congress: int, bill_type: str, bill_nu
             stale = awaiting_president(path, today)
         if not stale:
             continue
-        if kind == "actions" and not path.exists() and (today - last_vote).days > RECENT_VOTE_DAYS:
-            if counts["backfilled"] >= ACTIONS_BACKFILL_PER_RUN:
+        if kind in BACKFILL_PER_RUN and not path.exists() and (today - last_vote).days > RECENT_VOTE_DAYS:
+            backfilled = counts["backfilled"]
+            if backfilled.get(kind, 0) >= BACKFILL_PER_RUN[kind]:
                 continue
-            counts["backfilled"] += 1
+            backfilled[kind] = backfilled.get(kind, 0) + 1
         if kind == "actions":
             content = fetch_actions(client, key, congress, bill_type, bill_number)
         else:

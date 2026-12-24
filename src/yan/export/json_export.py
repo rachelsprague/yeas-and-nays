@@ -44,6 +44,9 @@
                                   any corrections to its official record, and
                                   the House floor schedule's name for the measure
                                   when it differs (kept once found)
+    data/out/bills/{bill_id}.json one bill or resolution whose chambers had differences
+                                  to resolve: each official text version and each CRS
+                                  summary of a version, oldest first (yan.export.bill_versions)
     data/out/corrections.json     every correction seen to a vote's result, tally
                                   or positions, oldest first (yan.export.corrections)
     data/out/senate_floor_actions.json  bills and resolutions the Senate passed, agreed
@@ -79,8 +82,8 @@
                                   (vote_trends_monthly mart)
 
 run() reads the warehouse and writes every file; the documents are built by area, in
-yan.export.members, votes, committees, senate_log, laws and floor (plus corrections
-and bill_path).
+yan.export.members, votes, committees, senate_log, laws, floor and bill_versions
+(plus corrections and bill_path).
 
 Each file and field is described on the site's /data/ page, from
 site/_data/exports/ (one file per export); `make datatest` fails when a field
@@ -113,6 +116,7 @@ import duckdb
 from yan.config import CONGRESS, OUT_DIR, WAREHOUSE_PATH
 from yan.export import corrections as corrections_log
 from yan.export.bill_path import vote_path
+from yan.export.bill_versions import DIFFERENCES_MILESTONES, bill_versions_documents
 from yan.export.committees import (
     closed_meetings_document, committees_document, hearings_document, load_logged_meetings,
     member_assignments, merge_logged_meetings,
@@ -199,6 +203,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         w = SimpleNamespace(
             people=_read_people(con), votes=_read_votes(con), floor=_read_floor(con),
             committees=_read_committees(con), senate=_read_senate_log(con), laws=_read_laws_and_stats(con),
+            bill_versions=_read_bill_versions(con),
         )
     finally:
         con.close()
@@ -221,6 +226,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     _write_votes(out, w, today, latest_votes, senate_log)
     assignments_by = _write_committees(out, w)
     _write_members(out, w, assignments_by)
+    _write_bill_versions(out, w)
     _write_floor(out, w, logged)
     _write_meetings(out, w, logged)
     _write_meta(out, w)
@@ -329,6 +335,28 @@ def _read_votes(con) -> SimpleNamespace:
     }
     return SimpleNamespace(votes=votes, positions=positions, milestones=milestones,
                            joint_resolution_titles=joint_resolution_titles, summaries=summaries)
+
+
+def _read_bill_versions(con) -> SimpleNamespace:
+    """Text versions and CRS summaries of the measures whose chambers had differences to resolve."""
+    milestones = ", ".join(f"'{m}'" for m in DIFFERENCES_MILESTONES)
+    differed = f"""
+        bill_id in (
+            select congress || '-' || bill_type || '-' || bill_number from bill_milestones
+            where milestone in ({milestones})
+        )
+    """
+    text_versions = _rows(con, f"""
+        select bill_id, version_order, version_type, version_date, text_url, pdf_url
+        from bill_text_versions
+        where {differed}
+    """)
+    summaries = _rows(con, f"""
+        select bill_id, summary_order, version_code, action_date, action_desc, summary_html, same_as_previous
+        from bill_version_summaries
+        where {differed}
+    """)
+    return SimpleNamespace(text_versions=text_versions, summaries=summaries)
 
 
 def _read_floor(con) -> SimpleNamespace:
@@ -616,6 +644,17 @@ def _write_members(out: _Writer, w: SimpleNamespace, assignments_by: dict) -> No
         }
         out.write(Path("members") / name, doc)
     out.remove_other_files("members", expected)
+
+
+def _write_bill_versions(out: _Writer, w: SimpleNamespace) -> None:
+    """One file per measure whose chambers had differences to resolve: its text versions and CRS summaries."""
+    docs = bill_versions_documents(w.bill_versions.text_versions, w.bill_versions.summaries)
+    expected = set()
+    for bill_id, doc in docs.items():
+        name = f"{bill_id}.json"
+        expected.add(name)
+        out.write(f"bills/{name}", doc)
+    out.remove_other_files("bills", expected)
 
 
 def _write_floor(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -> None:

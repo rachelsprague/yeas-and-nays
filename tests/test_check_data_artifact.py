@@ -203,6 +203,10 @@ def test_malformed_state_fails(artifact, committed, doc, expected):
     "out/votes/h119-2-0324.json.bak",
     "out/votes/evil.json",
     "out/members/a000056.json",
+    "out/bills/119-HR-1.json",
+    "out/bills/119-hr-1.json.bak",
+    "out/bills/119-hr-01.json",
+    "out/bills/0-hr-1.json",
     "out/index.html",
     "out/Extra.json",
     "bot/other.json",
@@ -215,9 +219,17 @@ def test_unexpected_files_fail(artifact, committed, rel):
     assert cda.check(artifact, committed) == [f"{rel!r}: unexpected file"]
 
 
-@pytest.mark.parametrize("rel", ["out/extra", ".github", "bot/nested"])
+@pytest.mark.parametrize("rel", ["out/bills/119-hr-1.json", "out/bills/118-hconres-14.json"])
+def test_bill_version_files_are_allowed(artifact, committed, rel):
+    path = artifact / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text("{}")
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("rel", ["out/extra", ".github", "bot/nested", "out/bills/119-hr-1"])
 def test_unexpected_directories_fail(artifact, committed, rel):
-    (artifact / rel).mkdir()
+    (artifact / rel).mkdir(parents=True)
     assert cda.check(artifact, committed) == [f"{rel!r}: unexpected directory"]
 
 
