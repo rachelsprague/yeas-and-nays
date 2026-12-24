@@ -619,6 +619,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .crs-text { max-width: 720px; display: flex; flex-direction: column; gap: 12px; font-size: 17px; line-height: 27px; }
 .crs-text :is(p, ul, ol) { margin: 0; }
 .crs-text :is(ul, ol) { padding-left: 22px; }
+.versions > li { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; padding: 10px 0; }
+.versions-same { margin: 0; padding: 12px 0; }
 .crs summary { cursor: pointer; font-weight: 600; color: var(--ink); display: list-item; padding: 12px 0; }
 .crs[open] summary { margin-bottom: 8px; }
 

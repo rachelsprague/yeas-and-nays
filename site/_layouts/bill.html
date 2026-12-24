@@ -4,9 +4,11 @@ layout: default
 {%- comment -%}
   A bill or resolution with at least one roll call (Yan.bill_page): its label
   and official title, sponsor, policy area, latest action, path, every roll
-  call on it and its CRS summary, then official sources. Title, latest
-  action and summary are outside text, so they're escaped (the summary is
-  already cleaned by Yan.summary_view).
+  call on it and its CRS summary; when the chambers passed different
+  versions, each text version and CRS summary of a version
+  (Yan.bill_versions_view); then official sources. Title, latest action,
+  version names and links are outside text, so they're escaped (summaries
+  are already cleaned by Yan.summary_view and Yan.bill_versions_view).
 {%- endcomment -%}
 {%- assign b = page.bill -%}
 {%- assign v = b.vote -%}
@@ -52,6 +54,43 @@ layout: default
     <p class="small soft">No Congressional Research Service summary of {{ b.label | escape }} is available.</p>
     {%- endif %}
   </section>
+
+  {%- if b.versions %}
+  {%- assign bv = b.versions %}
+  <section class="section" aria-labelledby="versions-h">
+    <h2 id="versions-h" class="section-h sm">Versions of {{ b.label | escape }}</h2>
+    <p class="small soft">The House and Senate passed different versions of {{ b.label | escape }}. Each official version and each Congressional Research Service summary of a version are listed oldest first, as published on Congress.gov. <a class="link" href="/how/amendments-between-chambers/">How the chambers settle their differences</a></p>
+    {%- if bv.texts.size > 0 %}
+    <h3 class="kicker soft">Official text</h3>
+    <ol class="ruled thin versions">
+      {%- for t in bv.texts %}
+      <li><span>{{ t.version | escape }}{% if t.date %} <span class="soft nums">· {{ t.date | ap_date }}</span>{% endif %}</span>
+        {%- if t.text_url or t.pdf_url %}
+        <span class="small">{% if t.text_url %}<a class="link" href="{{ t.text_url | escape }}">Text</a>{% endif %}{% if t.text_url and t.pdf_url %} · {% endif %}{% if t.pdf_url %}<a class="link" href="{{ t.pdf_url | escape }}">PDF</a>{% endif %}</span>
+        {%- endif %}</li>
+      {%- endfor %}
+    </ol>
+    {%- endif %}
+    {%- if bv.summaries.size > 0 %}
+    <h3 class="kicker soft">Summaries by the Congressional Research Service</h3>
+    <ul class="ruled thin">
+      {%- for s in bv.summaries %}
+      <li>
+        {%- capture label %}{% if s.version %}{{ s.version | escape }}{% else %}Version{% endif %}{% if s.date %}, {{ s.date | ap_date }}{% endif %}{% endcapture %}
+        {%- if s.html %}
+        <details class="crs">
+          <summary class="small">{{ label }}</summary>
+          <div class="crs-text">{{ s.html }}</div>
+        </details>
+        {%- else %}
+        <p class="small soft versions-same">{{ label }}: same summary as for the {% if s.same_as %}{{ s.same_as | escape }} version{% else %}version before{% endif %}.</p>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+    {%- endif %}
+  </section>
+  {%- endif %}
 
   {%- if v.congress_gov_url %}
   <section class="section" style="gap: 6px" data-pagefind-ignore>

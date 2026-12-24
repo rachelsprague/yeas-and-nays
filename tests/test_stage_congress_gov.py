@@ -2,7 +2,10 @@ import json
 
 import pytest
 
-from yan.stage.congress_gov import bill_number, bill_type, congress_number, member_list_rows, parse_actions, parse_bill, parse_summaries
+from yan.stage.congress_gov import (
+    bill_number, bill_type, congress_number, member_list_rows, parse_actions, parse_bill, parse_summaries,
+    parse_text_versions,
+)
 
 
 @pytest.mark.parametrize("value, expected", [(1, "1"), ("1013", "1013"), (999999, "999999")])
@@ -59,7 +62,10 @@ def test_parse_bill_keeps_a_plain_number():
     assert parse_bill(content, "119/bills/hr12.json")["bill_number"] == "12"
 
 
-@pytest.mark.parametrize("parse, key", [(parse_summaries, "summaries"), (parse_actions, "actions")])
+REQUEST_PARSERS = [(parse_summaries, "summaries"), (parse_actions, "actions"), (parse_text_versions, "textVersions")]
+
+
+@pytest.mark.parametrize("parse, key", REQUEST_PARSERS)
 def test_summaries_and_actions_reject_a_bad_request_number(parse, key):
     content = json.dumps({"request": {"congress": "119", "billType": "hr", "billNumber": "1/../2"},
                           key: [{}]}).encode()
@@ -79,7 +85,7 @@ def test_parse_summaries_lowercases_the_bill_type():
     assert parse_summaries(content, "x.json")[0]["bill_type"] == "hr"
 
 
-@pytest.mark.parametrize("parse, key", [(parse_summaries, "summaries"), (parse_actions, "actions")])
+@pytest.mark.parametrize("parse, key", REQUEST_PARSERS)
 @pytest.mark.parametrize("request_fields", [
     {"congress": "../1", "billType": "hr"},
     {"congress": "119", "billType": "h/r"},
@@ -98,6 +104,35 @@ def test_member_list_rows_reject_a_bad_congress_or_type(item):
     doc = {"bioguideId": "A1", "sponsoredLegislation": [item]}
     with pytest.raises(ValueError):
         member_list_rows(doc, "x.json", "sponsoredLegislation")
+
+
+def test_parse_text_versions_keeps_each_version_with_its_text_and_pdf_links():
+    from pathlib import Path
+
+    content = (Path(__file__).parent / "fixtures" / "congress_gov_text_118_hr_2882.json").read_bytes()
+    rows = parse_text_versions(content, "118/text/hr2882.json")
+    # The API lists the enrolled bill (no date) first and the public law last.
+    assert [(r["position"], r["version_type"], r["version_date"]) for r in rows] == [
+        ("0", "Enrolled Bill", None),
+        ("1", "Engrossed Amendment House", "2024-03-22T04:00:00Z"),
+        ("2", "Engrossed Amendment Senate", "2024-03-12T04:00:00Z"),
+        ("3", "Received in Senate", "2024-02-06T05:00:00Z"),
+        ("4", "Engrossed in House", "2024-02-05T05:00:00Z"),
+        ("5", "Introduced in House", "2023-04-26T04:00:00Z"),
+        ("6", "Public Law", "2024-03-24T03:59:59Z"),
+    ]
+    assert rows[2]["text_url"] == "https://www.congress.gov/118/bills/hr2882/BILLS-118hr2882eas.htm"
+    assert rows[2]["pdf_url"] == "https://www.congress.gov/118/bills/hr2882/BILLS-118hr2882eas.pdf"
+    assert {(r["congress"], r["bill_type"], r["bill_number"]) for r in rows} == {("118", "hr", "2882")}
+
+
+def test_parse_text_versions_leaves_a_missing_format_null():
+    content = json.dumps({"request": {"congress": "119", "billType": "HR", "billNumber": "4"},
+                          "textVersions": [{"type": "Public Law", "date": None,
+                                            "formats": [{"type": "PDF", "url": "https://x/a.pdf"}]},
+                                           {"type": "Enrolled Bill"}]}).encode()
+    rows = parse_text_versions(content, "x.json")
+    assert [(r["text_url"], r["pdf_url"]) for r in rows] == [(None, "https://x/a.pdf"), (None, None)]
 
 
 def test_member_list_rows_drops_a_repeat_that_differs_only_in_type_case():

@@ -56,10 +56,10 @@ module SiteBuild
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
                  open_meetings: nil,
                  senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil, session_days: nil,
-                 voice_confirmations: nil)
+                 voice_confirmations: nil, bill_files: {})
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
-      FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members")])
+      FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members"), File.join(data, "bills")])
       write = ->(path, obj) { File.write(File.join(data, path), JSON.generate(obj)) }
       write.call("meta.json", { "congress" => congress, "has_sponsored_bills" => true })
       members = members.map { |m| { "last_congress" => congress }.merge(m) }
@@ -75,6 +75,8 @@ module SiteBuild
         end
         write.call("members/#{m["bioguide_id"]}.json", file)
       end
+      # bill ID ("119-hr-1") -> its bills/{id}.json, for a measure whose chambers had differences.
+      bill_files.each { |id, doc| write.call("bills/#{id}.json", doc) }
       write.call("floor_schedule.json", schedule) if schedule
       write.call("corrections.json", { "corrections" => corrections }) if corrections
       write.call("committees.json", { "committees" => committees }) if committees

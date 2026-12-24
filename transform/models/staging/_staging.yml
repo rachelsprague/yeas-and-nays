@@ -125,6 +125,18 @@ models:
               config:
                 severity: warn
 
+  - name: stg_congress_gov__bill_text_versions
+    description: >
+      One row per official text version of a bill or resolution with a recorded vote, at its
+      place in the Congress.gov list. The test warns because bill versions are secondary
+      to votes.
+    columns:
+      - name: version_type
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
   - name: stg_floor__senate_actions
     description: >
       One row per status line in the Senate's daily floor activity. Every document there has

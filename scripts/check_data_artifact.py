@@ -56,15 +56,17 @@ COMMITTED_SESSION_DAYS = ROOT / "data" / "out" / "session_days.json"
 COMMITTED_CONFIRMATIONS = ROOT / "data" / "out" / "senate_voice_confirmations.json"
 
 # What export writes (src/yan/export/json_export.py): a few top-level files, a
-# file per vote and a file per member. A new kind of file needs a pattern here.
-# ASCII only: \d alone would also match other scripts' digits.
+# file per vote, a file per member and a file per bill whose chambers had
+# differences to resolve (e.g. out/bills/119-hr-1.json). A new kind of file
+# needs a pattern here. ASCII only: \d alone would also match other scripts' digits.
 ALLOWED = [
     re.compile(r"out/[a-z0-9_]+\.json", re.ASCII),
     re.compile(r"out/votes/[hs]\d{1,3}-\d-\d{1,5}\.json", re.ASCII),
     re.compile(r"out/members/[A-Z]\d{6}\.json", re.ASCII),
+    re.compile(r"out/bills/[1-9]\d{0,2}-[a-z]{1,8}-[1-9]\d{0,5}\.json", re.ASCII),
     re.compile(r"bot/state\.json", re.ASCII),
 ]
-ALLOWED_DIRS = {"out", "out/votes", "out/members", "bot"}
+ALLOWED_DIRS = {"out", "out/votes", "out/members", "out/bills", "bot"}
 # Export writes these on every run; without them, replacing data/out would
 # empty the site, or drop the history of corrections (out/corrections.json) or
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).

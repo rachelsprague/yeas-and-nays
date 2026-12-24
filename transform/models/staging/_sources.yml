@@ -40,6 +40,11 @@ sources:
         description: >
           One row per Congressional Research Service summary (one per bill version), from the
           Congress.gov API, for bills and resolutions with a recorded vote.
+      - name: bill_text_versions
+        description: >
+          One row per official text version (Introduced in House, Engrossed Amendment Senate,
+          Enrolled Bill, Public Law...) of a bill or resolution with a recorded vote, from the
+          Congress.gov API text endpoint, with links to its formatted text and PDF.
       - name: bill_actions
         description: >
           One row per recorded action on a bill or resolution with a recorded vote, from the

@@ -1,0 +1,45 @@
+path: bills/{bill_id}.json
+id: bill-files
+order: 155
+heading: One bill's versions
+title: One bill's versions
+about: "One file per bill or resolution whose two chambers passed different versions and had to resolve the differences, named by its bill ID (e.g. bills/119-hr-1.json): each official text version, and each Congressional Research Service summary of a version, oldest first. Only measures with a roll call on the site are included."
+example: bills/119-hr-1.json
+pending: true
+fields:
+  - name: bill_id
+    type: string
+    about: "The measure's ID: Congress, bill type and number, e.g. 119-hr-1."
+  - name: text_versions
+    type: list
+    about: Each official text version, oldest first, from Congress.gov. An undated version is listed after the dated ones, and the public law last.
+  - name: "text_versions[].version"
+    type: string
+    about: The version as Congress.gov names it, e.g. "Engrossed in House" or "Engrossed Amendment Senate".
+  - name: "text_versions[].date"
+    type: string or null
+    about: The version's date, from Congress.gov. Null when it gives none, as for many enrolled bills.
+  - name: "text_versions[].text_url"
+    type: string or null
+    about: The version's formatted text on Congress.gov. Null when there's none.
+  - name: "text_versions[].pdf_url"
+    type: string or null
+    about: The version's PDF. Null when there's none.
+  - name: summaries
+    type: list
+    about: Each Congressional Research Service summary of a version of the measure, oldest first, from Congress.gov.
+  - name: "summaries[].version"
+    type: string or null
+    about: The version summarized, as Congress.gov labels it, e.g. "Passed Senate".
+  - name: "summaries[].version_code"
+    type: string or null
+    about: Congress.gov's code for that version.
+  - name: "summaries[].date"
+    type: string or null
+    about: The date of the action the version is from.
+  - name: "summaries[].same_as_previous"
+    type: boolean
+    about: True when the summary's text is the same as the previous summary's, so it isn't repeated here.
+  - name: "summaries[].html"
+    type: string or null
+    about: The summary as published, reduced to basic formatting tags (paragraphs, lists, bold, italics). Null when same_as_previous is true, or when the summary has no text.
