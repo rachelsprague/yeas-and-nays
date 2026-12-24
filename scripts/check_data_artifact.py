@@ -1,8 +1,12 @@
-"""Check the update job's data artifact before the commit job commits it.
+"""Check the update job's data artifact before the bot posts from it and the commit job commits it.
 
-The update job runs third-party code (ingest, dbt, the bot's dependencies);
-the commit job holds the only write token. This check stands between them, so
-a compromised or broken update job can't push arbitrary files to main, empty
+The update job runs third-party code (ingest, dbt); the post job runs the bot (and its
+dependencies) with the Bluesky credentials; the commit job holds the only write token. The
+verify job runs this check on the update job's data, with main's bot state, before the post
+job may use it; the commit job runs it again with --offline on the same data (downloaded by
+artifact ID, so digest-checked) and the post job's new bot state. Together they stand between
+the jobs that run third-party code and main, so
+a compromised or broken update or post job can't push arbitrary files to main, empty
 the site, move the bot's state backwards (which would repost old votes, or a
 law, correction or note it handled) or past every vote still to come (which
 would stop posts), or rewrite the
@@ -17,10 +21,10 @@ file, fetched from the House Clerk or senate.gov (check_official), and so must a
 result or counts that changed from main's committed vote file without a correction
 (changed_tallies), and a new vote's result and counts (new_tallies): the only network
 requests the check makes, and only on a run that adds a vote or changes a vote's result or
-counts.
-It uses only the standard library and runs from the commit job's fresh checkout of main:
+counts. --offline skips those requests, and only those checks.
+It uses only the standard library and runs from a fresh checkout of main:
 
-    python3 -I scripts/check_data_artifact.py <artifact dir>
+    python3 -I scripts/check_data_artifact.py [--offline] <artifact dir>
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
 root, so data/bot/state.json is main's committed state, and
@@ -1315,7 +1319,11 @@ def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
 
 def check(root: Path, committed_state: Path | None = None, committed_corrections: Path | None = None,
           committed_senate_actions: Path | None = None, committed_session_days: Path | None = None,
-          committed_confirmations: Path | None = None, committed_votes: Path | None = None) -> list[str]:
+          committed_confirmations: Path | None = None, committed_votes: Path | None = None,
+          offline: bool = False) -> list[str]:
+    """Every problem with the artifact at `root`. `offline` skips only the official roll call
+    files (confirm_official): for the commit job, re-checking data the verify job already
+    checked with them, along with the post job's new bot state."""
     committed_state = committed_state or COMMITTED_STATE
     committed_corrections = committed_corrections or COMMITTED_CORRECTIONS
     committed_votes = committed_votes or COMMITTED_VOTES
@@ -1340,8 +1348,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     by_id = {f.stem: f for f in vote_files}
     # Main's committed state: if it can't be read (check_state reports it), every new vote is checked.
     last_posted, _ = read_state(committed_state)
-    problems += confirm_official(corrected, changed_tallies(by_id, vote_rows, committed_votes),
-                                 new_tallies(by_id, vote_rows, committed_votes), last_posted)
+    if not offline:
+        problems += confirm_official(corrected, changed_tallies(by_id, vote_rows, committed_votes),
+                                     new_tallies(by_id, vote_rows, committed_votes), last_posted)
     if votes_path in files and vote_rows is None and load_json_ok(votes_path):
         problems.append('votes.json: must be {"votes": [...]}, each row with its own vote ID')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
@@ -1384,14 +1393,16 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print(f"usage: {argv[0]} <artifact dir>", file=sys.stderr)
+    offline = argv[1:2] == ["--offline"]
+    args = argv[2:] if offline else argv[1:]
+    if len(args) != 1:
+        print(f"usage: {argv[0]} [--offline] <artifact dir>", file=sys.stderr)
         return 2
-    root = Path(argv[1])
+    root = Path(args[0])
     if not root.is_dir():
         print(f"{root}: not a directory", file=sys.stderr)
         return 1
-    problems = check(root)
+    problems = check(root, offline=offline)
     for problem in problems:
         print(f"data artifact: {problem}", file=sys.stderr)
     if problems:

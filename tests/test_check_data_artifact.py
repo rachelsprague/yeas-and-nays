@@ -1295,6 +1295,28 @@ def test_main_exits_1_and_lists_problems(artifact, capsys, monkeypatch, committe
     assert cda.main(["check", str(artifact)]) == 0
     assert capsys.readouterr().out == "data artifact: OK\n"
     assert cda.main(["check"]) == 2
+    assert cda.main(["check", "--offline"]) == 2
+
+
+def test_offline_skips_only_the_official_files(artifact, committed, monkeypatch):
+    # The commit job re-checks data the verify job already confirmed against the official files.
+    calls = []
+    monkeypatch.setattr(cda, "confirm_official", lambda *args: calls.append(args) or ["official mismatch"])
+    assert cda.check(artifact, committed) == ["official mismatch"]
+    assert cda.check(artifact, committed, offline=True) == []
+    assert len(calls) == 1
+    # Every other check still runs: state that moves backwards fails offline too.
+    (artifact / "bot" / "state.json").write_text(json.dumps(state("h119-2-0300", "s119-2-0262")))
+    assert cda.check(artifact, committed, offline=True) == [
+        "state.json: house last_vote_id goes back from h119-2-0323 to h119-2-0300"]
+
+
+def test_main_offline(artifact, capsys, monkeypatch, committed):
+    monkeypatch.setattr(cda, "COMMITTED_STATE", committed)
+    monkeypatch.setattr(cda, "confirm_official", lambda *args: ["official mismatch"])
+    assert cda.main(["check", str(artifact)]) == 1
+    assert cda.main(["check", "--offline", str(artifact)]) == 0
+    assert capsys.readouterr().out == "data artifact: OK\n"
 
 
 def _write_senate_actions(artifact, doc):
