@@ -139,6 +139,28 @@ def test_ingest_stops_the_batch_when_the_api_is_down(raw, monkeypatch):
     assert {r.url.path for r in seen} == {TOTALS_PATH}
 
 
+def test_ingest_stops_starting_candidates_after_the_time_budget(raw, monkeypatch):
+    monkeypatch.setattr(ingest, "candidates", lambda: ["H0XX00001", "H0XX00002", "H0XX00003"])
+    # Three monotonic() readings: the start, the check before the first candidate
+    # (within budget), and the check before the second (over budget).
+    readings = iter([0, 0, ingest.TIME_BUDGET_SECONDS + 1])
+
+    class Clock:
+        time = staticmethod(time.time)
+        monotonic = staticmethod(lambda: next(readings))
+
+    monkeypatch.setattr(ingest, "time", Clock)
+    routes = {TOTALS_PATH: TOTALS, BY_STATE_PATH: BY_STATE}
+    seen = []
+    with client(routes, seen) as c:
+        ingest.ingest(c)
+    assert ingest.path_for("H0XX00001").exists()
+    assert not ingest.path_for("H0XX00002").exists()
+    assert not ingest.path_for("H0XX00003").exists()
+    # Only the first candidate was requested.
+    assert {r.url.path for r in seen} == {TOTALS_PATH, BY_STATE_PATH}
+
+
 def test_api_unavailable_tells_an_outage_from_one_bad_candidate():
     request = httpx.Request("GET", "https://api.open.fec.gov/v1/x")
 
