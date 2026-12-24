@@ -174,8 +174,11 @@ jobs:
     # At most five posts, ten minutes apart (src/yan/bot/run.py).
     timeout-minutes: 60
     # As in update: keeps the dev group out of the job with the credentials.
+    # UV_LOCKED makes every `uv run` refuse a uv.lock that's out of date
+    # rather than resolve again.
     env:
       UV_NO_DEV: "1"
+      UV_LOCKED: "1"
     outputs:
       state-artifact-id: ${{ steps.upload.outputs.artifact-id }}
     steps:
@@ -219,11 +222,12 @@ jobs:
             uv run yan bot run
           fi
 
-      # Also runs if the bot step failed partway, so state for anything
-      # already posted is saved and not posted again.
+      # Runs whenever the bot step started, even if it failed or the job was
+      # cancelled or timed out partway, so state for anything already posted
+      # is saved and not posted again.
       - name: Upload state
         id: upload
-        if: success() || steps.bot.outcome == 'failure'
+        if: always() && steps.bot.outcome != 'skipped'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: state
@@ -257,6 +261,18 @@ jobs:
         with:
           artifact-ids: ${{ needs.update.outputs.artifact-id }}
           path: ${{ runner.temp }}/data/out
+
+      # The post job sets this ID and runs third-party code, so take nothing
+      # but one artifact ID from it.
+      - name: Check state artifact ID
+        if: needs.post.outputs.state-artifact-id != ''
+        env:
+          STATE_ID: ${{ needs.post.outputs.state-artifact-id }}
+        run: |
+          if ! [[ "$STATE_ID" =~ ^[0-9]+$ ]]; then
+            echo "State artifact ID is not a number."
+            exit 1
+          fi
 
       - name: Download state
         if: needs.post.outputs.state-artifact-id != ''

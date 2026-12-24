@@ -70,6 +70,27 @@ def test_commit_checks_offline():
     assert any("check_data_artifact.py \"$DATA\"" in run for run in runs)
 
 
+def test_the_state_is_saved_whenever_the_bot_started():
+    # Even if the bot failed, or the job was cancelled or timed out partway: posts already made
+    # must not be posted again.
+    [upload] = [step for step in JOBS["post"]["steps"] if step.get("name") == "Upload state"]
+    assert upload["if"] == "always() && steps.bot.outcome != 'skipped'"
+
+
+def test_commit_takes_only_a_numeric_state_artifact_id():
+    steps = JOBS["commit"]["steps"]
+    names = [step.get("name") for step in steps]
+    check = steps[names.index("Check state artifact ID")]
+    assert names.index("Check state artifact ID") < names.index("Download state")
+    assert check["env"]["STATE_ID"] == "${{ needs.post.outputs.state-artifact-id }}"
+    # Passed through the environment, never interpolated into the script.
+    assert "${{" not in check["run"] and "^[0-9]+$" in check["run"]
+
+
+def test_the_post_job_runs_the_lockfile_as_is():
+    assert JOBS["post"]["env"] == {"UV_NO_DEV": "1", "UV_LOCKED": "1"}
+
+
 def test_the_post_job_restores_no_cache():
     # The update job runs third-party code and saves the uv cache the post job would restore.
     [(_, uv)] = steps_using("astral-sh/setup-uv", "post")

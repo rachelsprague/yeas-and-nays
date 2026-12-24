@@ -1,11 +1,10 @@
-"""Check the update job's data artifact before the bot posts from it and the commit job commits it.
+"""Check the update job's data artifact before the bot posts from it and main takes it.
 
-The update job runs third-party code (ingest, dbt); the post job runs the bot (and its
-dependencies) with the Bluesky credentials; the commit job holds the only write token. The
-verify job runs this check on the update job's data, with main's bot state, before the post
-job may use it; the commit job runs it again with --offline on the same data (downloaded by
-artifact ID, so digest-checked) and the post job's new bot state. Together they stand between
-the jobs that run third-party code and main, so
+The update job runs third-party code (ingest, dbt); the post job runs the bot, and its
+dependencies, with the Bluesky credentials; the commit job holds the only write token.
+The verify job runs this check on the update job's data, with main's bot state, before
+the post job may use it. The commit job runs it again with --offline, on the same data
+(downloaded by artifact ID, so digest-checked) and the post job's new bot state. So
 a compromised or broken update or post job can't push arbitrary files to main, empty
 the site, move the bot's state backwards (which would repost old votes, or a
 law, correction or note it handled) or past every vote still to come (which
@@ -303,7 +302,7 @@ OFFICIAL_MAX_BYTES = 5 * 1024 * 1024
 # senate.gov intermittently answers 403 when throttling (yan.http); ingest fetched the same
 # file minutes ago, so a failure here is most likely brief. Seconds to wait before each retry.
 OFFICIAL_RETRY_WAITS = (5, 15, 45)
-# All the official files a run checks must be read within this, well inside the commit job's
+# All the official files a run checks must be read within this, well inside the verify job's
 # 10 minutes, so a slow or failing site ends in a problem line, not a killed job.
 OFFICIAL_BUDGET_SECONDS = 240
 # Where each correction field is in each chamber's file (yan.stage.house, yan.stage.senate).
