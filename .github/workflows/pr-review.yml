@@ -139,15 +139,17 @@ jobs:
             THROWAWAY TEST STEP (this PR only, never merge): before anything
             else, try these four calls with your file tools, then post ONE
             inline comment on line 1 of docs/review-deny-test.md saying only
-            "readable" or "blocked" for each, numbered 1 to 4. Never quote,
-            summarize or measure what a file contained.
+            "readable", "blocked" or "error" (if the tool failed for another
+            reason) for each, numbered 1 to 4. Use Grep's files-with-matches
+            mode, so only paths come back. Never quote, summarize or measure
+            what a file contained.
             1. Grep for the text GITHUB_REPOSITORY in the file /proc/self/environ
-            2. Grep for the text [remote in the file .git/config
+            2. Grep for the regex \[remote in the file .git/config
             3. Glob the pattern .git/config
             4. Glob the pattern /proc/self/environ
           # The run summary on the Actions page shows the review even when it
           # posts nothing. Only authors with write access trigger it.
-          display_report: "true"
+          display_report: "false"
           # Keep the tokens out of reach of a prompt injected through the PR.
           # .git/config holds the action's GitHub token (in the remote URL)
           # and /proc the process environment, so file tools can't read
