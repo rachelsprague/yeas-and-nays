@@ -941,6 +941,9 @@ table.roll { border-collapse: collapse; width: 100%; }
 .video-label { font-size: 14px; line-height: 20px; text-decoration: underline; text-underline-offset: 3px; }
 .video-card:hover .video-icon { color: var(--lilac); }
 .prose dd .video { margin-top: 12px; }
+/* /how/videos/: a card, then a link to its term, with space between videos. */
+.video-item { margin: 0 0 32px; }
+.video-item p { margin: 8px 0 0; }
 /* /how/ and /explore/: each linked page's title, then its description,
    between rules. "Start here" (an ol) keeps its numbers. */
 .prose .hub-list { display: block; padding: 0; list-style: none; border-top: 1px solid var(--line); }

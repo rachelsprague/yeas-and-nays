@@ -1,0 +1,34 @@
+---
+search_type: How it works
+layout: default
+title: Explainer videos
+description: Short videos on how the House and Senate work, one for each term they explain, with a link to the term's entry in the dictionary of floor terms.
+---
+{%- comment -%}
+  One card per video in _data/videos.yml, in that order. Each video explains
+  a term in procedures.yml, so its card links to the term's dictionary page.
+  The cards are click-to-load (_includes/video.html): nothing loads from
+  YouTube until a reader asks, as on the term pages.
+{%- endcomment -%}
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <span class="kicker muted">How things work</span>
+    <h1 class="vote-h">Explainer videos</h1>
+    <p class="soft intro">Short videos on how the House and Senate work. Each explains one term from the <a href="/how/dictionary/">dictionary of floor terms</a>, using the same wording. More are on the <a href="{{ site.youtube }}">Yeas &amp; Nays YouTube channel</a>.</p>
+    {% include share.html %}
+  </section>
+
+  <div class="prose">
+    <section id="videos">
+      {%- for v in site.data.videos %}
+      {%- assign term = site.data.dictionary | where: "key", v.key | first %}
+      <div class="video-item">
+        {% include video.html id=v.youtube_id title=v.title %}
+        {%- if term %}
+        <p>Read the definition: <a href="{{ term.url | escape }}">{{ term.term | escape }}</a></p>
+        {%- endif %}
+      </div>
+      {%- endfor %}
+    </section>
+  </div>
+</main>

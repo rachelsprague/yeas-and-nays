@@ -688,6 +688,20 @@ class PagesTest < Minitest::Test
     refute_match(/<iframe|ytimg\.com|youtube-nocookie\.com|src="[^"]*youtube/, about)
   end
 
+  # /how/videos/ lists every video in videos.yml as a click-to-load card with a
+  # link to its term, and the /how/ hub links to it. Nothing loads from YouTube.
+  def test_videos_page_lists_every_explainer_video
+    videos = YAML.load_file(File.expand_path("../_data/videos.yml", __dir__))
+    html = built_page("how/videos")
+    videos.each do |v|
+      assert_includes html, %(href="https://youtu.be/#{v["youtube_id"]}" data-video="#{v["youtube_id"]}"), v["key"]
+      assert_includes html, %(href="/how/dictionary/#{v["key"]}/"), v["key"]
+    end
+    assert_equal videos.size, html.scan("data-video=").size
+    refute_match(/<iframe|ytimg\.com|youtube-nocookie\.com|src="[^"]*youtube/, html)
+    assert_includes built_page("how"), %(<a href="/how/videos/">Explainer videos</a>)
+  end
+
   # A vote page's "What's this?" link goes to the term's own page.
   def test_vote_pages_link_the_terms_own_dictionary_page
     vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].find do |v|
