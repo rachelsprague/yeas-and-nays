@@ -660,6 +660,11 @@ table.roll { border-collapse: collapse; width: 100%; }
 .against-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; }
 .against-n, .against-v { display: flex; flex-direction: column; gap: 4px; }
 .against-n { align-items: flex-end; }
+/* The members who broke from their party's majority: a small portrait beside each name. */
+.against-who { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 4px; }
+.against-member { display: flex; gap: 8px; align-items: center; min-width: 0; }
+.against-member-text { min-width: 0; }
+.against-member-text .n { font-weight: 600; }
 
 .area-top-bar { display: block; height: 8px; background: var(--surface-alt); }
 .area-top-bar > span { display: block; height: 100%; background: var(--accent); }

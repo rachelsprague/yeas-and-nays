@@ -207,6 +207,16 @@ class HomeModulesTest < Minitest::Test
     assert_includes against, "(R-&quot;&lt;x&gt;&amp;&#39;-4)"
     refute_includes against, "<x>"
   end
+
+  # Each member named in the module has a small portrait beside the name, with their
+  # initials underneath for when there is no portrait yet.
+  def test_against_members_show_a_portrait_with_initials
+    html = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/index.html")
+    against = html[%r{<section aria-labelledby="against-h".*?</section>}m]
+    assert_includes against, '<span class="portrait sm">'
+    assert_includes against, '<span class="initials" aria-hidden="true" data-pagefind-ignore>JD</span>'
+    assert_includes against, "images/congress/225x275/Z000001.jpg"
+  end
 end
 
 # The home page's new-members section: members new to their chamber this
