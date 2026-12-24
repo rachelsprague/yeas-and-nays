@@ -484,6 +484,42 @@ unit_tests:
         - {milestone_id: "119-hr-7:passed_senate"}
         - {milestone_id: "119-s-9:passed_senate"}
 
+  - name: bill_milestones_count_resolving_differences_actions_only_once_both_chambers_passed
+    description: >
+      Congress.gov types some floor actions on a measure neither chamber passed as
+      ResolvingDifferences (H.J.Res. 117 in the 119th: a motion to discharge it from
+      committee, and a motion to table that motion). Such an action marks differences only
+      for a measure passed in both chambers, by Congress.gov's codes or this site's votes.
+      A carried vote to concur marks differences on its own.
+    model: bill_milestones
+    given:
+      - input: ref('stg_congress_gov__bill_actions')
+        rows:
+          # Neither chamber passed it: no differences.
+          - {congress: 119, bill_type: hjres, bill_number: "117", action_date: 2025-09-15, action_code: null, source_system_code: "2", action_type: ResolvingDifferences, action_text: Mr. Meeks moved to discharge.}
+          - {congress: 119, bill_type: hjres, bill_number: "117", action_date: 2025-09-15, action_code: null, source_system_code: "2", action_type: ResolvingDifferences, action_text: Mr. Mast moved to table the motion to discharge}
+          # Passed the House (Congress.gov code) and the Senate (this site's vote): differences.
+          - {congress: 119, bill_type: hr, bill_number: "50", action_date: 2026-05-01, action_code: "8000", source_system_code: "9", action_type: Floor, action_text: Passed/agreed to in House.}
+          - {congress: 119, bill_type: hr, bill_number: "50", action_date: 2026-07-01, action_code: null, source_system_code: "2", action_type: ResolvingDifferences, action_text: Mr. Doe moved that the House agree to the Senate amendment.}
+          # Passed only the House: no differences from the action.
+          - {congress: 119, bill_type: hr, bill_number: "60", action_date: 2026-05-01, action_code: "8000", source_system_code: "9", action_type: Floor, action_text: Passed/agreed to in House.}
+          - {congress: 119, bill_type: hr, bill_number: "60", action_date: 2026-07-01, action_code: null, source_system_code: "2", action_type: ResolvingDifferences, action_text: Resolving differences -- House actions.}
+      - input: ref('votes')
+        rows:
+          - {vote_id: s119-2-0100, chamber: senate, congress: 119, bill_type: hr, bill_number: "50", vote_date: 2026-06-10, question: On Passage of the Bill H.R. 50, carried: true}
+          # A carried vote to concur, before Congress.gov records the Senate's passage.
+          - {vote_id: h119-2-0200, chamber: house, congress: 119, bill_type: hr, bill_number: "70", vote_date: 2026-07-02, question: On Motion to Concur in the Senate Amendment, carried: true}
+      - input: ref('bills')
+        rows: []
+    expect:
+      rows:
+        - {milestone_id: "119-hr-50:passed_house"}
+        - {milestone_id: "119-hr-50:passed_senate"}
+        - {milestone_id: "119-hr-50:differences"}
+        - {milestone_id: "119-hr-60:passed_house"}
+        - {milestone_id: "119-hr-70:differences"}
+        - {milestone_id: "119-hr-70:differences_resolved"}
+
   - name: laws_and_vetoes_list_each_outcome_with_its_law_number
     model: laws_and_vetoes
     given:
