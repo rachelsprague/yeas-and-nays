@@ -1242,11 +1242,14 @@ def check_trends(path: Path) -> list[str]:
 # bills/{bill_id}.json (yan.export.bill_versions.bill_versions_documents): a measure's text
 # versions and CRS summaries. The site links each text version and inserts each summary as HTML.
 BILL_KEYS = {"bill_id", "text_versions", "summaries"}
-BILL_TEXT_FIELDS = {"version": str, "date": (str, type(None)), "text_url": (str, type(None)),
+# A version Congress.gov names no type for has a null version (the staging test only warns); the
+# site leaves it out.
+BILL_TEXT_FIELDS = {"version": (str, type(None)), "date": (str, type(None)), "text_url": (str, type(None)),
                     "pdf_url": (str, type(None))}
 BILL_SUMMARY_FIELDS = {"version": (str, type(None)), "version_code": (str, type(None)),
                        "date": (str, type(None)), "same_as_previous": bool, "html": (str, type(None))}
-# The links the bill_text_versions mart keeps (any other becomes null), and no control characters.
+# The links the bill_text_versions mart keeps (any other becomes null), with no ASCII control
+# characters; bill_text_problems also requires one_line, which refuses the others.
 BILL_TEXT_URL = re.compile(r'https://www\.(congress|govinfo)\.gov/[^\x00-\x20\x7f\s"<>]*', re.ASCII)
 # The tags yan.export.summary_html.clean keeps (ALLOWED), always bare. It escapes every other < and >,
 # so once these are taken out none is left.
@@ -1264,7 +1267,7 @@ def bill_text_problems(entry) -> list[str]:
     if entry["date"] is not None and not _is_date(entry["date"]):
         problems.append("date isn't a date")
     for field in ("text_url", "pdf_url"):
-        if entry[field] is not None and not BILL_TEXT_URL.fullmatch(entry[field]):
+        if entry[field] is not None and not (BILL_TEXT_URL.fullmatch(entry[field]) and one_line(entry[field])):
             problems.append(f"{field} isn't an https link on www.congress.gov or www.govinfo.gov")
     return problems
 

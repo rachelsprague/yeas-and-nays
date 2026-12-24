@@ -246,7 +246,7 @@ def test_bill_version_files_are_allowed(artifact, committed, bill_id):
 
 
 def test_bill_files_may_have_no_links_dates_or_summary_text(artifact, committed):
-    doc = bill_doc(text={"date": None, "text_url": None, "pdf_url": None},
+    doc = bill_doc(text={"version": None, "date": None, "text_url": None, "pdf_url": None},
                    summary={"version": None, "version_code": None, "date": None, "html": None})
     doc["summaries"].append({**doc["summaries"][0], "same_as_previous": True})
     write_bill(artifact, doc)
@@ -261,6 +261,9 @@ def test_bill_files_may_have_no_links_dates_or_summary_text(artifact, committed)
     'https://www.congress.gov/x"onmouseover="y',
     "https://www.congress.gov/x\ny",
     "https://www.congress.gov/x y",
+    "https://www.congress.gov/x\u202ey",
+    "https://www.congress.gov/x\u2028y",
+    "https://www.congress.gov/x\x85y",
     "javascript:alert(1)",
     "",
 ])
@@ -312,7 +315,7 @@ BILL_SHAPE = "keys must be exactly bill_id, summaries, text_versions, with lists
     ({**bill_doc(), "summaries": {}}, BILL_SHAPE),
     (bill_doc("119-hr-2"), "bill_id isn't the file's"),
     (bill_doc(text={"extra": 1}), "text version 0: keys must be exactly date, pdf_url, text_url, version"),
-    (bill_doc(text={"version": None}), "text version 0: version has the wrong type"),
+    (bill_doc(text={"version": 1}), "text version 0: version has the wrong type"),
     (bill_doc(text={"date": "May 22"}), "text version 0: date isn't a date"),
     (bill_doc(summary={"same_as_previous": 1}), "summary 0: same_as_previous has the wrong type"),
     (bill_doc(summary={"html": ["<p>"]}), "summary 0: html has the wrong type"),
