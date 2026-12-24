@@ -19,7 +19,6 @@ fields:
     about: The member's Senate ID, used in Senate vote records. Null for members who never served in the Senate.
   - name: "members[].fec_candidate_id"
     type: string or null
-    optional: true
     about: The member's Federal Election Commission candidate ID for their latest office, used to link to their FEC page. Null when none is listed.
   - name: "members[].official_full_name"
     type: string
