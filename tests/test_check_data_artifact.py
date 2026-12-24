@@ -111,6 +111,20 @@ def no_committed_corrections(tmp_path, monkeypatch):
     monkeypatch.setattr(cda, "COMMITTED_VOTES", tmp_path / "committed_votes")
 
 
+CHECK_OFFICIAL = cda.check_official
+
+
+@pytest.fixture(autouse=True)
+def no_official_fetch(monkeypatch):
+    """No network in tests: the official-file check is off unless a test turns it on
+    (official_files), and then it reads fakes."""
+    monkeypatch.setattr(cda, "check_official", lambda entries: [])
+
+    def refuse(url, deadline):
+        raise AssertionError(f"tried to fetch {url}")
+    monkeypatch.setattr(cda, "fetch_official", refuse)
+
+
 @pytest.fixture
 def artifact(tmp_path):
     """An artifact shaped like the update job's: out/ and bot/state.json."""
@@ -602,6 +616,291 @@ def test_values_must_be_the_same_type_and_change(artifact, committed):
     export_corrections(artifact, [correction("s119-2-0262", fields={"yea_count": [51, 51]}, positions={})])
     assert cda.check(artifact, committed) == [
         "corrections.json: entry 0: s119-2-0262 yea_count old and new values are the same"]
+
+
+def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="216", nays="214",
+              present="0", not_voting="3"):
+    """A House Clerk roll call file, cut to the elements the check reads and their neighbors."""
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE rollcall-vote PUBLIC "-//US House of Representatives//DTD Roll Call Vote//EN"
+  "http://clerk.house.gov/evs/vote.dtd">
+<rollcall-vote><vote-metadata>
+<majority>R</majority><congress>{congress}</congress><session>{session}</session>
+<chamber>U.S. House of Representatives</chamber><rollcall-num>{roll}</rollcall-num>
+<vote-question>On Passage</vote-question><vote-result>{result}</vote-result>
+<vote-totals>
+<totals-by-party><party>Republican</party><yea-total>200</yea-total><nay-total>10</nay-total></totals-by-party>
+<totals-by-vote><total-stub>Totals</total-stub><yea-total>{yeas}</yea-total><nay-total>{nays}</nay-total>
+<present-total>{present}</present-total><not-voting-total>{not_voting}</not-voting-total></totals-by-vote>
+</vote-totals></vote-metadata><vote-data/></rollcall-vote>""".encode()
+
+
+def senate_xml(congress="119", session="2", number="00262", result="Bill Passed", yeas="51", nays="48",
+               present="<present/>", absent="<absent>1</absent>"):
+    """A senate.gov roll call file, cut to the elements the check reads and their neighbors."""
+    return f"""<?xml version="1.0" encoding="UTF-8"?>
+<roll_call_vote><congress>{congress}</congress><session>{session}</session><congress_year>2026</congress_year>
+<vote_number>{number}</vote_number><vote_result_text>Bill Passed (51-48)</vote_result_text>
+<vote_result>{result}</vote_result>
+<count><yeas>{yeas}</yeas><nays>{nays}</nays>{present}{absent}<tie_breaker><by_whom/></tie_breaker></count>
+<members/></roll_call_vote>""".encode()
+
+
+def test_official_urls_are_built_from_the_vote_id():
+    assert cda.official_url("h119-1-0005") == "https://clerk.house.gov/evs/2025/roll005.xml"
+    assert cda.official_url("h119-2-0324") == "https://clerk.house.gov/evs/2026/roll324.xml"
+    assert cda.official_url("h120-1-1203") == "https://clerk.house.gov/evs/2027/roll1203.xml"
+    assert cda.official_url("s119-2-0262") == (
+        "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00262.xml")
+
+
+def test_official_files_are_read_as_staging_reads_them():
+    assert cda.parse_official("h119-2-0324", house_xml(result="  Passed\n ")) == {
+        "result": "Passed", "yea_count": 216, "nay_count": 214, "present_count": 0, "not_voting_count": 3}
+    # Empty Senate counts are zero (stg_senate__votes).
+    assert cda.parse_official("s119-2-0262", senate_xml()) == {
+        "result": "Bill Passed", "yea_count": 51, "nay_count": 48, "present_count": 0, "not_voting_count": 1}
+    assert cda.parse_official("s119-2-0262", senate_xml(absent=""))["not_voting_count"] == 0
+    # Only present and absent: an empty yeas or nays stays null, as staging keeps it.
+    empty = cda.parse_official("s119-2-0262", senate_xml(yeas="", nays=""))
+    assert (empty["yea_count"], empty["nay_count"]) == (None, None)
+    # A Speaker election has no totals by vote.
+    speaker = house_xml().replace(b"totals-by-vote", b"totals-by-candidate")
+    assert cda.parse_official("h119-2-0324", speaker) == {
+        "result": "Passed", "yea_count": None, "nay_count": None, "present_count": None, "not_voting_count": None}
+
+
+@pytest.mark.parametrize("vote_id, content, expected", [
+    ("h119-2-0325", house_xml(), "is for congress, session and roll ('119', '2nd', '324'), not h119-2-0325's"),
+    ("h119-1-0324", house_xml(), "is for congress, session and roll ('119', '2nd', '324'), not h119-1-0324's"),
+    ("s120-2-0262", senate_xml(), "is for congress, session and roll ('119', '2', '00262'), not s120-2-0262's"),
+    ("h119-2-0324", house_xml(yeas="21x"), "yea_count '21x' isn't a count"),
+    ("h119-2-0324", b"<html>Not found</html>", "is for congress, session and roll (None, None, None), not "
+                                                "h119-2-0324's"),
+    ("h119-2-0324", b"<rollcall-vote>", "isn't XML"),
+    ("h119-2-0324", b'<!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>', "declares entities"),
+    # Another encoding can't hide a declaration from the search.
+    ("h119-2-0324", '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>'
+     .encode("utf-16"), "isn't UTF-8"),
+    ("h119-2-0324", '<?xml version="1.0" encoding="UTF-16"?><!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>'
+     .encode("utf-16-le"), "has NUL characters"),  # valid UTF-8 too, so the NULs give it away
+    ("h119-2-0324", '<!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>'.encode("utf-32-le"), "has NUL characters"),
+    ("h119-2-0324", "<x>é</x>".encode("latin-1"), "isn't UTF-8"),
+])
+def test_a_file_that_isnt_the_votes_roll_call_is_refused(vote_id, content, expected):
+    with pytest.raises(ValueError) as e:
+        cda.parse_official(vote_id, content)
+    assert str(e.value).startswith(expected)
+
+
+@pytest.fixture
+def official_files(monkeypatch):
+    """Turns the official-file check on, serving `files` (URL -> bytes, or an exception to raise)."""
+    files, fetched = {}, []
+    monkeypatch.setattr(cda, "check_official", CHECK_OFFICIAL)
+
+    def fetch(url, deadline):
+        fetched.append(url)
+        if isinstance(files.get(url), Exception):
+            raise files[url]
+        return files[url]
+    monkeypatch.setattr(cda, "fetch_official", fetch)
+    return files, fetched
+
+
+SENATE_262 = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00262.xml"
+
+
+def test_a_new_corrections_result_and_counts_must_be_the_official_records(artifact, committed, official_files):
+    files, fetched = official_files
+    files[SENATE_262] = senate_xml(yeas="51", nays="48")
+    export_corrections(artifact, [correction("s119-2-0262")])
+    assert cda.check(artifact, committed) == []
+    assert fetched == [SENATE_262]
+    # The artifact's vote file and log agree with each other, but not with the official record.
+    files[SENATE_262] = senate_xml(yeas="52", nays="47")
+    assert cda.check(artifact, committed) == [
+        "corrections.json: s119-2-0262 nay_count new value 48 isn't the official record's 47",
+        "corrections.json: s119-2-0262 yea_count new value 51 isn't the official record's 52",
+    ]
+    # A vote's corrections are checked once, against the last one's new values.
+    fetched.clear()
+    files[SENATE_262] = senate_xml(yeas="50", nays="49")
+    export_corrections(artifact, [correction("s119-2-0262", positions={}),
+                                  correction("s119-2-0262", fields={"yea_count": [51, 50], "nay_count": [48, 49]},
+                                             positions={})])
+    assert cda.check(artifact, committed) == []
+    assert fetched == [SENATE_262]
+
+
+def test_a_correction_that_cant_be_checked_fails(artifact, committed, official_files):
+    files, _ = official_files
+    files[SENATE_262] = OSError("HTTP Error 503: Service Unavailable")
+    export_corrections(artifact, [correction("s119-2-0262")])
+    assert cda.check(artifact, committed) == [
+        f"corrections.json: s119-2-0262: official file {SENATE_262} can't be read "
+        "('HTTP Error 503: Service Unavailable')"]
+    files[SENATE_262] = senate_xml(number="00263")
+    [problem] = cda.check(artifact, committed)
+    assert problem == (f"corrections.json: s119-2-0262: official file {SENATE_262} can't be read "
+                       "(\"is for congress, session and roll ('119', '2', '00263'), not s119-2-0262's\")")
+
+
+def test_positions_only_and_committed_corrections_fetch_nothing(artifact, committed, official_files, tmp_path):
+    _, fetched = official_files
+    export_corrections(artifact, [correction("s119-2-0262", fields={})])
+    assert cda.check(artifact, committed) == []
+    committed_corrections = tmp_path / "committed_corrections.json"
+    write_corrections(committed_corrections, [correction("s119-2-0262")])
+    export_corrections(artifact, [correction("s119-2-0262")])
+    assert cda.check(artifact, committed, committed_corrections) == []
+    assert fetched == []
+
+
+HOUSE_324 = "https://clerk.house.gov/evs/2026/roll324.xml"
+
+
+def test_a_house_correction_is_checked_against_the_clerks_file(artifact, committed, official_files):
+    files, fetched = official_files
+    files[HOUSE_324] = house_xml(result="Passed", yeas="216", nays="214")
+    entry = correction("h119-2-0324", fields={"result": ["Failed", "Passed"], "yea_count": [214, 216],
+                                              "nay_count": [216, 214]}, positions={})
+    export_corrections(artifact, [entry])
+    assert cda.check(artifact, committed) == []
+    assert fetched == [HOUSE_324]
+    files[HOUSE_324] = house_xml(result="Failed", yeas="214", nays="216")
+    assert cda.check(artifact, committed) == [
+        "corrections.json: h119-2-0324 nay_count new value 214 isn't the official record's 216",
+        "corrections.json: h119-2-0324 result new value 'Passed' isn't the official record's 'Failed'",
+        "corrections.json: h119-2-0324 yea_count new value 216 isn't the official record's 214",
+    ]
+
+
+def test_a_count_the_official_file_leaves_out_matches_a_null_new_value(artifact, committed, official_files):
+    # As on a Speaker election, whose file has totals by candidate, not by vote.
+    files, _ = official_files
+    files[HOUSE_324] = house_xml().replace(b"totals-by-vote", b"totals-by-candidate")
+    export_corrections(artifact, [correction("h119-2-0324", fields={"yea_count": [216, None]}, positions={})])
+    assert cda.check(artifact, committed) == []
+    files[HOUSE_324] = house_xml()
+    assert cda.check(artifact, committed) == [
+        "corrections.json: h119-2-0324 yea_count new value None isn't the official record's 216"]
+
+
+FETCH_OFFICIAL = cda.fetch_official
+
+
+class FakeResponse:
+    """An answer read in pieces, each piece taking `seconds_per_read` of the fake clock."""
+
+    def __init__(self, content, clock=None, seconds_per_read=0):
+        self.content, self.clock, self.seconds_per_read = content, clock, seconds_per_read
+
+    def read(self, limit):
+        if self.clock:
+            self.clock.now += self.seconds_per_read
+        piece, self.content = self.content[:limit], self.content[limit:]
+        return piece
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+
+class FakeClock:
+    def __init__(self):
+        self.now, self.sleeps = 1000.0, []
+
+    def monotonic(self):
+        return self.now
+
+    def sleep(self, seconds):
+        self.sleeps.append(seconds)
+        self.now += seconds
+
+
+@pytest.fixture
+def opener(monkeypatch):
+    """fetch_official's opener, answering from `answers` (a response, or an exception to raise),
+    and its clock."""
+    answers, clock = [], FakeClock()
+
+    class Opener:
+        def open(self, request, timeout):
+            assert request.get_header("User-agent") == cda.USER_AGENT
+            assert 0 < timeout <= cda.OFFICIAL_TIMEOUT_SECONDS
+            answer = answers.pop(0)
+            if isinstance(answer, Exception):
+                raise answer
+            return answer
+    monkeypatch.setattr(cda.urllib.request, "build_opener", lambda *handlers: Opener())
+    monkeypatch.setattr(cda, "time", clock)
+    return answers, clock
+
+
+def http_error(code):
+    return cda.urllib.error.HTTPError(SENATE_262, code, "error", {}, None)
+
+
+def test_fetching_retries_what_may_pass_then_gives_up(opener):
+    answers, clock = opener
+    answers[:] = [OSError("timed out"), http_error(403), cda.http.client.IncompleteRead(b"<x"),
+                  FakeResponse(b"<x/>")]
+    assert FETCH_OFFICIAL(SENATE_262, clock.now + 240) == b"<x/>"
+    assert clock.sleeps == [5, 15, 45]
+    clock.sleeps.clear()
+    answers[:] = [http_error(503)] * 4
+    with pytest.raises(cda.urllib.error.HTTPError):
+        FETCH_OFFICIAL(SENATE_262, clock.now + 240)
+    assert clock.sleeps == [5, 15, 45]
+
+
+@pytest.mark.parametrize("answer", [http_error(404), http_error(302), "oversized"])
+def test_fetching_doesnt_retry_what_wont_pass(opener, answer):
+    answers, clock = opener
+    if answer == "oversized":
+        answer = FakeResponse(b"x" * (cda.OFFICIAL_MAX_BYTES + 1))
+    answers[:] = [answer, FakeResponse(b"<x/>")]
+    with pytest.raises((cda.urllib.error.HTTPError, ValueError)):
+        FETCH_OFFICIAL(SENATE_262, clock.now + 240)
+    assert clock.sleeps == []
+
+
+def test_fetching_stops_at_the_deadline(opener):
+    answers, clock = opener
+    # No retry whose wait would end past the deadline.
+    answers[:] = [OSError("down")] * 4
+    with pytest.raises(OSError, match="down"):
+        FETCH_OFFICIAL(SENATE_262, clock.now + 30)
+    assert clock.sleeps == [5, 15]
+    # A slow answer is cut off between pieces.
+    answers[:] = [FakeResponse(b"x" * 1_000_000, clock, seconds_per_read=10)]
+    with pytest.raises(TimeoutError, match="out of time"):
+        FETCH_OFFICIAL(SENATE_262, clock.now + 25)
+    # Out of time before it starts.
+    with pytest.raises(TimeoutError, match="out of time"):
+        FETCH_OFFICIAL(SENATE_262, clock.now)
+
+
+def test_the_official_check_shares_one_deadline(monkeypatch):
+    deadlines = []
+    monkeypatch.setattr(cda, "official_fields", lambda vote_id, deadline: deadlines.append(deadline) or "down")
+    assert len(CHECK_OFFICIAL({"s119-2-0262": {"yea_count": 51}, "h119-2-0324": {"yea_count": 216}})) == 2
+    assert len(set(deadlines)) == 1
+
+
+@pytest.mark.parametrize("new_url", ["https://example.com/roll324.xml", "http://clerk.house.gov/evs/2026/roll324.xml"])
+def test_redirects_off_the_official_https_host_are_refused(new_url):
+    import urllib.error
+    import urllib.request
+    request = urllib.request.Request("https://clerk.house.gov/evs/2026/roll324.xml")
+    with pytest.raises(urllib.error.HTTPError, match="redirect off clerk.house.gov"):
+        cda._SameHostRedirects().redirect_request(request, None, 302, "Found", {}, new_url)
+    same_host = cda._SameHostRedirects().redirect_request(request, None, 302, "Found", {},
+                                                           "https://clerk.house.gov/evs/2026/roll0324.xml")
+    assert same_host.full_url == "https://clerk.house.gov/evs/2026/roll0324.xml"
 
 
 def test_a_long_value_is_cut_short_in_the_problem(artifact, committed):
