@@ -29,6 +29,7 @@ Requires [uv](https://docs.astral.sh/uv/). Python, site plugin and site JS tests
 - **ZIP code search:** Census Bureau ZIP Code Tabulation Area to block relationship file (`tab20_zcta520_tabblock20_natl`) and block equivalency files for each Congress's districts (`NationalCD119`, `NationalCD120`), checked against the 119th ZCTA-to-district relationship file (`tab20_cd11920_zcta520_natl`); see `scripts/build_zip_lookup.py`
 - **Bills:** Congress.gov API, `/bill/{congress}/{type}/{number}`, `.../summaries`, `.../actions`, `.../text`, `/member/{bioguide_id}/sponsored-legislation`, and `/member/{bioguide_id}/cosponsored-legislation` (key sent as the `X-Api-Key` header)
 - **Every bill and resolution (bill funnel, cosponsor dates):** GovInfo's BILLSTATUS bulk data (`govinfo.gov/bulkdata/BILLSTATUS/{congress}/{type}/`), one zip per Congress and measure type from the 108th Congress (2003) on, kept as each measure's introduced date and Library of Congress actions, plus, for the Congresses on the site, each cosponsor and the date they signed on; the Congress in session refetched weekly, past Congresses once
+- **Campaign finance:** the FEC's OpenFEC API, `/candidate/{id}/totals/?election_full=true` (every election's totals) and `/schedules/schedule_a/by_state/by_candidate/` (itemized individual contributions by state, newest election), for members of the Congress in session with an FEC candidate ID; each member refetched weekly, at most 60 a run (key sent as the `X-Api-Key` header)
 - **Committee meetings:** Congress.gov API, `/committee-meeting/{congress}` and `/committee-meeting/{congress}/{chamber}/{event_id}`, this Congress and the next, fetched when new or updated
 - **Supreme Court oral arguments:** `supremecourt.gov`: the monthly argument calendars (PDF, read for the docket numbers they link to; this term's and later, refetched from last month's on), each case's docket (`/RSS/Cases/JSON/{docket}.json`, refetched until argued), and the term's lists of argument transcripts and audio
 
@@ -147,6 +148,7 @@ make site-search  # same, plus the search index, so /search/ works (also needs N
 | `BOT_PUBLISH` | repository variable | `true` to publish to Bluesky. Unset or anything else: dry run, posts printed to the log. |
 | `BLUESKY_HANDLE`, `BLUESKY_APP_PASSWORD` | `pipeline` environment secrets | Bluesky account; passed to the `post` job's bot step only when publishing. |
 | `CONGRESS_API_KEY` | `pipeline` environment secret | Congress.gov API key for bill details and summaries; passed to the ingest step only. |
+| `FEC_API_KEY` | `pipeline` environment secret | api.data.gov key for the FEC's OpenFEC API (members' campaign finance totals); passed to the ingest step only. Without it the FEC step is skipped. |
 
 The `pipeline` environment's deployment branches are limited to `main`, so a run from any other branch can't read its secrets.
 

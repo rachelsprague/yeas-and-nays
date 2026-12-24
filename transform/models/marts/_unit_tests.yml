@@ -1232,3 +1232,54 @@ unit_tests:
         - {bill_id: 118-hr-2882, summary_order: 1, version_code: "59", same_as_previous: false}
         - {bill_id: 118-hr-2882, summary_order: 2, version_code: "74", same_as_previous: true}
         - {bill_id: 118-hr-2882, summary_order: 3, version_code: "49", same_as_previous: false}
+
+  - name: member_campaign_finance_medians_count_only_full_period_members
+    description: >
+      The 2024 House election period is 2023-01-01 to 2024-12-31. A member who took the
+      seat partway through (special election) or left before it ended isn't in the median,
+      but still gets the median on their own row. A median needs at least
+      fec_median_min_members members (2 here). Only an FEC ID for the member's chamber
+      counts. In-state and out-of-state itemized amounts are for the newest election only.
+    model: member_campaign_finance
+    overrides:
+      vars:
+        fec_median_min_members: 2
+    given:
+      - input: ref('members')
+        rows:
+          - {bioguide_id: A1, fec_candidate_id: H0XX00001, chamber: house, state: XX}
+          - {bioguide_id: A2, fec_candidate_id: H0XX00002, chamber: house, state: XX}
+          - {bioguide_id: A3, fec_candidate_id: H0XX00003, chamber: house, state: XX}
+          - {bioguide_id: A4, fec_candidate_id: H0XX00004, chamber: house, state: XX}
+          # A senator listed with only a House ID: their House runs aren't Senate totals.
+          - {bioguide_id: A5, fec_candidate_id: H0XX00005, chamber: senate, state: XX}
+      - input: ref('stg_fec__totals')
+        rows:
+          - {candidate_id: H0XX00001, election_year: 2022, receipts: 80}
+          - {candidate_id: H0XX00001, election_year: 2024, receipts: 100}
+          - {candidate_id: H0XX00002, election_year: 2024, receipts: 300}
+          - {candidate_id: H0XX00003, election_year: 2024, receipts: 1000}
+          - {candidate_id: H0XX00004, election_year: 2024, receipts: 50}
+          - {candidate_id: H0XX00005, election_year: 2024, receipts: 70}
+      - input: ref('stg_legislators__terms')
+        rows:
+          - {bioguide_id: A1, chamber: house, term_start: "2021-01-03", term_end: "2023-01-03"}
+          - {bioguide_id: A1, chamber: house, term_start: "2023-01-03", term_end: "2025-01-03"}
+          - {bioguide_id: A2, chamber: house, term_start: "2023-01-03", term_end: "2025-01-03"}
+          # Won a special election in June 2023.
+          - {bioguide_id: A3, chamber: house, term_start: "2023-06-01", term_end: "2025-01-03"}
+          # Resigned in March 2024.
+          - {bioguide_id: A4, chamber: house, term_start: "2023-01-03", term_end: "2024-03-01"}
+          - {bioguide_id: A5, chamber: senate, term_start: "2019-01-03", term_end: "2025-01-03"}
+      - input: ref('stg_fec__contributions_by_state')
+        rows:
+          - {candidate_id: H0XX00001, election_year: 2024, state: XX, total: 40}
+          - {candidate_id: H0XX00001, election_year: 2024, state: YY, total: 10}
+          - {candidate_id: H0XX00001, election_year: 2022, state: XX, total: 99}
+    expect:
+      rows:
+        - {bioguide_id: A1, election_year: 2022, is_latest: false, is_full_period: true, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: null, chamber_median_count: null}
+        - {bioguide_id: A1, election_year: 2024, is_latest: true, is_full_period: true, in_state_itemized: 40, out_of_state_itemized: 10, chamber_median_receipts: 200, chamber_median_count: 2}
+        - {bioguide_id: A2, election_year: 2024, is_latest: true, is_full_period: true, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2}
+        - {bioguide_id: A3, election_year: 2024, is_latest: true, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2}
+        - {bioguide_id: A4, election_year: 2024, is_latest: true, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2}

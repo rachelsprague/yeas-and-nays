@@ -129,6 +129,18 @@ sources:
           One row per biography in the newest Congressional Directory (GovInfo collection
           CDIR): the seat it's printed under, the name as printed, the opening ("of Oakland,
           CA; born in ...") and the labeled fields, as written. Empty until an edition is saved.
+      - name: fec_totals
+        description: >
+          One row per candidate per election from the FEC's OpenFEC API (candidate totals,
+          election_full: two years for the House, six for the Senate), for members of the
+          Congress in session with an FEC candidate ID: receipts, disbursements, cash on hand
+          and receipts by FEC source category, as reported. Empty until FEC_API_KEY is set
+          and files are fetched.
+      - name: fec_contributions_by_state
+        description: >
+          One row per candidate, election and contributor state: itemized individual
+          contributions (over $200) for the candidate's newest election, from the FEC's
+          processed Schedule A records, which lag the filed totals.
       - name: billstatus_bills
         description: >
           One row per bill and resolution number of each Congress from the 108th on, from

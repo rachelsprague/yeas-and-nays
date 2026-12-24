@@ -29,8 +29,10 @@ def test_run_writes_one_file_per_member_with_their_bills_newest_first(tmp_path):
     assert [(c["committee_id"], c["title"]) for c in a["committees"]] == [("HSXX", "Chair"), ("HSXX01", None)]
     assert json.loads((out / "members" / "B000002.json").read_text()) == {
         "bioguide_id": "B000002", "sponsored": None, "cosponsored": None, "bio": None, "committees": [],
-        "votes_by_area": [], "agreement": [],
+        "votes_by_area": [], "agreement": [], "campaign_finance": None,
     }
+    assert a["campaign_finance"]["latest"]["sources"]["other"] == 140.0
+    assert a["campaign_finance"]["latest"]["coverage_end_date"] == "2026-11-23"
     [committee] = json.loads((out / "committees.json").read_text())["committees"]
     assert committee["committee_id"] == "HSXX"
     assert committee["members"] == [{"bioguide_id": "A000001", "side": "majority", "rank": 1, "title": "Chair"}]
@@ -244,3 +246,52 @@ def test_run_flags_missing_sponsored_lists(tmp_path):
     _warehouse(warehouse, [])
     run(warehouse, tmp_path / "out")
     assert json.loads((tmp_path / "out" / "meta.json").read_text())["has_sponsored_bills"] is False
+
+
+def _finance_row(**changes):
+    row = {
+        "bioguide_id": "A000001", "chamber": "house", "candidate_id": "H0AL00001", "election_year": 2026,
+        "is_latest": True, "is_full_period": True, "period_start": dt.date(2025, 1, 1),
+        "coverage_start_date": dt.date(2025, 1, 1), "coverage_end_date": dt.date(2026, 11, 23),
+        "last_report_type": "POST-GENERAL", "receipts": 1000.0, "disbursements": 800.0, "cash_on_hand": 300.0,
+        "individual_contributions": 650.0, "individual_itemized_contributions": 500.0,
+        "individual_unitemized_contributions": 150.0, "other_political_committee_contributions": 200.0,
+        "political_party_committee_contributions": 10.0, "candidate_contribution": None,
+        "loans_made_by_candidate": 0.0, "other_receipts": 140.0, "in_state_itemized": 350.0,
+        "out_of_state_itemized": 100.0, "transaction_coverage_date": dt.date(2026, 9, 30),
+        "chamber_median_receipts": 900.0, "chamber_median_count": 400,
+    }
+    return {**row, **changes}
+
+
+def test_campaign_finance_shows_the_newest_election_in_full_and_every_elections_totals():
+    from yan.export.members import member_campaign_finance
+
+    rows = [_finance_row(election_year=2024, is_latest=False, receipts=700.0, in_state_itemized=None),
+            _finance_row()]
+    block = member_campaign_finance(rows)["A000001"]
+    assert block["candidate_id"] == "H0AL00001"
+    latest = block["latest"]
+    assert latest["election_year"] == 2026
+    # The named categories plus `other` add up to receipts; a null category counts as zero.
+    assert latest["sources"]["other"] == 140.0
+    assert sum(v or 0 for v in latest["sources"].values()) == latest["receipts"]
+    assert latest["individual_by_state"] == {"in_state": 350.0, "out_of_state": 100.0,
+                                             "through": dt.date(2026, 9, 30)}
+    assert latest["median"] == {"receipts": 900.0, "members": 400, "counted": True}
+    assert [e["election_year"] for e in block["elections"]] == [2026, 2024]
+
+
+def test_campaign_finance_leaves_out_what_does_not_add_up_or_is_missing():
+    from yan.export.members import member_campaign_finance
+
+    over = member_campaign_finance([_finance_row(receipts=500.0)])["A000001"]["latest"]
+    assert over["sources"]["other"] is None
+    bare = member_campaign_finance([_finance_row(
+        receipts=None, in_state_itemized=None, chamber_median_receipts=None, chamber_median_count=None,
+        is_full_period=False)])["A000001"]["latest"]
+    assert bare["sources"]["other"] is None
+    assert bare["individual_by_state"] is None
+    assert bare["median"] is None
+    partial = member_campaign_finance([_finance_row(is_full_period=False)])["A000001"]["latest"]
+    assert partial["median"]["counted"] is False

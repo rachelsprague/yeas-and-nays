@@ -3,7 +3,7 @@ id: member-files
 order: 40
 heading: One member
 title: One member
-about: "One file per member, named by bioguide ID (e.g. members/A000055.json): the bills and resolutions they introduced and cosponsored, their Congressional Directory biography, their committee assignments and how they voted by policy area."
+about: "One file per member, named by bioguide ID (e.g. members/A000055.json): the bills and resolutions they introduced and cosponsored, their Congressional Directory biography, their committee assignments, how they voted by policy area and what their campaign reported to the FEC."
 example: members/A000055.json
 fields:
   - name: bioguide_id
@@ -167,3 +167,99 @@ fields:
   - name: "agreement[].colleagues[].same_votes_pct"
     type: number or null
     about: same_votes as a percentage of both_voted. Null when both_voted is 0. The site shows it only when both_voted is at least 20.
+  - name: campaign_finance
+    type: object or null
+    # Until the first data run after this field ships; then remove.
+    optional: true
+    about: "What the member's campaign reported to the Federal Election Commission, from the FEC's OpenFEC API, for the member's FEC candidate ID in their current chamber. Totals cover the candidate's authorized committees over a whole election period: two years for the House, six for the Senate. Null when no FEC totals are saved for the member."
+  - name: campaign_finance.candidate_id
+    type: string
+    about: The FEC candidate ID the totals are for.
+  - name: campaign_finance.latest
+    type: object
+    about: The newest election with reports, in full.
+  - name: campaign_finance.latest.election_year
+    type: integer
+    about: The election the period leads up to.
+  - name: campaign_finance.latest.period_start
+    type: string
+    about: First day of the election period (YYYY-MM-DD).
+  - name: campaign_finance.latest.coverage_start_date
+    type: string or null
+    about: First day covered by the reports filed for the period (YYYY-MM-DD).
+  - name: campaign_finance.latest.coverage_end_date
+    type: string or null
+    about: Last day covered by the latest report filed (YYYY-MM-DD).
+  - name: campaign_finance.latest.last_report_type
+    type: string or null
+    about: The latest report's type as the FEC names it, e.g. "OCTOBER QUARTERLY" or "POST-GENERAL".
+  - name: campaign_finance.latest.receipts
+    type: number or null
+    about: Total receipts for the period, in dollars, as reported.
+  - name: campaign_finance.latest.disbursements
+    type: number or null
+    about: Total disbursements for the period, in dollars, as reported.
+  - name: campaign_finance.latest.cash_on_hand
+    type: number or null
+    about: Cash on hand at the end of the latest report's coverage.
+  - name: campaign_finance.latest.sources
+    type: object
+    about: Receipts by FEC source category, in dollars.
+  - name: campaign_finance.latest.sources.individual_unitemized_contributions
+    type: number or null
+    about: Contributions from individuals who gave $200 or less in the period, which the FEC doesn't itemize.
+  - name: campaign_finance.latest.sources.individual_itemized_contributions
+    type: number or null
+    about: Contributions from individuals who gave more than $200 in the period, itemized in the reports.
+  - name: campaign_finance.latest.sources.other_political_committee_contributions
+    type: number or null
+    about: Contributions from other political committees, such as PACs.
+  - name: campaign_finance.latest.sources.political_party_committee_contributions
+    type: number or null
+    about: Contributions from political party committees.
+  - name: campaign_finance.latest.sources.candidate_contribution
+    type: number or null
+    about: Contributions from the candidate.
+  - name: campaign_finance.latest.sources.loans_made_by_candidate
+    type: number or null
+    about: Loans from the candidate.
+  - name: campaign_finance.latest.sources.other
+    type: number or null
+    about: "The rest of receipts: transfers from other authorized committees, other loans, offsets to expenditures and other receipts. The categories add up to receipts. Null when the reported categories add up to more than receipts."
+  - name: campaign_finance.latest.individual_by_state
+    type: object or null
+    about: Itemized individual contributions split by the contributor's state, from the FEC's processed records. These lag the filed totals, so they can add up to less than individual_itemized_contributions. Null when the FEC has none processed.
+  - name: campaign_finance.latest.individual_by_state.in_state
+    type: number
+    about: From contributors in the member's state.
+  - name: campaign_finance.latest.individual_by_state.out_of_state
+    type: number
+    about: From contributors elsewhere, including addresses abroad and military mail.
+  - name: campaign_finance.latest.individual_by_state.through
+    type: string or null
+    about: The date the processed records run through (YYYY-MM-DD).
+  - name: campaign_finance.latest.median
+    type: object or null
+    about: "The median of receipts among members of the same chamber in the same election (for senators, those up in the same election), leaving out members who took the seat by special election or appointment, or left it, partway through the period. Never broken out by party. Null with fewer than 10 such members."
+  - name: campaign_finance.latest.median.receipts
+    type: number
+    about: The median receipts, in dollars.
+  - name: campaign_finance.latest.median.members
+    type: integer
+    about: How many members the median covers.
+  - name: campaign_finance.latest.median.counted
+    type: boolean
+    about: Whether this member is one of them.
+  - name: campaign_finance.elections
+    type: list
+    about: Every election the member's campaign reported for under this ID, newest first.
+  - name: "campaign_finance.elections[].election_year"
+    type: integer
+  - name: "campaign_finance.elections[].coverage_start_date"
+    type: string or null
+  - name: "campaign_finance.elections[].coverage_end_date"
+    type: string or null
+  - name: "campaign_finance.elections[].receipts"
+    type: number or null
+  - name: "campaign_finance.elections[].disbursements"
+    type: number or null
