@@ -2,8 +2,8 @@
   One row per Congressional Research Service summary of a bill or
   resolution with a recorded vote: CRS writes one for each version it
   summarizes (Introduced in House, Passed Senate, Public Law...). Oldest
-  first (summary_order from 1), by the version's action date, then when
-  the summary was last updated.
+  first (summary_order from 1), by the version's action date; versions on
+  the same day by version code, with the public law last.
 
   CRS sometimes carries a summary forward word for word to a later
   version. same_as_previous is true when a summary's text is identical
@@ -20,7 +20,13 @@ ordered as (
         *,
         row_number() over (
             partition by congress, bill_type, bill_number
-            order by action_date nulls last, updated_at nulls last, version_code
+            order by
+                action_date nulls last,
+                -- Same-day versions by version code, which runs in step order
+                -- except the public law (49), which comes last.
+                version_code = '49',
+                version_code,
+                updated_at nulls last
         ) as summary_order
     from summaries
 )

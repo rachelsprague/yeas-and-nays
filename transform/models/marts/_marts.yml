@@ -766,8 +766,8 @@ models:
     description: >
       One row per official text version of a bill or resolution with a recorded vote, oldest
       first, with links to its text and PDF on Congress.gov. Bill pages list them when the
-      chambers resolved differences between their versions. One row per bill and
-      version_order (singular test bill_text_versions_unique).
+      chambers resolved differences between their versions. One row per bill, version
+      name and date (singular test bill_text_versions_unique, which warns).
     columns:
       - name: bill_id
         data_tests: [not_null]
@@ -791,8 +791,8 @@ models:
     description: >
       One row per Congressional Research Service summary of a bill or resolution with a
       recorded vote (CRS writes one per version it summarizes), oldest first. Shown verbatim
-      on bill pages when the chambers resolved differences. One row per bill and
-      summary_order (singular test bill_version_summaries_unique).
+      on bill pages when the chambers resolved differences. One row per bill, version
+      code and action date (singular test bill_version_summaries_unique, which warns).
     columns:
       - name: bill_id
         data_tests: [not_null]

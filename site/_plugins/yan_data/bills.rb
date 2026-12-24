@@ -55,7 +55,7 @@ module Yan
       "measure_votes" => { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) } }
   end
 
-  # A bill page's "How the bill changed" section, from its bills/{id}.json
+  # A bill page's "Versions of ..." section, from its bills/{id}.json
   # (yan.export.bill_versions), or nil when there's no file or nothing in it
   # to show. Each text version keeps its name, date and links (Yan.web_url, so
   # only web addresses); each CRS summary its version, date and HTML, checked
