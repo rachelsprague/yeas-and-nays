@@ -471,7 +471,8 @@ def export_corrections(artifact, entries):
         doc = {"vote": {}, **json.loads(path.read_text())}
         doc.pop("corrections", None)
         committed_path = cda.COMMITTED_VOTES / path.name
-        before = json.loads(committed_path.read_text()) if committed_path.exists() else {"vote": {}, "positions": {}}
+        before = {"vote": {}, "positions": {},
+                  **(json.loads(committed_path.read_text()) if committed_path.exists() else {})}
         positions = dict(doc.get("positions") or {})
         for e in own:
             for key, (old, new) in e["fields"].items():
@@ -694,8 +695,11 @@ def test_a_file_that_isnt_the_votes_roll_call_is_refused(vote_id, content, expec
 
 
 @pytest.fixture
-def official_files(monkeypatch):
-    """Turns the official-file check on, serving `files` (URL -> bytes, or an exception to raise)."""
+def official_files(artifact, monkeypatch):
+    """Turns the official-file check on, serving `files` (URL -> bytes, or an exception to raise).
+    Main has already committed the artifact's vote files, so only votes a test adds are new."""
+    for path in (artifact / "out" / "votes").glob("*.json"):
+        (cda.COMMITTED_VOTES / path.name).write_text(path.read_text())
     files, fetched = {}, []
     monkeypatch.setattr(cda, "check_official", CHECK_OFFICIAL)
 
@@ -807,12 +811,83 @@ def test_a_tally_changed_in_votes_json_alone_is_checked(artifact, committed, off
         "votes.json: s119-2-0262 result new value 'Bill Defeated' isn't the official record's 'Bill Passed'"]
 
 
-def test_unchanged_and_new_votes_fetch_nothing(artifact, committed, official_files):
+def test_unchanged_votes_fetch_nothing(artifact, committed, official_files):
     _, fetched = official_files
-    # s119-2-0262 has no committed file (a new vote); h119-2-0324's is unchanged.
     unlogged_change(artifact, "h119-2-0324")
     assert cda.check(artifact, committed) == []
     assert fetched == []
+
+
+def new_vote(artifact, vote_id, **fields):
+    """A vote exported for the first time (no committed file), with `fields` in its file and
+    votes.json row."""
+    vote = {"vote_id": vote_id, **fields}
+    (artifact / "out" / "votes" / f"{vote_id}.json").write_text(json.dumps({"vote": vote}))
+    rows_path = artifact / "out" / "votes.json"
+    rows = json.loads(rows_path.read_text()).get("votes", [])
+    rows_path.write_text(json.dumps({"votes": [r for r in rows if r["vote_id"] != vote_id] + [vote]}))
+
+
+SENATE_263 = "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00263.xml"
+TALLY_263 = {"result": "Bill Passed", "yea_count": 51, "nay_count": 48, "present_count": 0, "not_voting_count": 1}
+
+
+def test_a_new_votes_result_and_counts_must_be_the_official_records(artifact, committed, official_files):
+    files, fetched = official_files
+    files[SENATE_263] = senate_xml(number="00263")
+    new_vote(artifact, "s119-2-0263", **TALLY_263)
+    assert cda.check(artifact, committed) == []
+    assert fetched == [SENATE_263]
+    # A forged tally on a vote the bot is about to post, in its file and votes.json alike.
+    files[SENATE_263] = senate_xml(number="00263", yeas="52", nays="47")
+    assert cda.check(artifact, committed) == [
+        "out/votes/s119-2-0263.json: s119-2-0263 nay_count new value 48 isn't the official record's 47",
+        "out/votes/s119-2-0263.json: s119-2-0263 yea_count new value 51 isn't the official record's 52",
+        "votes.json: s119-2-0263 nay_count new value 48 isn't the official record's 47",
+        "votes.json: s119-2-0263 yea_count new value 51 isn't the official record's 52",
+    ]
+    # Every field is checked, not only the ones that differ from some earlier value.
+    files[SENATE_263] = senate_xml(number="00263", result="Bill Defeated")
+    assert cda.check(artifact, committed) == [
+        "out/votes/s119-2-0263.json: s119-2-0263 result new value 'Bill Passed' isn't the official record's "
+        "'Bill Defeated'",
+        "votes.json: s119-2-0263 result new value 'Bill Passed' isn't the official record's 'Bill Defeated'",
+    ]
+    files[SENATE_263] = OSError("HTTP Error 503: Service Unavailable")
+    assert cda.check(artifact, committed) == [
+        f"out/votes/s119-2-0263.json: s119-2-0263: official file {SENATE_263} can't be read "
+        "('HTTP Error 503: Service Unavailable')"]
+
+
+def test_a_new_vote_in_votes_json_alone_is_checked(artifact, committed, official_files):
+    files, fetched = official_files
+    files[SENATE_263] = senate_xml(number="00263", yeas="52", nays="47")
+    new_vote(artifact, "s119-2-0263", **TALLY_263)
+    (artifact / "out" / "votes" / "s119-2-0263.json").unlink()
+    assert "votes.json: s119-2-0263 yea_count new value 51 isn't the official record's 52" in cda.check(
+        artifact, committed)
+    assert fetched == [SENATE_263]
+
+
+def test_only_a_sample_of_new_votes_is_checked(artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_NEW_CHECKS", 1)
+    files[SENATE_263] = senate_xml(number="00263")
+    files[HOUSE_325] = house_xml(roll="325")
+    new_vote(artifact, "s119-2-0263", **TALLY_263)
+    new_vote(artifact, "h119-2-0325", result="Passed", yea_count=216, nay_count=214, present_count=0,
+             not_voting_count=3)
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 1 and fetched[0] in (SENATE_263, HOUSE_325)
+    # Changed votes are sampled on their own, so new votes can't crowd them out.
+    fetched.clear()
+    files[SENATE_262] = senate_xml(yeas="51", nays="48")
+    unlogged_change(artifact, "s119-2-0262", yea_count=51, nay_count=48)
+    assert cda.check(artifact, committed) == []
+    assert SENATE_262 in fetched and len(fetched) == 2
+
+
+HOUSE_325 = "https://clerk.house.gov/evs/2026/roll325.xml"
 
 
 def test_a_corrections_values_arent_checked_twice(artifact, committed, official_files):

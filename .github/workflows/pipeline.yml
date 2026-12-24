@@ -163,10 +163,11 @@ jobs:
       # The artifact comes from the job that runs third-party code, so check it
       # before committing: only export's files, size caps, valid JSON, bot
       # state that never moves backwards, and corrections that keep every
-      # committed entry. Standard library only, from main. A new correction to
-      # a result or count is also checked against the official roll call file
-      # (House Clerk or senate.gov), fetched here: nothing in the artifact can
-      # vouch for its own values.
+      # committed entry. Standard library only, from main. A new vote's result
+      # and counts, and a new correction or other change to them, are also
+      # checked against the official roll call file (House Clerk or
+      # senate.gov), fetched here: nothing in the artifact can vouch for its
+      # own values.
       - name: Check data
         env:
           DATA: ${{ runner.temp }}/data
