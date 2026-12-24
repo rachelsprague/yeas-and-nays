@@ -35,9 +35,11 @@
       // A failed load can be tried again.
       data.catch(function () { data = null; });
     }
-    data.then(function (d) { found(zip, d); }, function () {
-      say(["The ZIP code lookup didn't load. Try again."]);
-    });
+    var failed = function () { say(["The ZIP code lookup didn't load. Try again."]); };
+    data.then(function (d) {
+      // A file not in the shape expected (an old cached copy) counts as not loaded, and is fetched again next time.
+      try { found(zip, d); } catch (err) { data = null; letters.textContent = ""; failed(); }
+    }, failed);
   });
 
   function getJSON(url) {
@@ -125,7 +127,7 @@
     var lines = ["Dear " + m.salutation + ",", "",
       "I am a constituent in " + m.constituent + ". I am writing about " + sentence(facts.about), ""];
     var record = [];
-    if (position) record.push("Your recorded vote: " + position + ".");
+    if (position) record.push("Your recorded vote: " + recorded(position));
     if (facts.result) record.push("Result: " + sentence(facts.result));
     if (facts.source) record.push("Official record: " + facts.source);
     if (record.length) lines.push(record.join(" "), "");
@@ -181,6 +183,13 @@
       text.select();
       done("Selected: copy it now");
     }
+  }
+
+  // The chamber's own words for a position as recorded; anything else is a
+  // candidate's name (a Speaker election): "for Johnson."
+  var POSITIONS = ["Yea", "Nay", "Aye", "No", "Present", "Not Voting", "Guilty", "Not Guilty"];
+  function recorded(position) {
+    return sentence(POSITIONS.indexOf(position) >= 0 ? position : "for " + position);
   }
 
   // A period at the end, unless the official text already ends a sentence ("…, and for other purposes.").

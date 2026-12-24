@@ -68,6 +68,11 @@ class ContactsTest < Minitest::Test
                                           "measure_title" => nil, "vote_title" => nil))
     assert speaker["about"].end_with?("held Nov. 10, 2026: Election of the Speaker"), speaker["about"]
     refute Yan.letter_facts(VOTE.merge("source_url" => "javascript:x")).key?("source")
+    # No measure title: the Senate's vote title, as the page heading shows it.
+    senate = Yan.letter_facts(VOTE.merge("chamber" => "senate", "question" => "On the Motion",
+                                         "measure_label" => nil, "measure_title" => " ",
+                                         "vote_title" => "A motion to adjourn"))
+    assert senate["about"].end_with?("held Nov. 10, 2026: On the Motion: A motion to adjourn"), senate["about"]
   end
 
   def test_vote_pages_carry_the_tool_and_the_site_writes_the_contacts_file

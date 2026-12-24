@@ -30,7 +30,7 @@ const CONTACTS = {
   },
 };
 
-function load(chamber, rows, { clipboard, fail, about } = {}) {
+function load(chamber, rows, { clipboard, fail, about, contacts = CONTACTS } = {}) {
   const facts = { chamber, chamber_word: chamber === "senate" ? "Senate" : "House",
     about: about || "House roll call 1 (119th Congress, session 1), held Jan. 3, 2025: On Passage", result: "Passed",
     source: "https://clerk.house.gov/Votes/20251" };
@@ -46,7 +46,7 @@ function load(chamber, rows, { clipboard, fail, about } = {}) {
   window.fetch = (url) => {
     fetched.push(url);
     if (fail) return Promise.reject(new Error("offline"));
-    const body = url === "/zip.json" ? ZIPS : CONTACTS;
+    const body = url === "/zip.json" ? ZIPS : contacts;
     return Promise.resolve({ ok: true, json: () => Promise.resolve(body) });
   };
   if (clipboard) Object.defineProperty(window.navigator, "clipboard", { value: clipboard, configurable: true });
@@ -126,6 +126,34 @@ test("a title that ends a sentence gets no second period", async () => {
   await search(window, "41001");
   assert.match(letters(window)[0], /for other purposes\.\n/);
   assert.doesNotMatch(letters(window)[0], /\.\./);
+});
+
+test("a senator absent from the Senate vote's roll call gets a letter without a recorded vote", async () => {
+  const { window } = load("senate", [["S1", "Nay"]]);
+  await search(window, "41001");
+  const ls = letters(window);
+  assert.match(ls[0], /Your recorded vote: Nay\./);
+  assert.doesNotMatch(ls[1], /Your recorded vote/);
+  assert.equal(window.document.querySelectorAll(".letter")[1].querySelector(".small").textContent,
+    "Not a member of the Senate at the time of this vote.");
+});
+
+test("a Speaker election's recorded vote names the candidate voted for", async () => {
+  const { window } = load("house", [["H1", "Jeffries"]]);
+  await search(window, "41001");
+  assert.match(letters(window)[0], /Your recorded vote: for Jeffries\. Result:/);
+  const other = load("house", [["H1", "Not Voting"]]).window;
+  await search(other, "41001");
+  assert.match(letters(other)[0], /Your recorded vote: Not Voting\. Result:/);
+});
+
+test("a contacts file not in the expected shape reads as not loaded, and is fetched again", async () => {
+  const { window, fetched } = load("house", [["H1", "Yea"]], { contacts: { house: {} } });
+  await search(window, "41001");
+  assert.match(note(window), /didn't load/);
+  assert.deepEqual(letters(window), []);
+  await search(window, "41001");
+  assert.equal(fetched.length, 4);
 });
 
 test("a vacant seat says so, by its name", async () => {
