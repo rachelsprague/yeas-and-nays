@@ -57,7 +57,7 @@ COMMITTED_CONFIRMATIONS = ROOT / "data" / "out" / "senate_voice_confirmations.js
 # ASCII only: \d alone would also match other scripts' digits.
 ALLOWED = [
     re.compile(r"out/[a-z0-9_]+\.json", re.ASCII),
-    re.compile(r"out/votes/[hs]\d+-\d+-\d+\.json", re.ASCII),
+    re.compile(r"out/votes/[hs]\d{1,3}-\d-\d{1,5}\.json", re.ASCII),
     re.compile(r"out/members/[A-Z]\d{6}\.json", re.ASCII),
     re.compile(r"bot/state\.json", re.ASCII),
 ]
@@ -79,12 +79,14 @@ MAX_FILES = 50_000
 
 CHAMBERS = ("house", "senate")
 LAWS = "laws"
-VOTE_ID = re.compile(r"([hs])(\d+)-(\d+)-(\d+)", re.ASCII)
+# Digits are bounded (congress up to 3, session 1, roll up to 5): an unbounded run reaches int()
+# in official_url and vote_order, which refuse more than 4,300 digits, and prints whole in logs.
+VOTE_ID = re.compile(r"([hs])(\d{1,3})-(\d)-(\d{1,5})", re.ASCII)
 # A laws_and_vetoes.json outcome ID, e.g. 119-hr-185:became_law (bill_milestones' milestone_id).
 OUTCOME_ID = re.compile(r"\d+-[a-z]+-\d+:(became_law|vetoed|pocket_vetoed)", re.ASCII)
 # A correction the bot handled, e.g. s119-1-0201:2026-11-28, or s119-1-0201:2026-11-28:2 for
 # the vote's second correction seen that day (yan.bot.corrections.correction_ids).
-CORRECTION_ID = re.compile(r"[hs]\d+-\d+-\d+:\d{4}-\d{2}-\d{2}(:[2-9]|:[1-9]\d+)?", re.ASCII)
+CORRECTION_ID = re.compile(r"[hs]\d{1,3}-\d-\d{1,5}:\d{4}-\d{2}-\d{2}(:[2-9]|:[1-9]\d+)?", re.ASCII)
 # A note the bot handled, e.g. 2026-12-21:house:https://... (yan.bot.notes.note_id). The URL is
 # the note's as written, which the site accepts with any characters after the host (notes.rb),
 # so only control characters are refused: the ID is compared, never fetched.
@@ -198,7 +200,7 @@ def read_state(path: Path) -> tuple[dict | None, list[str]]:
         if vote_id is not None and not (
             isinstance(vote_id, str) and VOTE_ID.fullmatch(vote_id) and vote_id[0] == chamber[0]
         ):
-            problems.append(f"{path.name}: {chamber} last_vote_id {vote_id!r} isn't a {chamber} vote ID")
+            problems.append(f"{path.name}: {chamber} last_vote_id {show(vote_id)} isn't a {chamber} vote ID")
             continue
         state[chamber] = vote_id
     return (state if not problems else None), problems
@@ -271,7 +273,7 @@ def correction_problems(entry) -> list[str]:
     problems = []
     vote_id, fields, positions = entry["vote_id"], entry["fields"], entry["positions"]
     if not (isinstance(vote_id, str) and VOTE_ID.fullmatch(vote_id)):
-        problems.append(f"vote_id {vote_id!r} isn't a vote ID")
+        problems.append(f"vote_id {show(vote_id)} isn't a vote ID")
     if not _is_date(entry["seen_on"]):
         problems.append(f"seen_on {entry['seen_on']!r} isn't a YYYY-MM-DD date")
     if not (isinstance(fields, dict) and set(fields) <= set(CORRECTION_FIELDS)

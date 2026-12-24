@@ -288,9 +288,9 @@ def test_non_ascii_digits_fail(artifact, committed):
 
 def test_state_must_move_to_an_exported_vote(artifact, committed):
     # A jump to a vote far ahead would stop the bot from posting until fixed by hand.
-    (artifact / "bot" / "state.json").write_text(json.dumps(state("h9999-9-99999", "s119-2-0262")))
+    (artifact / "bot" / "state.json").write_text(json.dumps(state("h999-9-99999", "s119-2-0262")))
     assert cda.check(artifact, committed) == [
-        "state.json: house last_vote_id h9999-9-99999 has no out/votes/h9999-9-99999.json"
+        "state.json: house last_vote_id h999-9-99999 has no out/votes/h999-9-99999.json"
     ]
     # Unchanged state needs no file: older votes can leave the export.
     (artifact / "out" / "votes" / "s119-2-0262.json").unlink()
@@ -653,6 +653,16 @@ def test_official_urls_are_built_from_the_vote_id():
     assert cda.official_url("h120-1-1203") == "https://clerk.house.gov/evs/2027/roll1203.xml"
     assert cda.official_url("s119-2-0262") == (
         "https://www.senate.gov/legislative/LIS/roll_call_votes/vote1192/vote_119_2_00262.xml")
+
+
+@pytest.mark.parametrize("vote_id", [
+    "s" + "1" * 5000 + "-1-1", "h119-1-" + "1" * 5000, "h119-" + "1" * 5000 + "-1",
+    "h1190-1-0001", "h119-12-0001", "h119-1-123456",
+])
+def test_a_vote_id_with_too_many_digits_is_not_a_vote_id(vote_id):
+    assert not cda.VOTE_ID.fullmatch(vote_id)
+    assert not cda.CORRECTION_ID.fullmatch(vote_id + ":2026-11-28")
+    assert not any(p.fullmatch(f"out/votes/{vote_id}.json") for p in cda.ALLOWED)
 
 
 def test_official_files_are_read_as_staging_reads_them():
@@ -1220,6 +1230,23 @@ def test_malformed_corrections_fail(artifact, committed, doc, expected):
     (artifact / "out" / "corrections.json").write_text(json.dumps(doc))
     [problem] = cda.check(artifact, committed)
     assert problem.startswith("corrections.json: ") and expected in problem
+
+
+def test_a_huge_vote_id_is_a_short_problem_not_a_crash(artifact, committed):
+    huge = "s" + "1" * 100_000 + "-1-1"
+    (artifact / "bot" / "state.json").write_text(json.dumps(state(huge, None)))
+    write_corrections(artifact / "out" / "corrections.json", [correction(vote_id=huge)])
+    problems = cda.check(artifact, committed)
+    assert any(p.startswith("state.json: ") for p in problems)
+    assert any(p.startswith("corrections.json: ") for p in problems)
+    assert all(len(p) < 200 for p in problems)
+
+
+def test_the_largest_vote_id_still_matches_every_pattern():
+    vote_id = "h999-9-99999"
+    assert cda.VOTE_ID.fullmatch(vote_id)
+    assert cda.CORRECTION_ID.fullmatch(vote_id + ":2026-11-28")
+    assert any(p.fullmatch(f"out/votes/{vote_id}.json") for p in cda.ALLOWED)
 
 
 def test_every_malformed_entry_is_listed(artifact, committed):
