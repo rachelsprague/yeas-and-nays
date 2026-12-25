@@ -165,14 +165,17 @@ def _latest_filing(client: Client, key: str, candidate_id: str, totals: list, ye
     """The report the election's totals run through: the principal campaign committee's
     Form 3 whose coverage ends on the totals' coverage end date, the most recently received
     if more than one (an amendment). None when the totals have no end date, the candidate
-    has no principal committee for the election, or no report matches: the page then
+    has no principal committee in the cycle the report falls in, or no report matches: the page then
     leaves out the filing date rather than show a wrong one. An amendment to an earlier
     report can be the newest filing, so the newest alone won't do."""
     row = next((t for t in totals if isinstance(t, dict) and t.get("candidate_election_year") == year), None)
     end = _day(row.get("coverage_end_date")) if row else None
     if not end:
         return None
-    committee_id = _principal_committee(client, key, candidate_id, year)
+    # The two-year cycle the report falls in: a senator's committee lists the cycles it
+    # has filed in (2026), not the election its six-year totals are for (2030).
+    cycle = int(end[:4]) + int(end[:4]) % 2
+    committee_id = _principal_committee(client, key, candidate_id, cycle)
     if committee_id is None:
         return None
     doc = _get(client, key, FILINGS_URL.format(committee_id=committee_id, year=end[:4]))
@@ -185,14 +188,14 @@ def _latest_filing(client: Client, key: str, candidate_id: str, totals: list, ye
     return {"election_year": year, **{k: newest.get(k) for k in FILING_FIELDS}}
 
 
-def _principal_committee(client: Client, key: str, candidate_id: str, year: int) -> str | None:
-    """The candidate's principal campaign committee (designation P) for the election, or
-    None. With more than one, the one that filed most recently."""
+def _principal_committee(client: Client, key: str, candidate_id: str, cycle: int) -> str | None:
+    """The candidate's principal campaign committee (designation P) in a two-year cycle,
+    or None. With more than one, the one that filed most recently."""
     doc = _get(client, key, COMMITTEES_URL.format(candidate_id=candidate_id))
     found = [c for c in _results(doc, "committees")
              if isinstance(c, dict) and isinstance(c.get("committee_id"), str)
              and COMMITTEE_ID.fullmatch(c["committee_id"])
-             and isinstance(c.get("cycles"), list) and year in c["cycles"]]
+             and isinstance(c.get("cycles"), list) and cycle in c["cycles"]]
     if not found:
         return None
     return max(found, key=lambda c: str(c.get("last_file_date") or ""))["committee_id"]

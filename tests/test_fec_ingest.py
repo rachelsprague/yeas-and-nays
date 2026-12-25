@@ -139,6 +139,19 @@ def test_fetch_takes_the_principal_committee_for_that_election(raw):
     assert request.url.params["committee_id"] == "C00000003"
 
 
+def test_a_senators_committee_is_matched_by_the_reports_cycle_not_the_election(raw):
+    # Six-year totals for the 2030 election, with reports through Sept. 30, 2026 (cycle
+    # 2026) and, in the second case, through Dec. 31, 2025 (an odd year: cycle 2026 too).
+    for end in ("2026-09-30T00:00:00", "2025-12-31T00:00:00"):
+        totals = {**TOTALS, "results": [{"candidate_election_year": 2030, "coverage_end_date": end}]}
+        routes = {TOTALS_PATH: totals, BY_STATE_PATH: BY_STATE,
+                  COMMITTEES_PATH: {"results": [committee(cycles=(2020, 2022, 2024, 2026))]},
+                  FILINGS_PATH: {"results": [filing(end[:10], "2026-10-15")]}}
+        with client(routes) as c:
+            found = ingest.fetch(c, "k", "H0XX00001")["latest_filing"]
+        assert found["election_year"] == 2030 and found["committee_id"] == "C00000001", end
+
+
 def test_fetch_takes_the_latest_amendment_of_the_matching_report(raw):
     doc, _ = fetch_with_filings([
         filing("2026-09-30", "2026-10-15", amendment_indicator="N"),
