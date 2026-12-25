@@ -14,6 +14,10 @@
   from the FEC's processed records, through transaction_coverage_date, so they
   can add up to less than individual_itemized_contributions.
 
+  filed_date / filing_url: when the FEC received the report the totals run through
+  (last_report_type), and a link to it, for the newest election only (STYLE.md: every
+  figure says when it was filed). Null when no report matched the totals' end date.
+
   Context by median (STYLE.md): chamber_median_receipts is the median of receipts
   among members of the same chamber in the same election, never by party.
   Only full-period members count (is_full_period): a member who took the seat
@@ -127,6 +131,8 @@ select
     flagged.coverage_start_date,
     flagged.coverage_end_date,
     flagged.last_report_type,
+    flagged.filed_date,
+    flagged.filing_url,
     flagged.receipts,
     flagged.disbursements,
     flagged.cash_on_hand,

@@ -1283,7 +1283,8 @@ unit_tests:
       seat partway through (special election) or left before it ended isn't in the median,
       but still gets the median on their own row. A median needs at least
       fec_median_min_members members (2 here). Only an FEC ID for the member's chamber
-      counts. In-state and out-of-state itemized amounts are for the newest election only.
+      counts. In-state and out-of-state itemized amounts are for the newest election only,
+      and so is the latest report's filed date and link, passed through from staging.
     model: member_campaign_finance
     overrides:
       vars:
@@ -1300,7 +1301,7 @@ unit_tests:
       - input: ref('stg_fec__totals')
         rows:
           - {candidate_id: H0XX00001, election_year: 2022, receipts: 80}
-          - {candidate_id: H0XX00001, election_year: 2024, receipts: 100}
+          - {candidate_id: H0XX00001, election_year: 2024, receipts: 100, filed_date: "2025-01-30", filing_url: "https://docquery.fec.gov/pdf/1/1.pdf"}
           - {candidate_id: H0XX00002, election_year: 2024, receipts: 300}
           # A newer election with no receipts reported yet isn't the latest.
           - {candidate_id: H0XX00002, election_year: 2026, receipts: null}
@@ -1324,12 +1325,12 @@ unit_tests:
           - {candidate_id: H0XX00001, election_year: 2022, state: XX, total: 99}
     expect:
       rows:
-        - {bioguide_id: A1, election_year: 2022, is_latest: false, is_full_period: true, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: null, chamber_median_count: null}
-        - {bioguide_id: A1, election_year: 2024, is_latest: true, is_full_period: true, in_state_itemized: 40, out_of_state_itemized: 10, chamber_median_receipts: 200, chamber_median_count: 2}
-        - {bioguide_id: A2, election_year: 2024, is_latest: true, is_full_period: true, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2}
-        - {bioguide_id: A2, election_year: 2026, is_latest: false, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: null, chamber_median_count: null}
-        - {bioguide_id: A3, election_year: 2024, is_latest: true, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2}
-        - {bioguide_id: A4, election_year: 2024, is_latest: true, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2}
+        - {bioguide_id: A1, election_year: 2022, is_latest: false, is_full_period: true, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: null, chamber_median_count: null, filed_date: null, filing_url: null}
+        - {bioguide_id: A1, election_year: 2024, is_latest: true, is_full_period: true, in_state_itemized: 40, out_of_state_itemized: 10, chamber_median_receipts: 200, chamber_median_count: 2, filed_date: "2025-01-30", filing_url: "https://docquery.fec.gov/pdf/1/1.pdf"}
+        - {bioguide_id: A2, election_year: 2024, is_latest: true, is_full_period: true, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2, filed_date: null, filing_url: null}
+        - {bioguide_id: A2, election_year: 2026, is_latest: false, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: null, chamber_median_count: null, filed_date: null, filing_url: null}
+        - {bioguide_id: A3, election_year: 2024, is_latest: true, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2, filed_date: null, filing_url: null}
+        - {bioguide_id: A4, election_year: 2024, is_latest: true, is_full_period: false, in_state_itemized: null, out_of_state_itemized: null, chamber_median_receipts: 200, chamber_median_count: 2, filed_date: null, filing_url: null}
 
   - name: member_campaign_finance_medians_use_a_six_year_senate_period
     description: >

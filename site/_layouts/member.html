@@ -169,7 +169,7 @@ layout: default
       </tbody>
     </table>
     {%- endif %}
-    <p class="small soft">From reports filed with the FEC by the candidate's authorized committees{% if cf.report_type %}, through the {{ cf.report_type | escape }} report{% endif %}, as published in the FEC's data. {% if cf.url %}<a class="link" href="{{ cf.url | escape }}">FEC totals for the {{ cf.election_year }} election</a>{% endif %}</p>
+    <p class="small soft">From reports filed with the FEC by the candidate's authorized committees{% if cf.report_type %}, through the {% if cf.filing_url %}<a class="link" href="{{ cf.filing_url | escape }}">{{ cf.report_type | escape }} report</a>{% else %}{{ cf.report_type | escape }} report{% endif %}{% if cf.filed %} filed {{ cf.filed | ap_date }}{% endif %}{% endif %}, as published in the FEC's data. {% if cf.url %}<a class="link" href="{{ cf.url | escape }}">FEC totals for the {{ cf.election_year }} election</a>{% endif %}</p>
   </section>
   {%- endif %}
 

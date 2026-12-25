@@ -193,6 +193,12 @@ fields:
   - name: campaign_finance.latest.last_report_type
     type: string or null
     about: The latest report's type as the FEC names it, e.g. "OCTOBER QUARTERLY" or "POST-GENERAL".
+  - name: campaign_finance.latest.filed_date
+    type: string or null
+    about: Date the FEC received the latest report, or its latest amendment (YYYY-MM-DD); null when the report wasn't found in the FEC's filings.
+  - name: campaign_finance.latest.filing_url
+    type: string or null
+    about: Link to the latest report on fec.gov; null when filed_date is.
   - name: campaign_finance.latest.receipts
     type: number or null
     about: Total receipts for the period, in dollars, as reported.

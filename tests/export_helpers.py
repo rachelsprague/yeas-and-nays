@@ -148,6 +148,7 @@ CAMPAIGN_FINANCE_SQL = """
            2026 as election_year, true as is_latest, true as is_full_period,
            date '2025-01-01' as period_start, date '2025-01-01' as coverage_start_date,
            date '2026-11-23' as coverage_end_date, 'POST-GENERAL' as last_report_type,
+           date '2026-12-03' as filed_date, 'https://docquery.fec.gov/pdf/1/1.pdf' as filing_url,
            1000::double as receipts, 800::double as disbursements, 300::double as cash_on_hand,
            650::double as individual_contributions, 500::double as individual_itemized_contributions,
            150::double as individual_unitemized_contributions,

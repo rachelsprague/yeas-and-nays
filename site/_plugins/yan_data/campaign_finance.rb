@@ -54,6 +54,9 @@ module Yan
       "coverage_end" => latest["coverage_end_date"],
       # The FEC's report type in title case: "OCTOBER QUARTERLY" -> "October Quarterly".
       "report_type" => latest["last_report_type"]&.gsub(/[A-Za-z]+/, &:capitalize),
+      # When that report was filed, and a link to it; nil when no report matched the totals.
+      "filed" => latest["filed_date"],
+      "filing_url" => fec_url(latest["filing_url"]),
       "receipts" => dollars(receipts),
       "disbursements" => dollars(latest["disbursements"]),
       "cash_on_hand" => dollars(latest["cash_on_hand"]),
@@ -89,6 +92,13 @@ module Yan
     chamber = member["chamber"] == "senate" ? "senators who ran in the #{year} election" : "House members who ran in the #{year} election"
     { "receipts" => dollars(median["receipts"]), "members" => median["members"], "group" => chamber,
       "counted" => median["counted"] }
+  end
+
+  FEC_URL = %r{\Ahttps://(?:[a-z0-9-]+\.)*fec\.gov/[^\s"'<>]*\z}
+
+  # A link to the FEC's own site, or nil: it goes into an href.
+  def self.fec_url(url)
+    url.is_a?(String) && url.match?(FEC_URL) ? url : nil
   end
 
   FEC_CANDIDATE_ID = /\A[HSP][0-9][A-Z0-9]{7}\z/
