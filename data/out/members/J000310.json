@@ -2,7 +2,7 @@
   "agreement": [],
   "bio": {"date_issued":"2026-02-20","edition":"CDIR-2026-02-20","education":"B.A., history, University of Texas, Austin, TX, 1987; J.D., University of Houston Law Center, Houston, TX, 1991","military_service":null,"opening":"of Farmers Branch, TX; born in Kansas City, KS, May 2, 1966","professional_history":"lawyer, private practice; member, Texas House of Representatives, 2019-25"},
   "bioguide_id": "J000310",
-  "campaign_finance": null,
+  "campaign_finance": {"candidate_id":"H4TX32089","elections":[{"coverage_end_date":"2024-12-31","coverage_start_date":"2023-06-15","disbursements":1841010.47,"election_year":2024,"receipts":2071913.87}],"latest":{"cash_on_hand":230903.4,"coverage_end_date":"2024-12-31","coverage_start_date":"2023-06-15","disbursements":1841010.47,"election_year":2024,"filed_date":null,"filing_amended":null,"filing_url":null,"individual_by_state":{"in_state":1120357.0,"out_of_state":302119.72,"through":"2024-12-31"},"last_report_type":"YEAR-END","median":{"counted":true,"members":323,"receipts":2005390.45},"period_start":"2023-01-01","receipts":2071913.87,"sources":{"candidate_contribution":6600.0,"individual_itemized_contributions":1398676.72,"individual_unitemized_contributions":114504.5,"loans_made_by_candidate":0.0,"other":16944.15,"other_political_committee_contributions":535188.5,"political_party_committee_contributions":0.0}}},
   "committees": [
     {"chamber":"house","committee_id":"HSFA","name":"House Committee on Foreign Affairs","parent_committee_id":null,"parent_name":null,"rank":19,"side":"minority","title":null},
     {"chamber":"house","committee_id":"HSFA14","name":"Europe","parent_committee_id":"HSFA","parent_name":"House Committee on Foreign Affairs","rank":5,"side":"minority","title":null},
