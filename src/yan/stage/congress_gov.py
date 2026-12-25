@@ -1,5 +1,6 @@
 """Parse Congress.gov responses: bills (details), CRS summaries (one per bill version), bill
-actions, bill text versions, and the bills each member sponsored and cosponsored."""
+actions, bill text versions, Senate amendments' sponsors, and the bills each member
+sponsored and cosponsored."""
 
 import json
 import logging
@@ -145,6 +146,28 @@ def parse_bill(content: bytes, source_file: str) -> dict:
         "legislation_url": bill.get("legislationUrl"),
         "update_date": bill.get("updateDate"),
     }
+
+
+def parse_amendment(content: bytes, source_file: str) -> dict:
+    """A Senate amendment's sponsor. An amendment has one sponsor; the API returns a list
+    (empty, or a sponsor with no bioguide ID, leaves it null)."""
+    amendment = json.loads(content)["amendment"]
+    if str(amendment.get("type", "")).upper() != "SAMDT":
+        raise ValueError(f"congress.gov {source_file}: amendment type {str(amendment.get('type'))[:20]!r} is not SAMDT")
+    sponsor = (amendment.get("sponsors") or [{}])[0]
+    return {
+        "source_file": source_file,
+        "congress": congress_number(amendment["congress"]),
+        "amendment_number": bill_number(amendment["number"]),
+        "sponsor_bioguide_id": sponsor.get("bioguideId"),
+        "sponsor_full_name": sponsor.get("fullName"),
+    }
+
+
+def parse_amendments_dir(raw_root: Path) -> list[dict]:
+    """Every voted Senate amendment's sponsor from everything under data/raw/congress_gov/."""
+    return [parse_amendment(path.read_bytes(), str(path.relative_to(raw_root)))
+            for path in sorted(raw_root.glob("*/amendments/*.json"))]
 
 
 def member_list_rows(doc: dict, source_file: str, list_key: str) -> list[dict]:

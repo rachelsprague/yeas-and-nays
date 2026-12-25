@@ -125,6 +125,20 @@ models:
               config:
                 severity: warn
 
+  - name: stg_congress_gov__senate_amendments
+    description: >
+      One row per voted Senate amendment saved from Congress.gov, with its sponsor. Every
+      Senate amendment has a sponsor; the test warns because the line on the vote page that
+      names them is secondary to the vote.
+    columns:
+      - name: amendment_number
+        data_tests: [not_null]
+      - name: sponsor_bioguide_id
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+
   - name: stg_congress_gov__bill_text_versions
     description: >
       One row per official text version of a bill or resolution with a recorded vote, at its
