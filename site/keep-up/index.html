@@ -100,6 +100,17 @@ nav: keep-up
     <section id="youtube">
       <h2>On YouTube</h2>
       <p>The <a href="{{ site.youtube }}">Yeas &amp; Nays YouTube channel</a> carries videos made from this site, such as the status board above.</p>
+      {%- comment -%}
+        Shown by youtube-live.js only while the channel is streaming, and
+        only when site.youtube_live_status (workers/youtube-live) is set.
+      {%- endcomment %}
+      {%- if site.youtube_live_status != "" and site.youtube_live_status %}
+      <p data-youtube-live="{{ site.youtube_live_status | escape }}" hidden>
+        <span class="live-flag kicker"><span class="live-dot pulse" aria-hidden="true"></span>Live now</span>
+        The status board is streaming on the channel. <a href="{{ site.youtube | escape }}" data-youtube-live-link>Watch on YouTube</a>
+      </p>
+      <script src="/assets/js/youtube-live.js" defer></script>
+      {%- endif %}
     </section>
   </div>
 </main>

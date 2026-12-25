@@ -1,7 +1,7 @@
 # Local pipeline: download -> parse -> dbt -> JSON. Run `make all`.
 DBT = cd transform && DBT_PROFILES_DIR=. uv run dbt
 
-.PHONY: all ingest stage model export cards bot-preview site site-search site-serve test pytest sitetest toctest pagetest jstest datatest clean
+.PHONY: all ingest stage model export cards bot-preview site site-search site-serve test pytest sitetest toctest pagetest jstest workertest datatest clean
 
 all: ingest stage model export
 
@@ -32,7 +32,7 @@ site-search: cards  ## build the site and its Pagefind search index, then serve 
 site-serve: cards  ## build and serve the site at http://localhost:4000
 	cd site && bundle install --quiet && bundle exec jekyll serve
 
-test: pytest sitetest toctest pagetest jstest  ## Python, site plugin, built contents lists, built pages and site JS tests (dbt tests run as part of `make model`)
+test: pytest sitetest toctest pagetest jstest workertest  ## Python, site plugin, built contents lists, built pages, site JS and Worker tests (dbt tests run as part of `make model`)
 
 pytest:
 	uv run pytest -q
@@ -48,6 +48,9 @@ pagetest:        ## build the site with test data files and check /corrections/,
 
 jstest:          ## tests for the site's JS (Node and jsdom, pinned in site/package-lock.json)
 	cd site && npm ci --ignore-scripts --no-audit --no-fund && node --test "test/*.test.js"
+
+workertest:      ## tests for the YouTube live-status Worker (workers/youtube-live; Node, no dependencies)
+	cd workers/youtube-live && node --test "*.test.js"
 
 datatest:        ## check the site's definitions, district map and /data/ field list against data/out/
 	cd site && bundle install --quiet && bundle exec ruby test/data_test.rb

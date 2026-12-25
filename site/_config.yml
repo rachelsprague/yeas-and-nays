@@ -13,6 +13,9 @@ bluesky: https://bsky.app/profile/yeasandnaysdata.com
 youtube: https://www.youtube.com/@yeasandnaysdata
 # The channel trailer, shown on About (the part after youtu.be/).
 youtube_trailer: bj1whs1jjbs
+# The live-status Worker (workers/youtube-live), which says whether the
+# channel is streaming. Empty: the site never calls it and shows no live line.
+youtube_live_status: ""
 github: https://github.com/rachelsprague/yeas-and-nays
 
 # Every page under /how/ (the hub and each explainer) marks "How it works"

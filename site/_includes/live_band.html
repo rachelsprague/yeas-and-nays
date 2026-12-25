@@ -3,9 +3,15 @@
   chamber, each shown by live-floor.js only from its convening time on (and
   filtered by the home page's chamber tabs); nothing without JS.
   include.watch adds a link to /watch/ on each line.
+  include.youtube adds a line for this site's own YouTube stream of the status
+  board, shown by youtube-live.js only while the channel is live (and only
+  when site.youtube_live_status is set). Not on /watch/, which lists official
+  streams only. No data-row, so the chamber tabs leave it alone.
 {%- endcomment -%}
 {%- assign live = site.data.live_floor %}
-{%- if live.size > 0 %}
+{%- assign yt_live = nil %}
+{%- if include.youtube and site.youtube_live_status != "" %}{% assign yt_live = site.youtube_live_status %}{% endif %}
+{%- if live.size > 0 or yt_live %}
 <section class="live-band" aria-label="On the floor">
   {%- for l in live %}
   <p class="live-line small" data-row data-chamber="{{ l.chamber | escape }}" data-live-from="{{ l.from | escape }}">
@@ -23,6 +29,18 @@
     {%- endif %}
   </p>
   {%- endfor %}
+  {%- if yt_live %}
+  <p class="live-line small" data-youtube-live="{{ yt_live | escape }}" hidden>
+    <span class="live-flag kicker"><span class="live-dot pulse" aria-hidden="true"></span>Live on YouTube</span>
+    <span>The <a class="link" href="/keep-up/#board">status board</a>, streaming on this site's channel</span>
+    <a class="link" href="{{ site.youtube | escape }}" data-youtube-live-link>Watch on YouTube</a>
+  </p>
+  {%- endif %}
 </section>
+{%- if live.size > 0 %}
 <script src="/assets/js/live-floor.js" defer></script>
+{%- endif %}
+{%- if yt_live %}
+<script src="/assets/js/youtube-live.js" defer></script>
+{%- endif %}
 {%- endif %}
