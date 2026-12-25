@@ -114,8 +114,14 @@ class CampaignFinanceTest < Minitest::Test
     assert_includes section, 'href="/how/campaign-finance/"'
     assert_includes section, "Total receipts"
     assert_includes section, "<td><a class=\"link\" href=\"https://www.fec.gov/data/candidate/H0KY00001/?cycle=2024&amp;election_full=true\">2024</a></td>"
-    # STYLE.md: money never shares a section with votes or tallies.
+    # STYLE.md: money never shares a section with votes or tallies. It's a group of
+    # its own, after the member's other groups (contact, voting record).
     refute_match(/roll calls?\b|\bYeas?\b|\bNays?\b/i, section)
+    assert_includes section, %(<section aria-labelledby="money-h" class="group facts money" data-pagefind-ignore>)
+    order = ['class="who"', 'id="part-contact-h"', 'id="part-record-h"', 'id="money-h"'].map { |s| page.index(s) }
+    refute_includes order, nil
+    assert_equal order.sort, order
+    assert_equal page.rindex(/class="group[ "]/), page.index('class="group facts money"')
     no_money = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
                           member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [] } })
                .fetch("/members/Z000001/index.html")

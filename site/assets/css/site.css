@@ -1,7 +1,7 @@
 /* Yeas & Nays — site styles. Colors come only from tokens.css.
    Mobile first; one breakpoint at 760px. Rules, not boxes: no rounded
    cards, shadows or gray panels; controls have square corners. The one box
-   is the home page's .group: a thin ink frame, never a fill. */
+   is .group (Groups: home, vote and member pages): a thin ink frame, never a fill. */
 
 *, *::before, *::after { box-sizing: border-box; }
 
@@ -363,18 +363,13 @@ main.home { gap: 20px; padding-top: 20px; }
   .bill-path .step.done:not(:last-child)::before { left: 18px; top: 8.75px; width: auto; height: 2.5px; }
 }
 
-/* Vote page top: heading, tally, By party in one column; side by side from 960px. */
+/* Vote page: the heading, then "The vote" group (tally and By party in one
+   column, side by side from 960px); below it "On this page" and the other
+   groups (Groups). */
 .vote-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 .vote-head { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
 .vote-head .back { margin-bottom: -8px; }
-/* Below the top: "On this page", then the map and the labeled parts (the
-   measure, how members voted), each part's sections under its label. */
-.vote-body, .vote-parts, .vote-part { display: flex; flex-direction: column; gap: 36px; }
-.part-h {
-  margin: 0; padding-top: 10px; border-top: 4px solid var(--ink);
-  font-size: 13px; line-height: 18px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase;
-}
-.vote-part > .part-h { margin-bottom: -16px; }
+.vote-body, .vote-parts { display: flex; flex-direction: column; gap: 36px; }
 .vote-toc .toc-part { color: var(--ink-soft); }
 .vote-toc .toc-part ul { display: inline-flex; margin-left: 6px; }
 .question { font-size: 16px; line-height: 22px; color: var(--ink-soft); }
@@ -695,28 +690,6 @@ table.roll { border-collapse: collapse; width: 100%; }
 .new-members-more > summary { cursor: pointer; font-weight: 600; padding: 10px 0; }
 .new-members-more > .new-members-list { border-top: 0; }
 
-/* Home groups: related modules inside one thin ink frame, the group's name
-   set into its top rule, like a box on a newspaper page. The one box this
-   site draws: a frame only, never a fill, rounded corners or a shadow.
-   Inside, the modules' own rules turn to thin lines, so the frame is the
-   only strong line around a group, and the first block under the name has
-   none. These come after .new-here and .new-members, which are groups too. */
-.group { position: relative; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--ink); margin-top: 16px; padding: 28px 16px 16px; }
-.group-h {
-  position: absolute; top: 0; left: 8px; transform: translateY(-50%);
-  max-width: calc(100% - 16px); padding: 0 8px; background: var(--surface);
-  font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 600;
-  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink);
-}
-.group :is(.ruled, .modules, .side) { border-top-color: var(--line); }
-/* As specific as the rule between modules (.modules, above), so it wins on phones. */
-.group .modules > section:not([hidden]) ~ section { border-top-color: var(--line); }
-.group .has-side .lead { border-right-color: var(--line); }
-.group > .group-h + * { border-top: 0; padding-top: 0; }
-.group.new-here { display: grid; }
-/* A group of filtered modules goes, frame and all, when a chamber tab hides every one. */
-.group.only-modules:not(:has(.modules > section:not([hidden]))) { display: none; }
-
 /* Calls to action into the site: what a reader likely came for, each under an
    accent rule. Navigation only (STYLE.md: never a call to act). */
 .ctas { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
@@ -736,6 +709,38 @@ table.roll { border-collapse: collapse; width: 100%; }
 .faq-item > summary::after { content: "+"; flex: none; font-family: var(--font-sans); font-weight: 400; font-size: 20px; color: var(--accent); }
 .faq-item[open] > summary::after { content: "−"; }
 .faq-item > p { max-width: 72ch; padding-bottom: 14px; color: var(--ink-soft); }
+
+/* ---- Groups (home, vote and member pages) ------------------------------ */
+
+/* Related sections inside one thin ink frame, the group's name set into its
+   top rule, like a box on a newspaper page. The one box this site draws: a
+   frame only, never a fill, rounded corners or a shadow. Inside, the
+   sections' own rules turn to thin lines, so the frame is the only strong
+   line around a group, and the first block under the name has none. The
+   name is a heading when it heads the group's only content (home, campaign
+   finance), otherwise a <p> labeling a role="group", so the sections keep
+   their own headings. These come after .new-here and .new-members (Home),
+   which are groups too. */
+.group { position: relative; display: flex; flex-direction: column; gap: 20px; border: 1px solid var(--ink); margin-top: 16px; padding: 28px 16px 16px; }
+.group-h {
+  position: absolute; top: 0; left: 8px; transform: translateY(-50%);
+  max-width: calc(100% - 16px); padding: 0 8px; background: var(--surface);
+  font-family: var(--font-sans); font-size: 13px; line-height: 18px; font-weight: 600;
+  letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink);
+}
+.group :is(.ruled, .modules, .side) { border-top-color: var(--line); }
+/* As specific as the rule between modules (.modules, Home), so it wins on phones. */
+.group .modules > section:not([hidden]) ~ section { border-top-color: var(--line); }
+.group .has-side .lead { border-right-color: var(--line); }
+.group > .group-h + * { border-top: 0; padding-top: 0; }
+.group.new-here { display: grid; }
+/* A group of filtered modules goes, frame and all, when a chamber tab hides every one. */
+.group.only-modules:not(:has(.modules > section:not([hidden]))) { display: none; }
+/* Vote and member pages: the group's sections one under another, a thin rule
+   between each and the next (over a .section's own ink rule). */
+.group.stack > :not(.group-h) + * { border-top: 1px solid var(--line); padding-top: 20px; }
+.group .vote-top > .by-party { border-left-color: var(--line); }
+.group.money > .group-h + a { align-self: flex-start; }
 
 /* ---- Members ----------------------------------------------------------- */
 
@@ -1161,13 +1166,12 @@ footer.wrap { padding-bottom: 76px; }
    block, which sets two). */
 @media (min-width: 960px) { .ctas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* Vote page: By party runs down the right beside the heading and tally; extra
-   height goes below the tally rather than between it and the heading. From
-   960px, so the tally's four figures have room beside it. */
+/* Vote page: By party beside the tally, in "The vote" group. From 960px, so
+   the tally's four figures have room beside it. */
 @media (min-width: 960px) {
-  .vote-top { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); grid-template-rows: auto 1fr; gap: 36px 0; }
-  .vote-top > :not(.by-party) { grid-column: 1; align-self: start; padding-right: 36px; }
-  .vote-top > .by-party { grid-column: 2; grid-row: 1 / span 2; padding-left: 28px; border-left: 1px solid var(--ink); }
+  .vote-top { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; }
+  .vote-top > .tally:not(.by-party) { align-self: start; padding-right: 36px; }
+  .vote-top > .by-party { padding-left: 28px; border-left: 1px solid var(--ink); }
 }
 
 /* Vote page: "On this page" as a sticky column on the right, as on text pages. */
