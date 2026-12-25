@@ -296,10 +296,15 @@ class VotePageTest < Minitest::Test
     assert_includes toc, %(<li><a href="#path-h">Path</a></li>)
     assert_includes toc, %(<li class="toc-part">H.R. 1)
 
+    assert_includes html, %(<div class="group stack" role="group" aria-labelledby="part-contact-h">)
+
     other = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes other, "part-measure-h"
     assert_equal %w[state-h roll-h write-h], assert_vote_toc_resolves(other)
     assert_includes other, 'id="part-members-h"'
+    # No sources: the group holds only the letter, which needs JS, so it does too.
+    assert_includes other, %(<div class="group stack js-only" role="group" aria-labelledby="part-contact-h">)
+    assert_includes other, %(<li class="toc-part js-only">Contact and sources)
   end
 
   # A vote whose measure has a path but no summary, other roll calls or policy area

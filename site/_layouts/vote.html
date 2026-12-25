@@ -165,7 +165,7 @@ layout: default
         </li>
         {%- endif %}
         {%- if site.data.contacts or has_sources %}
-        <li class="toc-part">Contact and sources
+        <li class="toc-part{% unless has_sources %} js-only{% endunless %}">Contact and sources
           <ul>
             {%- if site.data.contacts %}<li class="js-only"><a href="#write-h">Write to your members</a></li>{% endif %}
             {%- if has_sources %}<li><a href="#sources-h">Official sources</a></li>{% endif %}
@@ -306,7 +306,8 @@ layout: default
       {%- endif %}
 
       {%- if site.data.contacts or has_sources %}
-      <div class="group stack" role="group" aria-labelledby="part-contact-h">
+      {%- comment -%} With no sources, it holds only the JS-only letter, so it is JS-only too. {%- endcomment %}
+      <div class="group stack{% unless has_sources %} js-only{% endunless %}" role="group" aria-labelledby="part-contact-h">
         <p id="part-contact-h" class="group-h">Contact and sources</p>
         {%- if site.data.contacts %}
         {% include write_members.html vote=v letter_json=page.letter_json %}

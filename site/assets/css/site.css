@@ -212,6 +212,8 @@ select.field { padding: 0 8px; }
 .js-only { display: none; }
 .has-js .js-only { display: flex; }
 .has-js li.js-only { display: list-item; }
+/* Without JS, hidden whatever else sets display (a .section, say, which comes later). */
+:root:not(.has-js) .js-only { display: none; }
 /* After .js-only, which would otherwise show it on paper. */
 @media print { .has-js .share, .has-js .page-filter, .has-js .write, .has-js li.js-only { display: none; } }
 /* The sections in a tabs.js panel, spaced like main.wrap's: margins rather than
@@ -739,6 +741,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 /* Vote and member pages: the group's sections one under another, a thin rule
    between each and the next (over a .section's own ink rule). */
 .group.stack > :not(.group-h) + * { border-top: 1px solid var(--line); padding-top: 20px; }
+/* Without JS a first, JS-only section is hidden, so the next one starts the group. */
+:root:not(.has-js) .group.stack > .group-h + .js-only + * { border-top: 0; padding-top: 0; }
 .group .vote-top > .by-party { border-left-color: var(--line); }
 .group.money > .group-h + a { align-self: flex-start; }
 

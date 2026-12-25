@@ -990,3 +990,61 @@ class LeadershipTest < Minitest::Test
     refute_includes pages.fetch("/members/Z000001/index.html"), "leader-role"
   end
 end
+
+# A member page's groups: each shows only when it holds a section, and the
+# contact group names the district or the state.
+class MemberGroupsTest < Minitest::Test
+  include SiteBuild
+
+  # A senator with a phone number only, and a representative with no links beyond Bioguide.
+  SENATOR = {
+    "bioguide_id" => "S000001", "first_name" => "Sam", "last_name" => "Senn", "party" => "D", "caucus_party" => "D",
+    "chamber" => "senate", "state" => "AL", "district" => nil, "is_current" => true, "is_voting_member" => true,
+    "phone" => "202-224-0000"
+  }.freeze
+  BARE = EscapingTest::MEMBER.slice("party", "caucus_party", "chamber", "state", "is_current", "is_voting_member")
+                             .merge("bioguide_id" => "N000001", "first_name" => "Ned", "last_name" => "Noe",
+                                    "district" => 5).freeze
+  HOUSE_DOC = EscapingTest::DOC.merge("positions" => { "Z000001" => "Nay", "N000001" => "Nay" },
+                                      "party_totals" => { "R" => { "no" => 2 } })
+  SENATE_VOTE = EscapingTest::VOTE.merge("vote_id" => "s119-1-0001", "chamber" => "senate")
+  SENATE_DOC = EscapingTest::DOC.merge("positions" => { "S000001" => "Yea" }, "party_totals" => { "D" => { "yes" => 1 } },
+                                       "caucus_majority_position" => { "D" => "yes" }, "against_party_majority" => [])
+
+  def build
+    committee = { "committee_id" => "HSZZ", "name" => "House Committee on Zz", "chamber" => "house",
+                  "parent_committee_id" => nil, "parent_name" => nil, "side" => "majority", "rank" => 1, "title" => nil }
+    files = {
+      "Z000001" => { "sponsored" => nil, "cosponsored" => nil, "committees" => [committee] },
+      "S000001" => { "sponsored" => nil, "cosponsored" => [] },
+      "N000001" => { "sponsored" => nil, "cosponsored" => nil }
+    }
+    build_site([EscapingTest::MEMBER, SENATOR, BARE], [[EscapingTest::VOTE, HOUSE_DOC], [SENATE_VOTE, SENATE_DOC]],
+               member_files: files)
+  end
+
+  def test_each_group_shows_only_with_a_section_in_it
+    pages = build
+    rep = pages.fetch("/members/Z000001/index.html")
+    senator = pages.fetch("/members/S000001/index.html")
+    bare = pages.fetch("/members/N000001/index.html")
+
+    assert_includes rep, %(<p id="part-contact-h" class="group-h">Contact and district</p>)
+    assert_includes senator, %(<p id="part-contact-h" class="group-h">Contact and state</p>)
+    # Every member has a Bioguide ID, so the group always holds at least that link.
+    assert_includes bare, %(<p id="part-contact-h" class="group-h">Contact and district</p>)
+    assert_includes bare, "Bioguide entry"
+
+    # Bills: only once a list is fetched, here the senator's empty cosponsored list.
+    assert_includes senator, 'id="part-bills-h"'
+    refute_includes rep, "part-bills-h"
+
+    # Background: the representative's committees; nothing for the others.
+    assert_includes rep, 'id="part-background-h"'
+    refute_includes senator, "part-background-h"
+    refute_includes bare, "part-background-h"
+
+    # The voting record always shows: its activity list says when it's empty.
+    [rep, senator, bare].each { |page| assert_includes page, 'id="part-record-h"' }
+  end
+end
