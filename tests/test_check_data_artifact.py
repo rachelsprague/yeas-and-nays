@@ -31,6 +31,13 @@ SITTING = {"date": "2026-12-14", "congress": 119, "convened_at": "2026-12-14T12:
            "adjourned_at": "2026-12-14T21:14:57-05:00", "pro_forma": None}
 
 
+# A motion and its result in house_floor_motions.json, as export writes them.
+MOTION_LINE = {"action_id": "22795", "congress": 119, "day": "2026-12-14", "time": "2026-12-14T21:59:11",
+               "measure": "H.R. 1327", "line": "motion", "motion": "suspend", "mover": "Carter (GA)", "vote_id": None}
+RESULT_LINE = {**MOTION_LINE, "action_id": "22796", "time": "2026-12-14T22:30:00", "line": "result", "mover": None,
+               "vote_id": "h119-2-0324"}
+
+
 # The Senate sitting on the day the fixture's voice-vote confirmations are logged.
 CONFIRMATION_DAY_SITTING = {**SITTING, "date": "2026-11-10", "convened_at": "2026-11-10T12:00:00-05:00",
                             "adjourned_at": "2026-11-10T18:00:00-05:00"}
@@ -107,6 +114,7 @@ def no_committed_corrections(tmp_path, monkeypatch):
     monkeypatch.setattr(cda, "COMMITTED_SENATE_ACTIONS", tmp_path / "no_committed_senate_actions.json")
     monkeypatch.setattr(cda, "COMMITTED_SESSION_DAYS", tmp_path / "no_committed_session_days.json")
     monkeypatch.setattr(cda, "COMMITTED_CONFIRMATIONS", tmp_path / "no_committed_confirmations.json")
+    monkeypatch.setattr(cda, "COMMITTED_MOTIONS", tmp_path / "no_committed_motions.json")
     (tmp_path / "committed_votes").mkdir()
     monkeypatch.setattr(cda, "COMMITTED_VOTES", tmp_path / "committed_votes")
 
@@ -139,6 +147,7 @@ def artifact(tmp_path):
     (root / "out" / "bill_funnel.json").write_text(json.dumps(FUNNEL))
     (root / "out" / "trends.json").write_text(json.dumps(TRENDS))
     (root / "out" / "senate_floor_actions.json").write_text(json.dumps({"actions": [SENATE_ACTION]}))
+    (root / "out" / "house_floor_motions.json").write_text(json.dumps({"lines": [MOTION_LINE, RESULT_LINE]}))
     (root / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": [confirmation_day("2026-11-10")]}))
     (root / "out" / "laws_and_vetoes.json").write_text(json.dumps(laws_doc([OUTCOME])))
     (root / "out" / "corrections.json").write_text(json.dumps({"corrections": []}))
@@ -1985,3 +1994,69 @@ def test_an_empty_voice_confirmations_log_needs_no_sittings(artifact, committed)
     (artifact / "out" / "senate_voice_confirmations.json").write_text(json.dumps({"days": []}))
     (artifact / "out" / "session_days.json").write_text(json.dumps({"house": [], "senate": []}))
     assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("line", [
+    MOTION_LINE, RESULT_LINE,
+    {**MOTION_LINE, "measure": None, "motion": "adjourn", "congress": None},
+    {**RESULT_LINE, "vote_id": None},
+    {**MOTION_LINE, "mover": "Scott, Austin"},
+])
+def test_house_floor_motion_lines_like_export_writes_pass(artifact, committed, line):
+    (artifact / "out" / "house_floor_motions.json").write_text(json.dumps({"lines": [line]}))
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("doc, problem", [
+    ({"actions": []}, 'house_floor_motions.json: must be {"lines": [...]}'),
+    ({"lines": [{**MOTION_LINE, "extra": 1}]}, "house_floor_motions.json: line 0: keys must be exactly "
+     "action_id, congress, day, line, measure, motion, mover, time, vote_id"),
+    ({"lines": [{**MOTION_LINE, "congress": True}]}, "house_floor_motions.json: line 0: congress has the wrong type"),
+    ({"lines": [{**MOTION_LINE, "action_id": "0x1"}]},
+     "house_floor_motions.json: line 0: action_id isn't the Clerk's number"),
+    ({"lines": [{**MOTION_LINE, "day": "2024-12-31"}]},
+     "house_floor_motions.json: line 0: day isn't a date from 2025-01-03 on"),
+    ({"lines": [{**MOTION_LINE, "time": "9:59 P.M."}]}, "house_floor_motions.json: line 0: time isn't a date and time"),
+    ({"lines": [{**MOTION_LINE, "line": "debate"}]}, "house_floor_motions.json: line 0: line must be motion or result"),
+    ({"lines": [{**MOTION_LINE, "motion": "filibuster"}]}, "house_floor_motions.json: line 0: motion must be one of "
+     "adjourn, commit, concur, discharge, instruct, recommit, reconsider, refer, rise, suspend, table"),
+    ({"lines": [{**MOTION_LINE, "mover": None}]},
+     "house_floor_motions.json: line 0: mover must be given on a motion line, and only there"),
+    ({"lines": [{**RESULT_LINE, "mover": "Guest"}]},
+     "house_floor_motions.json: line 0: mover must be given on a motion line, and only there"),
+    ({"lines": [{**MOTION_LINE, "vote_id": "h119-2-0324"}]},
+     "house_floor_motions.json: line 0: vote_id must be a House vote ID, on a result line"),
+    ({"lines": [{**RESULT_LINE, "vote_id": "s119-2-0262"}]},
+     "house_floor_motions.json: line 0: vote_id must be a House vote ID, on a result line"),
+    ({"lines": [{**MOTION_LINE, "mover": "Guest\n::warning::x"}]},
+     "house_floor_motions.json: line 0: mover must be one line of printable text, at most 60 characters"),
+    ({"lines": [MOTION_LINE, MOTION_LINE]}, "house_floor_motions.json: an action_id is listed twice"),
+])
+def test_malformed_house_floor_motions_fail(artifact, committed, doc, problem):
+    (artifact / "out" / "house_floor_motions.json").write_text(json.dumps(doc))
+    assert cda.check(artifact, committed) == [problem]
+
+
+def test_house_floor_motions_are_required(artifact, committed):
+    (artifact / "out" / "house_floor_motions.json").unlink()
+    assert cda.check(artifact, committed) == ["out/house_floor_motions.json: missing"]
+
+
+def _motion(action_id: str, day: str, **fields) -> dict:
+    return {**MOTION_LINE, "action_id": action_id, "day": day, "time": f"{day}T12:00:00", **fields}
+
+
+def test_house_floor_motions_keep_committed_lines_older_than_the_window(artifact, committed, tmp_path):
+    path = tmp_path / "committed" / "house_floor_motions.json"
+    path.parent.mkdir()
+    old = [_motion("1", "2026-10-01"), _motion("2", "2026-10-02"), _motion("3", "2026-12-01")]
+    path.write_text(json.dumps({"lines": old}))
+    new = artifact / "out" / "house_floor_motions.json"
+    # A line on a recent day can be dropped or changed: export follows the Clerk's file for it.
+    new.write_text(json.dumps({"lines": [old[0], old[1], _motion("4", "2026-12-14")]}))
+    assert cda.check(artifact, committed, committed_motions=path) == []
+    new.write_text(json.dumps({"lines": [_motion("2", "2026-10-02", mover="Guest"), _motion("4", "2026-12-14")]}))
+    assert cda.check(artifact, committed, committed_motions=path) == [
+        "house_floor_motions.json: 1 committed line from more than 30 days before the newest one dropped (e.g. '1')",
+        "house_floor_motions.json: 1 committed line from more than 30 days before the newest one changed (e.g. '2')",
+    ]

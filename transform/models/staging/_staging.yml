@@ -209,6 +209,49 @@ models:
       - name: outcome
         description: How it was decided, e.g. "Agreed to by voice vote". Null for any other action.
 
+  - name: stg_floor__house_motions
+    description: >
+      One row per motion made and per result of a motion in the Clerk's floor proceedings,
+      for naming who made the motion a House roll call decided (yan.export.movers). Its
+      tests warn, as the floor schedule's do: a mover is secondary to the vote.
+    columns:
+      - name: action_id
+        data_tests:
+          - unique:
+              config:
+                severity: warn
+          - not_null:
+              config:
+                severity: warn
+      - name: action_time_et
+        data_tests:
+          - not_null:
+              config:
+                severity: warn
+      - name: line
+        description: motion ("Mr. Guest moved ...") or result ("On motion ... Agreed to ...").
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [motion, result]
+              config:
+                severity: warn
+      - name: motion
+        description: The kind of motion (yan.stage.floor._MOTIONS).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [suspend, adjourn, recommit, commit, rise, table, refer, reconsider, discharge, instruct,
+                         concur]
+              config:
+                severity: warn
+      - name: mover
+        description: >
+          On a motion line, the member as the Clerk names them ("Carter (GA)"), the form its
+          roll calls list members by. Null on a result line.
+      - name: vote_id
+        description: On a result line decided by a roll call, that roll call. Null otherwise.
+
   - name: stg_congress_gov__committee_meetings
     description: >
       One row per committee meeting saved from the Congress.gov API, its start time in

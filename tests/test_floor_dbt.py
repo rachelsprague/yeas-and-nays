@@ -40,6 +40,16 @@ MALFORMED = {
          "action_text": "On passage Passed by voice vote."},
         {"action_text": None},
     ],
+    "house_floor_motions": [
+        {"congress": "119", "action_id": "1", "action_time": "20251119T10:00:00", "line": "motion",
+         "motion": "suspend", "mover": "Guest", "source_file": "house_days/2025-11-19.xml"},
+        # A repeated ID, a time that doesn't parse, an unknown kind, and a motion with no member:
+        # staging's tests warn, and the mart drops the rows it can't use.
+        {"congress": "119", "action_id": "1", "action_time": "noon", "line": "result", "motion": "filibuster",
+         "roll_number": "x", "source_file": "house_days/2025-11-19.xml"},
+        {"congress": "next", "action_id": "2", "action_time": "20251119T11:00:00", "line": "motion",
+         "motion": "suspend", "source_file": "house_days/today.xml"},
+    ],
 }
 
 
@@ -76,3 +86,10 @@ def test_malformed_floor_data_warns_and_never_fails_the_build(run_results):
     assert not_null and all(r["status"] == "pass" for r in not_null)
     [ids] = [r for uid, r in run_results.items() if "floor_ids_have_letters_or_digits" in uid]
     assert (ids["status"], ids["failures"]) == ("warn", 3)
+    assert any("unique_stg_floor__house_motions_action_id" in uid for uid in warned)
+    assert any("accepted_values_stg_floor__house_motions_motion" in uid for uid in warned)
+    assert any("not_null_stg_floor__house_motions_action_time_et" in uid for uid in warned)
+    # Only the first row is whole: the mart's own tests pass.
+    motions = [r for uid, r in run_results.items() if uid.startswith("test.") and "_house_floor_motions_" in uid
+               and "stg_" not in uid]
+    assert motions and all(r["status"] == "pass" for r in motions)

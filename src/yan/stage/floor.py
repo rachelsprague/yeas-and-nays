@@ -230,8 +230,88 @@ def parse_house_actions(content: bytes, source_file: str) -> list[dict]:
     return rows
 
 
-def parse_dir(raw_root: Path) -> tuple[list[dict], list[dict], list[dict], list[dict], list[dict]]:
-    house, senate, days, house_days, house_actions = [], [], [], [], []
+# Who made a motion, as the Clerk writes it: "Mr. Guest moved to suspend the rules and pass
+# the bill.", "Mr. Carter (GA) moved that the House do now adjourn.", "Mr. Golden (ME) called up
+# motion No. 3, to discharge the Committee on Rules ...". The name is the Clerk's form, the one
+# its roll calls list members by ("Carter (GA)", "Scott, Austin"). A line can open with other
+# words ("Pursuant to the provisions of H. Res. 873, Mr. Cole moved ..."). The name has no
+# period, which keeps a title earlier in the line ("H. Res.") out of it.
+_MOVER = re.compile(
+    r"\b(?:Mr|Mrs|Ms|Miss)\. ([^.;]{1,60}?) (?:moved|called up motion No\. \d+,) (.+)$", re.IGNORECASE)
+# The motion a "moved ..." line makes, from the words after "moved" ("that the House do now
+# adjourn"), or after "called up motion No. N," ("to discharge ..."), and the question a
+# result line decides ("On motion to suspend the rules and pass the bill Agreed to by ...").
+# Each kind's patterns are tried in order; only these kinds are recorded.
+_MOTIONS = [
+    ("suspend", r"to suspend the rules", r"that the House suspend the rules"),
+    ("adjourn", r"that the House do now adjourn", r"to adjourn"),
+    ("recommit", r"to recommit"),
+    ("commit", r"to commit"),
+    ("rise", r"that the Committee rise", r"that the Committee do now rise"),
+    ("table", r"to (?:lay .+ on the )?table", r"to table"),
+    ("refer", r"to refer"),
+    ("reconsider", r"to reconsider"),
+    ("discharge", r"to discharge", r"that the Committee .+ be discharged"),
+    ("instruct", r"(?:that the House )?(?:to )?instruct"),
+    ("concur", r"(?:that the House )?(?:to )?(?:agree|concur) (?:to|in) the Senate amendment"),
+]
+_ROLL_NUMBER = re.compile(r"\(Roll no\. (\d{1,5})\)")
+
+
+def motion_kind(words: str) -> str | None:
+    """The kind of motion `words` make (the words after "moved", or after "On motion" in a
+    result line), or None for one not recorded here."""
+    for kind, *patterns in _MOTIONS:
+        if any(re.match(p, words, re.IGNORECASE) for p in patterns):
+            return kind
+    return None
+
+
+def parse_house_motions(content: bytes, source_file: str) -> list[dict]:
+    """The motions made in the file and the results of motions, for naming who made the
+    motion a roll call decided. A motion line ("Mr. Guest moved to suspend the rules ...")
+    gives its kind and the member, by the Clerk's name; a result line ("On motion to suspend
+    the rules ... Agreed to by the Yeas and Nays: ... (Roll no. 300).") gives its kind and,
+    if there was one, the roll call. A result decided another way (by voice vote) has no roll
+    number: it shows the motion before it was decided, so a later roll call isn't credited
+    to it. Actions with no measure are kept (a motion to adjourn has none); actions of
+    other kinds are left out. Congress is the legislative day's, as parse_house_actions."""
+    root = ET.fromstring(content)
+    starts = _day_starts(root)
+    congresses = _day_congresses(root, len(starts))
+    rows = []
+    for action in root.iterfind("floor_actions/floor_action"):
+        description, time = action.find("action_description"), action.find("action_time")
+        text = " ".join("".join(description.itertext()).split()) if description is not None else ""
+        mover = _MOVER.search(text)
+        # A motion to table one to discharge is decided as "Table Motion to Discharge Agreed to ...".
+        result = re.match(r"(?:On motion (.+)|Table (motion .+))$", text, re.IGNORECASE) if not mover else None
+        if mover:
+            kind = motion_kind(mover.group(2))
+        elif result:
+            kind = motion_kind(result.group(1)) if result.group(1) else "table"
+        else:
+            kind = None
+        if kind is None:
+            continue
+        roll = _ROLL_NUMBER.search(text) if result else None
+        at = time.get("for-search") if time is not None else None
+        rows.append({
+            "source_file": source_file,
+            "congress": congresses[_day_index(starts, at)],
+            "action_id": action.get("unique-id"),
+            "action_time": at,
+            "measure_number": _text(action, "action_item"),
+            "line": "motion" if mover else "result",
+            "motion": kind,
+            "mover": mover.group(1).strip() if mover else None,
+            "roll_number": roll.group(1) if roll else None,
+        })
+    return rows
+
+
+def parse_dir(raw_root: Path) -> tuple[list[dict], list[dict], list[dict], list[dict], list[dict], list[dict]]:
+    house, senate, days, house_days, house_actions, house_motions = [], [], [], [], [], []
     for path in sorted(raw_root.glob("house/????-??-??.xml")):
         house.extend(parse_house_week(path.read_bytes(), path.relative_to(raw_root).as_posix()))
     for path in sorted(raw_root.glob("senate/????-??-??.xml")):
@@ -243,4 +323,5 @@ def parse_dir(raw_root: Path) -> tuple[list[dict], list[dict], list[dict], list[
         content, source_file = path.read_bytes(), path.relative_to(raw_root).as_posix()
         house_days.extend(parse_house_day(content, source_file))
         house_actions.extend(parse_house_actions(content, source_file))
-    return house, senate, days, house_days, house_actions
+        house_motions.extend(parse_house_motions(content, source_file))
+    return house, senate, days, house_days, house_actions, house_motions

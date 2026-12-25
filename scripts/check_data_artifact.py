@@ -15,7 +15,9 @@ malformed log of Senate actions without a roll call, or one that drops old
 entries, or links a law or action to another measure's vote), or break the site build
 with a malformed session-day log, voice-vote confirmations log or bill funnel, or link a bill
 file's text to another site or put markup in its summaries beyond a few bare tags, or
-lock in a session date out of range, or drop one or an old day of confirmations.
+lock in a session date out of range, or drop one or an old day of confirmations, or
+break or rewrite the log of House floor motions (which says who made the motion a vote
+decided).
 A new correction to a vote's result or counts must also match the vote's official roll call
 file, fetched from the House Clerk or senate.gov (check_official), and so must a vote's
 result or counts that changed from main's committed vote file without a correction
@@ -28,8 +30,8 @@ It uses only the standard library and runs from a fresh checkout of main:
 
 The artifact holds out/ (data/out) and bot/state.json. Run from the repo
 root, so data/bot/state.json is main's committed state, and
-data/out/corrections.json, senate_floor_actions.json, senate_voice_confirmations.json
-and session_days.json its committed logs, and data/out/votes its committed vote files. Exits 1 and lists every problem if anything is wrong. Names from the artifact are printed with
+data/out/corrections.json, senate_floor_actions.json, senate_voice_confirmations.json,
+session_days.json and house_floor_motions.json its committed logs, and data/out/votes its committed vote files. Exits 1 and lists every problem if anything is wrong. Names from the artifact are printed with
 repr(), so a file name can't start a log line with a workflow command.
 """
 
@@ -55,6 +57,7 @@ COMMITTED_VOTES = ROOT / "data" / "out" / "votes"
 COMMITTED_SENATE_ACTIONS = ROOT / "data" / "out" / "senate_floor_actions.json"
 COMMITTED_SESSION_DAYS = ROOT / "data" / "out" / "session_days.json"
 COMMITTED_CONFIRMATIONS = ROOT / "data" / "out" / "senate_voice_confirmations.json"
+COMMITTED_MOTIONS = ROOT / "data" / "out" / "house_floor_motions.json"
 
 # What export writes (src/yan/export/json_export.py): a few top-level files, a
 # file per vote, a file per member and a file per bill whose chambers had
@@ -74,7 +77,8 @@ ALLOWED_DIRS = {"out", "out/votes", "out/members", "out/bills", "out/lobbying", 
 # empty the site, or drop the history of corrections (out/corrections.json) or
 # of the Senate's actions without a roll call (out/senate_floor_actions.json).
 REQUIRED = ["out/bill_funnel.json", "out/closed_meetings.json", "out/committees.json", "out/corrections.json",
-            "out/floor_schedule.json", "out/hearings.json", "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
+            "out/floor_schedule.json", "out/hearings.json", "out/house_floor_motions.json",
+            "out/laws_and_vetoes.json", "out/members.json", "out/meta.json",
             "out/open_meetings.json", "out/senate_floor_actions.json", "out/senate_voice_confirmations.json",
             "out/session_days.json", "out/supreme_court_arguments.json", "out/trends.json",
             "out/votes.json", "bot/state.json"]
@@ -805,6 +809,99 @@ def check_senate_actions_kept(new: list, committed_path: Path) -> list[str]:
     return problems
 
 
+# A House floor motions log line's keys and their types (yan.export.movers.motion_entry).
+MOTION_LINE_FIELDS = {
+    "action_id": str, "congress": (int, type(None)), "day": str, "time": str, "measure": (str, type(None)),
+    "line": str, "motion": str, "mover": (str, type(None)), "vote_id": (str, type(None)),
+}
+MOTION_KINDS = {"suspend", "adjourn", "recommit", "commit", "rise", "table", "refer", "reconsider", "discharge",
+                "instruct", "concur"}
+# The Clerk's IDs are counters; a time is Eastern wall-clock, to the second, as export writes it.
+MOTION_ACTION_ID = re.compile(r"[1-9]\d{0,9}", re.ASCII)
+MOTION_TIME = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}", re.ASCII)
+# The Clerk's name for a member: "Guest", "Carter (GA)", "Scott, Austin", "Velazquez".
+MAX_MOVER = 60
+
+
+def motion_line_problems(entry) -> list[str]:
+    """What's wrong with one line of the House floor motions log, against the shape export writes."""
+    if not isinstance(entry, dict) or set(entry) != set(MOTION_LINE_FIELDS):
+        return [f"keys must be exactly {', '.join(sorted(MOTION_LINE_FIELDS))}"]
+    problems = [f"{k} has the wrong type" for k, kind in MOTION_LINE_FIELDS.items()
+                if not isinstance(entry[k], kind) or isinstance(entry[k], bool)]
+    if problems:
+        return problems
+    if not MOTION_ACTION_ID.fullmatch(entry["action_id"]):
+        problems.append("action_id isn't the Clerk's number")
+    if not _is_date(entry["day"]) or not (FIRST_SESSION_DAY <= date.fromisoformat(entry["day"])):
+        problems.append(f"day isn't a date from {FIRST_SESSION_DAY} on")
+    if not MOTION_TIME.fullmatch(entry["time"]):
+        problems.append("time isn't a date and time")
+    if entry["motion"] not in MOTION_KINDS:
+        problems.append(f"motion must be one of {', '.join(sorted(MOTION_KINDS))}")
+    if entry["line"] not in ("motion", "result"):
+        problems.append("line must be motion or result")
+    elif (entry["line"] == "motion") != (entry["mover"] is not None):
+        problems.append("mover must be given on a motion line, and only there")
+    if entry["vote_id"] is not None and (entry["line"] != "result" or not VOTE_ID.fullmatch(entry["vote_id"])
+                                         or not entry["vote_id"].startswith("h")):
+        problems.append("vote_id must be a House vote ID, on a result line")
+    for field in ("measure", "mover"):
+        value = entry[field]
+        if value is not None and (not one_line(value) or len(value) > MAX_MOVER):
+            problems.append(f"{field} must be one line of printable text, at most {MAX_MOVER} characters")
+    return problems
+
+
+def read_motion_lines(path: Path) -> tuple[list | None, list[str]]:
+    """The House floor motions log's lines, or None and the problems if the file or any
+    line isn't the shape export writes."""
+    try:
+        doc = load_json(path)
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        return None, []  # check_json reports it
+    if not isinstance(doc, dict) or set(doc) != {"lines"} or not isinstance(doc["lines"], list):
+        return None, [f'{path.name}: must be {{"lines": [...]}}']
+    problems = [f"{path.name}: line {i}: {p}"
+                for i, entry in enumerate(doc["lines"]) for p in motion_line_problems(entry)]
+    ids = [e["action_id"] for e in doc["lines"]] if not problems else []
+    if len(ids) != len(set(ids)):
+        problems.append(f"{path.name}: an action_id is listed twice")
+    return (doc["lines"] if not problems else None), problems
+
+
+# Export replaces a logged line only on a day the Clerk's files on hand cover (merge_motions):
+# this week's, and the newest however old, so within a week of the newest line. Generous on
+# purpose, as for Senate actions: the aim is to catch wholesale drops.
+MOTION_CORRECTION_WINDOW_DAYS = 30
+
+
+def check_motion_lines(path: Path, committed_path: Path | None = None) -> list[str]:
+    """The House floor motions log is the shape export writes, and keeps every committed
+    line from more than MOTION_CORRECTION_WINDOW_DAYS before the newest one as logged:
+    dropping or rewriting one would drop or change who a vote page says made a motion."""
+    lines, problems = read_motion_lines(path)
+    if lines is None or not committed_path or not committed_path.exists():
+        return problems
+    old, old_problems = read_motion_lines(committed_path)
+    if old is None:
+        return [f"committed {p}" for p in old_problems] or [f"committed {committed_path.name}: can't be read"]
+    if not old:
+        return []
+    kept = {e["action_id"]: e for e in lines}
+    newest = max(date.fromisoformat(e["day"]) for e in old + lines)
+    cutoff = newest - timedelta(days=MOTION_CORRECTION_WINDOW_DAYS)
+    older = [e for e in old if date.fromisoformat(e["day"]) < cutoff]
+    for entries, what in (([e for e in older if e["action_id"] not in kept], "dropped"),
+                          ([e for e in older if e["action_id"] in kept and kept[e["action_id"]] != e], "changed")):
+        if entries:
+            problems.append(f"house_floor_motions.json: {len(entries)} committed "
+                            f"{'line' if len(entries) == 1 else 'lines'} from more than "
+                            f"{MOTION_CORRECTION_WINDOW_DAYS} days before the newest one {what} "
+                            f"(e.g. {entries[0]['action_id']!r})")
+    return problems
+
+
 def check_senate_actions(path: Path, committed_path: Path | None = None) -> list[str]:
     """The log of Senate actions without a roll call is the shape export writes, so the
     site build, and the next export, which reads it back, can use it; and it keeps the
@@ -1475,7 +1572,7 @@ def check_vote_corrections(log_path: Path, vote_files: list[Path]) -> list[str]:
 def check(root: Path, committed_state: Path | None = None, committed_corrections: Path | None = None,
           committed_senate_actions: Path | None = None, committed_session_days: Path | None = None,
           committed_confirmations: Path | None = None, committed_votes: Path | None = None,
-          offline: bool = False) -> list[str]:
+          offline: bool = False, committed_motions: Path | None = None) -> list[str]:
     """Every problem with the artifact at `root`. `offline` skips only the official roll call
     files (confirm_official): for the commit job, re-checking data the verify job already
     checked with them, along with the post job's new bot state."""
@@ -1485,6 +1582,7 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     committed_senate_actions = committed_senate_actions or COMMITTED_SENATE_ACTIONS
     committed_session_days = committed_session_days or COMMITTED_SESSION_DAYS
     committed_confirmations = committed_confirmations or COMMITTED_CONFIRMATIONS
+    committed_motions = committed_motions or COMMITTED_MOTIONS
     problems, files = check_files(root)
     state = root / "bot" / "state.json"
     corrections = root / "out" / "corrections.json"
@@ -1538,6 +1636,9 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         log, _ = read_session_days(session_days) if session_days in files else (None, [])
         if days and log:
             problems += check_confirmation_days_sat(days, log)
+    motions = root / "out" / "house_floor_motions.json"
+    if motions in files:
+        problems += check_motion_lines(motions, committed_motions)
     funnel = root / "out" / "bill_funnel.json"
     if funnel in files:
         problems += check_bill_funnel(funnel)

@@ -143,6 +143,26 @@ fields:
   - name: floor_schedule_name.week_date
     type: string
     about: The Monday of the schedule's week (YYYY-MM-DD).
+  - name: motion_by
+    type: object
+    optional: true
+    about: "Only on a House vote on a motion whose maker the House Clerk's floor proceedings name (see House floor motions), when the name matches one member. Who made the motion, which is not the same as who sponsored the measure."
+  - name: motion_by.bioguide_id
+    type: string
+    about: The member's bioguide ID.
+  - name: motion_by.motion
+    type: string
+    about: The kind of motion, as in house_floor_motions.json, e.g. "suspend".
+  - name: motion_by.day
+    type: string
+    about: The date of the Clerk's floor proceedings file that records the motion, YYYY-MM-DD (clerk.house.gov/floor/YYYYMMDD.xml).
+  - name: amendment_by
+    type: object
+    optional: true
+    about: Only on a House vote on an amendment whose author in the Clerk's roll call (e.g. "Roy of Texas Amendment No. 6") matches one member.
+  - name: amendment_by.bioguide_id
+    type: string
+    about: The member's bioguide ID.
   - name: "corrections[].seen_on"
     type: string
     about: The date this site first saw the change.
