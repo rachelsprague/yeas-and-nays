@@ -733,6 +733,10 @@ def senate_action_problems(entry) -> list[str]:
         return problems
     if not _is_date(entry["action_date"]):
         problems.append("action_date isn't a date")
+    elif date.fromisoformat(entry["action_date"]) > datetime.now(timezone.utc).date() + timedelta(days=1):
+        # Tomorrow (UTC) at most, so any time zone's today passes. A far-future entry would
+        # move the kept-entries window (check_senate_actions_kept) past every committed one.
+        problems.append("action_date is after tomorrow")
     if entry["kind"] not in SENATE_ACTION_KINDS:
         problems.append(f"kind must be one of {', '.join(sorted(SENATE_ACTION_KINDS))}")
     if entry["method"] not in SENATE_ACTION_METHODS:
