@@ -1724,12 +1724,30 @@ def test_an_old_committed_entry_may_only_change_its_vote_id(artifact, committed,
 
 
 def test_a_newer_entry_moves_the_window(artifact, committed, tmp_path, monkeypatch):
-    mid = _action("5", "2026-10-01")
-    _committed_senate_actions(tmp_path, monkeypatch, [_action("3", "2026-12-08"), mid])
-    _write_senate_actions(artifact, {"actions": [_action("3", "2026-12-08")]})
-    assert cda.check(artifact, committed) == []  # 68 days back: a recent day
-    _write_senate_actions(artifact, {"actions": [_action("6", "2027-01-15")]})
+    mid = _action("5", "2026-06-01")
+    _committed_senate_actions(tmp_path, monkeypatch, [_action("3", "2026-08-01"), mid])
+    _write_senate_actions(artifact, {"actions": [_action("3", "2026-08-01")]})
+    assert cda.check(artifact, committed) == []  # 61 days back: a recent day
+    _write_senate_actions(artifact, {"actions": [_action("6", "2026-09-15")]})
     assert len(cda.check(artifact, committed)) == 1  # the same entry is now 106 days back
+
+
+def test_a_far_future_entry_cannot_move_the_window(artifact, committed, tmp_path, monkeypatch):
+    old, newest = _action("1", "2026-08-01"), _action("3", "2026-12-08")
+    _committed_senate_actions(tmp_path, monkeypatch, [newest, old])
+    # Without the cap, the 2099 entry would put every committed entry outside the window.
+    _write_senate_actions(artifact, {"actions": [_action("9", "2099-01-01")]})
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and "entry 0: action_date is after tomorrow" in problems[0], problems
+    # Tomorrow (UTC) is the latest day let in.
+    tomorrow = (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1)).isoformat()
+    _write_senate_actions(artifact, {"actions": [newest, old, _action("9", tomorrow)]})
+    assert cda.check(artifact, committed) == []
+    # The day after tomorrow is out.
+    beyond = (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=2)).isoformat()
+    _write_senate_actions(artifact, {"actions": [_action("9", beyond)]})
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and "action_date is after tomorrow" in problems[0], problems
 
 
 def test_dropped_and_changed_old_entries_are_both_reported(artifact, committed, tmp_path, monkeypatch):
