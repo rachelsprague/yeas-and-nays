@@ -140,6 +140,8 @@ def test_keeps_only_quarterly_reports_for_tracked_years(raw):
         filing("reg-amend", "2026-04-01T10:00:06-04:00", "RA"),
         filing("old-year", "2026-04-01T10:00:07-04:00", "Q4", year=2024),
         filing("odd-type", "2026-04-01T10:00:08-04:00", "Q5"),
+        filing("year-list", "2026-04-01T10:00:09-04:00", "Q1", year=[2026]),  # can't crash the run
+        filing("year-text", "2026-04-01T10:00:10-04:00", "Q1", year="2026"),
     ]
     with client(lambda p: page(results), []) as c:
         ingest.ingest(c)
@@ -176,6 +178,8 @@ def test_without_a_key_there_is_no_authorization_header(raw):
     {"results": "x"},
     {"results": [{"filing_uuid": "a"}]},  # no posting time
     {"results": [{"filing_uuid": "a", "dt_posted": "2026-10-20T12:00:01"}]},  # no UTC offset
+    {"results": [{"filing_uuid": "a", "dt_posted": "20261020T120001-0400"}]},  # compact form
+    {"results": [{"filing_uuid": "a", "dt_posted": "2026-W43-2T12:00:01-04:00"}]},  # week form
     {"results": [{"dt_posted": "2026-10-20T12:00:01-04:00"}]},  # no ID
 ])
 def test_a_bad_response_ends_the_run_keeping_what_was_fetched(raw, bad, caplog):

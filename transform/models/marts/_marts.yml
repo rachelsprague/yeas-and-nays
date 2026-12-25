@@ -840,6 +840,12 @@ models:
           - not_null:
               config:
                 severity: warn
+          - relationships:
+              arguments:
+                to: ref('bill_lobbying')
+                field: bill_id
+              config:
+                severity: warn
       - name: quarter
         description: The quarter the report covers, 1 to 4.
       - name: posted_date
@@ -863,6 +869,9 @@ models:
     columns:
       - name: bill_id
         data_tests:
+          - unique:
+              config:
+                severity: warn
           - not_null:
               config:
                 severity: warn

@@ -57,6 +57,8 @@ CHECKPOINT = 40
 # 1@-4@ termination amendments, each with a "Y" form for a filing with no activity.
 # A no-activity amendment matters too: it replaces the report it amends.
 QUARTERLY = re.compile(r"(?:Q[1-4]|[1-4][AT@])Y?")
+# A posting time as LDA.gov writes it, with optional fractional seconds.
+POSTED = re.compile(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,6})?(?:Z|[+-]\d{2}:\d{2})", re.ASCII)
 # What is kept of a filing's registrant and client.
 PARTY_FIELDS = ("id", "name")
 
@@ -149,7 +151,7 @@ def fetch_page(client: Client, headers: dict | None, cursor: str, page: int) -> 
 def keep(filing: dict, years: set[int]) -> bool:
     """Whether a filing is a quarterly report for a tracked year."""
     return (isinstance(filing.get("filing_type"), str) and QUARTERLY.fullmatch(filing["filing_type"]) is not None
-            and filing.get("filing_year") in years)
+            and type(filing.get("filing_year")) is int and filing["filing_year"] in years)
 
 
 def trim(filing: dict) -> dict:
@@ -199,8 +201,10 @@ def save(filings: dict[str, dict], cursor: str) -> int:
 
 
 def _is_time(value) -> bool:
-    """A posting time with its UTC offset, as LDA.gov gives them ("2026-10-20T12:00:01-04:00")."""
-    if not isinstance(value, str):
+    """A posting time with its UTC offset, as LDA.gov gives them ("2026-10-20T12:00:01-04:00").
+    Only that form: its first seven characters name the month's file, and fromisoformat alone
+    would also take compact or week forms ("20261020T120001-0400")."""
+    if not isinstance(value, str) or not POSTED.fullmatch(value):
         return False
     try:
         return dt.datetime.fromisoformat(value).tzinfo is not None

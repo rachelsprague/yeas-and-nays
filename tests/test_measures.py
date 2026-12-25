@@ -78,9 +78,9 @@ def test_only_floor_items_are_staged_with_the_bill_an_amendment_amends():
     ("HR-349, S-1538 / HR 3112, 2026 Farm Bill", [("hr", "349", None), ("s", "1538", None), ("hr", "3112", None)]),
     ("SECURE Act (H. R. 1777), SECURE Act (S.1561)", [("hr", "1777", None), ("s", "1561", None)]),
     ("Elections Act (HR 8988/S 4666)", [("hr", "8988", None), ("s", "4666", None)]),
-    ("opposed H.R 1 for many reasons", [("hr", "1", None)]),
+    ("issues related to H.R 1 provisions", [("hr", "1", None)]),
     # A possessive "'s 10" isn't S. 10.
-    ("opposed H.R. 1's 10 year moratorium", [("hr", "1", None)]),
+    ("provisions of H.R. 1's 10 year schedule", [("hr", "1", None)]),
     ("H.Con.Res. 14, the Resolution on the Budget", [("hconres", "14", None)]),
     ("pursuant to title II of H. Con. Res. 1", [("hconres", "1", None)]),
     ("H.J. Res. 61, which seeks", [("hjres", "61", None)]),
@@ -93,6 +93,8 @@ def test_only_floor_items_are_staged_with_the_bill_an_amendment_amends():
     ("S. 12, 118th Congress", [("s", "12", 118)]),
     # Only the number right after a prefix.
     ("H.R. 1, 2 and 3", [("hr", "1", None)]),
+    # A comma or period after the number ends it when no digit follows.
+    ("see H.R. 12. Also S. 7, S.8", [("hr", "12", None), ("s", "7", None), ("s", "8", None)]),
     ("H.R. 007", [("hr", "7", None)]),
 ])
 def test_find_measures_reads_numbers_as_filers_write_them(text, expected):
@@ -107,6 +109,8 @@ def test_find_measures_reads_numbers_as_filers_write_them(text, expected):
     "s. 12 and hr 5",  # lower case
     "H.R. 123456",  # longer than any bill number
     "H.R. 12a",  # followed by a letter
+    "S 1,000 members",  # a figure with a thousands comma
+    "HR 1.5 percent",  # a decimal
     "H.R. １２３",  # full-width digits
     "SS 12, US 5, HRS 7",
     "", None,

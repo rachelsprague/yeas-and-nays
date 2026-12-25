@@ -69,7 +69,7 @@ fields:
     about: The organization that filed the report, a lobbying firm or the client itself when its own employees lobby, as the report names it.
   - name: "quarters[].filings[].filing_type"
     type: string or null
-    about: "LDA.gov's filing type: Q1 to Q4 for a quarterly report, 1A to 4A for an amendment, 1T to 4T for a termination report."
+    about: "LDA.gov's filing type: Q1 to Q4 for a quarterly report, 1A to 4A for an amendment, 1T to 4T for a termination report, 1@ to 4@ for an amended termination report; a final Y marks a report of no lobbying activity."
   - name: "quarters[].filings[].posted_date"
     type: string or null
     about: The day LDA.gov posted the report (Eastern), YYYY-MM-DD.

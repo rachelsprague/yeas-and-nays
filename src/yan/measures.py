@@ -95,7 +95,9 @@ _MEASURE_IN_TEXT = re.compile(
     + "(?:" + "|".join(f"(?P<{t}>{p})" for p, t in _PREFIXES) + ")"
     # Between prefix and number: a period, spaces or one hyphen ("S.46", "S. 46", "S-46").
     + r"(?:\.\s*|\s*-\s*|\s+)?"
-    + r"0*(?P<number>[1-9][0-9]{0,4})(?![0-9A-Za-z])"
+    # Not a figure: no letter or digit after the number, nor a comma or period and a
+    # digit ("S 1,000 members", "HR 1.5 percent").
+    + r"0*(?P<number>[1-9][0-9]{0,4})(?![0-9A-Za-z]|[.,][0-9])"
     # An ordinal Congress right after the number: "H.R. 5376 (117th Congress)".
     + r"(?:\s*[(,]?\s*(?P<congress>[1-9][0-9]{2})(?:st|nd|rd|th)\b)?"
 )

@@ -1,6 +1,6 @@
 """Bill lobbying files (lobbying/{bill_id}.json): for a bill or resolution with a
 recorded vote that any current lobbying report (LD-2) names, how many organizations
-and reports named it, the median among the Congress's other named measures, and
+and reports named it, the median among the Congress's named measures (itself included), and
 every report by quarter, newest quarter first. Called by yan.export.json_export.run.
 
 Reports are listed in full, alphabetically by client, then registrant: never a
@@ -23,7 +23,9 @@ def lobbying_documents(measures: list[dict], filings: list[dict]) -> dict[str, d
     for m in sorted(measures, key=lambda r: r["bill_id"]):
         quarters = []
         for (year, quarter), rows in sorted(by_quarter[m["bill_id"]].items(), reverse=True):
-            rows.sort(key=lambda r: (_fold(r["client_name"]), _fold(r["registrant_name"]), r["filing_url"] or ""))
+            # The filing ID last, so the order never depends on the rows' order.
+            rows.sort(key=lambda r: (_fold(r["client_name"]), _fold(r["registrant_name"]), r["filing_url"] or "",
+                                     r["filing_uuid"]))
             quarters.append({
                 "year": year,
                 "quarter": quarter,
