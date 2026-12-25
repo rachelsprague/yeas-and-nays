@@ -4,7 +4,7 @@
   ],
   "bio": null,
   "bioguide_id": "H001082",
-  "campaign_finance": null,
+  "campaign_finance": {"candidate_id":"S6OK04247","elections":[{"coverage_end_date":"2026-11-23","coverage_start_date":"2026-01-01","disbursements":9077044.37,"election_year":2026,"receipts":11231069.66}],"latest":{"cash_on_hand":2154025.29,"coverage_end_date":"2026-11-23","coverage_start_date":"2026-01-01","disbursements":9077044.37,"election_year":2026,"filed_date":"2026-12-03","filing_amended":false,"filing_url":"https://docquery.fec.gov/pdf/723/202612039946111723/202612039946111723.pdf","individual_by_state":{"in_state":1212453.21,"out_of_state":839686.95,"through":"2026-09-30"},"last_report_type":"POST-GENERAL","median":{"counted":false,"members":29,"receipts":8076146.53},"period_start":"2021-01-01","receipts":11231069.66,"sources":{"candidate_contribution":0.0,"individual_itemized_contributions":1393938.28,"individual_unitemized_contributions":269888.72,"loans_made_by_candidate":5050000.0,"other":3301774.91,"other_political_committee_contributions":1153467.75,"political_party_committee_contributions":62000.0}}},
   "committees": [
     {"chamber":"house","committee_id":"HSWM","name":"House Committee on Ways and Means","parent_committee_id":null,"parent_name":null,"rank":10,"side":"majority","title":null},
     {"chamber":"house","committee_id":"HSWM02","name":"Health","parent_committee_id":"HSWM","parent_name":"House Committee on Ways and Means","rank":5,"side":"majority","title":null},
