@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hconres-14",
+  "congress": 119,
+  "congress_measure_count": 9,
+  "congress_median_organizations": 1,
+  "filing_count": 4,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 4,
+  "quarters": [
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN CHIROPRACTIC ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/567dff7b-2a3f-47fc-83c5-bae8f95226f4/print/","posted_date":"2025-04-03","registrant_name":"AMERICAN CHIROPRACTIC ASSOCIATION"},{"client_name":"BAYADA HEARTS FOR HOMECARE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/61c1e48d-36d5-44dd-b169-ef5a446d5d0a/print/","posted_date":"2025-04-04","registrant_name":"BAYADA HEARTS FOR HOMECARE"},{"client_name":"NASSAU SUFFOLK HOSPITAL COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9fbc341d-b164-4970-b3b7-d4946ffaf518/print/","posted_date":"2025-03-31","registrant_name":"NASSAU SUFFOLK HOSPITAL COUNCIL"},{"client_name":"SMALL BUSINESS MAJORITY FOUNDATION, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9262129f-42e4-4ba4-85b6-1a0b25050c13/print/","posted_date":"2025-04-04","registrant_name":"SMALL BUSINESS MAJORITY FOUNDATION, INC."}],"organization_count":4,"quarter":1,"year":2025}
+  ]
+}

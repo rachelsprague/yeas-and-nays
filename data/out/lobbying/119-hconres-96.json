@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hconres-96",
+  "congress": 119,
+  "congress_measure_count": 9,
+  "congress_median_organizations": 1,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"COUNCIL ON FEDERAL PROCUREMENT OF ARCHITECTURAL ENGINEERING SVC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8d3c809e-b340-470f-a40d-3d72721bd469/print/","posted_date":"2025-03-26","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"},{"client_name":"NATIONAL SOCIETY OF PROFESSIONAL SURVEYORS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5dbf6a0d-6c4a-46e4-9d4d-1217c744c642/print/","posted_date":"2025-03-26","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

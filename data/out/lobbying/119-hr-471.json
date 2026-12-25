@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-471",
+  "congress": 119,
+  "congress_measure_count": 9,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PLACER COUNTY WATER AGENCY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a7715b89-48eb-423b-81e0-d04ee43811d7/print/","posted_date":"2025-04-06","registrant_name":"ENS RESOURCES, INC."}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}
