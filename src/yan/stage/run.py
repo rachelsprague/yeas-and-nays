@@ -98,6 +98,10 @@ STRING_COLUMNS = {
         "source_file", "congress", "action_id", "action_code", "action_time", "measure_number",
         "action_text", "bill_type", "bill_number",
     ],
+    "house_floor_motions": [
+        "source_file", "congress", "action_id", "action_time", "measure_number", "line", "motion", "mover",
+        "roll_number",
+    ],
     "committees": [
         "committee_id", "parent_committee_id", "committee_type", "name", "url", "minority_url",
         "jurisdiction", "jurisdiction_source",
@@ -208,12 +212,14 @@ def run() -> None:
     write("cosponsored_bills", cosponsored)
     write("cosponsored_lists", cosponsored_lists)
 
-    house_floor, senate_floor, session_days, house_days, house_actions = floor.parse_dir(RAW_DIR / "floor")
+    house_floor, senate_floor, session_days, house_days, house_actions, house_motions = floor.parse_dir(
+        RAW_DIR / "floor")
     write("house_floor_items", with_bill(house_floor, "legis_num", amended=True))
     write("senate_floor_actions", with_bill(senate_floor, "docnum"))
     write("senate_session_days", session_days)
     write("house_floor_days", house_days)
     write("house_floor_actions", with_bill(house_actions, "measure_number"))
+    write("house_floor_motions", house_motions)
 
     people, terms, affiliations = legislators.parse_dir(RAW_DIR / "legislators")
     write("legislators", people)

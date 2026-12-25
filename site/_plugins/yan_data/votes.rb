@@ -230,6 +230,22 @@ module Yan
     end.sort_by { |r| r.delete("sort") }.reverse
   end
 
+  # The House Clerk's floor proceedings for a day ("2025-11-19"); nil for anything else,
+  # so a vote file can't put another link on the page.
+  def self.floor_proceedings_url(day)
+    day.is_a?(String) && day.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? "https://clerk.house.gov/floor/#{day.delete("-")}.xml" : nil
+  end
+
+  # Who made the motion a House vote decided, or offered its amendment (yan.export.movers),
+  # as on the vote's date: name, link, portrait initials and party-seat code, as the sponsor
+  # line has them. Nil when the vote file names no one, or a member not in the data.
+  def self.mover_view(entry, members_by_id, latest_by_id)
+    id = entry.is_a?(Hash) && entry["bioguide_id"]
+    m = id && (members_by_id[id] || latest_by_id[id]) or return nil
+    { "name" => member_name(m), "url" => member_url(m["bioguide_id"]), "bioguide_id" => m["bioguide_id"],
+      "initials" => initials(m), "code" => "#{m["party"]}-#{seat(m)}" }
+  end
+
   # Everything the tally, by-party and against-majority blocks need for one vote.
   # members_by_id is as of the vote (members_as_of), except latest_by_id, the
   # fallback for the sponsor.
@@ -279,9 +295,12 @@ module Yan
       "initials" => initials(m),
       "code" => "#{(introduced || m)["party"]}-#{seat(introduced || m)}"
     }
+    motion_by = mover_view(doc["motion_by"], members_by_id, latest_by_id)
+    motion_by["source_url"] = floor_proceedings_url(doc.dig("motion_by", "day")) if motion_by
 
     {
       "vote" => vote, "words" => words, "sponsor" => sponsor, "tally" => tally, "has_other" => !other.empty?,
+      "motion_by" => motion_by, "amendment_by" => mover_view(doc["amendment_by"], members_by_id, latest_by_id),
       "total" => total, "yes_pct" => pct.call(counts["yes"]), "no_pct" => pct.call(counts["no"]),
       "by_party" => by_party, "party_grid" => other.empty? ? party_grid(by_party, words) : [],
       "state_map" => other.empty? ? state_map(vote["chamber"], doc["positions"], members_by_id, words) : nil,

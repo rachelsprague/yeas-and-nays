@@ -69,6 +69,12 @@ sources:
         description: >
           One row per recorded action on a measure in the Clerk's floor proceedings, for the
           same days.
+      - name: house_floor_motions
+        description: >
+          One row per motion made ("Mr. Guest moved to suspend the rules ...") and per result
+          of a motion ("On motion to suspend the rules ... (Roll no. 300).") in the Clerk's
+          floor proceedings, for the same days, with the motion's kind and the member's name
+          as the Clerk writes it.
       - name: legislators
         description: One row per person in unitedstates/congress-legislators (current + historical).
       - name: legislator_terms

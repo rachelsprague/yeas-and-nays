@@ -535,6 +535,46 @@ class VotePageTest < Minitest::Test
     refute_includes html, "By state"
     assert_includes html, '<span class="kicker result">Most votes: Member A000001 (R-AL-1)</span>'
   end
+
+  # Who made the motion, or offered the amendment (yan.export.movers): the member's name and
+  # seat as of the vote, the Clerk's floor proceedings for the motion's day, and the explainer.
+  def test_a_house_vote_names_who_made_the_motion_and_who_offered_the_amendment
+    then_seat = { "chamber" => "house", "state" => "AL", "district" => 1, "party" => "R", "caucus_party" => "R" }
+    d = doc({ "A000001" => "Yea", "A000002" => "Nay" }, { "yes" => 1, "no" => 1 }).merge(
+      "members_as_of_vote" => { "A000001" => then_seat },
+      "motion_by" => { "bioguide_id" => "A000001", "motion" => "suspend", "day" => "2025-11-19" },
+      "amendment_by" => { "bioguide_id" => "A000002" }
+    )
+    html = build_site([member("A000001", "AL", 7), member("A000002", "TX", 21)],
+                      [[vote(1, "On Motion to Suspend the Rules and Pass"), d]]).fetch("/votes/119/house/1/1/index.html")
+    assert_includes html, 'Motion made on the floor by <a class="link" href="/members/A000001/">Member A000001</a> (R-AL-1), ' \
+                          'as recorded in the Clerk\'s <a class="link" href="https://clerk.house.gov/floor/20251119.xml">floor ' \
+                          'proceedings</a>. <a class="link small" href="/how/motions/" data-pagefind-ignore>Who makes a motion</a>'
+    assert_includes html, 'Amendment offered by <a class="link" href="/members/A000002/">Member A000002</a> (R-TX-21), ' \
+                          "as the Clerk's roll call records it."
+  end
+
+  # No one is named for a vote file without them, or naming a member not in the data, and a
+  # day that isn't a date gives no link.
+  def test_no_mover_line_without_a_known_member_and_no_link_without_a_date
+    plain = doc({ "A000001" => "Yea" }, { "yes" => 1 })
+    unknown = plain.merge("motion_by" => { "bioguide_id" => "Z999999", "motion" => "table", "day" => "2025-11-19" },
+                          "amendment_by" => { "bioguide_id" => "Z999999" })
+    odd_day = plain.merge("motion_by" => { "bioguide_id" => "A000001", "motion" => "table",
+                                           "day" => "javascript:alert(1)" })
+    built = build_site([member("A000001", "AL", 1)],
+                       [[vote(1, "On Passage"), plain], [vote(2, "On Motion to Table"), unknown],
+                        [vote(3, "On Motion to Table"), odd_day]])
+    %w[1 2].each do |roll|
+      html = built.fetch("/votes/119/house/1/#{roll}/index.html")
+      refute_includes html, "Motion made on the floor"
+      refute_includes html, "Amendment offered by"
+    end
+    html = built.fetch("/votes/119/house/1/3/index.html")
+    assert_includes html, "Motion made on the floor by"
+    refute_includes html, "javascript:"
+    refute_includes html, "floor proceedings</a>"
+  end
 end
 
 # Corrections to a vote's official record (yan.export.corrections) on its page.

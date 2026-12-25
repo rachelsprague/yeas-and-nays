@@ -1,0 +1,37 @@
+path: house_floor_motions.json
+id: house-floor-motions
+order: 125
+heading: House floor motions
+title: House floor motions
+about: "Motions made on the House floor and the results of motions, oldest first, from the House Clerk's floor proceedings: the lines a vote page's \"motion made by\" comes from. A motion line names the member who made it, as the Clerk does; a result line, how it was decided, with the roll call if there was one. A roll call is paired with the latest motion of its kind on the same measure that no earlier result decided. Lines are kept here once seen: a day's lines follow the Clerk's file for that day while this site still reads it (the current week), and are kept as logged after that. The log starts Jan. 3, 2025, the first day of the 119th Congress. Only these kinds of motion are listed: to suspend the rules, adjourn, recommit, commit, rise (in the Committee of the Whole), table, refer, reconsider, discharge, instruct conferees, and agree to or concur in a Senate amendment."
+fields:
+  - name: lines
+    type: list
+    about: The lines, oldest first.
+  - name: "lines[].action_id"
+    type: string
+    about: The Clerk's ID for the line (unique-id in its file).
+  - name: "lines[].congress"
+    type: integer or null
+    about: The Congress of the legislative day the line falls in.
+  - name: "lines[].day"
+    type: string
+    about: The date of the Clerk's floor proceedings file the line is from (its legislative day), YYYY-MM-DD.
+  - name: "lines[].time"
+    type: string
+    about: When it happened, Eastern time, e.g. "2025-11-19T21:20:18".
+  - name: "lines[].measure"
+    type: string or null
+    about: The measure, as the Clerk writes it, e.g. "H.R. 1327". Null for a motion on no measure, such as to adjourn.
+  - name: "lines[].line"
+    type: string
+    about: "motion: a member made the motion. result: the House decided it."
+  - name: "lines[].motion"
+    type: string
+    about: "The kind of motion: suspend, adjourn, recommit, commit, rise, table, refer, reconsider, discharge, instruct or concur."
+  - name: "lines[].mover"
+    type: string or null
+    about: On a motion line, the member as the Clerk names them, e.g. "Carter (GA)". Null on a result line.
+  - name: "lines[].vote_id"
+    type: string or null
+    about: On a result decided by a roll call, the vote's ID. Null otherwise.

@@ -190,3 +190,46 @@ models:
         data_tests: [not_null]
       - name: next_convene_time_et
         description: When the next legislative day convenes. Null until the House adjourns.
+
+  - name: house_floor_motions
+    description: >
+      Motions made and results of motions in the Clerk's floor proceedings on hand, one row
+      each, for the log of motions export keeps (house_floor_motions.json) and the mover
+      shown on a House vote's page.
+    columns:
+      - name: action_id
+        data_tests: [unique, not_null]
+      - name: line
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [motion, result]
+      - name: mover
+        description: The Clerk's name for the member who made the motion. Null on a result line.
+        data_tests:
+          - not_null:
+              config:
+                where: "line = 'motion'"
+      - name: vote_id
+        description: The roll call a result line names. Null otherwise.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('votes')
+                field: vote_id
+
+  - name: house_clerk_names
+    description: >
+      The names the House Clerk lists members by in its roll calls, and the dates of the
+      first and last vote each was used in, by Congress. The floor proceedings name members
+      the same way, so a mover is matched by name on the vote's date (yan.export.movers).
+    columns:
+      - name: clerk_name
+        description: As recorded, without accents ("Carter (GA)", "Scott, Austin").
+        data_tests: [not_null]
+      - name: bioguide_id
+        data_tests: [not_null]
+      - name: first_vote_date
+        data_tests: [not_null]
+      - name: last_vote_date
+        data_tests: [not_null]

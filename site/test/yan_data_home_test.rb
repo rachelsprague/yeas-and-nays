@@ -340,7 +340,7 @@ class HouseAdTest < Minitest::Test
                 "/how/opening-prayers/index.html", "/how/voting/index.html",
                 "/how/when-congress-meets/index.html", "/how/amendments-between-chambers/index.html",
                 "/how/caucuses/index.html", "/how/independents/index.html", "/how/leaders/index.html", "/how/vetoes/index.html", "/how/censure/index.html",
-                "/how/campaign-finance/index.html"].freeze
+                "/how/campaign-finance/index.html", "/how/motions/index.html"].freeze
 
   def pages
     @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])

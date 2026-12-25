@@ -45,7 +45,10 @@
                                   measure's path from introduction to law,
                                   any corrections to its official record, and
                                   the House floor schedule's name for the measure
-                                  when it differs (kept once found)
+                                  when it differs (kept once found), and on a House
+                                  vote, who made the motion it decided (motion_by)
+                                  or offered the amendment (amendment_by), when the
+                                  Clerk's record names one member (yan.export.movers)
     data/out/bills/{bill_id}.json one bill or resolution whose chambers had differences
                                   to resolve: each official text version and each CRS
                                   summary of a version, oldest first (yan.export.bill_versions)
@@ -65,6 +68,10 @@
                                   and how many of each were military, from its daily
                                   floor log, newest first; kept once logged
                                   (merge_voice_confirmations)
+    data/out/house_floor_motions.json  motions made on the House floor and the results
+                                  of motions, from the Clerk's floor proceedings,
+                                  oldest first, for who made the motion a roll call
+                                  decided; kept once logged (merge_motions)
     data/out/laws_and_vetoes.json measures with a roll call on the site that became law,
                                   were vetoed or were pocket vetoed, newest first, each
                                   with its law number and its latest roll call here; and
@@ -89,7 +96,7 @@
                                   (vote_trends_monthly mart)
 
 run() reads the warehouse and writes every file; the documents are built by area, in
-yan.export.members, votes, committees, senate_log, laws, floor, bill_versions and
+yan.export.members, votes, committees, senate_log, laws, floor, movers, bill_versions and
 lobbying (plus corrections and bill_path).
 
 Each file and field is described on the site's /data/ page, from
@@ -102,8 +109,8 @@ keys are sorted, each list element sits on its own line, and nothing
 time-of-run is written except the date a new correction is first seen. A
 re-run with no new data produces no git diff. senate_floor_actions.json,
 senate_voice_confirmations.json, closed_meetings.json, hearings.json,
-open_meetings.json and session_days.json, like corrections.json,
-also keep what earlier exports logged.
+open_meetings.json, session_days.json and house_floor_motions.json, like
+corrections.json, also keep what earlier exports logged.
 
 A past Congress's votes never leave the site: if a vote from before the
 current Congress is in the existing votes.json but not the warehouse (its raw
@@ -133,6 +140,7 @@ from yan.export.floor import (
     floor_schedule_document, load_session_days, merge_session_days, schedule_names, session_days_document,
 )
 from yan.export.laws import awaiting_document, bill_funnel_document, laws_document, policy_area_introduced_document
+from yan.export.movers import ClerkNames, load_motions, merge_motions, vote_movers
 from yan.export.lobbying import lobbying_documents
 from yan.export.members import member_agreement, member_campaign_finance, member_lists, member_vote_areas
 from yan.export.senate_log import (
@@ -224,6 +232,7 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
         open_meetings=load_logged_meetings(out_dir / "open_meetings.json", "meetings"),
         session_days=load_session_days(out_dir / "session_days.json"),
         confirmations=load_voice_confirmations(out_dir / "senate_voice_confirmations.json"),
+        motions=load_motions(out_dir / "house_floor_motions.json"),
     )
 
     out = _Writer(out_dir)
@@ -231,7 +240,8 @@ def run(warehouse: Path = WAREHOUSE_PATH, out_dir: Path = OUT_DIR, today: dt.dat
     latest_votes = _latest_votes(w.votes.votes)
     senate_log = _write_senate_log(out, w, logged, latest_votes)
     _write_laws_and_stats(out, w, latest_votes)
-    _write_votes(out, w, today, latest_votes, senate_log)
+    movers = _write_motions(out, w, logged)
+    _write_votes(out, w, today, latest_votes, senate_log, movers)
     assignments_by = _write_committees(out, w)
     _write_members(out, w, assignments_by)
     _write_bill_versions(out, w)
@@ -409,8 +419,17 @@ def _read_floor(con) -> SimpleNamespace:
         from session_days
         order by chamber, convene_time_et
     """)
+    motions = _rows(con, """
+        select action_id, congress, action_time_et, legislative_day, measure_number, line, motion, mover,
+               vote_id
+        from house_floor_motions
+    """)
+    clerk_names = _rows(con, """
+        select congress, clerk_name, bioguide_id, state, first_vote_date, last_vote_date
+        from house_clerk_names
+    """)
     return SimpleNamespace(items=items, senate_sessions=senate_sessions, house_days=house_days,
-                           session_days=session_days)
+                           session_days=session_days, motions=motions, clerk_names=clerk_names)
 
 
 def _read_committees(con) -> SimpleNamespace:
@@ -574,8 +593,16 @@ def _write_laws_and_stats(out: _Writer, w: SimpleNamespace, latest_votes: dict) 
     out.write("trends.json", {"months": laws.trends})
 
 
+def _write_motions(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -> dict[str, dict]:
+    """house_floor_motions.json; returns who made the motion or offered the amendment
+    each House vote decided, by vote ID, for its file."""
+    log = merge_motions(logged.motions, w.floor.motions)
+    out.write("house_floor_motions.json", {"lines": log})
+    return vote_movers(w.votes.votes, log, ClerkNames(w.floor.clerk_names))
+
+
 def _write_votes(out: _Writer, w: SimpleNamespace, today: dt.date, latest_votes: dict,
-                 senate_log: list[dict]) -> None:
+                 senate_log: list[dict], movers: dict[str, dict]) -> None:
     """Each vote's file and corrections.json."""
     v = w.votes
     # After _write_roster, which adds each member's `congresses` to these same dicts.
@@ -593,6 +620,7 @@ def _write_votes(out: _Writer, w: SimpleNamespace, today: dt.date, latest_votes:
                                               v.summaries.get(vote["vote_id"]),
                                               vote_path(vote, v.milestones.get(bill, {}), passages.get(bill),
                                                         v.joint_resolution_titles.get(bill)))
+        docs[vote["vote_id"]].update(movers.get(vote["vote_id"], {}))
 
     # Compared with the files from the last export before they're overwritten.
     corrections = merge_corrections(corrections_log.load(out.dir / "corrections.json"),
