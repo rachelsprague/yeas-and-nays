@@ -14,7 +14,7 @@ def main(argv: list[str] | None = None) -> None:
     ingest.add_argument(
         "--source",
         choices=["legislators", "house", "senate", "floor", "congress_gov", "committee_meetings", "supreme_court",
-                 "directory", "billstatus", "fec"],
+                 "directory", "billstatus", "fec", "lda"],
         action="append",
         help="limit to one source (repeatable); default is all",
     )
@@ -40,17 +40,18 @@ def main(argv: list[str] | None = None) -> None:
 
     if args.command == "ingest":
         from yan.ingest import (
-            billstatus, committee_meetings, congress_gov, directory, fec, floor, house, legislators, senate,
+            billstatus, committee_meetings, congress_gov, directory, fec, floor, house, lda, legislators, senate,
             supreme_court,
         )
 
         # congress_gov reads the votes the House and Senate steps download, so it runs after
         # them; committee meetings and the Supreme Court's arguments, secondary to votes,
-        # follow; directory, billstatus and fec, weekly refreshes, run last.
+        # follow; directory, billstatus and fec, weekly refreshes, and lda, which catches up
+        # on lobbying reports a few minutes a run, run last.
         modules = {
             "legislators": legislators, "house": house, "senate": senate, "floor": floor,
             "congress_gov": congress_gov, "committee_meetings": committee_meetings, "supreme_court": supreme_court,
-            "directory": directory, "billstatus": billstatus, "fec": fec,
+            "directory": directory, "billstatus": billstatus, "fec": fec, "lda": lda,
         }
         with Client() as client:
             for name in args.source or modules:

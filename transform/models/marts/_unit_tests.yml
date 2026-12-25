@@ -1439,3 +1439,69 @@ unit_tests:
         - {bioguide_id: D2, is_full_period: true, chamber_median_receipts: 300, chamber_median_count: 3}
         - {bioguide_id: D3, is_full_period: true, chamber_median_receipts: 300, chamber_median_count: 3}
         - {bioguide_id: D4, is_full_period: false, chamber_median_receipts: 300, chamber_median_count: 3}
+
+  - name: bill_lobbying_filings_keep_the_newest_report_and_only_measures_with_votes
+    description: >
+      A registrant's amendment replaces its report for the same client and quarter, so the
+      amended report that drops H.R. 1 takes the original's mention away, and a no-activity
+      amendment takes away S. 2's. Another quarter, another client, or a filing with no
+      registrant ID stands on its own. A measure with no recorded vote (H.R. 9) isn't here.
+    model: bill_lobbying_filings
+    given:
+      - input: ref('stg_lda__filings')
+        rows:
+          # Registrant 1 for client 10, 2026 Q3: report, then an amendment dropping H.R. 1.
+          - {filing_uuid: f1, filing_type: Q3, filing_year: 2026, quarter: 3, posted_at: "2026-10-20 12:00:00+00", posted_date: "2026-10-20", filing_url: "https://lda.gov/filings/public/filing/f1/print/", registrant_id: 1, registrant_name: FIRM, client_id: 10, client_name: CLIENT A}
+          - {filing_uuid: f2, filing_type: 3A, filing_year: 2026, quarter: 3, posted_at: "2026-11-01 12:00:00+00", posted_date: "2026-11-01", filing_url: "https://lda.gov/filings/public/filing/f2/print/", registrant_id: 1, registrant_name: FIRM, client_id: 10, client_name: CLIENT A}
+          # Same registrant and client, another quarter: stands.
+          - {filing_uuid: f3, filing_type: Q2, filing_year: 2026, quarter: 2, posted_at: "2026-07-20 12:00:00+00", posted_date: "2026-07-20", filing_url: "https://lda.gov/filings/public/filing/f3/print/", registrant_id: 1, registrant_name: FIRM, client_id: 10, client_name: CLIENT A}
+          # Another client of the same registrant, same quarter: stands, then a no-activity amendment.
+          - {filing_uuid: f4, filing_type: Q3, filing_year: 2026, quarter: 3, posted_at: "2026-10-20 12:00:00+00", posted_date: "2026-10-20", filing_url: "https://lda.gov/filings/public/filing/f4/print/", registrant_id: 1, registrant_name: FIRM, client_id: 11, client_name: CLIENT B}
+          - {filing_uuid: f5, filing_type: 3AY, filing_year: 2026, quarter: 3, posted_at: "2026-12-01 12:00:00+00", posted_date: "2026-12-01", filing_url: null, registrant_id: 1, registrant_name: FIRM, client_id: 11, client_name: CLIENT B}
+          # No registrant ID: stands alone even beside f1's client and quarter.
+          - {filing_uuid: f6, filing_type: Q3, filing_year: 2026, quarter: 3, posted_at: "2026-10-21 12:00:00+00", posted_date: "2026-10-21", filing_url: null, registrant_id: null, registrant_name: SELF, client_id: 10, client_name: CLIENT A}
+      - input: ref('stg_lda__filing_measures')
+        rows:
+          - {filing_uuid: f1, congress: 119, bill_type: hr, bill_number: "1"}
+          - {filing_uuid: f1, congress: 119, bill_type: s, bill_number: "2"}
+          - {filing_uuid: f2, congress: 119, bill_type: s, bill_number: "2"}
+          - {filing_uuid: f3, congress: 119, bill_type: hr, bill_number: "1"}
+          - {filing_uuid: f3, congress: 119, bill_type: hr, bill_number: "9"}
+          - {filing_uuid: f4, congress: 119, bill_type: s, bill_number: "2"}
+          - {filing_uuid: f6, congress: 119, bill_type: hr, bill_number: "1"}
+      - input: ref('votes')
+        rows:
+          - {congress: 119, bill_type: hr, bill_number: "1"}
+          - {congress: 119, bill_type: hr, bill_number: "1"}
+          - {congress: 119, bill_type: s, bill_number: "2"}
+          - {congress: 119, bill_type: null, bill_number: null}
+    expect:
+      rows:
+        - {bill_id: 119-s-2, filing_uuid: f2, quarter: 3, client_name: CLIENT A}
+        - {bill_id: 119-hr-1, filing_uuid: f3, quarter: 2, client_name: CLIENT A}
+        - {bill_id: 119-hr-1, filing_uuid: f6, quarter: 3, client_name: CLIENT A}
+
+  - name: bill_lobbying_counts_each_client_once_with_the_congress_median
+    description: >
+      H.R. 1 is named by client 10 through two registrants and by client 11: two
+      organizations, three reports, from 2025 Q4 to 2026 Q2. A client with no ID counts by
+      its name. The median is per Congress, over the measures any report named.
+    model: bill_lobbying
+    given:
+      - input: ref('bill_lobbying_filings')
+        rows:
+          - {bill_id: 119-hr-1, congress: 119, bill_type: hr, bill_number: "1", filing_uuid: a, filing_year: 2025, quarter: 4, client_id: 10, client_name: A}
+          - {bill_id: 119-hr-1, congress: 119, bill_type: hr, bill_number: "1", filing_uuid: b, filing_year: 2026, quarter: 2, client_id: 10, client_name: A}
+          - {bill_id: 119-hr-1, congress: 119, bill_type: hr, bill_number: "1", filing_uuid: c, filing_year: 2026, quarter: 1, client_id: 11, client_name: B}
+          - {bill_id: 119-s-2, congress: 119, bill_type: s, bill_number: "2", filing_uuid: d, filing_year: 2026, quarter: 3, client_id: null, client_name: C}
+          - {bill_id: 119-s-2, congress: 119, bill_type: s, bill_number: "2", filing_uuid: e, filing_year: 2026, quarter: 3, client_id: null, client_name: C}
+          - {bill_id: 119-s-2, congress: 119, bill_type: s, bill_number: "2", filing_uuid: f, filing_year: 2026, quarter: 3, client_id: null, client_name: D}
+          - {bill_id: 119-s-2, congress: 119, bill_type: s, bill_number: "2", filing_uuid: g, filing_year: 2026, quarter: 3, client_id: 12, client_name: E}
+          - {bill_id: 119-hres-5, congress: 119, bill_type: hres, bill_number: "5", filing_uuid: h, filing_year: 2026, quarter: 3, client_id: 12, client_name: E}
+          - {bill_id: 118-hr-7, congress: 118, bill_type: hr, bill_number: "7", filing_uuid: i, filing_year: 2024, quarter: 1, client_id: 12, client_name: E}
+    expect:
+      rows:
+        - {bill_id: 119-hr-1, organization_count: 2, filing_count: 3, first_year: 2025, first_quarter: 4, last_year: 2026, last_quarter: 2, congress_measure_count: 3, congress_median_organizations: 2}
+        - {bill_id: 119-s-2, organization_count: 3, filing_count: 4, first_year: 2026, first_quarter: 3, last_year: 2026, last_quarter: 3, congress_measure_count: 3, congress_median_organizations: 2}
+        - {bill_id: 119-hres-5, organization_count: 1, filing_count: 1, first_year: 2026, first_quarter: 3, last_year: 2026, last_quarter: 3, congress_measure_count: 3, congress_median_organizations: 2}
+        - {bill_id: 118-hr-7, organization_count: 1, filing_count: 1, first_year: 2024, first_quarter: 1, last_year: 2024, last_quarter: 1, congress_measure_count: 1, congress_median_organizations: 1}

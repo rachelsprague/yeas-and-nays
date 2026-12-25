@@ -10,8 +10,8 @@ import pyarrow.parquet as pq
 from yan.config import RAW_DIR, STAGED_DIR
 from yan.measures import parse_amended_measure, parse_measure
 from yan.stage import (
-    billstatus, committee_meetings, committees, congress_gov, directory, fec, floor, house, legislators, senate,
-    supreme_court,
+    billstatus, committee_meetings, committees, congress_gov, directory, fec, floor, house, lda, legislators,
+    senate, supreme_court,
 )
 
 log = logging.getLogger(__name__)
@@ -148,6 +148,15 @@ SCHEMAS["fec_totals"] = pa.schema(
     + [(c, pa.float64()) for c in fec.AMOUNTS]
     + [(c, pa.string()) for c in fec.DATES]
 )
+SCHEMAS["lda_filings"] = pa.schema([
+    ("source_file", pa.string()), ("filing_uuid", pa.string()), ("filing_type", pa.string()),
+    ("filing_year", pa.int64()), ("filing_period", pa.string()), ("dt_posted", pa.string()),
+    ("registrant_id", pa.int64()), ("registrant_name", pa.string()),
+    ("client_id", pa.int64()), ("client_name", pa.string()),
+])
+SCHEMAS["lda_filing_measures"] = pa.schema([
+    ("filing_uuid", pa.string()), ("congress", pa.int64()), ("bill_type", pa.string()), ("bill_number", pa.string()),
+])
 SCHEMAS["fec_contributions_by_state"] = pa.schema([
     ("source_file", pa.string()), ("candidate_id", pa.string()), ("election_year", pa.int64()),
     ("state", pa.string()), ("total", pa.float64()), ("contribution_count", pa.int64()),
@@ -235,3 +244,7 @@ def run() -> None:
     fec_totals, fec_by_state = fec.parse_dir(RAW_DIR / "fec")
     write("fec_totals", fec_totals)
     write("fec_contributions_by_state", fec_by_state)
+
+    lda_filings, lda_measures = lda.parse_dir(RAW_DIR / "lda")
+    write("lda_filings", lda_filings)
+    write("lda_filing_measures", lda_measures)

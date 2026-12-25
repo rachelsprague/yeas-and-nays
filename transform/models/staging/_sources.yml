@@ -141,6 +141,17 @@ sources:
           One row per candidate, election and contributor state: itemized individual
           contributions (over $200) for the candidate's newest election, from the FEC's
           processed Schedule A records, which lag the filed totals.
+      - name: lda_filings
+        description: >
+          One row per quarterly lobbying report (LD-2), amendment or termination posted to
+          LDA.gov for the years of the Congresses on the site: filing ID, type, year, quarter,
+          posting time, client and registrant. Fills in over several runs, oldest first.
+      - name: lda_filing_measures
+        description: >
+          One row per lobbying report and bill or resolution it names in a lobbying
+          activity's description, matched by bill number as the filer wrote it
+          (yan.measures.find_measures), with the Congress of the report's year unless the
+          text names another.
       - name: billstatus_bills
         description: >
           One row per bill and resolution number of each Congress from the 108th on, from
