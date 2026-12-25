@@ -2,7 +2,7 @@
   "agreement": [],
   "bio": null,
   "bioguide_id": "W000823",
-  "campaign_finance": null,
+  "campaign_finance": {"candidate_id":"H8FL06148","elections":[{"coverage_end_date":"2026-11-23","coverage_start_date":"2025-01-01","disbursements":966173.08,"election_year":2026,"receipts":3185.92},{"coverage_end_date":"2024-12-31","coverage_start_date":"2023-01-01","disbursements":2337500.54,"election_year":2024,"receipts":2820255.6},{"coverage_end_date":"2022-12-31","coverage_start_date":"2021-01-01","disbursements":2980654.3,"election_year":2022,"receipts":3165364.33},{"coverage_end_date":"2020-12-31","coverage_start_date":"2019-01-01","disbursements":2036834.48,"election_year":2020,"receipts":2869733.18},{"coverage_end_date":"2018-12-31","coverage_start_date":"2018-01-01","disbursements":2146378.61,"election_year":2018,"receipts":2197940.02}],"latest":{"cash_on_hand":588938.04,"coverage_end_date":"2026-11-23","coverage_start_date":"2025-01-01","disbursements":966173.08,"election_year":2026,"filed_date":"2026-12-03","filing_amended":false,"filing_url":"https://docquery.fec.gov/pdf/430/202612039945913430/202612039945913430.pdf","individual_by_state":{"in_state":-44.55,"out_of_state":0.0,"through":"2026-11-23"},"last_report_type":"POST-GENERAL","median":{"counted":false,"members":368,"receipts":2135190.8899999997},"period_start":"2025-01-01","receipts":3185.92,"sources":{"candidate_contribution":0.0,"individual_itemized_contributions":0.0,"individual_unitemized_contributions":0.0,"loans_made_by_candidate":0.0,"other":3185.92,"other_political_committee_contributions":0.0,"political_party_committee_contributions":0.0}}},
   "committees": [],
   "cosponsored": [
     {"bills":[],"congress":119}
