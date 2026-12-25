@@ -1734,6 +1734,11 @@ def test_a_far_future_entry_cannot_move_the_window(artifact, committed, tmp_path
     tomorrow = (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=1)).isoformat()
     _write_senate_actions(artifact, {"actions": [newest, old, _action("9", tomorrow)]})
     assert cda.check(artifact, committed) == []
+    # The day after tomorrow is out.
+    beyond = (dt.datetime.now(dt.timezone.utc).date() + dt.timedelta(days=2)).isoformat()
+    _write_senate_actions(artifact, {"actions": [_action("9", beyond)]})
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and "action_date is after tomorrow" in problems[0], problems
 
 
 def test_dropped_and_changed_old_entries_are_both_reported(artifact, committed, tmp_path, monkeypatch):

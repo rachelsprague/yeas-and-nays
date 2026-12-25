@@ -736,6 +736,8 @@ def senate_action_problems(entry) -> list[str]:
     elif date.fromisoformat(entry["action_date"]) > datetime.now(timezone.utc).date() + timedelta(days=1):
         # Tomorrow (UTC) at most, so any time zone's today passes. A far-future entry would
         # move the kept-entries window (check_senate_actions_kept) past every committed one.
+        # The committed file is read with this shape check too, so a committed entry past
+        # tomorrow fails every run until it is fixed by hand.
         problems.append("action_date is after tomorrow")
     if entry["kind"] not in SENATE_ACTION_KINDS:
         problems.append(f"kind must be one of {', '.join(sorted(SENATE_ACTION_KINDS))}")
