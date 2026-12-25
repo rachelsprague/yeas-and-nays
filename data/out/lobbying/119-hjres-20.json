@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-20",
   "congress": 119,
-  "congress_measure_count": 77,
+  "congress_measure_count": 83,
   "congress_median_organizations": 1,
-  "filing_count": 2,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"A. O. SMITH CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/935e47b1-2f78-4a35-8bb9-4ef2b0e3c0bd/print/","posted_date":"2025-04-16","registrant_name":"PENN AVENUE PARTNERS"},{"client_name":"A.O. SMITH CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/667851c1-7586-49a1-a4b4-71977b43881f/print/","posted_date":"2025-04-15","registrant_name":"HOLLAND & KNIGHT LLP"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"A. O. SMITH CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/935e47b1-2f78-4a35-8bb9-4ef2b0e3c0bd/print/","posted_date":"2025-04-16","registrant_name":"PENN AVENUE PARTNERS"},{"client_name":"A.O. SMITH CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9ac5e46b-e7e9-4431-8f00-e63eae000f33/print/","posted_date":"2025-04-16","registrant_name":"A.O. SMITH CORPORATION"},{"client_name":"A.O. SMITH CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/54f20360-42b5-40f6-ba47-51691704a390/print/","posted_date":"2025-04-16","registrant_name":"FORBES-TATE"},{"client_name":"A.O. SMITH CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/667851c1-7586-49a1-a4b4-71977b43881f/print/","posted_date":"2025-04-15","registrant_name":"HOLLAND & KNIGHT LLP"},{"client_name":"AMERICAN SUPPLY ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8a239742-9208-45ab-8f4e-1f2da430ef10/print/","posted_date":"2025-04-16","registrant_name":"AMERICAN SUPPLY ASSOCIATION"}],"organization_count":5,"quarter":1,"year":2025}
   ]
 }

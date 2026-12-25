@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1039",
   "congress": 119,
-  "congress_measure_count": 77,
+  "congress_measure_count": 83,
   "congress_median_organizations": 1,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/708d38d3-0254-4022-943e-8bebac7d7137/print/","posted_date":"2025-04-15","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"NATIONAL ORGANIZATION OF VETERANS' ADVOCATES, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/80bb86e7-cc6f-4515-a44e-f22e1a50d6cc/print/","posted_date":"2025-04-15","registrant_name":"NATIONAL ORGANIZATION OF VETERANS' ADVOCATES, INC."}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/708d38d3-0254-4022-943e-8bebac7d7137/print/","posted_date":"2025-04-15","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"NATIONAL ORGANIZATION OF VETERANS' ADVOCATES, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/80bb86e7-cc6f-4515-a44e-f22e1a50d6cc/print/","posted_date":"2025-04-15","registrant_name":"NATIONAL ORGANIZATION OF VETERANS' ADVOCATES, INC."},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7ff4eefb-7a88-4e4b-b900-e978f37e1845/print/","posted_date":"2025-04-16","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

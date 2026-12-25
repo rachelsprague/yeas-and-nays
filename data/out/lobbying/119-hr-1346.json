@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-1346",
+  "congress": 119,
+  "congress_measure_count": 83,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CLEAN FUELS ALLIANCE AMERICA F/K/A NATIONAL BIODIESEL BOARD","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f004219e-f05a-4e90-97a0-ac3657960da9/print/","posted_date":"2025-04-16","registrant_name":"CLEAN FUELS ALLIANCE AMERICA F/K/A NATIONAL BIODIESEL BOARD"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}
