@@ -4,6 +4,11 @@ layout: default
 {%- assign m = page.member -%}
 {%- assign congress = m.last_congress | ordinal -%}
 <main id="main" class="wrap">
+  {%- comment -%}
+    The name and portrait, unframed, then the page's groups (site.css, "Groups"):
+    contact and the map, the voting record, bills, background, and campaign
+    finance last, a group of its own (STYLE.md: never beside a vote).
+  {%- endcomment %}
   <a class="back" href="/members/" data-pagefind-ignore>← All members</a>
   <section class="who">
     {% include portrait.html member=m alt=true %}
@@ -29,94 +34,241 @@ layout: default
     </div>
   </section>
 
-  {%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 %}
-  <section aria-labelledby="links-h" class="facts" data-pagefind-ignore>
-    <h2 id="links-h" class="kicker soft">Official links</h2>
-    {%- if m.website_url or m.accounts.size > 0 %}
-    <ul class="account-icons">
-      {%- if m.website_url %}
-      <li><a href="{{ m.website_url | escape }}" title="Website ({{ m.website_label | escape }})">{% include account_icon.html icon="website" %}<span class="visually-hidden">Website ({{ m.website_label | escape }})</span></a></li>
+  {%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 or page.map %}
+  <div class="group stack" role="group" aria-labelledby="part-contact-h">
+    <p id="part-contact-h" class="group-h">Contact and {% if m.chamber == "house" %}district{% else %}state{% endif %}</p>
+    {%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 %}
+    <section aria-labelledby="links-h" class="facts" data-pagefind-ignore>
+      <h2 id="links-h" class="kicker soft">Official links</h2>
+      {%- if m.website_url or m.accounts.size > 0 %}
+      <ul class="account-icons">
+        {%- if m.website_url %}
+        <li><a href="{{ m.website_url | escape }}" title="Website ({{ m.website_label | escape }})">{% include account_icon.html icon="website" %}<span class="visually-hidden">Website ({{ m.website_label | escape }})</span></a></li>
+        {%- endif %}
+        {%- for a in m.accounts %}
+        <li><a href="{{ a.url | escape }}" title="{{ a.label }}">{% include account_icon.html icon=a.icon %}<span class="visually-hidden">{{ a.label }}</span></a></li>
+        {%- endfor %}
+      </ul>
       {%- endif %}
-      {%- for a in m.accounts %}
-      <li><a href="{{ a.url | escape }}" title="{{ a.label }}">{% include account_icon.html icon=a.icon %}<span class="visually-hidden">{{ a.label }}</span></a></li>
-      {%- endfor %}
-    </ul>
+      {%- if m.bioguide_id or m.fec_candidate_id or m.contact_form_url or m.phone or m.office %}
+      <dl>
+        {%- if m.contact_form_url %}
+        <div><dt>Contact form</dt><dd><a class="link" href="{{ m.contact_form_url | escape }}">Online form</a></dd></div>
+        {%- endif %}
+        {%- if m.phone %}
+        <div><dt>Phone</dt><dd class="nums">{% if m.phone_tel %}<a class="link" href="tel:{{ m.phone_tel | escape }}">{{ m.phone | escape }}</a>{% else %}{{ m.phone | escape }}{% endif %}</dd></div>
+        {%- endif %}
+        {%- if m.office %}
+        <div><dt>Washington office</dt><dd>{{ m.office | escape }}</dd></div>
+        {%- endif %}
+        {%- if m.bioguide_id %}
+        <div><dt>Biographical directory</dt><dd><a class="link" href="https://bioguide.congress.gov/search/bio/{{ m.bioguide_id | uri_escape }}">Bioguide entry</a></dd></div>
+        {%- endif %}
+        {%- if m.fec_candidate_id %}
+        <div><dt>Campaign finance</dt><dd><a class="link" href="https://www.fec.gov/data/candidate/{{ m.fec_candidate_id | uri_escape }}/">FEC candidate page</a></dd></div>
+        {%- endif %}
+      </dl>
+      {%- endif %}
+    </section>
     {%- endif %}
-    {%- if m.bioguide_id or m.fec_candidate_id or m.contact_form_url or m.phone or m.office %}
-    <dl>
-      {%- if m.contact_form_url %}
-      <div><dt>Contact form</dt><dd><a class="link" href="{{ m.contact_form_url | escape }}">Online form</a></dd></div>
+
+    {%- if page.map %}
+    {%- assign mm = page.map -%}
+    {%- comment -%} Yan.member_map: the member's state from the /find/ map, their district (or, for a senator,
+    the whole state) filled. A picture of the where line above, so hidden from screen readers; the places
+    list is its text. member-map.js keeps the labels one size as the map resizes. {%- endcomment %}
+    <section aria-labelledby="map-h" class="facts mmap" data-pagefind-ignore>
+      <h2 id="map-h" class="kicker soft">{% if m.chamber == "house" %}District{% else %}State{% endif %} map</h2>
+      <svg viewBox="{{ mm.view_box }}" style="--u: {{ mm.u }}" aria-hidden="true" focusable="false" data-mmap>
+        <g class="districts">
+          {%- for d in mm.districts %}
+          <path class="{{ d.class }}" d="{{ d.d | escape }}"><title>{{ d.where | escape }}</title></path>
+          {%- endfor %}
+        </g>
+        <g class="cities">
+          {%- for c in mm.cities %}
+          <g class="city{% if c.side == "left" %} left{% endif %}{% if c.in %} in{% endif %}" transform="translate({{ c.x | escape }} {{ c.y | escape }})"><circle/><text>{{ c.name | escape }}</text></g>
+          {%- endfor %}
+        </g>
+      </svg>
+      {%- if mm.places.size > 0 %}
+      <dl>
+        <div><dt>Cities and towns, all or part</dt><dd>{{ mm.places | join: ", " | escape }}{% if mm.more_places > 0 %}, and {{ mm.more_places }} more{% endif %}</dd></div>
+      </dl>
       {%- endif %}
-      {%- if m.phone %}
-      <div><dt>Phone</dt><dd class="nums">{% if m.phone_tel %}<a class="link" href="tel:{{ m.phone_tel | escape }}">{{ m.phone | escape }}</a>{% else %}{{ m.phone | escape }}{% endif %}</dd></div>
-      {%- endif %}
-      {%- if m.office %}
-      <div><dt>Washington office</dt><dd>{{ m.office | escape }}</dd></div>
-      {%- endif %}
-      {%- if m.bioguide_id %}
-      <div><dt>Biographical directory</dt><dd><a class="link" href="https://bioguide.congress.gov/search/bio/{{ m.bioguide_id | uri_escape }}">Bioguide entry</a></dd></div>
-      {%- endif %}
-      {%- if m.fec_candidate_id %}
-      <div><dt>Campaign finance</dt><dd><a class="link" href="https://www.fec.gov/data/candidate/{{ m.fec_candidate_id | uri_escape }}/">FEC candidate page</a></dd></div>
-      {%- endif %}
-    </dl>
+      <p class="small soft">District lines for the {{ mm.congress | ordinal }} Congress, from Census Bureau boundary files. <a class="link" href="/find/">See every district on the map</a>.</p>
+    </section>
+    <script src="/assets/js/member-map.js" defer></script>
     {%- endif %}
-  </section>
+  </div>
   {%- endif %}
 
-  {%- if page.map %}
-  {%- assign mm = page.map -%}
-  {%- comment -%} Yan.member_map: the member's state from the /find/ map, their district (or, for a senator,
-  the whole state) filled. A picture of the where line above, so hidden from screen readers; the places
-  list is its text. member-map.js keeps the labels one size as the map resizes. {%- endcomment %}
-  <section aria-labelledby="map-h" class="facts mmap" data-pagefind-ignore>
-    <h2 id="map-h" class="kicker soft">{% if m.chamber == "house" %}District{% else %}State{% endif %} map</h2>
-    <svg viewBox="{{ mm.view_box }}" style="--u: {{ mm.u }}" aria-hidden="true" focusable="false" data-mmap>
-      <g class="districts">
-        {%- for d in mm.districts %}
-        <path class="{{ d.class }}" d="{{ d.d | escape }}"><title>{{ d.where | escape }}</title></path>
-        {%- endfor %}
-      </g>
-      <g class="cities">
-        {%- for c in mm.cities %}
-        <g class="city{% if c.side == "left" %} left{% endif %}{% if c.in %} in{% endif %}" transform="translate({{ c.x | escape }} {{ c.y | escape }})"><circle/><text>{{ c.name | escape }}</text></g>
-        {%- endfor %}
-      </g>
-    </svg>
-    {%- if mm.places.size > 0 %}
-    <dl>
-      <div><dt>Cities and towns, all or part</dt><dd>{{ mm.places | join: ", " | escape }}{% if mm.more_places > 0 %}, and {{ mm.more_places }} more{% endif %}</dd></div>
-    </dl>
+  <div class="group stack" role="group" aria-labelledby="part-record-h">
+    <p id="part-record-h" class="group-h">Voting record</p>
+    {%- if m.roll_calls or m.earlier_congresses.size > 0 %}
+    <section aria-labelledby="stats-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
+      <div class="head-row">
+        <h2 id="stats-h" class="kicker soft">{{ congress }} Congress</h2>
+        <a class="link small" href="/about/#definitions">How these are calculated</a>
+      </div>
+      {%- if m.roll_calls %}
+      <div class="tiles nums">
+        <div>
+          <span class="fig">{{ m.votes_cast }}</span>
+          <span class="what">Votes cast</span>
+          <span class="of">of {{ m.roll_calls }} roll calls</span>
+        </div>
+        <div>
+          <span class="fig">{{ m.missed_votes_pct }}%</span>
+          <span class="what"><a class="link" href="/how/missed-votes/">Missed votes</a></span>
+          <span class="of">{{ m.missed_votes }} not voting</span>
+          {%- if m.median.missed_votes_pct %}<span class="med">{{ m.median.name }} median: {{ m.median.missed_votes_pct }}%</span>{% endif %}
+        </div>
+        <div>
+          <span class="fig">{% if m.with_party_majority_pct %}{{ m.with_party_majority_pct }}%{% else %}—{% endif %}</span>
+          <span class="what">Voted with party majority</span>
+          <span class="of">of {{ m.party_majority_votes }} Yea or Nay votes where {{ page.majority_basis | escape }} had a majority</span>
+          {%- if m.median.with_party_majority_pct %}<span class="med">{{ m.median.name }} median: {{ m.median.with_party_majority_pct }}%</span>{% endif %}
+        </div>
+      </div>
+      <p class="small soft">The official record does not give a reason for a missed vote. <a class="link" href="/how/missed-votes/">How missed votes work</a></p>
+      {%- if page.months %}
+      <h3 class="kicker soft">Roll calls by month</h3>
+      {%- include member_months.html months=page.months %}
+      {%- endif %}
+      {%- if page.majority_months %}
+      <h3 class="kicker soft">Voted with {% if m.party == "I" %}caucus{% else %}party{% endif %} majority by month</h3>
+      {%- include member_majority_months.html months=page.majority_months %}
+      {%- endif %}
+      {%- if page.vote_areas %}
+      <h3 class="kicker soft">How they voted, by policy area</h3>
+      {%- include member_vote_areas.html areas=page.vote_areas basis=page.majority_basis chamber=m.chamber %}
+      {%- endif %}
+      {%- if page.agreement %}
+      <h3 class="kicker soft">Compared with the other {% if page.agreement.size == 1 %}senator{% else %}senators{% endif %} from {{ m.where | escape }}</h3>
+      {%- include member_agreement.html colleagues=page.agreement name=m.name %}
+      {%- endif %}
+      {%- if m.report_card %}
+      <h3 class="kicker soft">Report card</h3>
+      {%- include member_report_card.html card=m.report_card %}
+      {%- endif %}
+      {%- else %}
+      <p class="empty">No roll calls {% if m.is_current %}yet {% endif %}in the {{ congress }} Congress.</p>
+      {%- endif %}
+      {%- if m.earlier_congresses.size > 0 %}
+      <h3 class="kicker soft">Earlier Congresses</h3>
+      <table class="roll nums">
+        <thead><tr><th scope="col">Congress</th><th scope="col" class="r">Votes cast</th><th scope="col" class="r">Missed votes</th><th scope="col" class="r">With party majority</th></tr></thead>
+        <tbody>
+          {%- for c in m.earlier_congresses %}
+          <tr><th scope="row">{{ c.congress | ordinal }}</th><td class="r" style="white-space: nowrap">{{ c.votes_cast }} of {{ c.roll_calls }}</td><td class="r">{{ c.missed_votes_pct }}%</td><td class="r">{% if c.with_party_majority_pct %}{{ c.with_party_majority_pct }}%{% else %}—{% endif %}</td></tr>
+          {%- endfor %}
+        </tbody>
+      </table>
+      {%- endif %}
+    </section>
     {%- endif %}
-    <p class="small soft">District lines for the {{ mm.congress | ordinal }} Congress, from Census Bureau boundary files. <a class="link" href="/find/">See every district on the map</a>.</p>
-  </section>
-  <script src="/assets/js/member-map.js" defer></script>
+
+    {% include member_activity.html weeks=page.activity shown=page.activity_shown %}
+  </div>
+
+  {%- if page.cosponsored or page.cosponsored_earlier.size > 0 or site.data.meta.has_sponsored_bills and page.sponsored or page.sponsored_earlier.size > 0 %}
+  <div class="group stack" role="group" aria-labelledby="part-bills-h">
+    <p id="part-bills-h" class="group-h">Bills</p>
+    {%- if site.data.meta.has_sponsored_bills and page.sponsored or page.sponsored_earlier.size > 0 %}
+    <section aria-labelledby="bills-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>
+      <div class="head-row">
+        <h2 id="bills-h" class="section-h">Bills introduced</h2>
+        {%- if page.sponsored %}<span class="small muted nums" data-count data-noun="in the {{ congress }} Congress" aria-live="polite">{{ page.sponsored.size }} in the {{ congress }} Congress</span>{% endif %}
+      </div>
+      <p class="small soft">Bills and resolutions {{ m.name | escape }} introduced as the sponsor, with the latest action on each as Congress.gov records it.</p>
+      {%- if page.sponsored_areas %}{% include member_areas.html areas=page.sponsored_areas %}{% endif %}
+      {%- include member_bills.html bills=page.sponsored earlier=page.sponsored_earlier verb="introduced" congress=congress %}
+    </section>
+    {%- endif %}
+
+    {%- if page.cosponsored or page.cosponsored_earlier.size > 0 %}
+    <section aria-labelledby="cosponsored-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>
+      <div class="head-row">
+        <h2 id="cosponsored-h" class="section-h">Bills cosponsored</h2>
+        {%- if page.cosponsored %}<span class="small muted nums" data-count data-noun="in the {{ congress }} Congress" aria-live="polite">{{ page.cosponsored.size }} in the {{ congress }} Congress</span>{% endif %}
+      </div>
+      <p class="small soft">Bills and resolutions {{ m.name | escape }} cosponsored, with the latest action on each as Congress.gov records it. A cosponsor is a member who adds their name as a supporter of a bill or resolution another member introduced.</p>
+      {%- if page.cosponsored_areas %}{% include member_areas.html areas=page.cosponsored_areas %}{% endif %}
+      {%- include member_bills.html bills=page.cosponsored earlier=page.cosponsored_earlier verb="cosponsored" congress=congress %}
+    </section>
+    {%- endif %}
+  </div>
   {%- endif %}
 
-  {%- if page.bio %}
-  <section aria-labelledby="bio-h" class="facts">
-    <h2 id="bio-h" class="kicker soft">Before Congress</h2>
-    <p>{{ page.bio.opening | escape }}</p>
-    {%- if page.bio.rows.size > 0 %}
-    <dl>
-      {%- for row in page.bio.rows %}
-      <div><dt>{{ row.label }}</dt><dd>{{ row.text | escape }}</dd></div>
-      {%- endfor %}
-    </dl>
+  {%- if page.bio or page.committees.size > 0 or page.resolutions.size > 0 %}
+  <div class="group stack" role="group" aria-labelledby="part-background-h">
+    <p id="part-background-h" class="group-h">Background</p>
+    {%- if page.bio %}
+    <section aria-labelledby="bio-h" class="facts">
+      <h2 id="bio-h" class="kicker soft">Before Congress</h2>
+      <p>{{ page.bio.opening | escape }}</p>
+      {%- if page.bio.rows.size > 0 %}
+      <dl>
+        {%- for row in page.bio.rows %}
+        <div><dt>{{ row.label }}</dt><dd>{{ row.text | escape }}</dd></div>
+        {%- endfor %}
+      </dl>
+      {%- endif %}
+      <p class="small soft" data-pagefind-ignore>From the <a class="link" href="{{ page.bio.source_url | escape }}">Congressional Directory</a>, {{ page.bio.date_issued | ap_date }} edition. Biographies are furnished or authorized by each member's office.</p>
+    </section>
     {%- endif %}
-    <p class="small soft" data-pagefind-ignore>From the <a class="link" href="{{ page.bio.source_url | escape }}">Congressional Directory</a>, {{ page.bio.date_issued | ap_date }} edition. Biographies are furnished or authorized by each member's office.</p>
-  </section>
+
+    {%- if page.committees.size > 0 %}
+    <section aria-labelledby="committees-h" class="facts">
+      <h2 id="committees-h" class="kicker soft">Committees</h2>
+      <ul class="committee-list">
+        {%- for g in page.committees %}
+        <li>
+          {% if g.url %}<a class="link" href="{{ g.url | escape }}">{{ g.name | escape }}</a>{% else %}{{ g.name | escape }}{% endif %}{% if g.title %} · {{ g.title | escape }}{% endif %}
+          {%- if g.subcommittees.size > 0 %}
+          <ul>
+            {%- for s in g.subcommittees %}
+            <li class="small">{% if s.url %}<a class="link" href="{{ s.url | escape }}">{{ s.name | escape }}</a>{% else %}{{ s.name | escape }}{% endif %}{% if s.title %} · {{ s.title | escape }}{% endif %}</li>
+            {%- endfor %}
+          </ul>
+          {%- endif %}
+        </li>
+        {%- endfor %}
+      </ul>
+      <p class="small soft" data-pagefind-ignore>Current assignments as published by congress-legislators. <a class="link" href="/committees/">All committees</a></p>
+    </section>
+    {%- endif %}
+
+    {%- if page.resolutions.size > 0 %}
+    <section aria-labelledby="resolutions-h" class="facts">
+      <h2 id="resolutions-h" class="kicker soft">Resolutions about this member</h2>
+      <ul class="committee-list">
+        {%- for r in page.resolutions %}
+        <li>
+          <a class="link" href="{{ r.url | escape }}">{{ r.label | escape }}</a>{% if r.title %} · {{ r.title | escape }}{% endif %}
+          <ul>
+            {%- for v in r.rows %}
+            <li class="small"><span class="nums">{{ v.date | ap_date }}</span> · <a class="link" href="{{ v.url | escape }}">{{ v.question | escape }}</a>: {{ v.result | escape }}</li>
+            {%- endfor %}
+          </ul>
+        </li>
+        {%- endfor %}
+      </ul>
+      {%- assign mores = page.resolutions | map: "more" | uniq %}
+      <p class="small soft" data-pagefind-ignore>Censure, reprimand and expulsion resolutions about this member that had a recorded vote, with every roll call on each. A motion to table or refer a resolution is a vote on setting it aside, not on the resolution itself.{% for more in mores %} <a class="link" href="{{ more.url | escape }}">{{ more.label | escape }}</a>{% endfor %}</p>
+    </section>
+    {%- endif %}
+  </div>
   {%- endif %}
 
   {%- comment -%} Campaign finance (Yan.member_campaign_finance). STYLE.md: its own section, never
   beside a vote, a tally or a position; FEC labels; dated and linked; context by median only. {%- endcomment -%}
   {%- if page.campaign_finance %}
   {%- assign cf = page.campaign_finance %}
-  <section aria-labelledby="money-h" class="facts money" data-pagefind-ignore>
-    <div class="head-row">
-      <h2 id="money-h" class="kicker soft">Campaign finance: {{ cf.election_year }} election</h2>
-      <a class="link small" href="/how/campaign-finance/">What these reports show</a>
-    </div>
+  <section aria-labelledby="money-h" class="group facts money" data-pagefind-ignore>
+    <h2 id="money-h" class="group-h">Campaign finance: {{ cf.election_year }} election</h2>
+    <a class="link small" href="/how/campaign-finance/">What these reports show</a>
     <p>What the campaign reported to the Federal Election Commission for the {{ cf.period }} period leading up to the {{ cf.election_year }} election{% if cf.coverage_end %}, through {{ cf.coverage_end | ap_date }}{% endif %}.</p>
     <div class="tiles nums">
       <div>
@@ -170,137 +322,6 @@ layout: default
     </table>
     {%- endif %}
     <p class="small soft">From reports filed with the FEC by the candidate's authorized committees{% if cf.report_type %}, through the {% if cf.filing_url %}<a class="link" href="{{ cf.filing_url | escape }}">{{ cf.report_type | escape }} report</a>{% else %}{{ cf.report_type | escape }} report{% endif %}{% if cf.filed %}{% if cf.amended %}, amended{% else %} filed{% endif %} {{ cf.filed | ap_date }}{% endif %}{% endif %}, as published in the FEC's data. {% if cf.url %}<a class="link" href="{{ cf.url | escape }}">FEC totals for the {{ cf.election_year }} election</a>{% endif %}</p>
-  </section>
-  {%- endif %}
-
-  {%- if page.committees.size > 0 %}
-  <section aria-labelledby="committees-h" class="facts">
-    <h2 id="committees-h" class="kicker soft">Committees</h2>
-    <ul class="committee-list">
-      {%- for g in page.committees %}
-      <li>
-        {% if g.url %}<a class="link" href="{{ g.url | escape }}">{{ g.name | escape }}</a>{% else %}{{ g.name | escape }}{% endif %}{% if g.title %} · {{ g.title | escape }}{% endif %}
-        {%- if g.subcommittees.size > 0 %}
-        <ul>
-          {%- for s in g.subcommittees %}
-          <li class="small">{% if s.url %}<a class="link" href="{{ s.url | escape }}">{{ s.name | escape }}</a>{% else %}{{ s.name | escape }}{% endif %}{% if s.title %} · {{ s.title | escape }}{% endif %}</li>
-          {%- endfor %}
-        </ul>
-        {%- endif %}
-      </li>
-      {%- endfor %}
-    </ul>
-    <p class="small soft" data-pagefind-ignore>Current assignments as published by congress-legislators. <a class="link" href="/committees/">All committees</a></p>
-  </section>
-  {%- endif %}
-
-  {%- if page.resolutions.size > 0 %}
-  <section aria-labelledby="resolutions-h" class="facts">
-    <h2 id="resolutions-h" class="kicker soft">Resolutions about this member</h2>
-    <ul class="committee-list">
-      {%- for r in page.resolutions %}
-      <li>
-        <a class="link" href="{{ r.url | escape }}">{{ r.label | escape }}</a>{% if r.title %} · {{ r.title | escape }}{% endif %}
-        <ul>
-          {%- for v in r.rows %}
-          <li class="small"><span class="nums">{{ v.date | ap_date }}</span> · <a class="link" href="{{ v.url | escape }}">{{ v.question | escape }}</a>: {{ v.result | escape }}</li>
-          {%- endfor %}
-        </ul>
-      </li>
-      {%- endfor %}
-    </ul>
-    {%- assign mores = page.resolutions | map: "more" | uniq %}
-    <p class="small soft" data-pagefind-ignore>Censure, reprimand and expulsion resolutions about this member that had a recorded vote, with every roll call on each. A motion to table or refer a resolution is a vote on setting it aside, not on the resolution itself.{% for more in mores %} <a class="link" href="{{ more.url | escape }}">{{ more.label | escape }}</a>{% endfor %}</p>
-  </section>
-  {%- endif %}
-
-  {%- if m.roll_calls or m.earlier_congresses.size > 0 %}
-  <section aria-labelledby="stats-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
-    <div class="head-row">
-      <h2 id="stats-h" class="kicker soft">{{ congress }} Congress</h2>
-      <a class="link small" href="/about/#definitions">How these are calculated</a>
-    </div>
-    {%- if m.roll_calls %}
-    <div class="tiles nums">
-      <div>
-        <span class="fig">{{ m.votes_cast }}</span>
-        <span class="what">Votes cast</span>
-        <span class="of">of {{ m.roll_calls }} roll calls</span>
-      </div>
-      <div>
-        <span class="fig">{{ m.missed_votes_pct }}%</span>
-        <span class="what"><a class="link" href="/how/missed-votes/">Missed votes</a></span>
-        <span class="of">{{ m.missed_votes }} not voting</span>
-        {%- if m.median.missed_votes_pct %}<span class="med">{{ m.median.name }} median: {{ m.median.missed_votes_pct }}%</span>{% endif %}
-      </div>
-      <div>
-        <span class="fig">{% if m.with_party_majority_pct %}{{ m.with_party_majority_pct }}%{% else %}—{% endif %}</span>
-        <span class="what">Voted with party majority</span>
-        <span class="of">of {{ m.party_majority_votes }} Yea or Nay votes where {{ page.majority_basis | escape }} had a majority</span>
-        {%- if m.median.with_party_majority_pct %}<span class="med">{{ m.median.name }} median: {{ m.median.with_party_majority_pct }}%</span>{% endif %}
-      </div>
-    </div>
-    <p class="small soft">The official record does not give a reason for a missed vote. <a class="link" href="/how/missed-votes/">How missed votes work</a></p>
-    {%- if page.months %}
-    <h3 class="kicker soft">Roll calls by month</h3>
-    {%- include member_months.html months=page.months %}
-    {%- endif %}
-    {%- if page.majority_months %}
-    <h3 class="kicker soft">Voted with {% if m.party == "I" %}caucus{% else %}party{% endif %} majority by month</h3>
-    {%- include member_majority_months.html months=page.majority_months %}
-    {%- endif %}
-    {%- if page.vote_areas %}
-    <h3 class="kicker soft">How they voted, by policy area</h3>
-    {%- include member_vote_areas.html areas=page.vote_areas basis=page.majority_basis chamber=m.chamber %}
-    {%- endif %}
-    {%- if page.agreement %}
-    <h3 class="kicker soft">Compared with the other {% if page.agreement.size == 1 %}senator{% else %}senators{% endif %} from {{ m.where | escape }}</h3>
-    {%- include member_agreement.html colleagues=page.agreement name=m.name %}
-    {%- endif %}
-    {%- if m.report_card %}
-    <h3 class="kicker soft">Report card</h3>
-    {%- include member_report_card.html card=m.report_card %}
-    {%- endif %}
-    {%- else %}
-    <p class="empty">No roll calls {% if m.is_current %}yet {% endif %}in the {{ congress }} Congress.</p>
-    {%- endif %}
-    {%- if m.earlier_congresses.size > 0 %}
-    <h3 class="kicker soft">Earlier Congresses</h3>
-    <table class="roll nums">
-      <thead><tr><th scope="col">Congress</th><th scope="col" class="r">Votes cast</th><th scope="col" class="r">Missed votes</th><th scope="col" class="r">With party majority</th></tr></thead>
-      <tbody>
-        {%- for c in m.earlier_congresses %}
-        <tr><th scope="row">{{ c.congress | ordinal }}</th><td class="r" style="white-space: nowrap">{{ c.votes_cast }} of {{ c.roll_calls }}</td><td class="r">{{ c.missed_votes_pct }}%</td><td class="r">{% if c.with_party_majority_pct %}{{ c.with_party_majority_pct }}%{% else %}—{% endif %}</td></tr>
-        {%- endfor %}
-      </tbody>
-    </table>
-    {%- endif %}
-  </section>
-  {%- endif %}
-
-  {% include member_activity.html weeks=page.activity shown=page.activity_shown %}
-
-  {%- if site.data.meta.has_sponsored_bills and page.sponsored or page.sponsored_earlier.size > 0 %}
-  <section aria-labelledby="bills-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>
-    <div class="head-row">
-      <h2 id="bills-h" class="section-h">Bills introduced</h2>
-      {%- if page.sponsored %}<span class="small muted nums" data-count data-noun="in the {{ congress }} Congress" aria-live="polite">{{ page.sponsored.size }} in the {{ congress }} Congress</span>{% endif %}
-    </div>
-    <p class="small soft">Bills and resolutions {{ m.name | escape }} introduced as the sponsor, with the latest action on each as Congress.gov records it.</p>
-    {%- if page.sponsored_areas %}{% include member_areas.html areas=page.sponsored_areas %}{% endif %}
-    {%- include member_bills.html bills=page.sponsored earlier=page.sponsored_earlier verb="introduced" congress=congress %}
-  </section>
-  {%- endif %}
-
-  {%- if page.cosponsored or page.cosponsored_earlier.size > 0 %}
-  <section aria-labelledby="cosponsored-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>
-    <div class="head-row">
-      <h2 id="cosponsored-h" class="section-h">Bills cosponsored</h2>
-      {%- if page.cosponsored %}<span class="small muted nums" data-count data-noun="in the {{ congress }} Congress" aria-live="polite">{{ page.cosponsored.size }} in the {{ congress }} Congress</span>{% endif %}
-    </div>
-    <p class="small soft">Bills and resolutions {{ m.name | escape }} cosponsored, with the latest action on each as Congress.gov records it. A cosponsor is a member who adds their name as a supporter of a bill or resolution another member introduced.</p>
-    {%- if page.cosponsored_areas %}{% include member_areas.html areas=page.cosponsored_areas %}{% endif %}
-    {%- include member_bills.html bills=page.cosponsored earlier=page.cosponsored_earlier verb="cosponsored" congress=congress %}
   </section>
   {%- endif %}
 

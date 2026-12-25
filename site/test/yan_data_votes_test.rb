@@ -274,43 +274,51 @@ class VotePageTest < Minitest::Test
     refute_includes built.fetch("/votes/119/house/1/2/index.html"), 'id="path-h"'
   end
 
-  # Below the tally: the measure's path first, then the map, the measure's part, how
-  # members voted, then sources, each linked from "On this page"; a vote on no measure
-  # has no path and no measure part.
+  # Under the heading, groups: the vote (tally, By party, the map), then beside
+  # "On this page" who voted how, the measure (its path first) and contact and
+  # sources, each section linked under its group's name; a vote on no measure has
+  # no path and no measure group.
   def test_a_vote_page_groups_its_sections_and_lists_them
     v = vote(1, "On Passage").merge("bill_type" => "hr", "measure_number" => "H R 1", "measure_label" => "H.R. 1",
                                     "source_url" => "https://clerk.house.gov/evs/2025/roll001.xml")
     built = build_site([member("A000001", "AL", 1)],
                        [[v, path_doc], [vote(2, "On Passage"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
     html = built.fetch("/votes/119/house/1/1/index.html")
-    order = ['id="path-h"', 'id="state-h"', 'id="part-measure-h"', 'id="summary-h"', 'id="part-members-h"',
-             'id="roll-h"', 'id="write-h"', 'id="sources-h"']
-    positions = order.map { |s| html.index(s, html.index('class="vote-parts"')) }
+    order = ['class="vote-head"', 'id="part-vote-h"', 'id="tally-h"', 'id="party-h"', 'id="state-h"',
+             'class="vote-parts"', 'id="part-members-h"', 'id="roll-h"', 'id="part-measure-h"', 'id="path-h"',
+             'id="summary-h"', 'id="part-contact-h"', 'id="write-h"', 'id="sources-h"']
+    positions = order.map { |s| html.index(s) }
     refute_includes positions, nil
     assert_equal positions.sort, positions
-    assert_equal %w[path-h state-h summary-h roll-h write-h sources-h], assert_vote_toc_resolves(html)
+    assert_equal %w[state-h roll-h path-h summary-h write-h sources-h], assert_vote_toc_resolves(html)
     toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
     refute_includes toc, "#measure-votes-h"
-    assert_includes toc, %(<li><a href="#path-h">Path of H.R. 1</a></li>)
+    assert_includes toc, %(<li><a href="#path-h">Path</a></li>)
     assert_includes toc, %(<li class="toc-part">H.R. 1)
+
+    assert_includes html, %(<div class="group stack" role="group" aria-labelledby="part-contact-h">)
 
     other = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes other, "part-measure-h"
     assert_equal %w[state-h roll-h write-h], assert_vote_toc_resolves(other)
     assert_includes other, 'id="part-members-h"'
+    # No sources: the group holds only the letter, which needs JS, so it does too.
+    assert_includes other, %(<div class="group stack js-only" role="group" aria-labelledby="part-contact-h">)
+    assert_includes other, %(<li class="toc-part js-only">Contact and sources)
   end
 
   # A vote whose measure has a path but no summary, other roll calls or policy area
-  # shows the path on its own, with no empty measure part.
-  def test_a_path_alone_has_no_measure_part
+  # has a measure group holding the path alone.
+  def test_a_path_alone_makes_a_measure_group
     v = vote(1, "On Passage").merge("measure_number" => "H R 1", "measure_label" => "H.R. 1")
     html = build_site([member("A000001", "AL", 1)], [[v, path_doc]]).fetch("/votes/119/house/1/1/index.html")
-    assert_includes html, 'id="path-h"'
+    group = html[%r{<p id="part-measure-h" class="group-h">The measure: H.R. 1</p>(.*?)\n      </div>}m, 1]
+    refute_nil group
+    assert_includes group, 'id="path-h"'
+    refute_includes group, 'id="summary-h"'
     toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
-    assert_includes toc, %(<li><a href="#path-h">Path of H.R. 1</a></li>)
-    refute_includes toc, "toc-part\">H.R. 1"
-    refute_includes html, "part-measure-h"
-    assert_equal %w[path-h state-h roll-h write-h], assert_vote_toc_resolves(html)
+    assert_includes toc, %(<li class="toc-part">H.R. 1\n          <ul><li><a href="#path-h">Path</a></li>)
+    assert_equal %w[state-h roll-h path-h write-h], assert_vote_toc_resolves(html)
   end
 
   # A House vote on a renamed bill shows the floor schedule's name under the heading.

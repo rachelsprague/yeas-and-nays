@@ -154,6 +154,22 @@ test("the first block under a group's name has no rule of its own; a later one k
   assert.equal(style("second").borderTopStyle, "solid");
 });
 
+test("in a stacked group, sections after the first get a thin rule; without JS a hidden first one doesn't count", () => {
+  const tokens = "<style>:root { --ink: #1c1c1c; --line: #cfcabd; }</style>";
+  const body = tokens + group(`<section class="section js-only" id="w">w</section><section class="section" id="s">s</section>`, "group stack");
+  const { window } = page(body, { media: false });
+  const style = (id) => window.getComputedStyle(window.document.getElementById(id));
+  // Without JS (no has-js on the root), the JS-only section is hidden and the next one starts the group.
+  assert.equal(style("w").display, "none");
+  assert.equal(style("s").borderTopStyle, "none");
+  assert.equal(parseFloat(style("s").paddingTop), 0);
+  // With JS, both show, and the second gets the thin line.
+  window.document.documentElement.classList.add("has-js");
+  assert.equal(style("w").display, "flex");
+  assert.equal(style("s").borderTopStyle, "solid");
+  assert.equal(style("s").borderTopColor, "rgb(207, 202, 189)");
+});
+
 test("inside a group, the rule between stacked modules is the thin line color, not ink", () => {
   const tokens = "<style>:root { --ink: #1c1c1c; --line: #cfcabd; }</style>";
   const { window } = page(tokens + group(row(mod("a") + mod("b"))), { media: false });
