@@ -79,6 +79,7 @@ def member_campaign_finance(rows: list[dict]) -> dict[str, dict]:
                 "last_report_type": newest["last_report_type"],
                 "filed_date": newest["filed_date"],
                 "filing_url": newest["filing_url"],
+                "filing_amended": newest["filing_amended"],
                 "receipts": receipts,
                 "disbursements": newest["disbursements"],
                 "cash_on_hand": newest["cash_on_hand"],

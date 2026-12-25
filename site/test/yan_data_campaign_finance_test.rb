@@ -88,6 +88,13 @@ class CampaignFinanceTest < Minitest::Test
     assert_nil Yan.member_campaign_finance(block, HOUSE)["filed"]
   end
 
+  def test_an_amended_filing_is_flagged_only_when_true
+    assert Yan.member_campaign_finance(block({ "filed_date" => "2026-11-19", "filing_amended" => true }), HOUSE)["amended"]
+    [false, nil, "true"].each do |v|
+      refute Yan.member_campaign_finance(block({ "filed_date" => "2026-11-19", "filing_amended" => v }), HOUSE)["amended"], v.inspect
+    end
+  end
+
   def test_no_section_without_totals
     assert_nil Yan.member_campaign_finance(nil, HOUSE)
     assert_nil Yan.member_campaign_finance({ "latest" => nil }, HOUSE)
@@ -118,5 +125,13 @@ class CampaignFinanceTest < Minitest::Test
                          member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => block } })
               .fetch("/members/Z000001/index.html")
     assert_includes unfiled, "through the Post-General report, as published"
+    # An amendment: the date is the amendment's, and the line says so.
+    amended = block({ "filed_date" => "2026-12-10", "filing_amended" => true,
+                      "filing_url" => "https://docquery.fec.gov/pdf/123/789.pdf" })
+    amended_page = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                              member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => amended } })
+                   .fetch("/members/Z000001/index.html")
+    assert_includes amended_page, "Post-General report</a>, amended Dec. 10, 2026, as published"
+    refute_includes amended_page, "filed Dec. 10"
   end
 end

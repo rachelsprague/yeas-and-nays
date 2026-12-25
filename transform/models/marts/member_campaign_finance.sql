@@ -17,6 +17,8 @@
   filed_date / filing_url: when the FEC received the report the totals run through
   (last_report_type), and a link to it, for the newest election only (STYLE.md: every
   figure says when it was filed). Null when no report matched the totals' end date.
+  filing_amended: whether that filing is an amendment, so filed_date is the amendment's
+  receipt date; null when filed_date is.
 
   Context by median (STYLE.md): chamber_median_receipts is the median of receipts
   among members of the same chamber in the same election, never by party.
@@ -133,6 +135,7 @@ select
     flagged.last_report_type,
     flagged.filed_date,
     flagged.filing_url,
+    flagged.filing_amended,
     flagged.receipts,
     flagged.disbursements,
     flagged.cash_on_hand,

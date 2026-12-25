@@ -147,7 +147,7 @@ SCHEMAS["fec_totals"] = pa.schema(
      ("last_report_type", pa.string())]
     + [(c, pa.float64()) for c in fec.AMOUNTS]
     + [(c, pa.string()) for c in fec.DATES]
-    + [("filed_date", pa.string()), ("filing_url", pa.string())]
+    + [("filed_date", pa.string()), ("filing_url", pa.string()), ("filing_amended", pa.bool_())]
 )
 SCHEMAS["lda_filings"] = pa.schema([
     ("source_file", pa.string()), ("filing_uuid", pa.string()), ("filing_type", pa.string()),
