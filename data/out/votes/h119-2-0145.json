@@ -36,6 +36,7 @@
     {"bioguide_id":"T000480","member_label":"Timmons (R-SC-4)","position":"No"},
     {"bioguide_id":"W000798","member_label":"Walberg (R-MI-5)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"C001087"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":12,"not_voting":7,"yes":196},"I":{"yes":1},"R":{"no":23,"not_voting":10,"yes":187}},

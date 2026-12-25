@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-142",
+  "congress": 119,
+  "congress_measure_count": 58,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e926b820-bcce-4d04-a7a6-c85e2ffd2b59/print/","posted_date":"2025-04-11","registrant_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

@@ -23,6 +23,7 @@
     {"bioguide_id":"T000481","member_label":"Tlaib (D-MI-12)","position":"Nay"},
     {"bioguide_id":"V000130","member_label":"Vargas (D-CA-52)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"H001058"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":22,"not_voting":5,"yes":186},"R":{"not_voting":9,"yes":209}},

@@ -3,6 +3,7 @@
     {"bioguide_id":"F000466","member_label":"Fitzpatrick (R-PA-1)","position":"Aye"},
     {"bioguide_id":"V000133","member_label":"Van Drew (R-NJ-2)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"P000620"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"not_voting":4,"yes":211},"R":{"no":213,"not_voting":8,"yes":2}},

@@ -4,6 +4,7 @@
     {"bioguide_id":"D000626","member_label":"Davidson (R-OH-8)","position":"Aye"},
     {"bioguide_id":"M001230","member_label":"Mackenzie (R-PA-7)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"W000187"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":1,"not_voting":3,"yes":212},"R":{"no":214,"not_voting":6,"yes":2}},

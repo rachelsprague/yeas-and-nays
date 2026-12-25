@@ -6,6 +6,7 @@
     {"bioguide_id":"G000581","member_label":"Gonzalez (D-TX-34)","position":"Aye"},
     {"bioguide_id":"S001185","member_label":"Sewell (D-AL-7)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"M000194"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":203,"not_voting":7,"yes":5},"I":{"yes":1},"R":{"not_voting":5,"yes":215}},

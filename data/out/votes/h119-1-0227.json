@@ -23,6 +23,7 @@
     {"bioguide_id":"V000129","member_label":"Valadao (R-CA-22)","position":"No"},
     {"bioguide_id":"V000133","member_label":"Van Drew (R-NJ-2)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"P000605"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":213,"not_voting":2},"R":{"no":22,"not_voting":4,"yes":195}},

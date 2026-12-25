@@ -79,6 +79,7 @@
     {"bioguide_id":"W000798","member_label":"Walberg (R-MI-5)","position":"No"},
     {"bioguide_id":"W000809","member_label":"Womack (R-AR-3)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"P000605"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":208,"not_voting":7},"R":{"no":78,"not_voting":3,"yes":140}},

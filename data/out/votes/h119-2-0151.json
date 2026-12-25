@@ -85,6 +85,7 @@
     {"bioguide_id":"Y000067","member_label":"Yakym (R-IN-2)","position":"No"},
     {"bioguide_id":"Z000018","member_label":"Zinke (R-MT-1)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"S001224"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":183,"not_voting":3,"yes":29},"I":{"yes":1},"R":{"no":55,"not_voting":8,"yes":156}},

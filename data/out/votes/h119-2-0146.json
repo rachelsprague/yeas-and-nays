@@ -9,6 +9,7 @@
     {"bioguide_id":"S001226","member_label":"Salinas (D-OR-6)","position":"No"},
     {"bioguide_id":"T000486","member_label":"Torres (D-NY-15)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"G000576"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":7,"not_voting":2,"yes":206},"I":{"yes":1},"R":{"no":1,"not_voting":9,"yes":209}},

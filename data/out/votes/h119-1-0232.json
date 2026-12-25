@@ -93,6 +93,7 @@
     {"bioguide_id":"W000809","member_label":"Womack (R-AR-3)","position":"No"},
     {"bioguide_id":"Z000018","member_label":"Zinke (R-MT-1)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"P000605"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":211,"not_voting":4},"R":{"no":92,"not_voting":5,"yes":124}},

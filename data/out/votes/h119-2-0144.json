@@ -78,6 +78,7 @@
     {"bioguide_id":"W000798","member_label":"Walberg (R-MI-5)","position":"No"},
     {"bioguide_id":"W000830","member_label":"Whitesides (D-CA-27)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"B000668"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":176,"not_voting":2,"yes":37},"I":{"yes":1},"R":{"no":40,"not_voting":7,"yes":172}},

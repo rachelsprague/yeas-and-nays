@@ -17,6 +17,7 @@
     {"bioguide_id":"R000622","member_label":"Riley (D-NY-19)","position":"Aye"},
     {"bioguide_id":"S000522","member_label":"Smith (R-NJ-4)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"S000929"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":205,"not_voting":2,"yes":8},"I":{"yes":1},"R":{"no":8,"not_voting":6,"yes":206}},

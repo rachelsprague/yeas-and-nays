@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-28",
+  "congress": 119,
+  "congress_measure_count": 58,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CONCERNED WOMEN FOR AMERICA LEGISLATIVE ACTION COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/293ac746-c4e4-44da-b187-753ff3cb904e/print/","posted_date":"2025-04-11","registrant_name":"CONCERNED WOMEN FOR AMERICA LEGISLATIVE ACTION COMMITTEE"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

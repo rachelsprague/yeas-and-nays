@@ -9,6 +9,7 @@
     {"bioguide_id":"G000581","member_label":"Gonzalez (D-TX-34)","position":"Aye"},
     {"bioguide_id":"M001217","member_label":"Moskowitz (D-FL-23)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"P000622"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":206,"not_voting":3,"present":1,"yes":6},"R":{"no":2,"not_voting":1,"yes":218}},

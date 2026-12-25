@@ -11,6 +11,7 @@
     {"bioguide_id":"S001201","member_label":"Suozzi (D-NY-3)","position":"Aye"},
     {"bioguide_id":"V000138","member_label":"Vindman (D-VA-7)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"W000795"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":204,"not_voting":3,"yes":9},"R":{"no":1,"not_voting":1,"yes":219}},

@@ -21,6 +21,7 @@
     {"bioguide_id":"T000481","member_label":"Tlaib (D-MI-12)","position":"Aye"},
     {"bioguide_id":"T000491","member_label":"Tran (D-CA-45)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"H001101"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":196,"not_voting":2,"yes":17},"I":{"no":1},"R":{"no":2,"not_voting":4,"yes":215}},

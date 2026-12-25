@@ -25,6 +25,7 @@
     {"bioguide_id":"V000138","member_label":"Vindman (D-VA-7)","position":"Nay"},
     {"bioguide_id":"W000830","member_label":"Whitesides (D-CA-27)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"T000482"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":24,"not_voting":9,"yes":182},"R":{"no":202,"not_voting":15}},

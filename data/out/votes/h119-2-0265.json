@@ -8,6 +8,7 @@
     {"bioguide_id":"M001219","member_label":"Moylan (R-GU)","position":"No"},
     {"bioguide_id":"T000463","member_label":"Turner (R-OH-10)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"C001137"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":210,"not_voting":2,"yes":3},"I":{"no":1},"R":{"no":3,"not_voting":6,"yes":212}},

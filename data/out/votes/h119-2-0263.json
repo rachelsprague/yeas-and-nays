@@ -62,6 +62,7 @@
     {"bioguide_id":"T000165","member_label":"Tiffany (R-WI-7)","position":"Aye"},
     {"bioguide_id":"W000829","member_label":"Wied (R-WI-8)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"C001132"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":213,"not_voting":2},"I":{"no":1},"R":{"no":151,"not_voting":8,"yes":61}},

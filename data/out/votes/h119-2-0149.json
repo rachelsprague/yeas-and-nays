@@ -33,6 +33,7 @@
     {"bioguide_id":"V000133","member_label":"Van Drew (R-NJ-2)","position":"No"},
     {"bioguide_id":"W000806","member_label":"Webster (R-FL-11)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"M001235"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":210,"not_voting":2,"yes":3},"I":{"no":1},"R":{"no":28,"not_voting":8,"yes":184}},

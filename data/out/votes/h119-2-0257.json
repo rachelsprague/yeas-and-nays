@@ -66,6 +66,7 @@
     {"bioguide_id":"W000830","member_label":"Whitesides (D-CA-27)","position":"Aye"},
     {"bioguide_id":"W000829","member_label":"Wied (R-WI-8)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"B000825"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":206,"not_voting":3,"yes":6},"I":{"no":1},"R":{"no":152,"not_voting":9,"yes":59}},

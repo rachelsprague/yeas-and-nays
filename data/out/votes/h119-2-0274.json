@@ -25,6 +25,7 @@
     {"bioguide_id":"T000463","member_label":"Turner (R-OH-10)","position":"No"},
     {"bioguide_id":"V000130","member_label":"Vargas (D-CA-52)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"I000056"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":206,"not_voting":3,"yes":6},"I":{"yes":1},"R":{"no":18,"not_voting":3,"yes":200}},

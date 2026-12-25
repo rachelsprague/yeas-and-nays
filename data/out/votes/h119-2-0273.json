@@ -4,6 +4,7 @@
     {"bioguide_id":"D000230","member_label":"Davis (D-NC-1)","position":"Aye"},
     {"bioguide_id":"G000600","member_label":"Gluesenkamp Perez (D-WA-3)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"S001224"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":210,"not_voting":2,"yes":3},"I":{"yes":1},"R":{"not_voting":3,"yes":217}},

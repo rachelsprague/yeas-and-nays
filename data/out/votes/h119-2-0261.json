@@ -12,6 +12,7 @@
     {"bioguide_id":"P000622","member_label":"Patronis (R-FL-1)","position":"No"},
     {"bioguide_id":"R000609","member_label":"Rutherford (R-FL-5)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"G000607"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":209,"not_voting":2,"yes":4},"I":{"yes":1},"R":{"no":7,"not_voting":6,"yes":207}},

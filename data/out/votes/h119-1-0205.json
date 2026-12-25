@@ -7,6 +7,7 @@
     {"bioguide_id":"L000596","member_label":"Luna (R-FL-13)","position":"Aye"},
     {"bioguide_id":"M001184","member_label":"Massie (R-KY-4)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"G000596"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":212,"not_voting":3},"R":{"no":209,"not_voting":7,"yes":6}},

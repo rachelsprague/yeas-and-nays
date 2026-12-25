@@ -11,6 +11,7 @@
     {"bioguide_id":"S001216","member_label":"Schrier (D-WA-8)","position":"Aye"},
     {"bioguide_id":"S001201","member_label":"Suozzi (D-NY-3)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"M000194"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":201,"not_voting":5,"yes":10},"R":{"not_voting":4,"yes":217}},

@@ -93,6 +93,7 @@
     {"bioguide_id":"Y000067","member_label":"Yakym (R-IN-2)","position":"Aye"},
     {"bioguide_id":"Z000018","member_label":"Zinke (R-MT-1)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"S001224"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":201,"not_voting":15},"R":{"no":120,"not_voting":8,"yes":92}},

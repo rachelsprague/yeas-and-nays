@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-6",
   "congress": 119,
-  "congress_measure_count": 29,
+  "congress_measure_count": 58,
   "congress_median_organizations": 1,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAN SOCIETY OF HEMATOLOGY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fcd44b10-4df2-4c2e-9fa6-a9152eefc6e9/print/","posted_date":"2025-04-09","registrant_name":"AMERICAN SOCIETY OF HEMATOLOGY"},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4c5fa772-7db9-4359-8a1e-4d58a78664e3/print/","posted_date":"2025-04-09","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."},{"client_name":"NATIONAL RIGHT LIFE COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9890199f-4259-4ccc-b531-6cf595011c4f/print/","posted_date":"2025-04-03","registrant_name":"NATIONAL RIGHT TO LIFE COMMITTEE"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN SOCIETY OF HEMATOLOGY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fcd44b10-4df2-4c2e-9fa6-a9152eefc6e9/print/","posted_date":"2025-04-09","registrant_name":"AMERICAN SOCIETY OF HEMATOLOGY"},{"client_name":"CONCERNED WOMEN FOR AMERICA LEGISLATIVE ACTION COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/293ac746-c4e4-44da-b187-753ff3cb904e/print/","posted_date":"2025-04-11","registrant_name":"CONCERNED WOMEN FOR AMERICA LEGISLATIVE ACTION COMMITTEE"},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4c5fa772-7db9-4359-8a1e-4d58a78664e3/print/","posted_date":"2025-04-09","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."},{"client_name":"NATIONAL RIGHT LIFE COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9890199f-4259-4ccc-b531-6cf595011c4f/print/","posted_date":"2025-04-03","registrant_name":"NATIONAL RIGHT TO LIFE COMMITTEE"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

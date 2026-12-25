@@ -6,6 +6,7 @@
     {"bioguide_id":"G000605","member_label":"Gray (D-CA-13)","position":"Aye"},
     {"bioguide_id":"K000404","member_label":"King-Hinds (R-MP)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"N000190"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":209,"not_voting":3,"yes":4},"R":{"no":1,"not_voting":3,"yes":217}},

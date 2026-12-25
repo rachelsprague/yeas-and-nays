@@ -21,6 +21,7 @@
     {"bioguide_id":"W000806","member_label":"Webster (R-FL-11)","position":"Aye"},
     {"bioguide_id":"W000816","member_label":"Williams (R-TX-25)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"S001221"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"not_voting":2,"yes":213},"I":{"yes":1},"R":{"no":194,"not_voting":6,"yes":19}},

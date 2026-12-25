@@ -16,6 +16,7 @@
     {"bioguide_id":"T000463","member_label":"Turner (R-OH-10)","position":"Nay"},
     {"bioguide_id":"V000133","member_label":"Van Drew (R-NJ-2)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"S001189"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":208,"not_voting":2,"yes":3},"I":{"yes":1},"R":{"no":12,"not_voting":9,"yes":196}},

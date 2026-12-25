@@ -4,6 +4,7 @@
     {"bioguide_id":"G000583","member_label":"Gottheimer (D-NJ-5)","position":"No"},
     {"bioguide_id":"M001217","member_label":"Moskowitz (D-FL-23)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"S000185"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":3,"not_voting":14,"yes":199},"R":{"no":211,"not_voting":9}},

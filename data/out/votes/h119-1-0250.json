@@ -22,6 +22,7 @@
     {"bioguide_id":"V000136","member_label":"Vasquez (D-NM-2)","position":"Aye"},
     {"bioguide_id":"W000804","member_label":"Wittman (R-VA-1)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"S000522"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":208,"not_voting":3,"yes":5},"R":{"no":16,"not_voting":1,"yes":204}},

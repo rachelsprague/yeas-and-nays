@@ -46,6 +46,7 @@
     {"bioguide_id":"V000135","member_label":"Van Orden (R-WI-3)","position":"No"},
     {"bioguide_id":"W000187","member_label":"Waters (D-CA-43)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"G000576"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":210,"not_voting":4,"yes":1},"I":{"no":1},"R":{"no":43,"not_voting":3,"yes":174}},

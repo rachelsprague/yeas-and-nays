@@ -100,6 +100,7 @@
     {"bioguide_id":"W000788","member_label":"Williams (D-GA-5)","position":"No"},
     {"bioguide_id":"W000808","member_label":"Wilson (D-FL-24)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"M001184"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":98,"not_voting":4,"present":10,"yes":103},"I":{"no":1},"R":{"no":215,"not_voting":5,"yes":1}},

@@ -4,6 +4,7 @@
     {"bioguide_id":"G000597","member_label":"Garbarino (R-NY-2)","position":"No"},
     {"bioguide_id":"L000585","member_label":"LaHood (R-IL-16)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"M001240"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"}},
   "party_totals": {"D":{"no":213,"not_voting":2},"I":{"yes":1},"R":{"no":3,"not_voting":5,"yes":213}},

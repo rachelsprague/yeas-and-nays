@@ -4,6 +4,7 @@
     {"bioguide_id":"R000606","member_label":"Raskin (D-MD-8)","position":"No"},
     {"bioguide_id":"S000344","member_label":"Sherman (D-CA-32)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"R000612"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":3,"not_voting":3,"yes":210},"R":{"not_voting":1,"yes":220}},

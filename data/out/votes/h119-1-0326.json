@@ -11,6 +11,7 @@
     {"bioguide_id":"S001221","member_label":"Scholten (D-MI-3)","position":"No"},
     {"bioguide_id":"S001156","member_label":"Sánchez (D-CA-38)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"W000187"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":6,"not_voting":3,"yes":207},"R":{"no":213,"not_voting":5,"yes":4}},

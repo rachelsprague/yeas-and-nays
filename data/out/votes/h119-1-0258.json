@@ -4,6 +4,7 @@
     {"bioguide_id":"T000481","member_label":"Tlaib (D-MI-12)","position":"Aye"},
     {"bioguide_id":"T000463","member_label":"Turner (R-OH-10)","position":"No"}
   ],
+  "amendment_by": {"bioguide_id":"M001218"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":210,"not_voting":4,"yes":2},"R":{"no":1,"not_voting":3,"yes":217}},

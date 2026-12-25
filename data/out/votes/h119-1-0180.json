@@ -10,6 +10,7 @@
     {"bioguide_id":"M001204","member_label":"Meuser (R-PA-9)","position":"No"},
     {"bioguide_id":"S001201","member_label":"Suozzi (D-NY-3)","position":"Aye"}
   ],
+  "amendment_by": {"bioguide_id":"C001051"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {"H001082":{"caucus_party":"R","chamber":"house","district":1,"party":"R","state":"OK"},"K000401":{"caucus_party":"R","chamber":"house","district":3,"party":"R","state":"CA"}},
   "party_totals": {"D":{"no":204,"not_voting":4,"yes":7},"R":{"no":2,"not_voting":9,"yes":212}},
