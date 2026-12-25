@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-2550",
+  "congress": 119,
+  "congress_measure_count": 29,
+  "congress_median_organizations": 1,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN FOREIGN SERVICE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cef04980-6ef7-413f-ba93-248cf3032e35/print/","posted_date":"2025-04-08","registrant_name":"AMERICAN FOREIGN SERVICE ASSOCIATION"},{"client_name":"ASSOCIATION OF ADMINISTRATIVE LAW JUDGES, JUDICIAL COUNCIL NO 1, IFPTE, AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6d180fcf-898e-453f-aba0-2e93cc380273/print/","posted_date":"2025-04-09","registrant_name":"MELTSNER STRATEGIES, LLC"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3351",
+  "congress": 119,
+  "congress_measure_count": 29,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL INTERSCHOLASTIC ATHLETIC ADMINISTRATORS ASSOCIATION (NIAAA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/766caeaa-6b4d-4683-988c-2ae398bd272d/print/","posted_date":"2025-04-07","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

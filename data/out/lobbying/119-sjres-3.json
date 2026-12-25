@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-3",
+  "congress": 119,
+  "congress_measure_count": 29,
+  "congress_median_organizations": 1,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"EXODUS MOVEMENT, INC.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/124074f4-8bf5-4285-9236-785469a54ed9/print/","posted_date":"2025-04-09","registrant_name":"EXODUS MOVEMENT, INC."},{"client_name":"UNISWAP LABS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/33b0c7b1-3f68-40bf-9348-c99bcc562e8f/print/","posted_date":"2025-04-10","registrant_name":"UNISWAP LABS"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

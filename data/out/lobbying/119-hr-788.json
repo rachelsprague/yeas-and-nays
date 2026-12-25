@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-788",
+  "congress": 119,
+  "congress_measure_count": 29,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PUBLIC CITIZEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5bef0670-8d38-40ec-b45b-5a06061e61a8/print/","posted_date":"2025-04-09","registrant_name":"PUBLIC CITIZEN"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

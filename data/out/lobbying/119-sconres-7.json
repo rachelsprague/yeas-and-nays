@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sconres-7",
+  "congress": 119,
+  "congress_measure_count": 29,
+  "congress_median_organizations": 1,
+  "filing_count": 9,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 9,
+  "quarters": [
+    {"filing_count":9,"filings":[{"client_name":"AMERICAN SOCIETY OF HEMATOLOGY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fcd44b10-4df2-4c2e-9fa6-a9152eefc6e9/print/","posted_date":"2025-04-09","registrant_name":"AMERICAN SOCIETY OF HEMATOLOGY"},{"client_name":"ASSOCIATION OF AMERICAN MEDICAL COLLEGES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f33dc8a7-c9cc-4bad-8108-f5427a563cca/print/","posted_date":"2025-04-10","registrant_name":"RUBIN HEALTH POLICY CONSULTING, LLC"},{"client_name":"COMMONWEALTH CARE ALLIANCE","filing_type":"1T","filing_url":"https://lda.gov/filings/public/filing/aed3c550-954e-419f-9500-6174971c0bfc/print/","posted_date":"2025-04-10","registrant_name":"RUBIN HEALTH POLICY CONSULTING, LLC"},{"client_name":"DISTRICT HOSPITAL LEADERSHIP FORUM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/91850ce3-fc3a-457d-8f57-9034defb1571/print/","posted_date":"2025-04-09","registrant_name":"MS. CHARITY BRACY"},{"client_name":"KINDRED HEALTHCARE D/B/A SCIONHEALTH (FKA KINDRED HEALTHCARE OPERATING, INC)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/37f58133-ba5b-4502-a5b0-c8e16d9d6d53/print/","posted_date":"2025-04-10","registrant_name":"RUBIN HEALTH POLICY CONSULTING, LLC"},{"client_name":"NATIONAL ACTIVE AND RETIRED FEDERAL EMPLOYEES ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8c42fe8e-7bf6-4680-9c66-008358507903/print/","posted_date":"2025-04-09","registrant_name":"MELTSNER STRATEGIES, LLC"},{"client_name":"NORTH CAROLINA HEALTHCARE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8277a93a-e38a-4a13-879f-1ca6409f0f96/print/","posted_date":"2025-04-10","registrant_name":"VERITAS HEALTH POLICY, LLC"},{"client_name":"SAINT LUKES HEALTH SYSTEM (FKA ST LUKES REGIONAL MEDICAL CENTER LTD)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/96d3c79e-4ac1-432f-9260-076b859b03d3/print/","posted_date":"2025-04-10","registrant_name":"VERITAS ADVISORS, LLP"},{"client_name":"ST LUKE'S HEALTH PLAN, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/881f42b8-a19d-4fbb-8555-c6d04f583ea2/print/","posted_date":"2025-04-10","registrant_name":"VERITAS ADVISORS, LLP"}],"organization_count":9,"quarter":1,"year":2025}
+  ]
+}
