@@ -2015,7 +2015,10 @@ def test_house_floor_motion_lines_like_export_writes_pass(artifact, committed, l
     ({"lines": [{**MOTION_LINE, "action_id": "0x1"}]},
      "house_floor_motions.json: line 0: action_id isn't the Clerk's number"),
     ({"lines": [{**MOTION_LINE, "day": "2024-12-31"}]},
-     "house_floor_motions.json: line 0: day isn't a date from 2025-01-03 on"),
+     "house_floor_motions.json: line 0: day isn't a date from 2025-01-03 to tomorrow"),
+    # A line dated far ahead would move the kept-lines window past every committed line.
+    ({"lines": [{**MOTION_LINE, "day": "2099-01-01"}]},
+     "house_floor_motions.json: line 0: day isn't a date from 2025-01-03 to tomorrow"),
     ({"lines": [{**MOTION_LINE, "time": "9:59 P.M."}]}, "house_floor_motions.json: line 0: time isn't a date and time"),
     ({"lines": [{**MOTION_LINE, "line": "debate"}]}, "house_floor_motions.json: line 0: line must be motion or result"),
     ({"lines": [{**MOTION_LINE, "motion": "filibuster"}]}, "house_floor_motions.json: line 0: motion must be one of "
@@ -2030,11 +2033,22 @@ def test_house_floor_motion_lines_like_export_writes_pass(artifact, committed, l
      "house_floor_motions.json: line 0: vote_id must be a House vote ID, on a result line"),
     ({"lines": [{**MOTION_LINE, "mover": "Guest\n::warning::x"}]},
      "house_floor_motions.json: line 0: mover must be one line of printable text, at most 60 characters"),
-    ({"lines": [MOTION_LINE, MOTION_LINE]}, "house_floor_motions.json: an action_id is listed twice"),
+    ({"lines": [MOTION_LINE, MOTION_LINE]}, "house_floor_motions.json: an action_id is listed twice on one day"),
 ])
 def test_malformed_house_floor_motions_fail(artifact, committed, doc, problem):
     (artifact / "out" / "house_floor_motions.json").write_text(json.dumps(doc))
     assert cda.check(artifact, committed) == [problem]
+
+
+def test_an_action_id_may_come_again_on_another_day(artifact, committed, tmp_path):
+    # The Clerk's counter may start again in a new Congress: a line is its day and ID.
+    path = tmp_path / "committed" / "house_floor_motions.json"
+    path.parent.mkdir()
+    old = [_motion("7", "2026-10-01")]
+    path.write_text(json.dumps({"lines": old}))
+    (artifact / "out" / "house_floor_motions.json").write_text(
+        json.dumps({"lines": [old[0], _motion("7", "2026-12-14")]}))
+    assert cda.check(artifact, committed, committed_motions=path) == []
 
 
 def test_house_floor_motions_are_required(artifact, committed):

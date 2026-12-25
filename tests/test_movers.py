@@ -126,8 +126,17 @@ def test_mart_rows_build_the_vote_id_as_staging_does():
     assert rows["2"]["vote_id"] is None
     assert rows["5"]["action_time_et"] == dt.datetime(2025, 11, 19, 18, 0)
     # The second session runs to Jan. 3, when the next Congress begins.
-    assert backfill.vote_id(119, dt.datetime(2026, 3, 4, 12), 5) == "h119-2-0005"
-    assert backfill.vote_id(119, dt.datetime(2027, 1, 2, 12), 5) == "h119-2-0005"
+    assert backfill.vote_id(119, dt.date(2026, 3, 4), 5) == "h119-2-0005"
+    assert backfill.vote_id(119, dt.date(2027, 1, 2), 5) == "h119-2-0005"
+
+
+def test_a_roll_call_after_midnight_on_dec_31_stays_in_the_first_session():
+    day = _day("20251231",
+               _action(1, "20251231T23:40:00", "Mr. Guest moved to suspend the rules and pass the bill.", "H.R. 1"),
+               _action(2, "20260101T00:30:00", "On motion to suspend the rules and pass the bill Agreed to by the "
+                       "Yeas and Nays: (2/3 required): 380 - 45 (Roll no. 360).", "H.R. 1"))
+    rows = {r["action_id"]: r for r in backfill.mart_rows(day, dt.date(2025, 12, 31))}
+    assert rows["2"]["vote_id"] == "h119-1-0360"
 
 
 def test_log_entries_are_strings_oldest_first():

@@ -833,8 +833,11 @@ def motion_line_problems(entry) -> list[str]:
         return problems
     if not MOTION_ACTION_ID.fullmatch(entry["action_id"]):
         problems.append("action_id isn't the Clerk's number")
-    if not _is_date(entry["day"]) or not (FIRST_SESSION_DAY <= date.fromisoformat(entry["day"])):
-        problems.append(f"day isn't a date from {FIRST_SESSION_DAY} on")
+    # Never later than tomorrow (UTC, so any time zone's today passes): a line dated far ahead
+    # would move check_motion_lines' window past every committed line.
+    latest = datetime.now(timezone.utc).date() + timedelta(days=1)
+    if not _is_date(entry["day"]) or not FIRST_SESSION_DAY <= date.fromisoformat(entry["day"]) <= latest:
+        problems.append(f"day isn't a date from {FIRST_SESSION_DAY} to tomorrow")
     if not MOTION_TIME.fullmatch(entry["time"]):
         problems.append("time isn't a date and time")
     if entry["motion"] not in MOTION_KINDS:
@@ -864,9 +867,10 @@ def read_motion_lines(path: Path) -> tuple[list | None, list[str]]:
         return None, [f'{path.name}: must be {{"lines": [...]}}']
     problems = [f"{path.name}: line {i}: {p}"
                 for i, entry in enumerate(doc["lines"]) for p in motion_line_problems(entry)]
-    ids = [e["action_id"] for e in doc["lines"]] if not problems else []
+    # By day as well: the Clerk's counter may start again in a new Congress.
+    ids = [(e["day"], e["action_id"]) for e in doc["lines"]] if not problems else []
     if len(ids) != len(set(ids)):
-        problems.append(f"{path.name}: an action_id is listed twice")
+        problems.append(f"{path.name}: an action_id is listed twice on one day")
     return (doc["lines"] if not problems else None), problems
 
 
@@ -888,12 +892,13 @@ def check_motion_lines(path: Path, committed_path: Path | None = None) -> list[s
         return [f"committed {p}" for p in old_problems] or [f"committed {committed_path.name}: can't be read"]
     if not old:
         return []
-    kept = {e["action_id"]: e for e in lines}
+    kept = {(e["day"], e["action_id"]): e for e in lines}
     newest = max(date.fromisoformat(e["day"]) for e in old + lines)
     cutoff = newest - timedelta(days=MOTION_CORRECTION_WINDOW_DAYS)
     older = [e for e in old if date.fromisoformat(e["day"]) < cutoff]
-    for entries, what in (([e for e in older if e["action_id"] not in kept], "dropped"),
-                          ([e for e in older if e["action_id"] in kept and kept[e["action_id"]] != e], "changed")):
+    for entries, what in (([e for e in older if (e["day"], e["action_id"]) not in kept], "dropped"),
+                          ([e for e in older if (e["day"], e["action_id"]) in kept
+                            and kept[(e["day"], e["action_id"])] != e], "changed")):
         if entries:
             problems.append(f"house_floor_motions.json: {len(entries)} committed "
                             f"{'line' if len(entries) == 1 else 'lines'} from more than "

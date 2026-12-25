@@ -1,7 +1,8 @@
 -- Motions made and results of motions in the Clerk's floor proceedings (yan.stage.floor.
 -- parse_house_motions). vote_id is the House roll call a result line names, built as
--- stg_house__votes builds it; a Congress's session is the year counted from its first
--- (the 119th's first session is 2025), and stays the second through Jan. 3, when the
+-- stg_house__votes builds it; a Congress's session is the year of the legislative day
+-- counted from its first (the 119th's first session is 2025), so a roll call after
+-- midnight on Dec. 31 stays in the first, and stays the second through Jan. 3, when the
 -- next Congress begins. legislative_day is the file's date, from its name
 -- (house_days/2025-11-19.xml). Times are Eastern. try_ functions: a malformed value becomes
 -- null instead of failing the build.
@@ -35,8 +36,8 @@ select
     motion,
     mover,
     roll_number,
-    case when roll_number is not null and congress is not null and action_time_et is not null then
-        'h' || congress || '-' || least(year(action_time_et) - (1787 + 2 * congress) + 1, 2)
+    case when roll_number is not null and congress is not null and legislative_day is not null then
+        'h' || congress || '-' || least(year(legislative_day) - (1787 + 2 * congress) + 1, 2)
         || '-' || lpad(roll_number::varchar, 4, '0')
     end as vote_id
 from typed

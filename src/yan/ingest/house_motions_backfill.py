@@ -37,11 +37,13 @@ def _int(value: str | None) -> int | None:
     return int(value) if value and value.isdecimal() else None
 
 
-def vote_id(congress: int | None, at: dt.datetime | None, roll_number: int | None) -> str | None:
-    """The House roll call a result line names, as stg_floor__house_motions builds it."""
-    if congress is None or at is None or roll_number is None:
+def vote_id(congress: int | None, day: dt.date | None, roll_number: int | None) -> str | None:
+    """The House roll call a result line on legislative day `day` names, as
+    stg_floor__house_motions builds it: the session is counted from the day's year, not the
+    line's time, which can fall after midnight."""
+    if congress is None or day is None or roll_number is None:
         return None
-    session = min(at.year - (1787 + 2 * congress) + 1, 2)
+    session = min(day.year - (1787 + 2 * congress) + 1, 2)
     return f"h{congress}-{session}-{roll_number:04d}"
 
 
@@ -57,7 +59,7 @@ def mart_rows(content: bytes, day: dt.date) -> list[dict]:
         rows.append({
             "action_id": row["action_id"], "congress": congress, "action_time_et": at, "legislative_day": day,
             "measure_number": row["measure_number"], "line": row["line"], "motion": row["motion"],
-            "mover": row["mover"], "vote_id": vote_id(congress, at, _int(row["roll_number"])),
+            "mover": row["mover"], "vote_id": vote_id(congress, day, _int(row["roll_number"])),
         })
     return rows
 

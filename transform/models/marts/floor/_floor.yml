@@ -212,6 +212,11 @@ models:
                 where: "line = 'motion'"
       - name: vote_id
         description: The roll call a result line names. Null otherwise.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('votes')
+                field: vote_id
 
   - name: house_clerk_names
     description: >
