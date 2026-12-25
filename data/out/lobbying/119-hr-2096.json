@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-2096",
+  "congress": 119,
+  "congress_measure_count": 77,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DC POLICE UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c61a930a-3808-433f-bcee-0f0db55977c7/print/","posted_date":"2025-04-15","registrant_name":"MODERN FORTIS LLC"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

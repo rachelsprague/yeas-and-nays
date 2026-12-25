@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-146",
   "congress": 119,
-  "congress_measure_count": 58,
+  "congress_measure_count": 77,
   "congress_median_organizations": 1,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"EPIC GAMES, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1128e55-5db8-4a69-a05b-1cb3fe9d1c4a/print/","posted_date":"2025-04-08","registrant_name":"THE GIBSON GROUP, LLC"},{"client_name":"INTERNET WORKS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/57b3b661-7801-48f0-b8a6-1a87e73382e5/print/","posted_date":"2025-04-11","registrant_name":"INTERNET WORKS"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"CORNERSTONE GOVERNMENT AFFAIRS OBO NATIONAL HOCKEY LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6e8506c9-4f32-4d7c-8e47-5927736897d3/print/","posted_date":"2025-04-15","registrant_name":"JGB & ASSOCIATES, LLC"},{"client_name":"EPIC GAMES, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1128e55-5db8-4a69-a05b-1cb3fe9d1c4a/print/","posted_date":"2025-04-08","registrant_name":"THE GIBSON GROUP, LLC"},{"client_name":"INTERNET WORKS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/57b3b661-7801-48f0-b8a6-1a87e73382e5/print/","posted_date":"2025-04-11","registrant_name":"INTERNET WORKS"},{"client_name":"SNAP INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e900999a-6fe1-474a-b897-6da084c7cadc/print/","posted_date":"2025-04-15","registrant_name":"SNAP INC."}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }
