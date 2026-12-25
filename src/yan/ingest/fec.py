@@ -165,9 +165,9 @@ def _latest_filing(client: Client, key: str, candidate_id: str, totals: list, ye
     """The report the election's totals run through: the principal campaign committee's
     Form 3 whose coverage ends on the totals' coverage end date, the most recently received
     if more than one (an amendment). None when the totals have no end date, the candidate
-    has no principal committee in the cycle the report falls in, or no report matches: the page then
-    leaves out the filing date rather than show a wrong one. An amendment to an earlier
-    report can be the newest filing, so the newest alone won't do."""
+    has no principal committee in the cycle the report falls in, or no report matches:
+    the page then leaves out the filing date rather than show a wrong one. An amendment
+    to an earlier report can be the newest filing, so the newest alone won't do."""
     row = next((t for t in totals if isinstance(t, dict) and t.get("candidate_election_year") == year), None)
     end = _day(row.get("coverage_end_date")) if row else None
     if not end:
