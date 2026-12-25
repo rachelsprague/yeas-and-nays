@@ -50,7 +50,21 @@ def test_a_filing_link_is_kept_only_on_the_fecs_https_site():
 def test_no_filing_saved_leaves_the_date_and_link_null():
     for filing in (None, "nope", {"election_year": 2024, "receipt_date": "2024-10-15"}):
         totals, _ = fec.parse({**DOC, "latest_filing": filing}, "x.json")
-        assert (totals[0]["filed_date"], totals[0]["filing_url"]) == (None, None)
+        assert (totals[0]["filed_date"], totals[0]["filing_url"], totals[0]["filing_amended"]) == (None, None, None)
+
+
+def test_an_amended_filing_is_flagged():
+    def amended(filing):
+        doc = {**DOC, "latest_filing": {"election_year": 2026, "receipt_date": "2026-11-19", **filing}}
+        return fec.parse(doc, "x.json")[0]
+
+    assert amended({"amendment_indicator": "A"})[0]["filing_amended"] is True
+    # Only the newest election's row carries it.
+    assert amended({"amendment_indicator": "A"})[1]["filing_amended"] is None
+    for indicator in ("N", None, "a", 1):
+        assert amended({"amendment_indicator": indicator})[0]["filing_amended"] is False, indicator
+    # With no date there's nothing for the flag to qualify.
+    assert amended({"receipt_date": "nope", "amendment_indicator": "A"})[0]["filing_amended"] is None
 
 
 def test_parse_stages_each_election_and_state():

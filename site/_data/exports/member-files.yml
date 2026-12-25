@@ -199,6 +199,9 @@ fields:
   - name: campaign_finance.latest.filing_url
     type: string or null
     about: Link to the latest report on fec.gov; null when filed_date is.
+  - name: campaign_finance.latest.filing_amended
+    type: boolean or null
+    about: Whether that filing is an amendment, so filed_date is the date the amendment was received; null when filed_date is.
   - name: campaign_finance.latest.receipts
     type: number or null
     about: Total receipts for the period, in dollars, as reported.

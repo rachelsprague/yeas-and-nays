@@ -56,6 +56,8 @@ module Yan
       "report_type" => latest["last_report_type"]&.gsub(/[A-Za-z]+/, &:capitalize),
       # When that report was filed, and a link to it; nil when no report matched the totals.
       "filed" => latest["filed_date"],
+      # True when the filing is an amendment: "filed" is then the amendment's date.
+      "amended" => latest["filing_amended"] == true,
       "filing_url" => fec_url(latest["filing_url"]),
       "receipts" => dollars(receipts),
       "disbursements" => dollars(latest["disbursements"]),

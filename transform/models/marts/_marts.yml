@@ -260,6 +260,10 @@ models:
         description: >
           Link to that report on fec.gov (its PDF, else its HTML page, else its .fec file).
           Null when filed_date is.
+      - name: filing_amended
+        description: >
+          Whether that filing is an amendment (the FEC's amendment_indicator "A"), in which
+          case filed_date is the amendment's receipt date. Null when filed_date is.
       - name: in_state_itemized
         description: >
           Itemized individual contributions from the member's state, newest election only,
