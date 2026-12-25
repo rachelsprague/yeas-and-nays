@@ -156,7 +156,11 @@ questions:
     term: Motion to reconsider
     match: 'Motion to Reconsider'
     definition: >-
-      A motion to vote again on a question that has already been decided.
+      A motion to vote again on a question that has already been decided. It
+      is made by a member who voted on the winning side; in the Senate, a
+      senator who did not vote may also make it, except on a nomination.
+    # House Rule XIX, clause 3; Senate Rule XIII, paragraph 1, and Rule XXXI,
+    # paragraph 3 (nominations).
 
   - key: adjourn
     term: Motion to adjourn
@@ -175,8 +179,11 @@ questions:
     match: 'Motion to Waive'
     definition: >-
       A motion to set aside a budget rule that an amendment or measure would
-      otherwise violate. Waiving most budget rules requires three-fifths of all
-      senators (60 when no seats are vacant).
+      otherwise violate. Waiving the budget rules usually raised against
+      amendments requires three-fifths of all senators (60 when no seats are
+      vacant).
+    # Congressional Budget Act, section 904(b) and (c) (House Rules and
+    # Manual, 119th Congress): some provisions can be waived by majority vote.
 
   - key: consideration
     term: Question of consideration (House)
