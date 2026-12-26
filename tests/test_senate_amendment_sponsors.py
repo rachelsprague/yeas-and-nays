@@ -177,3 +177,14 @@ def test_export_writes_a_senate_votes_amendment_sponsor(tmp_path):
     out = tmp_path / "out"
     run(warehouse, out)
     assert json.loads((out / "votes" / "s119-1-0001.json").read_text())["amendment_by"] == {"bioguide_id": "A000001"}
+
+
+def test_ingest_parses_the_senate_roll_calls_once(raw, monkeypatch):
+    from yan.stage import senate
+    calls = []
+    real = senate.parse_dir
+    monkeypatch.setattr(senate, "parse_dir", lambda path: calls.append(path) or real(path))
+    monkeypatch.setenv("CONGRESS_API_KEY", "k")
+    monkeypatch.setattr(congress_gov, "members_by_congress", lambda: {})
+    congress_gov.ingest(_Client(), dt.date(2026, 9, 28))
+    assert [p for p in calls if p.name == "senate"] == [raw / "senate"]

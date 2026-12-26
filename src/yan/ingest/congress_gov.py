@@ -128,12 +128,14 @@ def raw_path(congress: int, bill_type: str, bill_number: str, kind: str = "summa
     return RAW_DIR / "congress_gov" / str(congress) / kind / f"{bill_type}{bill_number}.json"
 
 
-def voted_bills() -> dict[tuple[int, str, str], dt.date]:
+def voted_bills(*, s_votes: list[dict] | None = None) -> dict[tuple[int, str, str], dt.date]:
     """Every (congress, bill_type, bill_number) with a recorded vote -> its latest vote date.
-    Bill numbers restart each Congress, so the Congress comes from the vote itself."""
+    Bill numbers restart each Congress, so the Congress comes from the vote itself.
+    Pass the parsed Senate votes to skip parsing them again."""
     latest: dict[tuple[int, str, str], dt.date] = {}
     h_votes, _ = house.parse_dir(RAW_DIR / "house")
-    s_votes, _ = senate.parse_dir(RAW_DIR / "senate")
+    if s_votes is None:
+        s_votes, _ = senate.parse_dir(RAW_DIR / "senate")
     rows = [(v["congress"], v["legis_num"], dt.datetime.strptime(v["action_date"], "%d-%b-%Y").date())
             for v in h_votes]
     rows += [(v["congress"], senate.measure_voted_on(v),
@@ -153,11 +155,12 @@ def amendment_path(congress: int, number: str):
 SENATE_AMENDMENT = re.compile(r"S\.Amdt\. ([0-9]{1,5})")
 
 
-def voted_senate_amendments() -> dict[tuple[int, str], dt.date]:
+def voted_senate_amendments(*, s_votes: list[dict] | None = None) -> dict[tuple[int, str], dt.date]:
     """Every (congress, number) of a Senate amendment with a roll call on it, or on a motion
-    about it -> its latest vote date."""
+    about it -> its latest vote date. Pass the parsed Senate votes to skip parsing them again."""
     latest: dict[tuple[int, str], dt.date] = {}
-    s_votes, _ = senate.parse_dir(RAW_DIR / "senate")
+    if s_votes is None:
+        s_votes, _ = senate.parse_dir(RAW_DIR / "senate")
     for v in s_votes:
         match = SENATE_AMENDMENT.fullmatch((v["amendment_number"] or "").strip())
         if not match:
@@ -438,7 +441,8 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
         return
 
     today = today or dt.date.today()
-    bills = voted_bills()
+    s_votes, _ = senate.parse_dir(RAW_DIR / "senate")  # parsed once, shared below
+    bills = voted_bills(s_votes=s_votes)
     counts = {"fetched": 0, "backfilled": {}}
     not_yet = unreachable = in_a_row = 0
     stopped = False
@@ -472,7 +476,7 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
     if stopped:
         return  # the API looks unreachable; the amendments and member lists would only time out too
 
-    ingest_amendments(client, key, voted_senate_amendments())
+    ingest_amendments(client, key, voted_senate_amendments(s_votes=s_votes))
     served = members_by_congress()
     members = sorted(served)
     stale = [m for m in members
