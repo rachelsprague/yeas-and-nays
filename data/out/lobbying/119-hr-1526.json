@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1526",
   "congress": 119,
-  "congress_measure_count": 126,
+  "congress_measure_count": 134,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"DEMAND PROGRESS ACTION","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/5363d9d4-d932-48bb-ac55-8d7853e45d8b/print/","posted_date":"2025-04-15","registrant_name":"KATHERINE OH"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/174c7b23-8649-4e8e-a846-13dca3092341/print/","posted_date":"2025-04-17","registrant_name":"MARIA FREESE"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8041f78b-0d07-4697-a5d6-f031c485a580/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"DEMAND PROGRESS ACTION","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/5363d9d4-d932-48bb-ac55-8d7853e45d8b/print/","posted_date":"2025-04-15","registrant_name":"KATHERINE OH"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/832983d2-8243-41c6-9acb-2e584903ee88/print/","posted_date":"2025-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/174c7b23-8649-4e8e-a846-13dca3092341/print/","posted_date":"2025-04-17","registrant_name":"MARIA FREESE"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8041f78b-0d07-4697-a5d6-f031c485a580/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

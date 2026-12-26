@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-186",
+  "congress": 119,
+  "congress_measure_count": 134,
+  "congress_median_organizations": 2,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ff493126-1e6d-4860-8299-b8e9ef7fa467/print/","posted_date":"2025-04-20","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aae2aa92-2303-4863-b445-bdabba646c19/print/","posted_date":"2025-04-21","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

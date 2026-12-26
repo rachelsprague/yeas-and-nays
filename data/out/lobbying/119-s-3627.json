@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-3627",
+  "congress": 119,
+  "congress_measure_count": 134,
+  "congress_median_organizations": 2,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"EDISON ELECTRIC INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/331923d6-0685-40a3-9038-b062e640a047/print/","posted_date":"2025-04-20","registrant_name":"MISSY EDWARDS STRATEGIES, LLC"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

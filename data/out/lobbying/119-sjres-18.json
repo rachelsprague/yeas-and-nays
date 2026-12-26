@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-18",
   "congress": 119,
-  "congress_measure_count": 126,
+  "congress_measure_count": 134,
   "congress_median_organizations": 2,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/579f0209-4eac-4933-b277-3978e56896a8/print/","posted_date":"2025-04-11","registrant_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICAS CREDIT UNIONS"},{"client_name":"BANK POLICY INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a254538a-2fda-4dde-8ab3-91f2ecd2f593/print/","posted_date":"2025-04-18","registrant_name":"BANK POLICY INSTITUTE"},{"client_name":"CONFERENCE OF PROVINCIALS OF NORTH AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d301af3e-5631-43a6-a0d8-67b028e06d29/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL ADVOCACY CENTER OF THE SISTERS OF THE GOOD SHEPHERD"},{"client_name":"CONSUMER BANKERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ba7237eb-ea0b-4384-92b2-2eff69518428/print/","posted_date":"2025-04-18","registrant_name":"CONSUMER BANKERS ASSOCIATION"},{"client_name":"U.S. PUBLIC INTEREST RESEARCH GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aa5c44c9-bb4f-4645-a621-93140e17a400/print/","posted_date":"2025-04-18","registrant_name":"U.S. PUBLIC INTEREST RESEARCH GROUP"}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/579f0209-4eac-4933-b277-3978e56896a8/print/","posted_date":"2025-04-11","registrant_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICAS CREDIT UNIONS"},{"client_name":"BANK POLICY INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a254538a-2fda-4dde-8ab3-91f2ecd2f593/print/","posted_date":"2025-04-18","registrant_name":"BANK POLICY INSTITUTE"},{"client_name":"CONFERENCE OF PROVINCIALS OF NORTH AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d301af3e-5631-43a6-a0d8-67b028e06d29/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL ADVOCACY CENTER OF THE SISTERS OF THE GOOD SHEPHERD"},{"client_name":"CONSUMER BANKERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ba7237eb-ea0b-4384-92b2-2eff69518428/print/","posted_date":"2025-04-18","registrant_name":"CONSUMER BANKERS ASSOCIATION"},{"client_name":"U.S. PUBLIC INTEREST RESEARCH GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aa5c44c9-bb4f-4645-a621-93140e17a400/print/","posted_date":"2025-04-18","registrant_name":"U.S. PUBLIC INTEREST RESEARCH GROUP"},{"client_name":"UNITED SERVICES AUTOMOBILE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/62cc6c4e-e20e-41b4-a103-a77ea52a5deb/print/","posted_date":"2025-04-21","registrant_name":"UNITED SERVICES AUTOMOBILE ASSOCIATION"}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }
