@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3616",
+  "congress": 119,
+  "congress_measure_count": 209,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ITC HOLDINGS CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4d3dcc74-d94e-41b8-9861-6c6c938400ff/print/","posted_date":"2025-07-17","registrant_name":"ITC HOLDINGS CORP."}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-5184",
   "congress": 119,
-  "congress_measure_count": 198,
+  "congress_measure_count": 209,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"TOYOTA MOTOR NORTH AMERICA INC (TMA)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/425fc107-2d5c-4827-a6d6-fb03386a0c5d/print/","posted_date":"2025-07-17","registrant_name":"TOYOTA MOTOR NORTH AMERICA, INC. (TMA)"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"TOYOTA MOTOR NORTH AMERICA INC (TMA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/04c5d722-18c0-44ba-85a1-88bf5a3ee588/print/","posted_date":"2025-04-21","registrant_name":"TOYOTA MOTOR NORTH AMERICA, INC. (TMA)"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }

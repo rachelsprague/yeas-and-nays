@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4275",
   "congress": 119,
-  "congress_measure_count": 198,
+  "congress_measure_count": 209,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 6,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 3,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"DNV USA INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d4a4fc5c-764e-4d9a-b30f-444891d151d8/print/","posted_date":"2025-07-16","registrant_name":"BLANK ROME GOVERNMENT RELATIONS"},{"client_name":"DNV USA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/413a66a4-8320-4240-a624-02437899c37f/print/","posted_date":"2025-07-14","registrant_name":"DNV USA INC."},{"client_name":"INTERNATIONAL MARINE CONTRACTORS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5bbf002f-2571-4397-86f6-57b3c2d06e4a/print/","posted_date":"2025-07-16","registrant_name":"BLANK ROME GOVERNMENT RELATIONS"}],"organization_count":3,"quarter":2,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"ACCELERATE STRATEGIES LLC ON BEHALF OF ALASKA CHADUX NETWORK","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6fcc8af1-a8ee-418d-87a8-cd9e6e6425ae/print/","posted_date":"2025-07-17","registrant_name":"SMITH ADVOCACY GROUP, LLC"},{"client_name":"BLANK ROME GOVERNMENT RELATIONS LLC ON BEHALF OF TANADGUSIX CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d85e3680-a000-414d-bf2f-5db076d08232/print/","posted_date":"2025-07-17","registrant_name":"SMITH ADVOCACY GROUP, LLC"},{"client_name":"DNV USA INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d4a4fc5c-764e-4d9a-b30f-444891d151d8/print/","posted_date":"2025-07-16","registrant_name":"BLANK ROME GOVERNMENT RELATIONS"},{"client_name":"DNV USA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/413a66a4-8320-4240-a624-02437899c37f/print/","posted_date":"2025-07-14","registrant_name":"DNV USA INC."},{"client_name":"INTERNATIONAL MARINE CONTRACTORS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5bbf002f-2571-4397-86f6-57b3c2d06e4a/print/","posted_date":"2025-07-16","registrant_name":"BLANK ROME GOVERNMENT RELATIONS"},{"client_name":"MARINE INDUSTRIES ASSOCIATION OF SOUTH FLORIDA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/04208dee-2e75-47bf-a4fa-85aae9ab86e0/print/","posted_date":"2025-07-17","registrant_name":"SMITH ADVOCACY GROUP, LLC"}],"organization_count":6,"quarter":2,"year":2025}
   ]
 }

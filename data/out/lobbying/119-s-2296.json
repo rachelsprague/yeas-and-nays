@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-2296",
+  "congress": 119,
+  "congress_measure_count": 209,
+  "congress_median_organizations": 3,
+  "filing_count": 5,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 5,
+  "quarters": [
+    {"filing_count":5,"filings":[{"client_name":"AMERICAN SOCIETY FOR REPRODUCTIVE MEDICINE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e0c27261-5e25-4fc0-895e-eeca5efedaa2/print/","posted_date":"2025-07-17","registrant_name":"PLURUS STRATEGIES, LLC"},{"client_name":"GLOBAL ARM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/edbcc831-8421-4b0c-8fa4-5fc92a626ff7/print/","posted_date":"2025-07-17","registrant_name":"PLURUS STRATEGIES, LLC"},{"client_name":"LOCKHEED MARTIN CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/565e82ef-aa26-40dc-af4f-ba21b758f209/print/","posted_date":"2025-07-17","registrant_name":"PLURUS STRATEGIES, LLC"},{"client_name":"MEDIATEK USA INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6b4a6dd4-c97d-4e6c-8a68-6414b5b26259/print/","posted_date":"2025-07-17","registrant_name":"PLURUS STRATEGIES, LLC"},{"client_name":"ML STRATEGIES, LLC (ON BEHALF OF DAIKIN U.S. CORPORATION)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/00182ae1-435d-4616-8f56-5f330d127bf5/print/","posted_date":"2025-07-17","registrant_name":"PLURUS STRATEGIES, LLC"}],"organization_count":5,"quarter":2,"year":2025}
+  ]
+}

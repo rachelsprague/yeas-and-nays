@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3495",
+  "congress": 119,
+  "congress_measure_count": 209,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ALTICOR INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/72497a1d-2191-47f4-9a54-aa2c14220fa1/print/","posted_date":"2025-07-17","registrant_name":"ALTICOR INC."}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}

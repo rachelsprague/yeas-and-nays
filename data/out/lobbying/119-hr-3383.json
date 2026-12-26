@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3383",
+  "congress": 119,
+  "congress_measure_count": 209,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a17a6626-c8c6-4c3a-a586-c6cd5fbc22e4/print/","posted_date":"2025-07-17","registrant_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}
