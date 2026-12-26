@@ -6,7 +6,7 @@ unit_tests:
       A Senate vote on an amendment, or on a motion about one, gets the amendment's sponsor
       when the sponsor is on that roll call. A sponsor not on it, an amendment Congress.gov
       has no file for, the same number in another Congress, and a vote on no amendment give
-      no row.
+      no row, and nor does an amendment Congress.gov lists with no sponsor.
     model: senate_amendment_sponsors
     given:
       - input: ref('stg_senate__votes')
@@ -16,17 +16,20 @@ unit_tests:
           - {vote_id: s119-1-0003, congress: 119, amendment_number: "S.Amdt. 11"}
           - {vote_id: s119-1-0004, congress: 119, amendment_number: "S.Amdt. 12"}
           - {vote_id: s119-1-0005, congress: 119, amendment_number: null}
+          - {vote_id: s119-1-0006, congress: 119, amendment_number: "S.Amdt. 13"}
           - {vote_id: s120-1-0001, congress: 120, amendment_number: "S.Amdt. 10"}
       - input: ref('stg_congress_gov__senate_amendments')
         rows:
           - {congress: 119, amendment_number: "S.Amdt. 10", sponsor_bioguide_id: A000001}
           - {congress: 119, amendment_number: "S.Amdt. 11", sponsor_bioguide_id: Z999999}
+          - {congress: 119, amendment_number: "S.Amdt. 13", sponsor_bioguide_id: null}
       - input: ref('positions')
         rows:
           - {vote_id: s119-1-0001, bioguide_id: A000001}
           - {vote_id: s119-1-0002, bioguide_id: A000001}
           - {vote_id: s119-1-0003, bioguide_id: A000001}
           - {vote_id: s120-1-0001, bioguide_id: A000001}
+          - {vote_id: s119-1-0006, bioguide_id: null}
     expect:
       rows:
         - {vote_id: s119-1-0001, amendment_number: "S.Amdt. 10", bioguide_id: A000001}
