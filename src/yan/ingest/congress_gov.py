@@ -1,4 +1,5 @@
-"""Download bill details, CRS summaries, actions and text versions from the Congress.gov API.
+"""Download bill details, CRS summaries, actions and text versions, and Senate amendments'
+sponsors, from the Congress.gov API.
 
 For every bill or resolution with a recorded vote, found by parsing the
 House and Senate roll calls already in data/raw/ (so run this after those
@@ -29,6 +30,10 @@ all, stop the run's bill fetches and skip its member lists. Any other error
 fails the run. Since a skipped bill doesn't fail the run, each run then lists
 the voted bills whose details or summaries file is over OVERDUE_DAYS past due (never saved,
 or not refreshed on schedule) in one warning on the Actions run page.
+
+For every Senate amendment with a roll call on it (or on a motion about it), found the
+same way, fetches /amendment/{congress}/samdt/{number} once, for its sponsor: a sponsor
+doesn't change, so a saved file is never fetched again (see ingest_amendments).
 
 For every member who served in a Congress on the site, also fetches
 /member/{bioguide_id}/sponsored-legislation (every bill and resolution they
@@ -82,6 +87,10 @@ ACTIONS_URL = API + "/bill/{congress}/{bill_type}/{bill_number}/actions?format=j
 TEXT_URL = API + "/bill/{congress}/{bill_type}/{bill_number}/text?format=json&limit=250"
 ENDPOINTS = [(BILL_URL, "bills", "bill"), (SUMMARIES_URL, "summaries", "summaries"),
              (ACTIONS_URL, "actions", "actions"), (TEXT_URL, "text", "textVersions")]
+AMENDMENT_URL = API + "/amendment/{congress}/samdt/{number}?format=json"
+# Senate amendments fetched per run, most recently voted on first, so the first run
+# (about 170 for the 119th) doesn't fetch them all at once.
+AMENDMENTS_PER_RUN = 100
 # Missing files of each of these kinds fetched per run for bills not voted on recently, so
 # filling them in for every bill at once (one request each) doesn't push a run past its timeout.
 BACKFILL_PER_RUN = {"actions": 100, "text": 100}
@@ -134,6 +143,70 @@ def voted_bills() -> dict[tuple[int, str, str], dt.date]:
         if bill and date > latest.get(key := (int(congress), *bill), dt.date.min):
             latest[key] = date
     return latest
+
+
+def amendment_path(congress: int, number: str):
+    return RAW_DIR / "congress_gov" / str(congress) / "amendments" / f"samdt{number}.json"
+
+
+# A Senate roll call's amendment number, as the Senate records it ("S.Amdt. 2963").
+SENATE_AMENDMENT = re.compile(r"S\.Amdt\. ([0-9]{1,5})")
+
+
+def voted_senate_amendments() -> dict[tuple[int, str], dt.date]:
+    """Every (congress, number) of a Senate amendment with a roll call on it, or on a motion
+    about it -> its latest vote date."""
+    latest: dict[tuple[int, str], dt.date] = {}
+    s_votes, _ = senate.parse_dir(RAW_DIR / "senate")
+    for v in s_votes:
+        match = SENATE_AMENDMENT.fullmatch((v["amendment_number"] or "").strip())
+        if not match:
+            continue
+        date = dt.datetime.strptime(v["vote_date"], "%B %d, %Y, %I:%M %p").date()
+        key = (int(v["congress"]), match.group(1))
+        if date > latest.get(key, dt.date.min):
+            latest[key] = date
+    return latest
+
+
+def ingest_amendments(client: Client, key: str, amendments: dict[tuple[int, str], dt.date]) -> None:
+    """Fetch each voted Senate amendment's details (for its sponsor) once: an amendment's
+    sponsor doesn't change, so a saved file is never fetched again. Missing ones are fetched
+    most recently voted first, AMENDMENTS_PER_RUN per run. An amendment the API doesn't have
+    yet (HTTP 404) or whose request times out is skipped and tried next run;
+    MAX_FAILURES_IN_A_ROW timeouts in a row stop the run's amendment fetches. Any other
+    error fails the run."""
+    missing = sorted((item for item in amendments.items() if not amendment_path(*item[0]).exists()),
+                     key=lambda item: (-item[1].toordinal(), item[0]))
+    fetched = not_yet = in_a_row = 0
+    for (congress, number), _ in missing[:AMENDMENTS_PER_RUN]:
+        url = AMENDMENT_URL.format(congress=congress, number=number)
+        try:
+            resp = client.get(url, headers={"X-Api-Key": key})
+            resp.raise_for_status()
+        except TRANSIENT_ERRORS as e:
+            in_a_row += 1
+            log.warning("congress.gov: %d/samdt%s failed (%s); trying again next run",
+                        congress, number, type(e).__name__)
+            if in_a_row >= MAX_FAILURES_IN_A_ROW:
+                log.warning("congress.gov: %d amendments failed in a row; stopping amendment fetches "
+                            "for this run", in_a_row)
+                break
+            continue
+        except httpx.HTTPStatusError as e:
+            if e.response.status_code != 404:
+                raise
+            not_yet += 1
+            in_a_row = 0
+            log.warning("congress.gov: %d/samdt%s not found (HTTP 404); trying again next run", congress, number)
+            continue
+        in_a_row = 0
+        if not isinstance(resp.json().get("amendment"), dict):
+            raise ValueError(f"congress.gov samdt{number}: response has no 'amendment'")
+        write_atomic(amendment_path(congress, number), resp.content)
+        fetched += 1
+    log.info("congress.gov: %d Senate amendments with votes, %d missing, %d fetched, %d not on Congress.gov yet",
+             len(amendments), len(missing), fetched, not_yet)
 
 
 def fetch_actions(client: Client, key: str, congress: int, bill_type: str, bill_number: str) -> bytes:
@@ -397,8 +470,9 @@ def ingest(client: Client, today: dt.date | None = None) -> None:
              "%d timed out or unreachable", len(bills), counts["fetched"], not_yet, unreachable)
     report_overdue(overdue_bills(bills, today))
     if stopped:
-        return  # the API looks unreachable; the member lists would only time out too
+        return  # the API looks unreachable; the amendments and member lists would only time out too
 
+    ingest_amendments(client, key, voted_senate_amendments())
     served = members_by_congress()
     members = sorted(served)
     stale = [m for m in members

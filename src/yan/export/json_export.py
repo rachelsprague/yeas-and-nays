@@ -48,7 +48,9 @@
                                   when it differs (kept once found), and on a House
                                   vote, who made the motion it decided (motion_by)
                                   or offered the amendment (amendment_by), when the
-                                  Clerk's record names one member (yan.export.movers)
+                                  Clerk's record names one member, and on a Senate
+                                  amendment vote, its sponsor from Congress.gov
+                                  (amendment_by) (yan.export.movers)
     data/out/bills/{bill_id}.json one bill or resolution whose chambers had differences
                                   to resolve: each official text version and each CRS
                                   summary of a version, oldest first (yan.export.bill_versions)
@@ -428,8 +430,10 @@ def _read_floor(con) -> SimpleNamespace:
         select congress, clerk_name, bioguide_id, state, first_vote_date, last_vote_date
         from house_clerk_names
     """)
+    senate_sponsors = dict(con.execute("select vote_id, bioguide_id from senate_amendment_sponsors").fetchall())
     return SimpleNamespace(items=items, senate_sessions=senate_sessions, house_days=house_days,
-                           session_days=session_days, motions=motions, clerk_names=clerk_names)
+                           session_days=session_days, motions=motions, clerk_names=clerk_names,
+                           senate_sponsors=senate_sponsors)
 
 
 def _read_committees(con) -> SimpleNamespace:
@@ -595,10 +599,11 @@ def _write_laws_and_stats(out: _Writer, w: SimpleNamespace, latest_votes: dict) 
 
 def _write_motions(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -> dict[str, dict]:
     """house_floor_motions.json; returns who made the motion or offered the amendment
-    each House vote decided, by vote ID, for its file."""
+    each House vote decided, and the sponsor of each Senate amendment voted on, by vote
+    ID, for its file."""
     log = merge_motions(logged.motions, w.floor.motions)
     out.write("house_floor_motions.json", {"lines": log})
-    return vote_movers(w.votes.votes, log, ClerkNames(w.floor.clerk_names))
+    return vote_movers(w.votes.votes, log, ClerkNames(w.floor.clerk_names), w.floor.senate_sponsors)
 
 
 def _write_votes(out: _Writer, w: SimpleNamespace, today: dt.date, latest_votes: dict,

@@ -75,6 +75,7 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    vote_id varchar)""")
     con.execute("""create table house_clerk_names (congress integer, clerk_name varchar, bioguide_id varchar,
                    state varchar, first_vote_date date, last_vote_date date)""")
+    con.execute("create table senate_amendment_sponsors (vote_id varchar, amendment_number varchar, bioguide_id varchar)")
     con.execute("""create table session_days (chamber varchar, congress integer, session_date date,
                    convene_time_et timestamp, adjourn_time_et timestamp, pro_forma boolean)""")
     con.execute("""create table senate_floor_actions (action_id varchar, bill_id varchar, congress integer,

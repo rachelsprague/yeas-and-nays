@@ -45,6 +45,10 @@ sources:
           One row per official text version (Introduced in House, Engrossed Amendment Senate,
           Enrolled Bill, Public Law...) of a bill or resolution with a recorded vote, from the
           Congress.gov API text endpoint, with links to its formatted text and PDF.
+      - name: senate_amendments
+        description: >
+          One row per Senate amendment with a roll call on it (or on a motion about it), from
+          the Congress.gov API amendment endpoint: its sponsor.
       - name: bill_actions
         description: >
           One row per recorded action on a bill or resolution with a recorded vote, from the

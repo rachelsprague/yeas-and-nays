@@ -236,6 +236,16 @@ module Yan
     day.is_a?(String) && day.match?(/\A\d{4}-\d{2}-\d{2}\z/) ? "https://clerk.house.gov/floor/#{day.delete("-")}.xml" : nil
   end
 
+  # A Senate amendment's page on Congress.gov, from a Senate vote's congress and amendment
+  # number ("S.Amdt. 2963"); nil for anything else, so a vote file can't put another link
+  # on the page.
+  def self.senate_amendment_url(vote)
+    congress = vote["congress"]
+    number = vote["amendment_number"].to_s[/\AS\.Amdt\. (\d{1,5})\z/, 1]
+    return nil unless vote["chamber"] == "senate" && congress.is_a?(Integer) && congress.positive? && number
+    "https://www.congress.gov/amendment/#{Filters.ordinal(congress)}-congress/senate-amendment/#{number}"
+  end
+
   # Who made the motion a House vote decided, or offered its amendment (yan.export.movers),
   # as on the vote's date: name, link, portrait initials and party-seat code, as the sponsor
   # line has them. Nil when the vote file names no one, or a member not in the data.
@@ -297,10 +307,13 @@ module Yan
     }
     motion_by = mover_view(doc["motion_by"], members_by_id, latest_by_id)
     motion_by["source_url"] = floor_proceedings_url(doc.dig("motion_by", "day")) if motion_by
+    # A Senate amendment's sponsor is from Congress.gov; a House one, from the Clerk's roll call.
+    amendment_by = mover_view(doc["amendment_by"], members_by_id, latest_by_id)
+    amendment_by["source_url"] = senate_amendment_url(vote) if amendment_by && vote["chamber"] == "senate"
 
     {
       "vote" => vote, "words" => words, "sponsor" => sponsor, "tally" => tally, "has_other" => !other.empty?,
-      "motion_by" => motion_by, "amendment_by" => mover_view(doc["amendment_by"], members_by_id, latest_by_id),
+      "motion_by" => motion_by, "amendment_by" => amendment_by,
       "total" => total, "yes_pct" => pct.call(counts["yes"]), "no_pct" => pct.call(counts["no"]),
       "by_party" => by_party, "party_grid" => other.empty? ? party_grid(by_party, words) : [],
       "state_map" => other.empty? ? state_map(vote["chamber"], doc["positions"], members_by_id, words) : nil,

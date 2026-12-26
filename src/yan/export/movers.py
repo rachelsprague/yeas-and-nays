@@ -14,6 +14,10 @@ member only if it stood for exactly one member on the vote's date (house_clerk_n
 An amendment's sponsor comes from the roll call itself ("Roy of Texas Amendment No. 6"),
 matched by surname and state the same way. Anything that doesn't match exactly one
 member is left out: no mover is shown rather than a guess.
+
+A Senate amendment's sponsor comes from Congress.gov (the senate_amendment_sponsors
+mart), which gives it by bioguide ID; the Senate's roll calls don't name who made a
+motion, so Senate votes have no motion_by.
 """
 
 import datetime as dt
@@ -139,14 +143,20 @@ def amendment_author(author: str | None) -> tuple[str, str] | None:
     return (match.group(1), state) if state else None
 
 
-def vote_movers(votes: list[dict], log: list[dict], names: ClerkNames) -> dict[str, dict]:
+def vote_movers(votes: list[dict], log: list[dict], names: ClerkNames,
+                senate_sponsors: dict[str, str] | None = None) -> dict[str, dict]:
     """vote_id -> what the vote's page says about who brought the question: for a House
     roll call on a motion, `motion_by` (the member, the kind of motion, and the day of the
     Clerk's floor proceedings that recorded it); for one on an amendment, `amendment_by`
-    (its sponsor). Only votes with a member matched are included."""
+    (its sponsor). For a Senate roll call on an amendment, or on a motion about one,
+    `amendment_by` is its sponsor from Congress.gov (`senate_sponsors`, vote_id ->
+    bioguide ID, the senate_amendment_sponsors mart). Only votes with a member matched are
+    included."""
     pairs = paired_motions(log)
     movers = {}
     for vote in votes:
+        if vote["chamber"] == "senate" and (sponsor := (senate_sponsors or {}).get(vote["vote_id"])):
+            movers[vote["vote_id"]] = {"amendment_by": {"bioguide_id": sponsor}}
         if vote["chamber"] != "house":
             continue
         found = {}

@@ -554,6 +554,38 @@ class VotePageTest < Minitest::Test
                           "as the Clerk's roll call records it."
   end
 
+  # A Senate amendment's sponsor (from Congress.gov), linked to the amendment's page there; an
+  # amendment number that isn't one gives no link.
+  def test_a_senate_amendment_vote_names_its_sponsor_from_congress_gov
+    senator = member("S000001", "FL", nil).merge("chamber" => "senate")
+    senate_vote = lambda do |roll, number|
+      vote(roll, "On the Amendment").merge("vote_id" => "s119-1-000#{roll}", "chamber" => "senate",
+                                           "amendment_number" => number)
+    end
+    d = doc({ "S000001" => "Yea" }, { "yes" => 1 }).merge("amendment_by" => { "bioguide_id" => "S000001" })
+    built = build_site([senator], [[senate_vote.call(1, "S.Amdt. 2963"), d],
+                                   [senate_vote.call(2, "S.Amdt. 1\"><script>"), d]])
+    html = built.fetch("/votes/119/senate/1/1/index.html")
+    assert_includes html, 'Amendment offered by <a class="link" href="/members/S000001/">Member S000001</a> (R-FL), ' \
+                          'as <a class="link" href="https://www.congress.gov/amendment/119th-congress/senate-amendment/2963">' \
+                          "Congress.gov</a> records it."
+    refute_includes html, "Clerk's roll call"
+    html = built.fetch("/votes/119/senate/1/2/index.html")
+    assert_includes html, "(R-FL), as Congress.gov records it."
+    refute_includes html, "senate-amendment/1"
+  end
+
+  def test_senate_amendment_url
+    senate = { "chamber" => "senate", "congress" => 119 }
+    assert_equal "https://www.congress.gov/amendment/119th-congress/senate-amendment/12",
+                 Yan.senate_amendment_url(senate.merge("amendment_number" => "S.Amdt. 12"))
+    [senate.merge("amendment_number" => "H.Amdt. 12"), senate.merge("amendment_number" => "S.Amdt. 12 "),
+     senate.merge("amendment_number" => nil), senate.merge("amendment_number" => "S.Amdt. 12", "congress" => "119"),
+     senate.merge("amendment_number" => "S.Amdt. 12", "chamber" => "house")].each do |v|
+      assert_nil Yan.senate_amendment_url(v), v.inspect
+    end
+  end
+
   # No one is named for a vote file without them, or naming a member not in the data, and a
   # day that isn't a date gives no link.
   def test_no_mover_line_without_a_known_member_and_no_link_without_a_date

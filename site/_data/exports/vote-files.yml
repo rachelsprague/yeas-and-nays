@@ -159,7 +159,7 @@ fields:
   - name: amendment_by
     type: object
     optional: true
-    about: Only on a House vote on an amendment whose author in the Clerk's roll call (e.g. "Roy of Texas Amendment No. 6") matches one member.
+    about: On a House vote on an amendment, only when its author in the Clerk's roll call (e.g. "Roy of Texas Amendment No. 6") matches one member. On a Senate vote on an amendment, or on a motion about one, its sponsor from Congress.gov, when the sponsor is listed on that roll call.
   - name: amendment_by.bioguide_id
     type: string
     about: The member's bioguide ID.

@@ -815,6 +815,31 @@ models:
         description: CRS summary as published (HTML). Sanitized at export.
         data_tests: [not_null]
 
+  - name: senate_amendment_sponsors
+    description: >
+      For each Senate roll call on an amendment, or on a motion about one, the amendment's
+      sponsor from the Congress.gov API, kept only when the sponsor is on that roll call.
+      The vote's page names them (yan.export.movers).
+    columns:
+      - name: vote_id
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('votes')
+                field: vote_id
+      - name: amendment_number
+        description: As the Senate's roll call records it ("S.Amdt. 2963").
+        data_tests: [not_null]
+      - name: bioguide_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('members')
+                field: bioguide_id
+
   - name: bill_text_versions
     description: >
       One row per official text version of a bill or resolution with a recorded vote, oldest
