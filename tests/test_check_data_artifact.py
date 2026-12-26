@@ -2186,6 +2186,16 @@ def test_the_check_pairs_motions_as_export_does():
     assert pairs == paired_motions(log)
     assert {v: m["mover"] for v, m in pairs.items()} == {
         "h119-2-0300": "Foxx", "h119-2-0303": "Mast", "h119-2-0304": "Mills", "h120-1-0001": "Lee"}
+    # In export's order whatever the file's: a reordered log can't move a result before its motion.
+    assert cda.paired_motion_lines(log[::-1]) == pairs
+
+
+def test_lines_logged_the_same_second_are_paired_in_the_clerks_order():
+    from yan.export.movers import paired_motions
+    # By number, not as text: "10" comes after "9".
+    log = [_line(9, "motion", "suspend", mover="Foxx"), {**_line(10, "result", "suspend", vote_id="h119-2-0300")}]
+    log[1]["time"] = log[0]["time"]
+    assert cda.paired_motion_lines(log[::-1]) == paired_motions(log) == {"h119-2-0300": log[0]}
 
 
 def legislator(bioguide_id, name):
@@ -2238,6 +2248,24 @@ def test_offline_skips_the_motion_by_official_check(artifact, committed, officia
     _write_vote_doc(artifact, motion_by=MOTION_BY)
     assert cda.check(artifact, committed, offline=True) == []
     assert fetched == []
+
+
+def test_only_a_sample_of_motion_bys_on_votes_not_fetched_otherwise_is_checked(
+        artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 1)
+    second = {**MOTION_LINE, "action_id": "22797", "time": "2026-12-14T22:40:00", "measure": "H.R. 2"}
+    second_result = {**RESULT_LINE, "action_id": "22798", "time": "2026-12-14T22:50:00", "measure": "H.R. 2",
+                     "vote_id": "h120-1-0001"}
+    (artifact / "out" / "house_floor_motions.json").write_text(
+        json.dumps({"lines": [MOTION_LINE, RESULT_LINE, second, second_result]}))
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    _write_vote_doc(artifact, "h120-1-0001", motion_by=MOTION_BY)
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    files["https://clerk.house.gov/evs/2027/roll001.xml"] = house_xml(
+        congress="120", session="1st", roll="1", legislators=legislator("C001103", "Carter (GA)"))
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 1
 
 
 def test_a_motion_by_on_a_vote_fetched_anyway_is_always_checked(artifact, committed, official_files, monkeypatch):

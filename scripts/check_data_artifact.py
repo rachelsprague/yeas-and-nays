@@ -501,6 +501,10 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
                 if not same(fields_found[field], value):
                     problems.append(f"{name}: {vote_id} {field} new value {show(value)} isn't the "
                                     f"official record's {show(fields_found[field])}")
+        # Export matches the mover's name over each name's dates (ClerkNames.member); this
+        # takes the name this roll call lists the member by. They differ only if the member's
+        # name changed between the motion and the roll call on one day (another member of the
+        # same surname sworn in between): then this fails on export's correct motion_by.
         if vote_id in movers:
             claimed = movers[vote_id]
             if names.get(claimed["bioguide_id"]) != plain(claimed["mover"]):
@@ -527,7 +531,10 @@ MAX_NEW_CHECKS = 40
 # A new or changed motion_by is checked against its vote's official file, which lists the
 # member by the Clerk's name for them (check_official). Those on votes whose file is fetched
 # anyway cost nothing; of the others (motion_by found later for an older vote, or rewritten
-# by a change to export), at most this many are checked, chosen at random.
+# by a change to export), at most this many are checked, chosen at random. Unlike counts, a
+# batch of real changes can be made to order (drop motion_by from many votes in one run, which
+# isn't checked, and restore them in the next), so one forged motion_by among N such changes is
+# checked with probability MAX_MOVER_CHECKS / N per run.
 MAX_MOVER_CHECKS = 20
 
 
@@ -973,9 +980,10 @@ def paired_motion_lines(lines: list) -> dict[str, dict]:
     """vote_id -> the motion line of the motions log that each roll call decided, paired as
     yan.export.movers.paired_motions pairs them (this script doesn't import yan; a test keeps
     the two the same): a result goes with the latest motion of its kind on the same measure in
-    the same Congress that no earlier result decided."""
+    the same Congress that no earlier result decided. Lines are taken oldest first, in export's
+    order (yan.export.movers._order: time, then the Clerk's number), whatever the file's order."""
     open_motions, pairs = {}, {}
-    for entry in lines:  # oldest first, as export writes the log
+    for entry in sorted(lines, key=lambda e: (e["time"], int(e["action_id"]), e["action_id"])):
         key = (entry["congress"], entry["measure"], entry["motion"])
         if entry["line"] == "motion":
             open_motions[key] = entry

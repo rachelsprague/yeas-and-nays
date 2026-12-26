@@ -16,7 +16,7 @@ _spec = importlib.util.spec_from_file_location(
 check_data_artifact = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(check_data_artifact)
 # No network in tests: the check's official-file fetch is tested in test_check_data_artifact.py.
-check_data_artifact.check_official = lambda entries: []
+check_data_artifact.check_official = lambda entries, movers=None: []
 
 
 def check_export(out, committed, committed_votes):
