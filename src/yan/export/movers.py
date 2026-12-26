@@ -150,8 +150,8 @@ def vote_movers(votes: list[dict], log: list[dict], names: ClerkNames,
     Clerk's floor proceedings that recorded it); for one on an amendment, `amendment_by`
     (its sponsor). For a Senate roll call on an amendment, or on a motion about one,
     `amendment_by` is its sponsor from Congress.gov (`senate_sponsors`, vote_id ->
-    bioguide ID, the senate_amendment_sponsors mart). Only votes with a member matched are
-    included."""
+    bioguide ID, the senate_amendment_sponsors mart, which export narrows to sponsors the
+    roll call lists). Only votes with a member matched are included."""
     pairs = paired_motions(log)
     movers = {}
     for vote in votes:

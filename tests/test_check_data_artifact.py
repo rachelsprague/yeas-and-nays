@@ -2321,9 +2321,25 @@ def test_a_senate_vote_has_no_motion_by(artifact, committed):
     assert cda.check(artifact, committed) == ["s119-2-0262.json: motion_by: only a House vote has one"]
 
 
+SENATE_POSITIONS = {"W000779": "Yea", "C001047": "Nay"}
+
+
 def test_a_senate_vote_may_have_an_amendment_by(artifact, committed):
-    _write_vote_doc(artifact, "s119-2-0262", amendment_by={"bioguide_id": "R000614"})
+    _write_vote_doc(artifact, "s119-2-0262", positions=SENATE_POSITIONS, amendment_by={"bioguide_id": "W000779"})
     assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("fields", [
+    {"positions": SENATE_POSITIONS, "amendment_by": {"bioguide_id": "R000614"}},  # not on the roll call
+    {"amendment_by": {"bioguide_id": "W000779"}},                                 # no positions
+    {"positions": ["W000779"], "amendment_by": {"bioguide_id": "W000779"}},       # positions not an object
+])
+def test_a_senate_amendment_by_must_be_a_member_the_roll_call_lists(artifact, committed, fields):
+    _write_vote_doc(artifact, "s119-2-0262", **fields)
+    assert cda.check(artifact, committed) == [
+        "s119-2-0262.json: amendment_by: the roll call doesn't list that member"]
+    assert cda.check(artifact, committed, offline=True) == [
+        "s119-2-0262.json: amendment_by: the roll call doesn't list that member"]
 
 
 def test_the_check_reads_amendment_authors_as_export_does():
@@ -2390,7 +2406,7 @@ def test_an_unchanged_amendment_by_or_a_senate_one_isnt_fetched(artifact, commit
     _write_vote_doc(artifact, amendment_by={"bioguide_id": "R000614"})
     (cda.COMMITTED_VOTES / "h119-2-0324.json").write_text((artifact / "out/votes/h119-2-0324.json").read_text())
     # A Senate amendment_by new since main's file (which is the artifact's before this edit).
-    _write_vote_doc(artifact, "s119-2-0262", amendment_by={"bioguide_id": "R000614"})
+    _write_vote_doc(artifact, "s119-2-0262", positions=SENATE_POSITIONS, amendment_by={"bioguide_id": "W000779"})
     assert cda.check(artifact, committed) == []
     assert fetched == []
     assert cda.check(artifact, committed, offline=True) == []

@@ -430,7 +430,13 @@ def _read_floor(con) -> SimpleNamespace:
         select congress, clerk_name, bioguide_id, state, first_vote_date, last_vote_date
         from house_clerk_names
     """)
-    senate_sponsors = dict(con.execute("select vote_id, bioguide_id from senate_amendment_sponsors").fetchall())
+    # Only a sponsor the roll call lists (one of the vote's positions), which is what
+    # scripts/check_data_artifact.py requires of a Senate amendment_by.
+    senate_sponsors = dict(con.execute("""
+        select s.vote_id, s.bioguide_id
+        from senate_amendment_sponsors s
+        where exists (select 1 from positions p where p.vote_id = s.vote_id and p.bioguide_id = s.bioguide_id)
+    """).fetchall())
     return SimpleNamespace(items=items, senate_sessions=senate_sessions, house_days=house_days,
                            session_days=session_days, motions=motions, clerk_names=clerk_names,
                            senate_sponsors=senate_sponsors)

@@ -17,7 +17,8 @@ with a malformed session-day log, voice-vote confirmations log or bill funnel, o
 file's text to another site or put markup in its summaries beyond a few bare tags, or
 lock in a session date out of range, or drop one or an old day of confirmations, or
 break or rewrite the log of House floor motions (which says who made the motion a vote
-decided), or put a malformed or unsupported motion_by or amendment_by in a vote file (mover_problems).
+decided), or put a malformed or unsupported motion_by or amendment_by in a vote file, or a
+Senate amendment_by naming a member the roll call doesn't list (mover_problems).
 A new correction to a vote's result or counts must also match the vote's official roll call
 file, fetched from the House Clerk or senate.gov (check_official), and so must a vote's
 result or counts that changed from main's committed vote file without a correction
@@ -550,7 +551,8 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
     author can name (authored_by); each vote's file is fetched once. Positions aren't checked:
     the Senate file names members by LIS ID, not member ID, and the bot replies only to
     corrections to the result or counts. A Senate amendment_by comes from Congress.gov by
-    member ID, and the Senate file names no amendment sponsor, so it isn't checked here."""
+    member ID, and the Senate file names no amendment sponsor, so it isn't checked here; only
+    that it's a senator the vote file lists (mover_problems)."""
     problems = []
     movers, authors = movers or {}, authors or {}
     deadline = time.monotonic() + OFFICIAL_BUDGET_SECONDS
@@ -1079,7 +1081,10 @@ def mover_problems(vote_id: str, doc, pairs: dict[str, dict] | None) -> list[str
     keys export writes, a Bioguide ID, and for motion_by a motion kind and day; `motion_by` is
     on a House vote, with the kind and day of the motion line the motions log pairs with the
     vote (`pairs`, from paired_motion_lines; None if the log can't be read). That the ID is the
-    member the motion line names is checked against the vote's official file (check_official)."""
+    member the motion line names is checked against the vote's official file (check_official).
+    A Senate vote's `amendment_by` (from Congress.gov; the Senate file names no sponsor) must be
+    one of the vote's `positions`, as export writes it: that catches an ID that isn't a senator
+    on the roll call, though not a wrong senator, nor a forged ID added to positions too."""
     if not isinstance(doc, dict):
         return []
     problems = []
@@ -1092,6 +1097,9 @@ def mover_problems(vote_id: str, doc, pairs: dict[str, dict] | None) -> list[str
             continue
         if not isinstance(found["bioguide_id"], str) or not MEMBER_ID.fullmatch(found["bioguide_id"]):
             problems.append(f"{field}: bioguide_id isn't a Bioguide ID")
+        elif field == "amendment_by" and vote_id.startswith("s") and (
+                not isinstance(doc.get("positions"), dict) or found["bioguide_id"] not in doc["positions"]):
+            problems.append("amendment_by: the roll call doesn't list that member")
         if field == "motion_by" and not vote_id.startswith("h"):
             problems.append("motion_by: only a House vote has one")
     found = doc.get("motion_by")
