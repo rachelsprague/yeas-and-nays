@@ -23,8 +23,9 @@ file, fetched from the House Clerk or senate.gov (check_official), and so must a
 result or counts that changed from main's committed vote file without a correction
 (changed_tallies), and a new vote's result and counts (new_tallies); and a new or changed
 motion_by must name the member that roll call file lists by the name on the motion line
-(changed_movers): the only network requests the check makes, and only on a run that adds a
-vote or changes a vote's result, counts or motion_by. --offline skips those requests, and
+(changed_movers), and a new or changed House amendment_by the one member its amendment author
+names: the only network requests the check makes, and only on a run that adds a vote or
+changes a vote's result, counts, motion_by or amendment_by. --offline skips those requests, and
 only those checks.
 It uses only the standard library and runs from a fresh checkout of main:
 
@@ -463,6 +464,56 @@ def same_clerk_name(listed: str | None, mover: str) -> bool:
     return listed == mover or (listed is not None and re.fullmatch(re.escape(mover) + r" \([A-Z]{2}\)", listed) is not None)
 
 
+# State and territory names as a House roll call's amendment author writes them, and their
+# codes: yan.stage.directory.STATES (this script doesn't import yan).
+STATES = {
+    "ALABAMA": "AL", "ALASKA": "AK", "ARIZONA": "AZ", "ARKANSAS": "AR", "CALIFORNIA": "CA",
+    "COLORADO": "CO", "CONNECTICUT": "CT", "DELAWARE": "DE", "FLORIDA": "FL", "GEORGIA": "GA",
+    "HAWAII": "HI", "IDAHO": "ID", "ILLINOIS": "IL", "INDIANA": "IN", "IOWA": "IA", "KANSAS": "KS",
+    "KENTUCKY": "KY", "LOUISIANA": "LA", "MAINE": "ME", "MARYLAND": "MD", "MASSACHUSETTS": "MA",
+    "MICHIGAN": "MI", "MINNESOTA": "MN", "MISSISSIPPI": "MS", "MISSOURI": "MO", "MONTANA": "MT",
+    "NEBRASKA": "NE", "NEVADA": "NV", "NEW HAMPSHIRE": "NH", "NEW JERSEY": "NJ", "NEW MEXICO": "NM",
+    "NEW YORK": "NY", "NORTH CAROLINA": "NC", "NORTH DAKOTA": "ND", "OHIO": "OH", "OKLAHOMA": "OK",
+    "OREGON": "OR", "PENNSYLVANIA": "PA", "RHODE ISLAND": "RI", "SOUTH CAROLINA": "SC",
+    "SOUTH DAKOTA": "SD", "TENNESSEE": "TN", "TEXAS": "TX", "UTAH": "UT", "VERMONT": "VT",
+    "VIRGINIA": "VA", "WASHINGTON": "WA", "WEST VIRGINIA": "WV", "WISCONSIN": "WI", "WYOMING": "WY",
+    "AMERICAN SAMOA": "AS", "DISTRICT OF COLUMBIA": "DC", "GUAM": "GU",
+    "NORTHERN MARIANA ISLANDS": "MP", "PUERTO RICO": "PR", "VIRGIN ISLANDS": "VI",
+}
+# "Roy of Texas Amendment No. 6", "Austin Scott of Georgia Amendment": yan.export.movers._AUTHOR.
+AMENDMENT_AUTHOR = re.compile(r"^(.+?) of ([A-Za-z .]+?) (?:Part [A-Z] )?Amendment\b", re.IGNORECASE)
+
+
+def amendment_author(author: str | None) -> tuple[str, str] | None:
+    """(name, state code) from a House roll call's amendment author, or None if it doesn't
+    read as one, as yan.export.movers.amendment_author gives them."""
+    match = AMENDMENT_AUTHOR.match(" ".join((author or "").split()))
+    if not match:
+        return None
+    state = STATES.get(match.group(2).upper())
+    return (match.group(1), state) if state else None
+
+
+def authored_by(root: ET.Element) -> tuple[str | None, set[str] | None]:
+    """A House roll call file's amendment author ("Roy of Texas Amendment No. 6") and the
+    members it can name: those the file lists from that state whose name, less any state
+    suffix, has that surname ("Roy") or first name and surname ("Austin Scott" for "Scott,
+    Austin"), as yan.export.movers.ClerkNames.member_from matches them. None for the members
+    if the author doesn't read as a name and state."""
+    author = _text(root, "vote-metadata/amendment-author")
+    found = amendment_author(author)
+    if found is None:
+        return author, None
+    words, state = plain(found[0]), found[1]
+    members = set()
+    for legislator in root.iterfind("vote-data/recorded-vote/legislator"):
+        if legislator.get("name-id") and legislator.text and legislator.get("state") == state:
+            surname, _, first = re.sub(r" \([A-Z]{2}\)$", "", plain(legislator.text)).partition(", ")
+            if words in (surname, f"{first} {surname}" if first else surname):
+                members.add(legislator.get("name-id"))
+    return author, members
+
+
 def official_names(root: ET.Element) -> dict[str, str]:
     """Bioguide ID -> the name a House roll call file lists the member by ("Carter (GA)"), without
     accents: the names house_clerk_names keeps, from which export finds the member who made a
@@ -475,35 +526,41 @@ def official_names(root: ET.Element) -> dict[str, str]:
     return names
 
 
-def official_record(vote_id: str, deadline: float) -> tuple[dict, dict] | str:
-    """The vote's correction fields and, for a House vote, its members' names (official_names),
-    from its official file, or why they can't be read."""
+def official_record(vote_id: str, deadline: float) -> tuple[dict, dict, tuple] | str:
+    """The vote's correction fields and, for a House vote, its members' names (official_names)
+    and its amendment author and the members it can name (authored_by), from its official
+    file, or why they can't be read."""
     url = official_url(vote_id)
     try:
         root = read_official(vote_id, fetch_official(url, deadline))
-        names = official_names(root) if vote_id.startswith("h") else {}
-        return official_fields_from(vote_id, root), names
+        house = vote_id.startswith("h")
+        names = official_names(root) if house else {}
+        return official_fields_from(vote_id, root), names, authored_by(root) if house else (None, None)
     except (OSError, http.client.HTTPException, ValueError) as e:
         return f"official file {url} can't be read ({show(str(e) or type(e).__name__)})"
 
 
-def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] | None = None) -> list[str]:
+def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] | None = None,
+                   authors: dict[str, dict] | None = None) -> list[str]:
     """Each vote's new values (vote_id -> {file they're in: {field: new value}}) are what its
-    official file says now, and each motion_by in `movers` (vote_id -> {"bioguide_id", "mover":
+    official file says now, each motion_by in `movers` (vote_id -> {"bioguide_id", "mover":
     the Clerk's name on the motion line}, from changed_movers) names the member the vote's
-    roll call lists by that name; each vote's file is fetched once. Positions aren't checked:
+    roll call lists by that name, and each House amendment_by in `authors` (vote_id ->
+    {"bioguide_id"}, from changed_movers) names the one member the roll call's amendment
+    author can name (authored_by); each vote's file is fetched once. Positions aren't checked:
     the Senate file names members by LIS ID, not member ID, and the bot replies only to
-    corrections to the result or counts."""
+    corrections to the result or counts. A Senate amendment_by comes from Congress.gov by
+    member ID, and the Senate file names no amendment sponsor, so it isn't checked here."""
     problems = []
-    movers = movers or {}
+    movers, authors = movers or {}, authors or {}
     deadline = time.monotonic() + OFFICIAL_BUDGET_SECONDS
-    for vote_id in list(entries) + [v for v in movers if v not in entries]:
+    for vote_id in list(dict.fromkeys([*entries, *movers, *authors])):
         sources = entries.get(vote_id, {})
         official = official_record(vote_id, deadline)
         if isinstance(official, str):
             problems.append(f"{next(iter(sources), f'out/votes/{vote_id}.json')}: {vote_id}: {official}")
             continue
-        fields_found, names = official
+        fields_found, names, (author, authored) = official
         for name, fields in sources.items():
             for field, value in sorted(fields.items()):
                 if not same(fields_found[field], value):
@@ -521,6 +578,14 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
             if not same_clerk_name(names.get(claimed["bioguide_id"]), claimed["mover"]):
                 problems.append(f"out/votes/{vote_id}.json: motion_by: the official roll call doesn't list "
                                 f"{claimed['bioguide_id']} as {show(claimed['mover'])}, the motion line's mover")
+        # Export matches the author over house_clerk_names' dates (ClerkNames.member_from) and
+        # writes amendment_by only when exactly one member matches on the vote's date; every
+        # member then serving is on this roll call, so the same one member matches here.
+        if vote_id in authors:
+            claimed = authors[vote_id]["bioguide_id"]
+            if authored != {claimed}:
+                problems.append(f"out/votes/{vote_id}.json: amendment_by: {claimed} isn't the one member the "
+                                f"official roll call's amendment author {show(author)} names")
     return problems
 
 
@@ -539,13 +604,14 @@ MAX_UNLOGGED_CHECKS = 20
 # without an official file to match. Of the other new votes, which the artifact could pad with
 # real older ones to dilute a sample, at most this many are checked, chosen at random.
 MAX_NEW_CHECKS = 40
-# A new or changed motion_by is checked against its vote's official file, which lists the
-# member by the Clerk's name for them (check_official). Those on votes whose file is fetched
-# anyway cost nothing; of the others (motion_by found later for an older vote, or rewritten
-# by a change to export), at most this many are checked, chosen at random. Unlike counts, a
-# batch of real changes can be made to order (drop motion_by from many votes in one run, which
-# isn't checked, and restore them in the next), so one forged motion_by among N such changes is
-# checked with probability MAX_MOVER_CHECKS / N per run.
+# A new or changed motion_by or House amendment_by is checked against its vote's official
+# file, which lists the member by the Clerk's name for them and names the amendment's author
+# (check_official). Those on votes whose file is fetched anyway cost nothing; of the other votes
+# with such a change (one found later for an older vote, or rewritten by a change to export),
+# at most this many are checked, chosen at random. Unlike counts, a batch of real changes can be
+# made to order (drop motion_by or amendment_by from many votes in one run, which isn't checked,
+# and restore them in the next), so one forged value among N such votes is checked with
+# probability MAX_MOVER_CHECKS / N per run.
 MAX_MOVER_CHECKS = 20
 
 
@@ -600,15 +666,15 @@ def changed_tallies(vote_files: dict[str, Path], rows: dict | None, committed_vo
 
 def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
                      new: dict[str, dict] | None = None, last: dict | None = None,
-                     movers: dict[str, dict] | None = None) -> list[str]:
+                     movers: dict[str, dict] | None = None, authors: dict[str, dict] | None = None) -> list[str]:
     """Checks against the official files each new correction's new values (`corrected`: vote_id
     -> {field: value}), each result or count that changed in a vote file or votes.json row
     (`changed`, from changed_tallies) and isn't one of those, up to MAX_UNLOGGED_CHECKS of the
     votes with such changes, the result and counts of new votes (`new`, from new_tallies):
     each one after main's committed last vote in its chamber (`last`, from read_state), and up
-    to MAX_NEW_CHECKS of the others; and each new or changed motion_by (`movers`, from
-    changed_movers) on a vote whose file is fetched for those, and up to MAX_MOVER_CHECKS of
-    the others."""
+    to MAX_NEW_CHECKS of the others; and each new or changed motion_by and House amendment_by
+    (`movers` and `authors`, from changed_movers) on a vote whose file is fetched for those, and
+    those on up to MAX_MOVER_CHECKS of the other votes."""
     entries = {vote_id: {"corrections.json": fields} for vote_id, fields in corrected.items()}
     unlogged = {}
     for vote_id, sources in changed.items():
@@ -622,9 +688,11 @@ def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
     later = [v for v in sorted(new) if after_last_posted(v, last)]
     for vote_id in later + _sample(new.keys() - set(later), MAX_NEW_CHECKS):
         entries.setdefault(vote_id, {}).update(new[vote_id])
-    movers = movers or {}
-    chosen = [v for v in movers if v in entries] + _sample(movers.keys() - entries.keys(), MAX_MOVER_CHECKS)
-    return check_official(entries, {v: movers[v] for v in sorted(chosen)})
+    movers, authors = movers or {}, authors or {}
+    claimed = movers.keys() | authors.keys()
+    chosen = set(claimed & entries.keys()) | set(_sample(claimed - entries.keys(), MAX_MOVER_CHECKS))
+    return check_official(entries, {v: movers[v] for v in sorted(chosen & movers.keys())},
+                          {v: authors[v] for v in sorted(chosen & authors.keys())})
 
 
 def correction_ids(corrections: list) -> list[str]:
@@ -1044,13 +1112,15 @@ def mover_problems(vote_id: str, doc, pairs: dict[str, dict] | None) -> list[str
     return problems
 
 
-def check_vote_movers(vote_files: list[Path], motions_path: Path | None) -> tuple[list[str], dict[str, dict]]:
+def check_vote_movers(vote_files: list[Path], motions_path: Path | None
+                      ) -> tuple[list[str], dict[str, dict], dict[str, dict]]:
     """Every vote file's motion_by and amendment_by are the shape export writes and agree with
-    the House floor motions log (mover_problems); and each motion_by that does, with the
-    Clerk's name on its motion line: vote_id -> {"bioguide_id", "mover"}."""
+    the House floor motions log (mover_problems); each motion_by that does, with the Clerk's
+    name on its motion line: vote_id -> {"motion_by", "bioguide_id", "mover"}; and each House
+    amendment_by in a file that does: vote_id -> {"amendment_by", "bioguide_id"}."""
     lines = read_motion_lines(motions_path)[0] if motions_path and motions_path.exists() else None
     pairs = paired_motion_lines(lines) if lines is not None else None
-    problems, claims = [], {}
+    problems, claims, authors = [], {}, {}
     for path in sorted(vote_files):
         try:
             doc = load_json(path)
@@ -1061,12 +1131,15 @@ def check_vote_movers(vote_files: list[Path], motions_path: Path | None) -> tupl
         if not found and pairs is not None and isinstance(doc, dict) and "motion_by" in doc:
             claims[path.stem] = {"motion_by": doc["motion_by"], "bioguide_id": doc["motion_by"]["bioguide_id"],
                                  "mover": pairs[path.stem]["mover"]}
-    return problems, claims
+        if not found and path.stem.startswith("h") and isinstance(doc, dict) and "amendment_by" in doc:
+            authors[path.stem] = {"amendment_by": doc["amendment_by"],
+                                  "bioguide_id": doc["amendment_by"]["bioguide_id"]}
+    return problems, claims, authors
 
 
-def changed_movers(claims: dict[str, dict], committed_votes: Path) -> dict[str, dict]:
-    """The motion_by claims (from check_vote_movers) whose motion_by isn't the one in main's
-    committed vote file, or that main has no file for."""
+def changed_movers(claims: dict[str, dict], committed_votes: Path, field: str = "motion_by") -> dict[str, dict]:
+    """The claims (from check_vote_movers) whose `field` (motion_by or amendment_by) isn't the
+    one in main's committed vote file, or that main has no file for."""
     changed = {}
     for vote_id, claim in claims.items():
         committed_path = committed_votes / f"{vote_id}.json"
@@ -1074,7 +1147,7 @@ def changed_movers(claims: dict[str, dict], committed_votes: Path) -> dict[str, 
             committed = load_json(committed_path) if committed_path.exists() else None
         except (OSError, UnicodeDecodeError, ValueError, RecursionError):
             committed = None
-        if not isinstance(committed, dict) or committed.get("motion_by") != claim["motion_by"]:
+        if not isinstance(committed, dict) or committed.get(field) != claim[field]:
             changed[vote_id] = claim
     return changed
 
@@ -1779,11 +1852,13 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     # Main's committed state: if it can't be read (check_state reports it), every new vote is checked.
     last_posted, _ = read_state(committed_state)
     motions = root / "out" / "house_floor_motions.json"
-    mover_problems_found, mover_claims = check_vote_movers(vote_files, motions if motions in files else None)
+    mover_problems_found, mover_claims, author_claims = check_vote_movers(
+        vote_files, motions if motions in files else None)
     if not offline:
         problems += confirm_official(corrected, changed_tallies(by_id, vote_rows, committed_votes),
                                      new_tallies(by_id, vote_rows, committed_votes), last_posted,
-                                     changed_movers(mover_claims, committed_votes))
+                                     changed_movers(mover_claims, committed_votes),
+                                     changed_movers(author_claims, committed_votes, "amendment_by"))
     if votes_path in files and vote_rows is None and load_json_ok(votes_path):
         problems.append('votes.json: must be {"votes": [...]}, each row with its own vote ID')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
