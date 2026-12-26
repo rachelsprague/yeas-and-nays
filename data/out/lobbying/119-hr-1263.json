@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-1263",
+  "congress": 119,
+  "congress_measure_count": 164,
+  "congress_median_organizations": 2,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"ASSOCIATION OF PEOPLE SUPPORTING EMPLOYMENT FIRST (APSE)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e54027cd-21d6-4800-9e49-bcb6dd07351c/print/","posted_date":"2025-04-21","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a6ed3af6-37ad-4078-bd86-18bc62813dfe/print/","posted_date":"2025-04-21","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2243",
   "congress": 119,
-  "congress_measure_count": 154,
+  "congress_measure_count": 164,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/be2a3222-6dcc-4eb7-852a-a842a8b19867/print/","posted_date":"2025-04-14","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"NATIONAL TROOPERS COALITION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/64ff08c0-7fab-4964-a0a9-138b4ebbb156/print/","posted_date":"2025-04-17","registrant_name":"WINNING STRATEGIES WASHINGTON"},{"client_name":"SERGEANTS BENEVOLENT ASSOCIATION OF NEW YORK CITY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b6bbbfc8-ebfb-42eb-9122-13103350a822/print/","posted_date":"2025-04-18","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/be2a3222-6dcc-4eb7-852a-a842a8b19867/print/","posted_date":"2025-04-14","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"NATIONAL TROOPERS COALITION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/64ff08c0-7fab-4964-a0a9-138b4ebbb156/print/","posted_date":"2025-04-17","registrant_name":"WINNING STRATEGIES WASHINGTON"},{"client_name":"PEACE OFFICERS RESEARCH ASSOCIATION OF CALIFORNIA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a34a51b4-765f-4976-9b72-aeea219b073e/print/","posted_date":"2025-04-21","registrant_name":"STEPTOE LLP"},{"client_name":"SERGEANTS BENEVOLENT ASSOCIATION OF NEW YORK CITY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b6bbbfc8-ebfb-42eb-9122-13103350a822/print/","posted_date":"2025-04-18","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"},{"client_name":"UNION PACIFIC CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3104dc1b-2502-40c8-adac-6d32f63c99c9/print/","posted_date":"2025-04-21","registrant_name":"UNION PACIFIC CORPORATION"}],"organization_count":5,"quarter":1,"year":2025}
   ]
 }

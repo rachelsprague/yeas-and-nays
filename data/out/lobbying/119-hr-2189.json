@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2189",
   "congress": 119,
-  "congress_measure_count": 154,
+  "congress_measure_count": 164,
   "congress_median_organizations": 2,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AXON ENTERPRISES","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/88328a4f-f573-4c36-a86c-ad66f0b3a446/print/","posted_date":"2025-04-20","registrant_name":"RAGNAR GROUP LLC"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AXON ENTERPRISE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1eaa92b8-bff9-46b4-92a1-2c6832ef1558/print/","posted_date":"2025-04-21","registrant_name":"AXON ENTERPRISE"},{"client_name":"AXON ENTERPRISES","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/88328a4f-f573-4c36-a86c-ad66f0b3a446/print/","posted_date":"2025-04-20","registrant_name":"RAGNAR GROUP LLC"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

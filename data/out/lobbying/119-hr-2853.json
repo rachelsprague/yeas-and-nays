@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2853",
   "congress": 119,
-  "congress_measure_count": 154,
+  "congress_measure_count": 164,
   "congress_median_organizations": 2,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"PEACE OFFICERS RESEARCH ASSOCIATION OF CALIFORNIA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a34a51b4-765f-4976-9b72-aeea219b073e/print/","posted_date":"2025-04-21","registrant_name":"STEPTOE LLP"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

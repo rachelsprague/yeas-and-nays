@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-87",
   "congress": 119,
-  "congress_measure_count": 154,
+  "congress_measure_count": 164,
   "congress_median_organizations": 2,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 4,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/8b2a8e21-95b2-41b5-9121-5b15916588e5/print/","posted_date":"2025-04-21","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"FEDEX CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b3e50b08-d9fd-42f7-b48d-09661cb7d41c/print/","posted_date":"2025-04-18","registrant_name":"FEDEX CORPORATION"},{"client_name":"KOCH GOVERNMENT AFFAIRS, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6e888c7-cfbc-44c5-a7f3-df8954f5f1d6/print/","posted_date":"2025-04-21","registrant_name":"KOCH GOVERNMENT AFFAIRS, LLC"}],"organization_count":4,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AGRICULTURAL RETAILERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4bc08bdd-5175-49bb-8460-a18f6be599ad/print/","posted_date":"2025-04-21","registrant_name":"AGRICULTURAL RETAILERS ASSOCIATION"},{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/8b2a8e21-95b2-41b5-9121-5b15916588e5/print/","posted_date":"2025-04-21","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"FEDEX CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b3e50b08-d9fd-42f7-b48d-09661cb7d41c/print/","posted_date":"2025-04-18","registrant_name":"FEDEX CORPORATION"},{"client_name":"KOCH GOVERNMENT AFFAIRS, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6e888c7-cfbc-44c5-a7f3-df8954f5f1d6/print/","posted_date":"2025-04-21","registrant_name":"KOCH GOVERNMENT AFFAIRS, LLC"},{"client_name":"PHILLIPS 66","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9d3c42ec-129b-4bbc-8688-7e333aa2a90b/print/","posted_date":"2025-04-21","registrant_name":"PHILLIPS 66"}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }

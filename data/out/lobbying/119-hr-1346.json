@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1346",
   "congress": 119,
-  "congress_measure_count": 154,
+  "congress_measure_count": 164,
   "congress_median_organizations": 2,
-  "filing_count": 1,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CLEAN FUELS ALLIANCE AMERICA F/K/A NATIONAL BIODIESEL BOARD","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f004219e-f05a-4e90-97a0-ac3657960da9/print/","posted_date":"2025-04-16","registrant_name":"CLEAN FUELS ALLIANCE AMERICA F/K/A NATIONAL BIODIESEL BOARD"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AGRICULTURAL RETAILERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4bc08bdd-5175-49bb-8460-a18f6be599ad/print/","posted_date":"2025-04-21","registrant_name":"AGRICULTURAL RETAILERS ASSOCIATION"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/94aa0f30-7984-4a4e-bb3c-9f50b25355b3/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"CLEAN FUELS ALLIANCE AMERICA F/K/A NATIONAL BIODIESEL BOARD","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f004219e-f05a-4e90-97a0-ac3657960da9/print/","posted_date":"2025-04-16","registrant_name":"CLEAN FUELS ALLIANCE AMERICA F/K/A NATIONAL BIODIESEL BOARD"},{"client_name":"PHILLIPS 66","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9d3c42ec-129b-4bbc-8688-7e333aa2a90b/print/","posted_date":"2025-04-21","registrant_name":"PHILLIPS 66"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

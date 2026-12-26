@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-254",
+  "congress": 119,
+  "congress_measure_count": 164,
+  "congress_median_organizations": 2,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"WORLD WILDLIFE FUND, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/77f7f70b-5642-4c6d-b028-606b382b903c/print/","posted_date":"2025-04-21","registrant_name":"WORLD WILDLIFE FUND, INC."}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

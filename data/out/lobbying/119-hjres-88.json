@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-88",
   "congress": 119,
-  "congress_measure_count": 154,
+  "congress_measure_count": 164,
   "congress_median_organizations": 2,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/8b2a8e21-95b2-41b5-9121-5b15916588e5/print/","posted_date":"2025-04-21","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"KOCH GOVERNMENT AFFAIRS, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6e888c7-cfbc-44c5-a7f3-df8954f5f1d6/print/","posted_date":"2025-04-21","registrant_name":"KOCH GOVERNMENT AFFAIRS, LLC"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/8b2a8e21-95b2-41b5-9121-5b15916588e5/print/","posted_date":"2025-04-21","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"KOCH GOVERNMENT AFFAIRS, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6e888c7-cfbc-44c5-a7f3-df8954f5f1d6/print/","posted_date":"2025-04-21","registrant_name":"KOCH GOVERNMENT AFFAIRS, LLC"},{"client_name":"PHILLIPS 66","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9d3c42ec-129b-4bbc-8688-7e333aa2a90b/print/","posted_date":"2025-04-21","registrant_name":"PHILLIPS 66"},{"client_name":"TOYOTA MOTOR NORTH AMERICA INC (TMA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/04c5d722-18c0-44ba-85a1-88bf5a3ee588/print/","posted_date":"2025-04-21","registrant_name":"TOYOTA MOTOR NORTH AMERICA, INC. (TMA)"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-776",
+  "congress": 119,
+  "congress_measure_count": 164,
+  "congress_median_organizations": 2,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CALIFORNIA AGRICULTURAL COMMISSIONERS AND SEALERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1b6617ab-3591-4b15-9750-8a043b20f765/print/","posted_date":"2025-04-21","registrant_name":"CANSLER CONSULTING, LLC"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

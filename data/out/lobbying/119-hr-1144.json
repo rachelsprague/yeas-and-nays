@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1144",
   "congress": 119,
-  "congress_measure_count": 154,
+  "congress_measure_count": 164,
   "congress_median_organizations": 2,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9c61c719-622b-4e1e-a5c0-e3f756794783/print/","posted_date":"2025-04-18","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"COVENANT HOUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/78ff366f-63bc-40c4-9f7e-105065d71475/print/","posted_date":"2025-04-19","registrant_name":"UNCORKED ADVOCATES"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9c61c719-622b-4e1e-a5c0-e3f756794783/print/","posted_date":"2025-04-18","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"COVENANT HOUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/51a01152-a9e8-4e66-af0a-cca6ca1f3ea3/print/","posted_date":"2025-04-21","registrant_name":"COVENANT HOUSE"},{"client_name":"COVENANT HOUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/78ff366f-63bc-40c4-9f7e-105065d71475/print/","posted_date":"2025-04-19","registrant_name":"UNCORKED ADVOCATES"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }
