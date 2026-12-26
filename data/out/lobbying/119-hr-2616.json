@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-2616",
   "congress": 119,
-  "congress_measure_count": 209,
+  "congress_measure_count": 218,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"EXPERIAN NORTH AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b4a82bf2-0cb3-42c3-a05e-4c20e49a3dbb/print/","posted_date":"2025-07-16","registrant_name":"EXPERIAN NORTH AMERICA"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f01e38b4-9536-458a-9c7f-de1d38cbf913/print/","posted_date":"2025-07-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":2,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"EXPERIAN NORTH AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b4a82bf2-0cb3-42c3-a05e-4c20e49a3dbb/print/","posted_date":"2025-07-16","registrant_name":"EXPERIAN NORTH AMERICA"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f01e38b4-9536-458a-9c7f-de1d38cbf913/print/","posted_date":"2025-07-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/40949aeb-0442-4b6d-8b69-f7b5cc0e76ce/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"EXPERIAN NORTH AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9aa85cea-c1da-4f50-a0ba-d869aa1a9384/print/","posted_date":"2025-04-18","registrant_name":"EXPERIAN NORTH AMERICA"},{"client_name":"NATIONAL EDUCATION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/11b44300-6939-4a4d-89f6-e7db3462ffa3/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL EDUCATION ASSOCIATION"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

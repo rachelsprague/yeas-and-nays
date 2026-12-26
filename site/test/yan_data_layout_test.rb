@@ -335,6 +335,8 @@ class LayoutTest < Minitest::Test
 
       assert_equal "https://yeasandnaysdata.com/assets/brand/social/og-card-1200x630.png", meta.(html, "og:image"), path
       assert_equal "summary_large_image", meta.(html, "twitter:card"), path
+      # The canonical link is the same absolute URL as og:url.
+      assert_equal meta.(html, "og:url"), html[/<link rel="canonical" href="([^"]*)">/, 1], path
       refute_nil meta.(html, "og:title"), path
       assert_equal meta.(html, "description"), meta.(html, "og:description"), path
     end

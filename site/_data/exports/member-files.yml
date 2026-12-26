@@ -169,8 +169,6 @@ fields:
     about: same_votes as a percentage of both_voted. Null when both_voted is 0. The site shows it only when both_voted is at least 20.
   - name: campaign_finance
     type: object or null
-    # Until the first data run after this field ships; then remove.
-    optional: true
     about: "What the member's campaign reported to the Federal Election Commission, from the FEC's OpenFEC API, for the member's FEC candidate ID in their current chamber. Totals cover the candidate's authorized committees over a whole election period: two years for the House, six for the Senate. Null when no FEC totals are saved for the member."
   - name: campaign_finance.candidate_id
     type: string

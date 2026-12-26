@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2978",
   "congress": 119,
-  "congress_measure_count": 209,
+  "congress_measure_count": 218,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"INSURED RETIREMENT INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d91752fc-aae4-4aa7-8613-fb26fab93f77/print/","posted_date":"2025-07-17","registrant_name":"INSURED RETIREMENT INSTITUTE"}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"CONSUMER BANKERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/afb4e456-8ae1-41e6-867a-60c9859d9daf/print/","posted_date":"2025-07-18","registrant_name":"CONSUMER BANKERS ASSOCIATION"},{"client_name":"INSURED RETIREMENT INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d91752fc-aae4-4aa7-8613-fb26fab93f77/print/","posted_date":"2025-07-17","registrant_name":"INSURED RETIREMENT INSTITUTE"}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }

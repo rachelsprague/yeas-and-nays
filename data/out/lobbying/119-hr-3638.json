@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3638",
   "congress": 119,
-  "congress_measure_count": 209,
+  "congress_measure_count": 218,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 5,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"ITC HOLDINGS CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4d3dcc74-d94e-41b8-9861-6c6c938400ff/print/","posted_date":"2025-07-17","registrant_name":"ITC HOLDINGS CORP."}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"CMS ENERGY CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fc556842-f762-4087-b76f-2d5db776c918/print/","posted_date":"2025-07-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"CORPORATE ENERGY BUYERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4b535154-fa1e-408b-8d87-6073e5fd8827/print/","posted_date":"2025-07-18","registrant_name":"CORPORATE ENERGY BUYERS ASSOCIATION"},{"client_name":"EDISON ELECTRIC INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30ed925f-fff4-42fb-af2b-d1e4e71952cd/print/","posted_date":"2025-07-17","registrant_name":"MISSY EDWARDS STRATEGIES, LLC"},{"client_name":"ITC HOLDINGS CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4d3dcc74-d94e-41b8-9861-6c6c938400ff/print/","posted_date":"2025-07-17","registrant_name":"ITC HOLDINGS CORP."},{"client_name":"PPL CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/857f6ce4-07f2-4f9c-895a-d92e97a28e18/print/","posted_date":"2025-07-18","registrant_name":"PPL CORPORATION"}],"organization_count":5,"quarter":2,"year":2025}
   ]
 }

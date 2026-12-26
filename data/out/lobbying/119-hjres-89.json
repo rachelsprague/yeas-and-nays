@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hjres-89",
   "congress": 119,
-  "congress_measure_count": 209,
+  "congress_measure_count": 218,
   "congress_median_organizations": 3,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 6,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bf0223a0-b8c1-4f56-a1e8-e4492c427c9d/print/","posted_date":"2025-07-17","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6889b9e9-3af9-4d4d-8917-f979fccf96ce/print/","posted_date":"2025-07-14","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"HF SINCLAIR CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/aff3a995-eaff-4a8c-8cfb-78e639be496a/print/","posted_date":"2025-07-17","registrant_name":"HF SINCLAIR CORPORATION"}],"organization_count":3,"quarter":2,"year":2025},
+    {"filing_count":4,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bf0223a0-b8c1-4f56-a1e8-e4492c427c9d/print/","posted_date":"2025-07-17","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6889b9e9-3af9-4d4d-8917-f979fccf96ce/print/","posted_date":"2025-07-14","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"HF SINCLAIR CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/aff3a995-eaff-4a8c-8cfb-78e639be496a/print/","posted_date":"2025-07-17","registrant_name":"HF SINCLAIR CORPORATION"},{"client_name":"SIERRA CLUB","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ea9f52f5-a83c-4d8d-a2ae-36d659ad3ed0/print/","posted_date":"2025-07-18","registrant_name":"SIERRA CLUB"}],"organization_count":4,"quarter":2,"year":2025},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/8b2a8e21-95b2-41b5-9121-5b15916588e5/print/","posted_date":"2025-04-21","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"KOCH GOVERNMENT AFFAIRS, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6e888c7-cfbc-44c5-a7f3-df8954f5f1d6/print/","posted_date":"2025-04-21","registrant_name":"KOCH GOVERNMENT AFFAIRS, LLC"},{"client_name":"OWNER-OPERATOR INDEPENDENT DRIVERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3f6f99c1-88ff-4a09-9d66-b13ad125ed84/print/","posted_date":"2025-05-06","registrant_name":"OWNER-OPERATOR INDEPENDENT DRIVERS ASSOCIATION"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }
