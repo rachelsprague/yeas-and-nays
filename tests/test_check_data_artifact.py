@@ -2224,6 +2224,21 @@ def test_a_mover_is_the_listed_name_or_that_name_with_a_state_suffix(listed, mov
     assert cda.same_clerk_name(listed, mover) is same
 
 
+def test_a_motion_by_may_be_listed_with_a_state_suffix_the_motion_line_lacks(artifact, committed, official_files):
+    """A second Carter was sworn in between the motion ("Carter") and the roll call ("Carter (GA)")."""
+    files, fetched = official_files
+    motion = {**MOTION_LINE, "mover": "Carter"}
+    (artifact / "out" / "house_floor_motions.json").write_text(json.dumps({"lines": [motion, RESULT_LINE]}))
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("S000001", "Smith (NJ)"))
+    assert cda.check(artifact, committed) == []
+    # A member whose official name isn't "Carter" plus a suffix still fails.
+    _write_vote_doc(artifact, motion_by={**MOTION_BY, "bioguide_id": "S000001"})
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the official roll call doesn't list S000001 as "
+        "'Carter', the motion line's mover"]
+
+
 def test_a_new_motion_by_must_be_the_member_the_roll_call_lists_by_the_movers_name(
         artifact, committed, official_files):
     files, fetched = official_files
