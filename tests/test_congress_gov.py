@@ -84,7 +84,7 @@ def _voted(monkeypatch, tmp_path, caplog, numbers):
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
     monkeypatch.setattr(congress_gov, "RAW_DIR", tmp_path)
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(119, "hres", n): TODAY for n in numbers})
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {(119, "hres", n): TODAY for n in numbers})
     caplog.set_level("INFO", logger=congress_gov.log.name)  # the run summary line
     return congress_gov
 
@@ -327,7 +327,7 @@ def test_the_warning_names_up_to_the_cap_with_no_more_at_it(capsys, count, expec
 def test_overdue_bills_are_logged_and_warned_on_the_run_page(monkeypatch, tmp_path, caplog, capsys):
     congress_gov = _voted(monkeypatch, tmp_path, caplog, [])
     monkeypatch.setattr(congress_gov, "OVERDUE_NAMED", 2)
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {
         (119, "hres", n): TODAY - dt.timedelta(days=5) for n in ["1", "2", "3"]})
 
     congress_gov.ingest(_NotYetClient(missing=["1", "2", "3"]), TODAY)
@@ -341,7 +341,7 @@ def test_overdue_bills_are_logged_and_warned_on_the_run_page(monkeypatch, tmp_pa
 
 def test_overdue_bills_are_reported_when_timeouts_stop_the_run(monkeypatch, tmp_path, caplog, capsys):
     congress_gov = _voted(monkeypatch, tmp_path, caplog, [])
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {
         (119, "hres", n): TODAY - dt.timedelta(days=5) for n in ["1", "2", "3"]})
 
     congress_gov.ingest(_TimingOutClient(slow=["1", "2", "3"]), TODAY)
@@ -364,7 +364,7 @@ def test_missing_actions_and_text_files_are_backfilled_a_few_per_run(monkeypatch
     monkeypatch.setattr(congress_gov, "BACKFILL_PER_RUN", {"actions": 2, "text": 2})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
     old, recent = dt.date(2025, 3, 1), TODAY - dt.timedelta(days=1)
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {
         (119, "hr", "1"): old, (119, "hr", "2"): old, (119, "hr", "3"): old, (119, "hr", "4"): recent,
     })
     # Every bill's other files are on disk and fresh; only this kind is missing.
@@ -402,7 +402,7 @@ def test_each_kind_has_its_own_backfill_cap(monkeypatch, tmp_path):
     monkeypatch.setattr(congress_gov, "BACKFILL_PER_RUN", {"actions": 1, "text": 1})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: [])
     old = dt.date(2025, 3, 1)
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(119, "hr", n): old for n in "12"})
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {(119, "hr", n): old for n in "12"})
     for number in "12":
         for kind in ("bills", "summaries"):
             path = congress_gov.raw_path(119, "hr", number, kind)
@@ -487,7 +487,7 @@ def test_actions_of_a_bill_awaiting_the_president_are_refetched_every_run(monkey
         (119, "2"): [PRESENTED, _action("2026-11-11", "36000", "Became Public Law")],
         (117, "3"): [PRESENTED],
     }
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {(c, "hr", n): old for c, n in bills})
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {(c, "hr", n): old for c, n in bills})
     for (congress, number), actions in bills.items():
         for kind in ("bills", "summaries", "actions", "text"):
             path = congress_gov.raw_path(congress, "hr", number, kind)
@@ -721,7 +721,7 @@ def test_ingest_fetches_stalest_cosponsored_lists_within_the_budget(monkeypatch,
     from yan.ingest import congress_gov
 
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {})
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: ["A1", "B2", "C3", "D4"])
     monkeypatch.setattr(congress_gov, "sponsored_path", lambda m, congress=119: tmp_path / "sponsored" / f"{m}.json")
     monkeypatch.setattr(congress_gov, "fetch_sponsored", lambda *a: (EMPTY_LISTS, 1))
@@ -981,7 +981,7 @@ def test_ingest_skips_cosponsored_lists_by_the_process_start(monkeypatch, tmp_pa
     congress_gov, clock = _cosponsored_setup(
         monkeypatch, tmp_path, lambda c, k, m: fetched.append(m) or (EMPTY_LISTS, 1))
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {})
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: ["A1"])
     monkeypatch.setattr(congress_gov, "sponsored_path", lambda m, congress=119: tmp_path / "sponsored" / f"{m}.json")
     monkeypatch.setattr(congress_gov, "fetch_sponsored", lambda *a: (EMPTY_LISTS, 1))
@@ -1003,7 +1003,7 @@ def test_ingest_fetches_sponsored_lists_then_cosponsored(monkeypatch, tmp_path):
         return stub
 
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {})
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: ["A1", "B2"])
     monkeypatch.setattr(congress_gov, "sponsored_path", lambda m, congress=119: tmp_path / "sponsored" / f"{m}.json")
     monkeypatch.setattr(congress_gov, "cosponsored_path", lambda m, congress=119: tmp_path / "cosponsored" / f"{m}.json")
@@ -1563,7 +1563,7 @@ def test_ingest_saves_a_member_list_for_each_congress_they_served_in(monkeypatch
         monkeypatch.setattr(congress_gov, f"{kind}_path", path(kind))
         monkeypatch.setattr(congress_gov, f"fetch_{kind}", fetch(kind))
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
-    monkeypatch.setattr(congress_gov, "voted_bills", lambda: {})
+    monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress: served[congress])
     monkeypatch.setattr(yan, "STARTED", congress_gov.time.monotonic())
 
