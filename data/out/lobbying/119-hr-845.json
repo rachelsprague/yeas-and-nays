@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-845",
+  "congress": 119,
+  "congress_measure_count": 105,
+  "congress_median_organizations": 1,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aefae957-a473-4c4b-8900-01b9b618d1fb/print/","posted_date":"2025-04-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

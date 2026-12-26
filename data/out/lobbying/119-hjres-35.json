@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-35",
+  "congress": 119,
+  "congress_measure_count": 105,
+  "congress_median_organizations": 1,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"ENERGY TRANSFER PARTNERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a859fd08-5001-4a7c-a63f-ae5ad504d92a/print/","posted_date":"2025-04-17","registrant_name":"OWEN EVANS INGOLS"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

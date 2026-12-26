@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-61",
   "congress": 119,
-  "congress_measure_count": 83,
+  "congress_measure_count": 105,
   "congress_median_organizations": 1,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc042226-a87f-42dc-8dec-3c1684b5496f/print/","posted_date":"2025-04-15","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc042226-a87f-42dc-8dec-3c1684b5496f/print/","posted_date":"2025-04-15","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

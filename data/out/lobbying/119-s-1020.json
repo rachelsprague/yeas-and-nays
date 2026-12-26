@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-1020",
+  "congress": 119,
+  "congress_measure_count": 105,
+  "congress_median_organizations": 1,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"LOCK+ HYDRO FRIENDS FUND XLII, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/82095fbe-abea-4c8a-86f1-d989ff3eb532/print/","posted_date":"2025-04-17","registrant_name":"STRATEGIC MARKETING INNOVATIONS"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}
