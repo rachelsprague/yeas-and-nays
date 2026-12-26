@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1676",
   "congress": 119,
-  "congress_measure_count": 183,
+  "congress_measure_count": 187,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ZOOLOGICAL ASSOCIATION OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c3ef5674-9119-4719-a60a-02a4088ef682/print/","posted_date":"2025-07-08","registrant_name":"TOM ALBERT CONSULTING, LLC"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ZOOLOGICAL ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b329392c-5fc5-4e1d-93fd-c1ae336d4210/print/","posted_date":"2025-04-21","registrant_name":"TOM ALBERT CONSULTING, LLC"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }

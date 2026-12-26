@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-2035",
   "congress": 119,
-  "congress_measure_count": 183,
+  "congress_measure_count": 187,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 3,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF SHIPPING OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/dd10c9bd-6ff2-483a-842d-d88d7cbbdcd6/print/","posted_date":"2025-07-03","registrant_name":"CHAMBER OF SHIPPING OF AMERICA"},{"client_name":"PORT OF PORTLAND","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1bc0be9f-cd81-417e-9d43-d6a7a399c14d/print/","posted_date":"2025-07-08","registrant_name":"PORT OF PORTLAND"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/84eaa28e-174c-47b4-ad97-3e8e8d38f398/print/","posted_date":"2025-04-21","registrant_name":"AFL-CIO"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }

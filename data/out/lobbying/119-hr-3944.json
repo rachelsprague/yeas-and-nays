@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3944",
+  "congress": 119,
+  "congress_measure_count": 187,
+  "congress_median_organizations": 3,
+  "filing_count": 2,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"DAVITA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/56cedba2-8c5b-42ce-9bfc-560f8b1bd235/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"MEDICOM TECHNOLOGIES, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b5dd8509-ed8b-41bc-986a-bf55a46be142/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"}],"organization_count":2,"quarter":2,"year":2025}
+  ]
+}

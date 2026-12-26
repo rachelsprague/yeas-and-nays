@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-3838",
   "congress": 119,
-  "congress_measure_count": 183,
+  "congress_measure_count": 187,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 6,
   "quarters": [
+    {"filing_count":5,"filings":[{"client_name":"AMETRINE INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/67d49421-d5b9-4c07-ac84-1c6cf107d633/print/","posted_date":"2025-07-07","registrant_name":"WESTMORELAND160, LLC"},{"client_name":"ELECTRA AERO, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bfc0679d-301b-4519-bb7b-378c0a79be6e/print/","posted_date":"2025-07-07","registrant_name":"WESTMORELAND160, LLC"},{"client_name":"GENERAL ATOMICS ELECTROMAGNETIC SYSTEMS, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7021a969-795d-45a4-b042-9eec7c88865e/print/","posted_date":"2025-07-07","registrant_name":"WESTMORELAND160, LLC"},{"client_name":"PHLOW CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3f5bd251-411e-4a0d-97d5-c43120e6bbbc/print/","posted_date":"2025-07-07","registrant_name":"WESTMORELAND160, LLC"},{"client_name":"TECHNICAL MICRONICS CONTROL, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/82d06a29-4244-448c-ad5b-cfb33c3f03c9/print/","posted_date":"2025-07-07","registrant_name":"WESTMORELAND160, LLC"}],"organization_count":5,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ASSOCIATION OF MATERNAL & CHILD HEALTH PROGRAMS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/47d8647a-b813-49d8-aebc-11cc7bc43ad9/print/","posted_date":"2025-04-15","registrant_name":"ASSOCIATION OF MATERNAL & CHILD HEALTH PROGRAMS"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }

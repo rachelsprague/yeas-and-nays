@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-294",
+  "congress": 119,
+  "congress_measure_count": 187,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CONSERVATIVES FOR PROPERTY RIGHTS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4fff56ad-83fc-4791-97dd-562ed3eee966/print/","posted_date":"2025-07-01","registrant_name":"ELITE STRATEGIC SERVICES"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}

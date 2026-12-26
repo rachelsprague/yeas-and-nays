@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-1582",
+  "congress": 119,
+  "congress_measure_count": 187,
+  "congress_median_organizations": 3,
+  "filing_count": 5,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 5,
+  "quarters": [
+    {"filing_count":5,"filings":[{"client_name":"AVA LABS, INC.","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/491bb83c-e218-44f1-9004-d84e16e05ce4/print/","posted_date":"2025-07-07","registrant_name":"CAPITOL ASSET STRATEGIES"},{"client_name":"AVALANCHE BVI, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e7bc6ee8-6fb5-4d82-9fcc-1db865f379b3/print/","posted_date":"2025-07-07","registrant_name":"CAPITOL ASSET STRATEGIES"},{"client_name":"LEDGER","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d26aee-289e-4c92-aa77-1f414b4d1f1b/print/","posted_date":"2025-07-07","registrant_name":"CAPITOL ASSET STRATEGIES"},{"client_name":"METRIKA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f6c8d251-707f-4d83-9c9b-c8e2d222621b/print/","posted_date":"2025-07-07","registrant_name":"CAPITOL ASSET STRATEGIES"},{"client_name":"WISDOMTREE DIGITAL MANAGEMENT, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bd7f61d0-a606-4035-a9ff-8d7ea3371897/print/","posted_date":"2025-07-07","registrant_name":"CAPITOL ASSET STRATEGIES"}],"organization_count":5,"quarter":2,"year":2025}
+  ]
+}

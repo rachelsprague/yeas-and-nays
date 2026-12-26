@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-4",
+  "congress": 119,
+  "congress_measure_count": 187,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ALLIANCE OF THEATRICAL STAGE EMPLOYEES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/26d1fb16-fda4-48fe-b681-ec40308f22e3/print/","posted_date":"2025-07-07","registrant_name":"INTERNATIONAL ALLIANCE OF THEATRICAL STAGE EMPLOYEES"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}
