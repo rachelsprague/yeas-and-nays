@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1156",
   "congress": 119,
-  "congress_measure_count": 110,
-  "congress_median_organizations": 1,
-  "filing_count": 1,
+  "congress_measure_count": 121,
+  "congress_median_organizations": 2,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NEBRASKA HOSPITAL ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8f8b72e2-b9f1-4ef2-9db4-8474670fc137/print/","posted_date":"2025-04-17","registrant_name":"NEBRASKA HOSPITAL ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c1b7e95-cb4a-478b-ae42-41fa2cf792dc/print/","posted_date":"2025-04-18","registrant_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA"},{"client_name":"NEBRASKA HOSPITAL ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8f8b72e2-b9f1-4ef2-9db4-8474670fc137/print/","posted_date":"2025-04-17","registrant_name":"NEBRASKA HOSPITAL ASSOCIATION"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

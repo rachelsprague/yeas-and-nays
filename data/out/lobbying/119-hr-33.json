@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-33",
   "congress": 119,
-  "congress_measure_count": 110,
-  "congress_median_organizations": 1,
-  "filing_count": 4,
+  "congress_measure_count": 121,
+  "congress_median_organizations": 2,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 4,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"SEMICONDUCTOR INDUSTRY ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/08b89a6c-698b-4f50-997b-3b7239672c06/print/","posted_date":"2025-04-16","registrant_name":"SEMICONDUCTOR INDUSTRY ASSOCIATION"},{"client_name":"SERCOMM TECHNOLOGY, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1637423-164f-4cc2-96f5-478581c6dce5/print/","posted_date":"2025-04-16","registrant_name":"ERVIN GRAVES STRATEGY GROUP, LLC"},{"client_name":"TAIWAN SEMICONDUCTOR MANUFACTURING COMPANY (TSMC)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/94785db2-6b4c-4c29-ab50-9c211c2bd508/print/","posted_date":"2025-04-17","registrant_name":"TAIWAN SEMICONDUCTOR MANUFACTURING COMPANY (TSMC)"},{"client_name":"TSMC ARIZONA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2a587632-6990-4768-af34-36b77a18d78a/print/","posted_date":"2025-04-16","registrant_name":"PENN AVENUE PARTNERS"}],"organization_count":4,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"MEDIATEK USA INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0e0266a6-f44b-4bd9-b406-62ae94d398b7/print/","posted_date":"2025-04-18","registrant_name":"MEDIATEK USA INC."},{"client_name":"MEDIATEK USA INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1368985e-6ddb-412c-85b7-554e8350017d/print/","posted_date":"2025-04-18","registrant_name":"PLURUS STRATEGIES, LLC"},{"client_name":"SEMICONDUCTOR INDUSTRY ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/08b89a6c-698b-4f50-997b-3b7239672c06/print/","posted_date":"2025-04-16","registrant_name":"SEMICONDUCTOR INDUSTRY ASSOCIATION"},{"client_name":"SERCOMM TECHNOLOGY, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1637423-164f-4cc2-96f5-478581c6dce5/print/","posted_date":"2025-04-16","registrant_name":"ERVIN GRAVES STRATEGY GROUP, LLC"},{"client_name":"TAIWAN SEMICONDUCTOR MANUFACTURING COMPANY (TSMC)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/94785db2-6b4c-4c29-ab50-9c211c2bd508/print/","posted_date":"2025-04-17","registrant_name":"TAIWAN SEMICONDUCTOR MANUFACTURING COMPANY (TSMC)"},{"client_name":"TSMC ARIZONA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2a587632-6990-4768-af34-36b77a18d78a/print/","posted_date":"2025-04-16","registrant_name":"PENN AVENUE PARTNERS"}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1520",
   "congress": 119,
-  "congress_measure_count": 110,
-  "congress_median_organizations": 1,
-  "filing_count": 1,
+  "congress_measure_count": 121,
+  "congress_median_organizations": 2,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"ARC OF THE UNITED STATES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/478ecc87-f0c2-47ff-8365-a9d7248e09a2/print/","posted_date":"2025-04-17","registrant_name":"THE ARC OF THE UNITED STATES"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"ARC OF THE UNITED STATES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/478ecc87-f0c2-47ff-8365-a9d7248e09a2/print/","posted_date":"2025-04-17","registrant_name":"THE ARC OF THE UNITED STATES"},{"client_name":"UNITED NETWORK FOR ORGAN SHARING","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/02867dc1-4a09-4ecc-a647-1ba999801523/print/","posted_date":"2025-04-18","registrant_name":"UNITED NETWORK FOR ORGAN SHARING"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

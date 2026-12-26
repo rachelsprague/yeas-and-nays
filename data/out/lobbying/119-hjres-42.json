@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-42",
   "congress": 119,
-  "congress_measure_count": 110,
-  "congress_median_organizations": 1,
-  "filing_count": 3,
+  "congress_measure_count": 121,
+  "congress_median_organizations": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3017ee24-2330-4cff-8659-a256e1296909/print/","posted_date":"2025-04-15","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc042226-a87f-42dc-8dec-3c1684b5496f/print/","posted_date":"2025-04-15","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AIR-CONDITIONING, HEATING, AND REFRIGERATION INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/046f733d-bad1-405d-9d57-23fd9593cee0/print/","posted_date":"2025-04-18","registrant_name":"AIR-CONDITIONING, HEATING, AND REFRIGERATION INSTITUTE"},{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3017ee24-2330-4cff-8659-a256e1296909/print/","posted_date":"2025-04-15","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc042226-a87f-42dc-8dec-3c1684b5496f/print/","posted_date":"2025-04-15","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

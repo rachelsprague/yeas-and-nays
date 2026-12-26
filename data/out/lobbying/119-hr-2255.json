@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2255",
   "congress": 119,
-  "congress_measure_count": 110,
-  "congress_median_organizations": 1,
-  "filing_count": 1,
+  "congress_measure_count": 121,
+  "congress_median_organizations": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/be2a3222-6dcc-4eb7-852a-a842a8b19867/print/","posted_date":"2025-04-14","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/be2a3222-6dcc-4eb7-852a-a842a8b19867/print/","posted_date":"2025-04-14","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"FEDERAL LAW ENFORCEMENT OFFICERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1f29f1e4-29ed-46c1-ad12-2fdc8032ee1d/print/","posted_date":"2025-04-18","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b8503e70-7c7e-4453-b117-77b3cc4e9850/print/","posted_date":"2025-04-18","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

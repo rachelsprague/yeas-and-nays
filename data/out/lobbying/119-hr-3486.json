@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3486",
+  "congress": 119,
+  "congress_measure_count": 121,
+  "congress_median_organizations": 2,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NUCLEAR ENERGY INSTITUTE, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6d93e080-d1e0-4cb6-9ddd-7f0491af1bf3/print/","posted_date":"2025-04-18","registrant_name":"NUCLEAR ENERGY INSTITUTE, INC."}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

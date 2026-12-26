@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1181",
   "congress": 119,
-  "congress_measure_count": 110,
-  "congress_median_organizations": 1,
-  "filing_count": 1,
+  "congress_measure_count": 121,
+  "congress_median_organizations": 2,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN EXPRESS COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/87ea0526-e032-4c9b-ade3-155e34be7aca/print/","posted_date":"2025-04-18","registrant_name":"AMERICAN EXPRESS COMPANY"},{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }
