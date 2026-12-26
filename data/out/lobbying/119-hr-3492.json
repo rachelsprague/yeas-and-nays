@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3492",
+  "congress": 119,
+  "congress_measure_count": 215,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}

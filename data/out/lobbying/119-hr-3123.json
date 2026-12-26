@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3123",
+  "congress": 119,
+  "congress_measure_count": 215,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ccb60b0c-228b-4294-b4e6-89a1194e8764/print/","posted_date":"2025-07-18","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}

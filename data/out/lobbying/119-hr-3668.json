@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3668",
+  "congress": 119,
+  "congress_measure_count": 215,
+  "congress_median_organizations": 3,
+  "filing_count": 2,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN GAS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a03312ac-7416-4aa9-87cb-92ad0eb42b8d/print/","posted_date":"2025-07-17","registrant_name":"AMERICAN GAS ASSOCIATION"},{"client_name":"CMS ENERGY CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fc556842-f762-4087-b76f-2d5db776c918/print/","posted_date":"2025-07-17","registrant_name":"CMS ENERGY CORP"}],"organization_count":2,"quarter":2,"year":2025}
+  ]
+}
