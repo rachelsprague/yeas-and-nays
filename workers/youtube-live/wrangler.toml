@@ -1,4 +1,6 @@
 name = "yan-youtube-live"
 main = "worker.js"
 compatibility_date = "2026-12-01"
-workers_dev = true
+# Served only at the site's own subdomain, not on a workers.dev address.
+workers_dev = false
+routes = [{ pattern = "live.yeasandnaysdata.com", custom_domain = true }]

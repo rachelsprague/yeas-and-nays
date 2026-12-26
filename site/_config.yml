@@ -15,7 +15,7 @@ youtube: https://www.youtube.com/@yeasandnaysdata
 youtube_trailer: bj1whs1jjbs
 # The live-status Worker (workers/youtube-live), which says whether the
 # channel is streaming. Empty: the site never calls it and shows no live line.
-youtube_live_status: ""
+youtube_live_status: "https://live.yeasandnaysdata.com/"
 github: https://github.com/rachelsprague/yeas-and-nays
 
 # Every page under /how/ (the hub and each explainer) marks "How it works"

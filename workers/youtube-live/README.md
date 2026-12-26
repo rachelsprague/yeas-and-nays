@@ -20,9 +20,10 @@ cd workers/youtube-live
 npx wrangler deploy
 ```
 
-Then set `youtube_live_status` in `site/_config.yml` to the URL wrangler
-prints. While that setting is empty, the site never calls the Worker and
-shows no live line.
+It is served at https://live.yeasandnaysdata.com/ (a custom domain on the
+site's Cloudflare zone, set in `wrangler.toml`), which `youtube_live_status`
+in `site/_config.yml` names. With that setting empty, the site never calls
+the Worker and shows no live line.
 
 ## Test
 

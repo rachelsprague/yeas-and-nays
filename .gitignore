@@ -238,6 +238,9 @@ site/vendor/
 site/node_modules/
 # Vote pages' link card images, drawn for each deploy (`yan cards`).
 site/assets/cards/
+# Wrangler's local state and cache for the Workers (account details; never commit).
+workers/*/.wrangler/
+workers/*/node_modules/
 # The week's most viewed vote pages, read for each deploy (`yan most-viewed`).
 site/_data/most_viewed.json
 
