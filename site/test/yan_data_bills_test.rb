@@ -29,6 +29,8 @@ class BillPagesTest < Minitest::Test
     assert_equal "A bill to amend the Act, and for…", Yan.clip("A bill to amend the Act, and for other purposes", 35)
     assert_equal "Supercalifragilistic…", Yan.clip("Supercalifragilisticexpialidocious", 21)
     assert_operator Yan.clip("word " * 100, 60).length, :<=, 60
+    assert_equal "a" * 60, Yan.clip("a" * 60, 60), "text exactly at the limit is kept whole"
+    assert_equal "é" * 9 + "…", Yan.clip("é" * 30, 10), "multibyte text is cut by character"
   end
 
   def test_long_bill_title_is_shortened_in_the_page_title_and_card_but_not_the_heading
