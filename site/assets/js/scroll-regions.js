@@ -2,7 +2,8 @@
 // becomes a focusable, labeled region so keyboard readers can Tab to it and
 // scroll it with the arrow keys. A table that fits is left alone, so Tab never
 // stops on a region with nothing to scroll. The label is the table's caption,
-// else the nearest heading above it, else "Table". Rechecked on resize, since
+// else the nearest heading above it, else "Table". A table whose markup already
+// has a role or aria-label is left as written. Rechecked on resize, since
 // rotating a phone changes which tables overflow, and again when a <details>
 // opens, since a table inside a closed one has no width to measure.
 (function () {
@@ -30,6 +31,8 @@
       var region = regions[i];
       var overflows = region.scrollWidth > region.clientWidth;
       var marked = region.hasAttribute("data-scroll-region");
+      // Markup that names its own role or label is left as written.
+      if (!marked && (region.hasAttribute("role") || region.hasAttribute("aria-label"))) continue;
       if (overflows && !marked) {
         region.setAttribute("data-scroll-region", "");
         region.setAttribute("tabindex", "0");
