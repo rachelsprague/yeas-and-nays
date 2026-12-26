@@ -1,0 +1,5 @@
+{
+  "private": true,
+  "type": "module",
+  "description": "Cloudflare Worker that says whether the Yeas & Nays YouTube channel is live. No dependencies; tests run with node --test (make workertest)."
+}

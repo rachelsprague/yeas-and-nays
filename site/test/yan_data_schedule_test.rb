@@ -377,16 +377,16 @@ class LiveFloorTest < Minitest::Test
     assert_equal ["2026-11-17T10:00:00-05:00"], lines.map { |l| l["from"] }
   end
 
-  def build(floor_status)
+  def build(floor_status, youtube: "", page: "/index.html")
     schedule = { "items" => [], "floor_status" => floor_status }
     build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "index.html",
-               schedule: schedule).fetch("/index.html")
+               schedule: schedule, config: { "youtube_live_status" => youtube }).fetch(page)
   end
 
   # Lines start without .is-live: live-floor.js shows them from their time.
   def test_the_home_page_band_has_a_tab_filtered_line_per_chamber
-    html = build("senate" => status(next_at: "2026-11-16T15:00:00-05:00", pro_forma: false),
-                 "house" => status(convened: "2026-11-17T12:00:04-05:00"))
+    html = build({ "senate" => status(next_at: "2026-11-16T15:00:00-05:00", pro_forma: false),
+                   "house" => status(convened: "2026-11-17T12:00:04-05:00") })
     band = html[%r{<section class="live-band".*?</section>}m]
     assert_includes band, '<p class="live-line small" data-row data-chamber="senate" data-live-from="2026-11-16T15:00:00-05:00">'
     assert_includes band, '<p class="live-line small" data-row data-chamber="house" data-live-from="2026-11-17T12:00:04-05:00">'
@@ -404,7 +404,7 @@ class LiveFloorTest < Minitest::Test
 
   # A House line from a scheduled time only reads "Scheduled session", like the Senate's.
   def test_a_house_line_from_a_scheduled_time_reads_scheduled_session
-    html = build("house" => status(next_at: "2026-11-18T10:00:00-05:00", pro_forma: false))
+    html = build({ "house" => status(next_at: "2026-11-18T10:00:00-05:00", pro_forma: false) })
     band = html[%r{<section class="live-band".*?</section>}m]
     assert_includes band, 'data-chamber="house" data-live-from="2026-11-18T10:00:00-05:00"'
     assert_includes band, "Scheduled to convene at 10 a.m. ET"
@@ -414,9 +414,64 @@ class LiveFloorTest < Minitest::Test
   end
 
   def test_no_band_or_script_without_a_line
-    html = build("senate" => status, "house" => status)
+    html = build({ "senate" => status, "house" => status })
     refute_includes html, "live-band"
     refute_includes html, "live-floor.js"
+    refute_includes html, "youtube-live.js"
+  end
+
+  YT = "https://live.example.com/"
+
+  # With the live-status Worker set, the home band always holds the YouTube
+  # line, hidden until youtube-live.js hears the channel is live. No data-row,
+  # so the chamber tabs never hide it.
+  def test_the_home_band_holds_a_hidden_youtube_line_when_the_worker_is_set
+    html = build({ "senate" => status, "house" => status }, youtube: YT)
+    band = html[%r{<section class="live-band".*?</section>}m]
+    assert_includes band, %(<p class="live-line small" data-youtube-live="#{YT}" hidden>)
+    assert_includes band, "Live on YouTube"
+    assert_includes band, '<a class="link" href="https://www.youtube.com/@yeasandnaysdata" data-youtube-live-link>Watch on YouTube</a>'
+    refute_includes band, "data-row"
+    assert_includes html, '<script src="/assets/js/youtube-live.js" defer></script>'
+    refute_includes html, "live-floor.js"
+  end
+
+  def test_the_youtube_line_follows_the_chamber_lines
+    html = build({ "senate" => status(next_at: "2026-11-16T15:00:00-05:00", pro_forma: false), "house" => status },
+                 youtube: YT)
+    band = html[%r{<section class="live-band".*?</section>}m]
+    assert_operator band.index('data-chamber="senate"'), :<, band.index("data-youtube-live=")
+    assert_includes html, "live-floor.js"
+    assert_includes html, "youtube-live.js"
+  end
+
+  def pages(youtube)
+    build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "index.html",
+               config: { "youtube_live_status" => youtube })
+  end
+
+  # Keep up's line and the privacy page's note on the check: only with the Worker set.
+  def test_keep_up_and_privacy_mention_the_check_only_when_the_worker_is_set
+    on = pages(YT)
+    keep_up = on.fetch("/keep-up/index.html")
+    assert_includes keep_up, %(<p data-youtube-live="#{YT}" hidden>)
+    assert_includes keep_up, '<a href="https://www.youtube.com/@yeasandnaysdata" data-youtube-live-link>Watch on YouTube</a>'
+    assert_includes keep_up, '<script src="/assets/js/youtube-live.js" defer></script>'
+    assert_includes on.fetch("/privacy/index.html"), "Cloudflare Workers"
+
+    off = pages("")
+    refute_includes off.fetch("/keep-up/index.html"), "data-youtube-live"
+    refute_includes off.fetch("/keep-up/index.html"), "youtube-live.js"
+    refute_includes off.fetch("/privacy/index.html"), "Cloudflare Workers"
+  end
+
+  # /watch/ lists official streams only.
+  def test_watch_has_no_youtube_line
+    html = build({ "senate" => status(next_at: "2026-11-16T15:00:00-05:00", pro_forma: false), "house" => status },
+                 youtube: YT, page: "/watch/index.html")
+    assert_includes html, "live-band"
+    refute_includes html, "data-youtube-live"
+    refute_includes html, "youtube-live.js"
   end
 end
 

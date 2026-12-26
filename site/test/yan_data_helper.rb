@@ -51,12 +51,13 @@ module SiteBuild
   # `open_meetings` open_meetings.json's and `court`
   # supreme_court_arguments.json's (no file by default). `site_data` replaces
   # files in the source's _data ({ "most_viewed" => {...} }), read at deploy.
+  # `config` overrides _config.yml settings ({ "youtube_live_status" => "" }).
   def build_site(members, votes, files: "*.html", schedule: nil, time: nil, member_files: {}, pages: [], cards: nil,
                  site_data: {},
                  congress: 119, corrections: nil, committees: nil, closed_meetings: nil, hearings: nil,
                  open_meetings: nil,
                  senate_actions: nil, laws: nil, awaiting: nil, court: nil, funnel: nil, session_days: nil,
-                 voice_confirmations: nil, bill_files: {})
+                 voice_confirmations: nil, bill_files: {}, config: {})
     Dir.mktmpdir do |tmp|
       data = File.join(tmp, "data")
       FileUtils.mkdir_p([File.join(data, "votes"), File.join(data, "members"), File.join(data, "bills")])
@@ -92,6 +93,7 @@ module SiteBuild
       write.call("bill_funnel.json", funnel) if funnel
       write.call("session_days.json", session_days) if session_days
 
+      overrides = config
       config = {
         "source" => SOURCE, "destination" => File.join(tmp, "_site"), "yan_data" => data,
         "plugins_dir" => File.join(tmp, "none"), # yan_data.rb is already loaded above
@@ -103,6 +105,7 @@ module SiteBuild
       config["test_pages"] = pages
       # Never a local copy of a file read at deploy (`yan most-viewed`).
       config["test_site_data"] = { "most_viewed" => nil }.merge(site_data)
+      config.merge!(overrides)
       site = Jekyll::Site.new(Jekyll.configuration(config))
       site.process
       Dir[File.join(tmp, "_site", "**", files)].to_h { |f| [f.delete_prefix("#{tmp}/_site"), File.read(f)] }

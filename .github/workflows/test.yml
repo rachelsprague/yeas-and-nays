@@ -1,6 +1,6 @@
 name: Tests
 
-# Python, site plugin and site JS tests (`make test`). dbt tests run in the hourly
+# Python, site plugin, site JS and Worker tests (`make test`). dbt tests run in the hourly
 # data job instead, since they test the data. Data commits pushed by that job
 # use GITHUB_TOKEN, so they don't start this workflow.
 on:
@@ -88,3 +88,7 @@ jobs:
       - name: Site JS tests
         working-directory: site
         run: node --test "test/*.test.js"
+
+      - name: YouTube live-status Worker tests
+        working-directory: workers/youtube-live
+        run: node --test "*.test.js"
