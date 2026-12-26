@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3944",
   "congress": 119,
-  "congress_measure_count": 187,
+  "congress_measure_count": 188,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"DAVITA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/56cedba2-8c5b-42ce-9bfc-560f8b1bd235/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"MEDICOM TECHNOLOGIES, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b5dd8509-ed8b-41bc-986a-bf55a46be142/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"}],"organization_count":2,"quarter":2,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"BEAVERFIT NORTH AMERICA, LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e4de7b2e-c75a-45ba-8602-14c7bee3b010/print/","posted_date":"2025-07-10","registrant_name":"NORTH BRIDGE STRATEGIC, LLC (FORMERLY KNOWN AS SCISSORTAIL STRATEGIC CONSULTING"},{"client_name":"DAVITA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/56cedba2-8c5b-42ce-9bfc-560f8b1bd235/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"MEDICOM TECHNOLOGIES, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b5dd8509-ed8b-41bc-986a-bf55a46be142/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"PICERNE MILITARY HOUSING A/K/A CORVIAS GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3f78f84f-7167-4455-aac1-dd0b76940598/print/","posted_date":"2025-07-11","registrant_name":"CAPITOL CITY GROUP, LTD."}],"organization_count":4,"quarter":2,"year":2025}
   ]
 }

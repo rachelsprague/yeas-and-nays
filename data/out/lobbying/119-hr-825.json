@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-825",
   "congress": 119,
-  "congress_measure_count": 187,
+  "congress_measure_count": 188,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"HCH ENTERPRISES, LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/75a0f775-6d6b-4de0-a64c-b6ea1711183f/print/","posted_date":"2025-07-11","registrant_name":"CAPITOL CITY GROUP, LTD."}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"HCH ENTERPRISES, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e4ef014c-0ff5-4506-93df-23377ab10538/print/","posted_date":"2025-04-16","registrant_name":"CAPITOL CITY GROUP, LTD."},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bc1a8c8c-6b12-4bb2-ac91-e6d2a38efbdd/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1534",
   "congress": 119,
-  "congress_measure_count": 187,
+  "congress_measure_count": 188,
   "congress_median_organizations": 3,
-  "filing_count": 9,
+  "filing_count": 10,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
   "organization_count": 9,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN CEMENT ASSOCIATION (FORMERLY KNOWN AS PORTLAND CEMENT ASSOCIATION)","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/76c31ce4-3368-4cdf-b1f2-f17914cedf6a/print/","posted_date":"2025-07-08","registrant_name":"ADVANCED POLICY CONSULTING, LLC"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":9,"filings":[{"client_name":"AMERICAN CEMENT ASSOCIATION (FORMERLY KNOWN AS PORTLAND CEMENT ASSOCIATION)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/98ab0518-10d3-4b6c-aa3d-1338119c94fd/print/","posted_date":"2025-04-16","registrant_name":"ADVANCED POLICY CONSULTING, LLC"},{"client_name":"AMRIZE NORTH AMERICA INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/61bd4021-ab8c-4881-87c5-c4c9e4df4387/print/","posted_date":"2025-04-21","registrant_name":"ALPINE GROUP PARTNERS, LLC."},{"client_name":"AMRIZE NORTH AMERICA INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/66b7ec21-613d-46e4-8500-1f4d547594cf/print/","posted_date":"2025-04-21","registrant_name":"AMRIZE NORTH AMERICA INC."},{"client_name":"AUTM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/61da99d9-8b44-4834-9e54-e5012c689c29/print/","posted_date":"2025-04-14","registrant_name":"WARING FEDERAL STRATEGIES"},{"client_name":"CALPORTLAND CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d314913f-f96f-44c5-aa33-a31d342fe774/print/","posted_date":"2025-04-21","registrant_name":"THE SMITH-FREE GROUP, LLC"},{"client_name":"CITIZENS FOR RESPONSIBLE ENERGY SOLUTIONS, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/45410c62-0356-47f5-bf5f-bf027dec8593/print/","posted_date":"2025-04-21","registrant_name":"CITIZENS FOR RESPONSIBLE ENERGY SOLUTIONS, INC."},{"client_name":"NATIONAL READY MIXED CONCRETE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c347914f-5cf0-453f-a3d6-266fe1061de0/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL READY MIXED CONCRETE ASSOCIATION"},{"client_name":"PORTLAND CEMENT ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/648ccb8d-d7a8-4428-b17a-2ba409b50847/print/","posted_date":"2025-04-10","registrant_name":"AMERICAN CEMENT ASSOCIATION (FORMERLY PORTLAND CEMENT ASSOCIATION)"},{"client_name":"U.S. TIRE MANUFACTURERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dd600df6-8586-45af-aafa-a8ecff3c9d4d/print/","posted_date":"2025-04-21","registrant_name":"U.S. TIRE MANUFACTURERS ASSOCIATION"}],"organization_count":9,"quarter":1,"year":2025}
   ]
 }

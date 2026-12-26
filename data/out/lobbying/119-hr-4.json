@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4",
   "congress": 119,
-  "congress_measure_count": 187,
+  "congress_measure_count": 188,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ALLIANCE OF THEATRICAL STAGE EMPLOYEES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/26d1fb16-fda4-48fe-b681-ec40308f22e3/print/","posted_date":"2025-07-07","registrant_name":"INTERNATIONAL ALLIANCE OF THEATRICAL STAGE EMPLOYEES"}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN SOCIETY OF TROPICAL MEDICINE AND HYGIENE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7203da4a-5a76-4531-b6c3-b4e929279094/print/","posted_date":"2025-07-09","registrant_name":"VENABLE LLP"},{"client_name":"COUNCIL FOR CITIZENS AGAINST GOVERNMENT WASTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/595226b5-d715-4b2c-8a1b-17faa025d9a1/print/","posted_date":"2025-07-09","registrant_name":"COUNCIL FOR CITIZENS AGAINST GOVERNMENT WASTE"},{"client_name":"INTERNATIONAL ALLIANCE OF THEATRICAL STAGE EMPLOYEES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/26d1fb16-fda4-48fe-b681-ec40308f22e3/print/","posted_date":"2025-07-07","registrant_name":"INTERNATIONAL ALLIANCE OF THEATRICAL STAGE EMPLOYEES"},{"client_name":"U.S. GLOBAL LEADERSHIP CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/22d0af78-2870-4dee-be8b-acaa232fe5d5/print/","posted_date":"2025-07-09","registrant_name":"HOLLAND & KNIGHT LLP"}],"organization_count":4,"quarter":2,"year":2025}
   ]
 }

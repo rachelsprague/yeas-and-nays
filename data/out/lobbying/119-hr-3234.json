@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3234",
+  "congress": 119,
+  "congress_measure_count": 188,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9826ea1f-1451-4470-b0fe-adae6c6a80d8/print/","posted_date":"2025-07-11","registrant_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}
