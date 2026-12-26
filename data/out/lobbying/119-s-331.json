@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-331",
   "congress": 119,
-  "congress_measure_count": 105,
+  "congress_measure_count": 110,
   "congress_median_organizations": 1,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"CITY OF SAN DIEGO, CA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a98e621b-5a1b-491f-8fe2-353804537696/print/","posted_date":"2025-04-13","registrant_name":"HOLLAND & KNIGHT LLP"},{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0c74d4a9-81fa-4069-85e6-7b6a754fd47c/print/","posted_date":"2025-04-10","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"},{"client_name":"NATIONAL COUNCIL FOR BEHAVIORAL HEALTH","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/024caab1-bae8-4d00-8504-2394b784b80e/print/","posted_date":"2025-04-11","registrant_name":"NATIONAL COUNCIL FOR BEHAVIORAL HEALTH"},{"client_name":"THE SENTENCING PROJECT","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e6c69da4-4b3b-41bb-a892-9c6cc3850754/print/","posted_date":"2025-04-15","registrant_name":"THE SENTENCING PROJECT"}],"organization_count":4,"quarter":1,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"AMERICAN SOCIETY OF ADDICTION MEDICINE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fe475758-bcd3-4425-91d4-f201dfa8dcc5/print/","posted_date":"2025-04-18","registrant_name":"AMERICAN SOCIETY OF ADDICTION MEDICINE"},{"client_name":"CITY OF SAN DIEGO, CA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a98e621b-5a1b-491f-8fe2-353804537696/print/","posted_date":"2025-04-13","registrant_name":"HOLLAND & KNIGHT LLP"},{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0c74d4a9-81fa-4069-85e6-7b6a754fd47c/print/","posted_date":"2025-04-10","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"},{"client_name":"NATIONAL COUNCIL FOR BEHAVIORAL HEALTH","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/024caab1-bae8-4d00-8504-2394b784b80e/print/","posted_date":"2025-04-11","registrant_name":"NATIONAL COUNCIL FOR BEHAVIORAL HEALTH"},{"client_name":"THE SENTENCING PROJECT","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e6c69da4-4b3b-41bb-a892-9c6cc3850754/print/","posted_date":"2025-04-15","registrant_name":"THE SENTENCING PROJECT"}],"organization_count":5,"quarter":1,"year":2025}
   ]
 }

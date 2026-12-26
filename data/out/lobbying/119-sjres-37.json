@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-37",
   "congress": 119,
-  "congress_measure_count": 105,
+  "congress_measure_count": 110,
   "congress_median_organizations": 1,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"BUILDING AND CONSTRUCTION TRADES DEPT AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/de82126b-28be-49d4-8710-38295f6feabe/print/","posted_date":"2025-04-17","registrant_name":"BUILDING AND CONSTRUCTION TRADES DEPT., AFL-CIO"},{"client_name":"INTERNATIONAL ASSOCIATION OF SHEET METAL AIR RAIL & TRANSPORTATION WORKERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bf9e5f17-ec22-4ee4-9cc0-7838ac3b4cea/print/","posted_date":"2025-04-15","registrant_name":"INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL & TRANSPORTATION WORKERS"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"BALL CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b33313f3-57dd-40d3-9356-8e93675745bd/print/","posted_date":"2025-04-17","registrant_name":"BALL CORPORATION"},{"client_name":"BUILDING AND CONSTRUCTION TRADES DEPT AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/de82126b-28be-49d4-8710-38295f6feabe/print/","posted_date":"2025-04-17","registrant_name":"BUILDING AND CONSTRUCTION TRADES DEPT., AFL-CIO"},{"client_name":"INTERNATIONAL ASSOCIATION OF SHEET METAL AIR RAIL & TRANSPORTATION WORKERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bf9e5f17-ec22-4ee4-9cc0-7838ac3b4cea/print/","posted_date":"2025-04-15","registrant_name":"INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL & TRANSPORTATION WORKERS"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

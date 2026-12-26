@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-146",
   "congress": 119,
-  "congress_measure_count": 105,
+  "congress_measure_count": 110,
   "congress_median_organizations": 1,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"CORNERSTONE GOVERNMENT AFFAIRS OBO NATIONAL HOCKEY LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6e8506c9-4f32-4d7c-8e47-5927736897d3/print/","posted_date":"2025-04-15","registrant_name":"JGB & ASSOCIATES, LLC"},{"client_name":"EPIC GAMES, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1128e55-5db8-4a69-a05b-1cb3fe9d1c4a/print/","posted_date":"2025-04-08","registrant_name":"THE GIBSON GROUP, LLC"},{"client_name":"INTERNET WORKS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/57b3b661-7801-48f0-b8a6-1a87e73382e5/print/","posted_date":"2025-04-11","registrant_name":"INTERNET WORKS"},{"client_name":"NATIONAL HOCKEY LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/97e9b9c6-ef8f-40cc-a7ba-79deac44c5ad/print/","posted_date":"2025-04-16","registrant_name":"CORNERSTONE GOVERNMENT AFFAIRS, INC."},{"client_name":"SNAP INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e900999a-6fe1-474a-b897-6da084c7cadc/print/","posted_date":"2025-04-15","registrant_name":"SNAP INC."}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"CORNERSTONE GOVERNMENT AFFAIRS OBO NATIONAL HOCKEY LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6e8506c9-4f32-4d7c-8e47-5927736897d3/print/","posted_date":"2025-04-15","registrant_name":"JGB & ASSOCIATES, LLC"},{"client_name":"EPIC GAMES, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1128e55-5db8-4a69-a05b-1cb3fe9d1c4a/print/","posted_date":"2025-04-08","registrant_name":"THE GIBSON GROUP, LLC"},{"client_name":"GENERAL FEDERATION OF WOMEN'S CLUBS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ce21e52-20cc-44d5-bbd8-a66fca2b8f21/print/","posted_date":"2025-04-17","registrant_name":"UNIFIED SOLUTIONS, LLC"},{"client_name":"INTERNET WORKS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/57b3b661-7801-48f0-b8a6-1a87e73382e5/print/","posted_date":"2025-04-11","registrant_name":"INTERNET WORKS"},{"client_name":"NATIONAL HOCKEY LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/97e9b9c6-ef8f-40cc-a7ba-79deac44c5ad/print/","posted_date":"2025-04-16","registrant_name":"CORNERSTONE GOVERNMENT AFFAIRS, INC."},{"client_name":"SNAP INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e900999a-6fe1-474a-b897-6da084c7cadc/print/","posted_date":"2025-04-15","registrant_name":"SNAP INC."}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }

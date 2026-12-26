@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-28",
   "congress": 119,
-  "congress_measure_count": 105,
+  "congress_measure_count": 110,
   "congress_median_organizations": 1,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CRYPTO COUNCIL FOR INNOVATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2ad3cd32-c1a7-4b24-939f-5d5f69bc27b1/print/","posted_date":"2025-04-14","registrant_name":"CRYPTO COUNCIL FOR INNOVATION"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"CRYPTO COUNCIL FOR INNOVATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2ad3cd32-c1a7-4b24-939f-5d5f69bc27b1/print/","posted_date":"2025-04-14","registrant_name":"CRYPTO COUNCIL FOR INNOVATION"},{"client_name":"U.S. PUBLIC INTEREST RESEARCH GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aa5c44c9-bb4f-4645-a621-93140e17a400/print/","posted_date":"2025-04-18","registrant_name":"U.S. PUBLIC INTEREST RESEARCH GROUP"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

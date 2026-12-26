@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-43",
   "congress": 119,
-  "congress_measure_count": 105,
+  "congress_measure_count": 110,
   "congress_median_organizations": 1,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CHENEGA CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/34f9b77e-9d17-4a03-94fe-c064acdc1a2f/print/","posted_date":"2025-04-12","registrant_name":"RBW GROUP, LLC"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/40e0f49a-3838-4fdf-a30e-35984b963c29/print/","posted_date":"2025-04-17","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/34f9b77e-9d17-4a03-94fe-c064acdc1a2f/print/","posted_date":"2025-04-12","registrant_name":"RBW GROUP, LLC"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }
