@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1041",
   "congress": 119,
-  "congress_measure_count": 121,
+  "congress_measure_count": 126,
   "congress_median_organizations": 2,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/be2a3222-6dcc-4eb7-852a-a842a8b19867/print/","posted_date":"2025-04-14","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/708d38d3-0254-4022-943e-8bebac7d7137/print/","posted_date":"2025-04-15","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"GIFFORDS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5b0171d3-d382-4c11-b2ba-ab7ea801bd5e/print/","posted_date":"2025-04-18","registrant_name":"GIFFORDS"},{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7ff4eefb-7a88-4e4b-b900-e978f37e1845/print/","posted_date":"2025-04-16","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/be2a3222-6dcc-4eb7-852a-a842a8b19867/print/","posted_date":"2025-04-14","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/708d38d3-0254-4022-943e-8bebac7d7137/print/","posted_date":"2025-04-15","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"GIFFORDS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5b0171d3-d382-4c11-b2ba-ab7ea801bd5e/print/","posted_date":"2025-04-18","registrant_name":"GIFFORDS"},{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7ff4eefb-7a88-4e4b-b900-e978f37e1845/print/","posted_date":"2025-04-16","registrant_name":"PARALYZED VETERANS OF AMERICA"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f7428bd6-0c02-409b-925f-10c8132b7444/print/","posted_date":"2025-04-18","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }

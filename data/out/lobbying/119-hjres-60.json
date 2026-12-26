@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-60",
+  "congress": 119,
+  "congress_measure_count": 126,
+  "congress_median_organizations": 2,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e502b512-1992-43d0-a0fa-8399895742e7/print/","posted_date":"2025-04-18","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}
