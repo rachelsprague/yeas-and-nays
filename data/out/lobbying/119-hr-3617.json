@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3617",
   "congress": 119,
-  "congress_measure_count": 218,
+  "congress_measure_count": 221,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"CMS ENERGY CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fc556842-f762-4087-b76f-2d5db776c918/print/","posted_date":"2025-07-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"EDISON ELECTRIC INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30ed925f-fff4-42fb-af2b-d1e4e71952cd/print/","posted_date":"2025-07-17","registrant_name":"MISSY EDWARDS STRATEGIES, LLC"}],"organization_count":2,"quarter":2,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"CMS ENERGY CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fc556842-f762-4087-b76f-2d5db776c918/print/","posted_date":"2025-07-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"EDISON ELECTRIC INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30ed925f-fff4-42fb-af2b-d1e4e71952cd/print/","posted_date":"2025-07-17","registrant_name":"MISSY EDWARDS STRATEGIES, LLC"},{"client_name":"PORTLAND GENERAL ELECTRIC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2e2adf02-469c-4bd8-92b8-854ac5677cc2/print/","posted_date":"2025-07-18","registrant_name":"PORTLAND GENERAL ELECTRIC"}],"organization_count":3,"quarter":2,"year":2025}
   ]
 }

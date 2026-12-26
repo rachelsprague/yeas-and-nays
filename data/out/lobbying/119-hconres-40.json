@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hconres-40",
   "congress": 119,
-  "congress_measure_count": 218,
+  "congress_measure_count": 221,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c65cb189-b90a-4429-8fcb-c12043f93120/print/","posted_date":"2025-07-18","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/da1c9c4d-7d29-42ad-9060-d9b4eb2a1bc9/print/","posted_date":"2025-07-18","registrant_name":"J STREET"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c65cb189-b90a-4429-8fcb-c12043f93120/print/","posted_date":"2025-07-18","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }
