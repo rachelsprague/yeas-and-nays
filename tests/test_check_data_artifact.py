@@ -2092,3 +2092,54 @@ def test_house_floor_motions_keep_committed_lines_older_than_the_window(artifact
         "house_floor_motions.json: 1 committed line from more than 30 days before the newest one dropped (e.g. '1')",
         "house_floor_motions.json: 1 committed line from more than 30 days before the newest one changed (e.g. '2')",
     ]
+
+
+def _write_vote_doc(artifact, vote_id="h119-2-0324", **fields):
+    path = artifact / "out" / "votes" / f"{vote_id}.json"
+    doc = json.loads(path.read_text()) if path.exists() else {}
+    path.write_text(json.dumps({**doc, **fields}))
+
+
+MOTION_BY = {"bioguide_id": "C001103", "motion": "suspend", "day": "2026-12-14"}
+
+
+def test_vote_files_with_the_movers_export_writes_pass(artifact, committed):
+    _write_vote_doc(artifact, motion_by=MOTION_BY, amendment_by={"bioguide_id": "R000614"})
+    assert cda.check(artifact, committed) == []
+
+
+@pytest.mark.parametrize("fields, problem", [
+    ({"motion_by": {**MOTION_BY, "extra": 1}}, "motion_by: keys must be exactly bioguide_id, day, motion"),
+    ({"motion_by": "C001103"}, "motion_by: keys must be exactly bioguide_id, day, motion"),
+    ({"amendment_by": {"bioguide_id": "R000614", "day": "2026-12-14"}},
+     "amendment_by: keys must be exactly bioguide_id"),
+    ({"motion_by": {**MOTION_BY, "bioguide_id": "<b>x</b>"}}, "motion_by: bioguide_id isn't a Bioguide ID"),
+    ({"amendment_by": {"bioguide_id": "r000614"}}, "amendment_by: bioguide_id isn't a Bioguide ID"),
+    ({"amendment_by": {"bioguide_id": None}}, "amendment_by: bioguide_id isn't a Bioguide ID"),
+    ({"motion_by": {**MOTION_BY, "motion": "filibuster"}}, "motion_by: motion must be one of "),
+    ({"motion_by": {**MOTION_BY, "day": "2026-13-01"}}, "motion_by: day isn't a date"),
+    ({"motion_by": {**MOTION_BY, "day": "2026-12-13"}},
+     "motion_by: the motions log has no motion line of that kind, on that day, for this vote's measure"),
+    ({"motion_by": {**MOTION_BY, "motion": "adjourn"}},
+     "motion_by: the motions log has no motion line of that kind, on that day, for this vote's measure"),
+])
+def test_malformed_or_unsupported_movers_fail(artifact, committed, fields, problem):
+    _write_vote_doc(artifact, **fields)
+    problems = cda.check(artifact, committed)
+    assert len(problems) == 1 and problems[0].startswith(f"h119-2-0324.json: {problem}")
+
+
+def test_a_motion_by_needs_a_result_line_for_the_vote(artifact, committed):
+    _write_vote_doc(artifact, "h119-2-0325", motion_by=MOTION_BY)
+    assert cda.check(artifact, committed) == [
+        "h119-2-0325.json: motion_by: the motions log has no result line for this vote"]
+
+
+def test_a_senate_vote_has_no_motion_by(artifact, committed):
+    _write_vote_doc(artifact, "s119-2-0262", motion_by=MOTION_BY)
+    assert cda.check(artifact, committed) == ["s119-2-0262.json: motion_by: only a House vote has one"]
+
+
+def test_a_senate_vote_may_have_an_amendment_by(artifact, committed):
+    _write_vote_doc(artifact, "s119-2-0262", amendment_by={"bioguide_id": "R000614"})
+    assert cda.check(artifact, committed) == []

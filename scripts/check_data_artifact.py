@@ -17,7 +17,7 @@ with a malformed session-day log, voice-vote confirmations log or bill funnel, o
 file's text to another site or put markup in its summaries beyond a few bare tags, or
 lock in a session date out of range, or drop one or an old day of confirmations, or
 break or rewrite the log of House floor motions (which says who made the motion a vote
-decided).
+decided), or name the wrong member in a vote file's motion_by or amendment_by (mover_problems).
 A new correction to a vote's result or counts must also match the vote's official roll call
 file, fetched from the House Clerk or senate.gov (check_official), and so must a vote's
 result or counts that changed from main's committed vote file without a correction
@@ -913,6 +913,60 @@ def check_motion_lines(path: Path, committed_path: Path | None = None) -> list[s
     return problems
 
 
+def mover_problems(vote_id: str, doc, lines: list | None) -> list[str]:
+    """What's wrong with a vote file's `motion_by` and `amendment_by` (yan.export.movers), which
+    name the member a vote page says made the motion or offered the amendment. Each has only the
+    keys export writes, a Bioguide ID, and for motion_by a motion kind and day; `motion_by` is
+    on a House vote the motions log has a result line for, after a motion line of that kind, on
+    that day, for the same measure. `lines` is the motions log, None if it can't be read."""
+    if not isinstance(doc, dict):
+        return []
+    problems = []
+    for field, keys in (("motion_by", {"bioguide_id", "motion", "day"}), ("amendment_by", {"bioguide_id"})):
+        if field not in doc:
+            continue
+        found = doc[field]
+        if not isinstance(found, dict) or set(found) != keys:
+            problems.append(f"{field}: keys must be exactly {', '.join(sorted(keys))}")
+            continue
+        if not isinstance(found["bioguide_id"], str) or not MEMBER_ID.fullmatch(found["bioguide_id"]):
+            problems.append(f"{field}: bioguide_id isn't a Bioguide ID")
+        if field == "motion_by" and not vote_id.startswith("h"):
+            problems.append("motion_by: only a House vote has one")
+    found = doc.get("motion_by")
+    if problems or not isinstance(found, dict):
+        return problems
+    if found["motion"] not in MOTION_KINDS:
+        problems.append(f"motion_by: motion must be one of {', '.join(sorted(MOTION_KINDS))}")
+    if not _is_date(found["day"]):
+        problems.append("motion_by: day isn't a date")
+    if problems or lines is None:
+        return problems
+    results = [e for e in lines if e["line"] == "result" and e["vote_id"] == vote_id]
+    if not results:
+        return ["motion_by: the motions log has no result line for this vote"]
+    if not any(e["line"] == "motion" and e["day"] == found["day"] and e["motion"] == found["motion"]
+               and (e["congress"], e["measure"]) == (r["congress"], r["measure"])
+               for r in results for e in lines):
+        problems.append("motion_by: the motions log has no motion line of that kind, on that day, "
+                        "for this vote's measure")
+    return problems
+
+
+def check_vote_movers(vote_files: list[Path], motions_path: Path | None) -> list[str]:
+    """Every vote file's motion_by and amendment_by are the shape export writes and agree with
+    the House floor motions log (mover_problems)."""
+    lines = read_motion_lines(motions_path)[0] if motions_path and motions_path.exists() else None
+    problems = []
+    for path in sorted(vote_files):
+        try:
+            doc = load_json(path)
+        except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+            continue  # check_json reports it
+        problems += [f"{path.name}: {p}" for p in mover_problems(path.stem, doc, lines)]
+    return problems
+
+
 def check_senate_actions(path: Path, committed_path: Path | None = None) -> list[str]:
     """The log of Senate actions without a roll call is the shape export writes, so the
     site build, and the next export, which reads it back, can use it; and it keeps the
@@ -1650,6 +1704,7 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     motions = root / "out" / "house_floor_motions.json"
     if motions in files:
         problems += check_motion_lines(motions, committed_motions)
+    problems += check_vote_movers(vote_files, motions if motions in files else None)
     funnel = root / "out" / "bill_funnel.json"
     if funnel in files:
         problems += check_bill_funnel(funnel)
