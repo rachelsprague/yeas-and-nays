@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-556",
   "congress": 119,
-  "congress_measure_count": 180,
+  "congress_measure_count": 181,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"BACKCOUNTRY HUNTERS & ANGLERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f25a530c-c835-4387-9415-c6872912495b/print/","posted_date":"2025-04-21","registrant_name":"BACKCOUNTRY HUNTERS & ANGLERS"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aefae957-a473-4c4b-8900-01b9b618d1fb/print/","posted_date":"2025-04-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"},{"client_name":"NATIONAL SHOOTING SPORTS FOUNDATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/57e152e0-ea1f-468d-8490-eb4be5d58272/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL SHOOTING SPORTS FOUNDATION"}],"organization_count":4,"quarter":1,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"BACKCOUNTRY HUNTERS & ANGLERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f25a530c-c835-4387-9415-c6872912495b/print/","posted_date":"2025-04-21","registrant_name":"BACKCOUNTRY HUNTERS & ANGLERS"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aefae957-a473-4c4b-8900-01b9b618d1fb/print/","posted_date":"2025-04-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"NATIONAL ASSOCIATION FOR GUN RIGHTS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6665ebd4-708c-494c-a231-1eebec36c6f6/print/","posted_date":"2025-05-09","registrant_name":"NATIONAL ASSOCIATION FOR GUN RIGHTS"},{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"},{"client_name":"NATIONAL SHOOTING SPORTS FOUNDATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/57e152e0-ea1f-468d-8490-eb4be5d58272/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL SHOOTING SPORTS FOUNDATION"}],"organization_count":5,"quarter":1,"year":2025}
   ]
 }

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1181",
   "congress": 119,
-  "congress_measure_count": 180,
+  "congress_measure_count": 181,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AMERICAN BANKERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b147a9b7-8fc4-47e4-837f-6e262e7807b6/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN BANKERS ASSOCIATION"},{"client_name":"AMERICAN EXPRESS COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/87ea0526-e032-4c9b-ade3-155e34be7aca/print/","posted_date":"2025-04-18","registrant_name":"AMERICAN EXPRESS COMPANY"},{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"},{"client_name":"NATIONAL SHOOTING SPORTS FOUNDATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b601d1bc-2c63-426f-892d-a52de1541be0/print/","posted_date":"2025-04-21","registrant_name":"HOLLIER & ASSOCIATES"},{"client_name":"NATIONAL SHOOTING SPORTS FOUNDATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/57e152e0-ea1f-468d-8490-eb4be5d58272/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL SHOOTING SPORTS FOUNDATION"}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":7,"filings":[{"client_name":"AMERICAN BANKERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b147a9b7-8fc4-47e4-837f-6e262e7807b6/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN BANKERS ASSOCIATION"},{"client_name":"AMERICAN EXPRESS COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/87ea0526-e032-4c9b-ade3-155e34be7aca/print/","posted_date":"2025-04-18","registrant_name":"AMERICAN EXPRESS COMPANY"},{"client_name":"GUN OWNERS OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dd460f25-d5cd-4766-a5cb-b541a12c4ba9/print/","posted_date":"2025-05-13","registrant_name":"GUN OWNERS OF AMERICA, INC."},{"client_name":"NATIONAL ASSOCIATION FOR GUN RIGHTS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6665ebd4-708c-494c-a231-1eebec36c6f6/print/","posted_date":"2025-05-09","registrant_name":"NATIONAL ASSOCIATION FOR GUN RIGHTS"},{"client_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0749fec8-5a96-42a0-b9e9-4e64790c4f4e/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL RIFLE ASSOCIATION OF AMERICA"},{"client_name":"NATIONAL SHOOTING SPORTS FOUNDATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b601d1bc-2c63-426f-892d-a52de1541be0/print/","posted_date":"2025-04-21","registrant_name":"HOLLIER & ASSOCIATES"},{"client_name":"NATIONAL SHOOTING SPORTS FOUNDATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/57e152e0-ea1f-468d-8490-eb4be5d58272/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL SHOOTING SPORTS FOUNDATION"}],"organization_count":7,"quarter":1,"year":2025}
   ]
 }

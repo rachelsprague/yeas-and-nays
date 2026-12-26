@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-36",
   "congress": 119,
-  "congress_measure_count": 180,
+  "congress_measure_count": 181,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN CONCRETE PIPE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3bf1807f-1305-4447-a04f-ceb5882b1580/print/","posted_date":"2025-04-01","registrant_name":"SBL STRATEGIES, LLC"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN CONCRETE PIPE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3bf1807f-1305-4447-a04f-ceb5882b1580/print/","posted_date":"2025-04-01","registrant_name":"SBL STRATEGIES, LLC"},{"client_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f76fe5dd-ada1-473e-81e8-135852fbaca6/print/","posted_date":"2025-05-07","registrant_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE, INC."}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

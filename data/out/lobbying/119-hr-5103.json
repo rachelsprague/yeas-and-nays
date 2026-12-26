@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-5103",
+  "congress": 119,
+  "congress_measure_count": 181,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/da120740-8900-4480-b5e5-833a7e8f834d/print/","posted_date":"2025-05-06","registrant_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}
