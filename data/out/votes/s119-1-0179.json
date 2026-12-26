@@ -6,6 +6,7 @@
     {"bioguide_id":"S000033","member_label":"Sanders (I-VT)","position":"Yea"},
     {"bioguide_id":"V000128","member_label":"Van Hollen (D-MD)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"P000603"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":43,"not_voting":1,"yes":1},"I":{"no":1,"yes":1},"R":{"no":50,"yes":3}},

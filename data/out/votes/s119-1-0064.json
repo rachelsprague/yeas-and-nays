@@ -2,6 +2,7 @@
   "against_party_majority": [
     {"bioguide_id":"H001089","member_label":"Hawley (R-MO)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"M001176"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"yes":45},"I":{"yes":2},"R":{"no":52,"yes":1}},

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-30",
   "congress": 119,
-  "congress_measure_count": 176,
+  "congress_measure_count": 178,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CONFERENCE OF PROVINCIALS OF NORTH AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d301af3e-5631-43a6-a0d8-67b028e06d29/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL ADVOCACY CENTER OF THE SISTERS OF THE GOOD SHEPHERD"},{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cdf8374c-e640-4021-bbc8-c4eaeeebf723/print/","posted_date":"2025-04-14","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/09d8c096-3d7a-4f5a-8be9-28d86db2faf6/print/","posted_date":"2025-04-16","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"CONFERENCE OF PROVINCIALS OF NORTH AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d301af3e-5631-43a6-a0d8-67b028e06d29/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL ADVOCACY CENTER OF THE SISTERS OF THE GOOD SHEPHERD"},{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cdf8374c-e640-4021-bbc8-c4eaeeebf723/print/","posted_date":"2025-04-14","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/595dda29-58d6-435d-b351-0f3e609ef0cd/print/","posted_date":"2025-04-21","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/15d85b69-8535-4e17-bb9c-334aa80e041c/print/","posted_date":"2025-04-21","registrant_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/09d8c096-3d7a-4f5a-8be9-28d86db2faf6/print/","posted_date":"2025-04-16","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"}],"organization_count":5,"quarter":1,"year":2025}
   ]
 }

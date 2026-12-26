@@ -6,6 +6,7 @@
     {"bioguide_id":"O000174","member_label":"Ossoff (D-GA)","position":"Yea"},
     {"bioguide_id":"W000790","member_label":"Warnock (D-GA)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"C001056"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":41,"yes":4},"I":{"no":2},"R":{"no":1,"yes":52}},

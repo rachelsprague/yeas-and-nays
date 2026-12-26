@@ -25,6 +25,7 @@
     {"bioguide_id":"T000278","member_label":"Tuberville (R-AL)","position":"Yea"},
     {"bioguide_id":"Y000064","member_label":"Young (R-IN)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"P000603"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":45},"I":{"no":2},"R":{"no":29,"yes":24}},

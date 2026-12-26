@@ -4,6 +4,7 @@
     {"bioguide_id":"H001089","member_label":"Hawley (R-MO)","position":"Yea"},
     {"bioguide_id":"S001198","member_label":"Sullivan (R-AK)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"B001230"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"not_voting":1,"yes":44},"I":{"yes":2},"R":{"no":50,"yes":3}},

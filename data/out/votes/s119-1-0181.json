@@ -3,6 +3,7 @@
     {"bioguide_id":"D000618","member_label":"Daines (R-MT)","position":"Yea"},
     {"bioguide_id":"S001232","member_label":"Sheehy (R-MT)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"H000273"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"not_voting":1,"yes":44},"I":{"yes":2},"R":{"no":51,"yes":2}},

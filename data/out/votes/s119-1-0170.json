@@ -3,6 +3,7 @@
     {"bioguide_id":"C001114","member_label":"Curtis (R-UT)","position":"Nay"},
     {"bioguide_id":"L000577","member_label":"Lee (R-UT)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"S001198"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":44,"not_voting":1},"I":{"no":2},"R":{"no":2,"yes":51}},

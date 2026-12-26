@@ -22,6 +22,7 @@
     {"bioguide_id":"W000817","member_label":"Warren (D-MA)","position":"Nay"},
     {"bioguide_id":"W000802","member_label":"Whitehouse (D-RI)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"K000393"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":13,"yes":32},"I":{"yes":2},"R":{"no":45,"yes":8}},

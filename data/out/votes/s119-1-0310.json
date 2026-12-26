@@ -16,6 +16,7 @@
     {"bioguide_id":"S001208","member_label":"Slotkin (D-MI)","position":"Yea"},
     {"bioguide_id":"W000805","member_label":"Warner (D-VA)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"H000601"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":29,"not_voting":3,"yes":13},"I":{"no":2},"R":{"no":2,"yes":51}},

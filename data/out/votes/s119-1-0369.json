@@ -7,6 +7,7 @@
     {"bioguide_id":"S001217","member_label":"Scott (R-FL)","position":"Yea"},
     {"bioguide_id":"W000790","member_label":"Warnock (D-GA)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"K000367"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":4,"yes":41},"I":{"yes":2},"R":{"no":51,"yes":2}},

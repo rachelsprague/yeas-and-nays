@@ -27,6 +27,7 @@
     {"bioguide_id":"W000437","member_label":"Wicker (R-MS)","position":"Nay"},
     {"bioguide_id":"Y000064","member_label":"Young (R-IN)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"P000603"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":45},"I":{"no":2},"R":{"no":26,"yes":27}},

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2616",
   "congress": 119,
-  "congress_measure_count": 176,
+  "congress_measure_count": 178,
   "congress_median_organizations": 2,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/40949aeb-0442-4b6d-8b69-f7b5cc0e76ce/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"EXPERIAN NORTH AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9aa85cea-c1da-4f50-a0ba-d869aa1a9384/print/","posted_date":"2025-04-18","registrant_name":"EXPERIAN NORTH AMERICA"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/40949aeb-0442-4b6d-8b69-f7b5cc0e76ce/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"EXPERIAN NORTH AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9aa85cea-c1da-4f50-a0ba-d869aa1a9384/print/","posted_date":"2025-04-18","registrant_name":"EXPERIAN NORTH AMERICA"},{"client_name":"NATIONAL EDUCATION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/11b44300-6939-4a4d-89f6-e7db3462ffa3/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL EDUCATION ASSOCIATION"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

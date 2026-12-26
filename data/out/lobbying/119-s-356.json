@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-356",
   "congress": 119,
-  "congress_measure_count": 176,
+  "congress_measure_count": 178,
   "congress_median_organizations": 2,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/40949aeb-0442-4b6d-8b69-f7b5cc0e76ce/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"RURAL VOICES FOR CONSERVATION COALITION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a80ef1a-9011-4781-b101-e00de65b04ff/print/","posted_date":"2025-04-21","registrant_name":"BRUMIDI GROUP"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/40949aeb-0442-4b6d-8b69-f7b5cc0e76ce/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"NATIONAL EDUCATION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/11b44300-6939-4a4d-89f6-e7db3462ffa3/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL EDUCATION ASSOCIATION"},{"client_name":"RURAL VOICES FOR CONSERVATION COALITION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a80ef1a-9011-4781-b101-e00de65b04ff/print/","posted_date":"2025-04-21","registrant_name":"BRUMIDI GROUP"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

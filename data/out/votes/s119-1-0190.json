@@ -2,6 +2,7 @@
   "against_party_majority": [
     {"bioguide_id":"C001035","member_label":"Collins (R-ME)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"R000608"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"not_voting":1,"yes":44},"I":{"yes":2},"R":{"no":52,"yes":1}},
