@@ -4,6 +4,7 @@
   include.card: page.member.report_card.
 {%- endcomment -%}
 {%- assign card = include.card -%}
+<div class="scroll">
 <table class="roll nums report-card">
   <thead><tr><th scope="col">Count</th><th scope="col" class="r">Member</th><th scope="col" class="r">Rank in the {{ card.chamber_name }}</th></tr></thead>
   <tbody>
@@ -21,4 +22,5 @@
     {%- endfor %}
   </tbody>
 </table>
+</div>
 <p class="small soft">{% unless card.ranked %}Not ranked: fewer than a tenth as many roll calls as the {{ card.chamber_name }} member with the most. {% endunless %}Ranks run from 1st, the highest value, and are positions in a list, not grades. <a class="link" href="/members/report-cards/">What each count means, and every member's report card</a></p>
