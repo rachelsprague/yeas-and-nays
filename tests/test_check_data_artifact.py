@@ -126,7 +126,7 @@ CHECK_OFFICIAL = cda.check_official
 def no_official_fetch(monkeypatch):
     """No network in tests: the official-file check is off unless a test turns it on
     (official_files), and then it reads fakes."""
-    monkeypatch.setattr(cda, "check_official", lambda entries: [])
+    monkeypatch.setattr(cda, "check_official", lambda entries, movers=None: [])
 
     def refuse(url, deadline):
         raise AssertionError(f"tried to fetch {url}")
@@ -826,8 +826,9 @@ def test_values_must_be_the_same_type_and_change(artifact, committed):
 
 
 def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="216", nays="214",
-              present="0", not_voting="3"):
-    """A House Clerk roll call file, cut to the elements the check reads and their neighbors."""
+              present="0", not_voting="3", legislators=""):
+    """A House Clerk roll call file, cut to the elements the check reads and their neighbors;
+    `legislators` is its recorded-vote elements (legislator())."""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE rollcall-vote PUBLIC "-//US House of Representatives//DTD Roll Call Vote//EN"
   "http://clerk.house.gov/evs/vote.dtd">
@@ -839,7 +840,7 @@ def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="
 <totals-by-party><party>Republican</party><yea-total>200</yea-total><nay-total>10</nay-total></totals-by-party>
 <totals-by-vote><total-stub>Totals</total-stub><yea-total>{yeas}</yea-total><nay-total>{nays}</nay-total>
 <present-total>{present}</present-total><not-voting-total>{not_voting}</not-voting-total></totals-by-vote>
-</vote-totals></vote-metadata><vote-data/></rollcall-vote>""".encode()
+</vote-totals></vote-metadata><vote-data>{legislators}</vote-data></rollcall-vote>""".encode()
 
 
 def senate_xml(congress="119", session="2", number="00262", result="Bill Passed", yeas="51", nays="48",
@@ -1311,10 +1312,11 @@ def test_fetching_stops_at_the_deadline(opener):
 
 def test_the_official_check_shares_one_deadline(monkeypatch):
     deadlines = []
-    monkeypatch.setattr(cda, "official_fields", lambda vote_id, deadline: deadlines.append(deadline) or "down")
+    monkeypatch.setattr(cda, "official_record", lambda vote_id, deadline: deadlines.append(deadline) or "down")
     assert len(CHECK_OFFICIAL({"s119-2-0262": {"corrections.json": {"yea_count": 51}},
-                               "h119-2-0324": {"votes.json": {"yea_count": 216}}})) == 2
-    assert len(set(deadlines)) == 1
+                               "h119-2-0324": {"votes.json": {"yea_count": 216}}},
+                              {"h120-1-0001": {"bioguide_id": "C001103", "mover": "Carter (GA)"}})) == 3
+    assert len(deadlines) == 3 and len(set(deadlines)) == 1
 
 
 @pytest.mark.parametrize("new_url", ["https://example.com/roll324.xml", "http://clerk.house.gov/evs/2026/roll324.xml"])
@@ -2123,9 +2125,9 @@ def test_vote_files_with_the_movers_export_writes_pass(artifact, committed):
     ({"motion_by": {**MOTION_BY, "day": True}}, "motion_by: day isn't a date"),
     ({"motion_by": {**MOTION_BY, "day": None}}, "motion_by: day isn't a date"),
     ({"motion_by": {**MOTION_BY, "day": "2026-12-13"}},
-     "motion_by: the motions log has no motion line of that kind, on that day, for this vote's measure"),
+     "motion_by: the motion line the motions log pairs with this vote is a suspend motion on 2026-12-14"),
     ({"motion_by": {**MOTION_BY, "motion": "adjourn"}},
-     "motion_by: the motions log has no motion line of that kind, on that day, for this vote's measure"),
+     "motion_by: the motion line the motions log pairs with this vote is a suspend motion on 2026-12-14"),
 ])
 def test_malformed_or_unsupported_movers_fail(artifact, committed, fields, problem):
     _write_vote_doc(artifact, **fields)
@@ -2133,10 +2135,154 @@ def test_malformed_or_unsupported_movers_fail(artifact, committed, fields, probl
     assert len(problems) == 1 and problems[0].startswith(f"h119-2-0324.json: {problem}")
 
 
-def test_a_motion_by_needs_a_result_line_for_the_vote(artifact, committed):
+def test_a_motion_by_needs_a_motion_line_paired_with_the_vote(artifact, committed):
     _write_vote_doc(artifact, "h119-2-0325", motion_by=MOTION_BY)
     assert cda.check(artifact, committed) == [
-        "h119-2-0325.json: motion_by: the motions log has no result line for this vote"]
+        "h119-2-0325.json: motion_by: the motions log pairs no motion line with this vote"]
+
+
+def test_a_motion_by_must_be_the_motion_its_vote_decided(artifact, committed):
+    # A motion of the same kind, day and measure isn't enough: an earlier roll call (here
+    # h119-2-0323) decided it, so export pairs nothing with h119-2-0324.
+    decided = {**RESULT_LINE, "action_id": "22790", "time": "2026-12-14T22:00:00", "vote_id": "h119-2-0323"}
+    (artifact / "out" / "house_floor_motions.json").write_text(
+        json.dumps({"lines": [MOTION_LINE, decided, RESULT_LINE]}))
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    assert cda.check(artifact, committed) == [
+        "h119-2-0324.json: motion_by: the motions log pairs no motion line with this vote"]
+    # Nor is any motion of the kind: the latest one before the result is the one decided.
+    later = {**MOTION_LINE, "action_id": "22791", "day": "2026-12-15", "time": "2026-12-15T10:00:00",
+             "mover": "Guest"}
+    result = {**RESULT_LINE, "day": "2026-12-15", "time": "2026-12-15T11:00:00"}
+    (artifact / "out" / "house_floor_motions.json").write_text(json.dumps({"lines": [MOTION_LINE, later, result]}))
+    assert cda.check(artifact, committed) == [
+        "h119-2-0324.json: motion_by: the motion line the motions log pairs with this vote is a "
+        "suspend motion on 2026-12-15"]
+
+
+def _line(action_id, line, motion, measure="H.R. 1", vote_id=None, mover="Guest", congress=119, day="2026-12-14"):
+    return {"action_id": str(action_id), "congress": congress, "day": day, "time": f"{day}T10:{action_id:02d}:00",
+            "measure": measure, "line": line, "motion": motion, "mover": mover if line == "motion" else None,
+            "vote_id": vote_id}
+
+
+def test_the_check_pairs_motions_as_export_does():
+    from yan.export.movers import paired_motions
+    log = [
+        _line(1, "motion", "suspend"),
+        _line(2, "result", "suspend"),  # decided by voice vote
+        _line(3, "motion", "suspend", mover="Foxx"),
+        _line(4, "motion", "recommit", mover="Mills"),
+        _line(5, "result", "suspend", vote_id="h119-2-0300"),
+        _line(6, "result", "suspend", vote_id="h119-2-0301"),  # nothing open
+        _line(7, "motion", "adjourn", measure=None, mover="Mast"),
+        _line(8, "result", "recommit", measure="H.R. 2", vote_id="h119-2-0302"),  # another measure
+        _line(9, "result", "adjourn", measure=None, vote_id="h119-2-0303"),
+        _line(10, "motion", "recommit", congress=120, day="2027-01-10", mover="Lee"),
+        _line(11, "result", "recommit", vote_id="h119-2-0304"),
+        _line(12, "result", "recommit", congress=120, day="2027-01-10", vote_id="h120-1-0001"),
+    ]
+    pairs = cda.paired_motion_lines(log)
+    assert pairs == paired_motions(log)
+    assert {v: m["mover"] for v, m in pairs.items()} == {
+        "h119-2-0300": "Foxx", "h119-2-0303": "Mast", "h119-2-0304": "Mills", "h120-1-0001": "Lee"}
+    # In export's order whatever the file's: a reordered log can't move a result before its motion.
+    assert cda.paired_motion_lines(log[::-1]) == pairs
+
+
+def test_lines_logged_the_same_second_are_paired_in_the_clerks_order():
+    from yan.export.movers import paired_motions
+    # By number, not as text: "10" comes after "9".
+    log = [_line(9, "motion", "suspend", mover="Foxx"), {**_line(10, "result", "suspend", vote_id="h119-2-0300")}]
+    log[1]["time"] = log[0]["time"]
+    assert cda.paired_motion_lines(log[::-1]) == paired_motions(log) == {"h119-2-0300": log[0]}
+
+
+def legislator(bioguide_id, name):
+    return (f'<recorded-vote><legislator name-id="{bioguide_id}" sort-field="{name}" unaccented-name="{name}" '
+            f'party="R" state="GA" role="legislator">{name}</legislator><vote>Yea</vote></recorded-vote>')
+
+
+def test_official_names_are_the_clerks_names_without_accents():
+    root = cda.read_official("h119-2-0324", house_xml(legislators=legislator("C001103", "Carter (GA)")
+                                                      + legislator("V000081", "Vel\u00e1zquez")))
+    assert cda.official_names(root) == {"C001103": "Carter (GA)", "V000081": "Velazquez"}
+
+
+def test_a_new_motion_by_must_be_the_member_the_roll_call_lists_by_the_movers_name(
+        artifact, committed, official_files):
+    files, fetched = official_files
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("C001051", "Carter (TX)"))
+    assert cda.check(artifact, committed) == []
+    assert fetched == [HOUSE_324]
+    # Another real member, or a member not on the roll call, fails.
+    _write_vote_doc(artifact, motion_by={**MOTION_BY, "bioguide_id": "C001051"})
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the official roll call doesn't list C001051 as "
+        "'Carter (GA)', the motion line's mover"]
+    _write_vote_doc(artifact, motion_by={**MOTION_BY, "bioguide_id": "A000055"})
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the official roll call doesn't list A000055 as "
+        "'Carter (GA)', the motion line's mover"]
+    # Accents don't count: the floor proceedings drop them.
+    files[HOUSE_324] = house_xml(legislators=legislator("A000055", "C\u00e1rter (GA)"))
+    assert cda.check(artifact, committed) == []
+    # An official file that can't be read is a problem.
+    files[HOUSE_324] = OSError("down")
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: h119-2-0324: official file "
+        "https://clerk.house.gov/evs/2026/roll324.xml can't be read ('down')"]
+
+
+def test_an_unchanged_motion_by_isnt_fetched_again(artifact, committed, official_files):
+    _, fetched = official_files
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    (cda.COMMITTED_VOTES / "h119-2-0324.json").write_text((artifact / "out/votes/h119-2-0324.json").read_text())
+    assert cda.check(artifact, committed) == []
+    assert fetched == []
+
+
+def test_offline_skips_the_motion_by_official_check(artifact, committed, official_files):
+    _, fetched = official_files
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    assert cda.check(artifact, committed, offline=True) == []
+    assert fetched == []
+
+
+def test_only_a_sample_of_motion_bys_on_votes_not_fetched_otherwise_is_checked(
+        artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 1)
+    second = {**MOTION_LINE, "action_id": "22797", "time": "2026-12-14T22:40:00", "measure": "H.R. 2"}
+    second_result = {**RESULT_LINE, "action_id": "22798", "time": "2026-12-14T22:50:00", "measure": "H.R. 2",
+                     "vote_id": "h120-1-0001"}
+    (artifact / "out" / "house_floor_motions.json").write_text(
+        json.dumps({"lines": [MOTION_LINE, RESULT_LINE, second, second_result]}))
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    _write_vote_doc(artifact, "h120-1-0001", motion_by=MOTION_BY)
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    files["https://clerk.house.gov/evs/2027/roll001.xml"] = house_xml(
+        congress="120", session="1st", roll="1", legislators=legislator("C001103", "Carter (GA)"))
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 1
+
+
+def test_a_motion_by_on_a_vote_fetched_anyway_is_always_checked(artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 0)
+    _write_vote_doc(artifact, motion_by={**MOTION_BY, "bioguide_id": "A000055"})
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    assert cda.check(artifact, committed) == []  # not sampled
+    assert fetched == []
+    # Its counts changed too, so its file is fetched for them, and the motion_by is checked.
+    unlogged_change(artifact, "h119-2-0324", yea_count=216, nay_count=214)
+    committed_file = cda.COMMITTED_VOTES / "h119-2-0324.json"
+    committed_file.write_text(json.dumps({**json.loads(committed_file.read_text()), "motion_by": MOTION_BY}))
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the official roll call doesn't list A000055 as "
+        "'Carter (GA)', the motion line's mover"]
+    assert fetched == [HOUSE_324]
 
 
 def test_a_senate_vote_has_no_motion_by(artifact, committed):
