@@ -1,3 +1,5 @@
+{%- comment -%} One <header> (the page's banner landmark) holds the dateline, nav, search and wordmark, so none of that text sits outside a landmark. {%- endcomment %}
+<header>
 <div class="topstrip">
   <div class="wrap">
     <span class="dateline">{{ site.time | date: "%A, %B %-d, %Y" }}</span>
@@ -20,7 +22,7 @@
     {%- endunless %}
   </div>
 </div>
-<header class="wrap mast{% if include.large %} large{% endif %}">
+<div class="wrap mast{% if include.large %} large{% endif %}">
   <a href="/" aria-label="Yeas &amp; Nays home">
     <picture>
       <source srcset="/assets/brand/svg/wordmark-dark.svg" media="(prefers-color-scheme: dark)">
@@ -28,5 +30,6 @@
     </picture>
   </a>
   {% if include.large %}<span class="kicker soft">Every roll call, on the record</span>{% endif %}
-</header>
+</div>
 <div class="wrap" aria-hidden="true"><div class="rule-double"></div></div>
+</header>

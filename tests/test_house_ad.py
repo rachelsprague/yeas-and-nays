@@ -18,7 +18,6 @@ IN_SEASON = {
     "short_headline": "Every WPBL game, pitch by pitch.",
     "cta": "See today's games →",
     "href": "https://keepscorebaseball.com/schedule",
-    "aria_label": "KeepScore: WPBL games, scored live, pitch by pitch. See today's games.",
 }
 
 
@@ -55,7 +54,7 @@ def test_committed_copy_is_the_year_round_copy_and_passes_the_checks():
 
 
 def test_published_copy_replaces_the_year_round_copy(monkeypatch, data_path):
-    calls = serve(monkeypatch, body={**IN_SEASON, "extra": "<script>"})
+    calls = serve(monkeypatch, body={**IN_SEASON, "extra": "<script>", "aria_label": "no longer used"})
     assert house_ad.run(data_path)
     assert calls == [house_ad.HOUSE_AD_URL]
     # Only the known keys, in the committed file's format.
@@ -101,7 +100,6 @@ def test_a_link_off_keepscores_own_pages_keeps_the_year_round_copy(monkeypatch, 
     {"cta": ["See"]},
     {"eyebrow": " WPBL"},
     {"headline": "x" * 61},
-    {"aria_label": "x" * 161},
     {"cta": "See‮today"},
     {"headline": "Line\nbreak"},
 ])
