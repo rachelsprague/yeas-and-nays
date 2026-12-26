@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-530",
   "congress": 119,
-  "congress_measure_count": 178,
-  "congress_median_organizations": 2,
-  "filing_count": 5,
+  "congress_measure_count": 180,
+  "congress_median_organizations": 3,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/708d38d3-0254-4022-943e-8bebac7d7137/print/","posted_date":"2025-04-15","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7ff4eefb-7a88-4e4b-b900-e978f37e1845/print/","posted_date":"2025-04-16","registrant_name":"PARALYZED VETERANS OF AMERICA"},{"client_name":"SOUTHERN CALIFORNIA PUBLIC POWER AUTHORITY (SCPPA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9f1d5a07-0dea-447d-bd75-414ca3ed053b/print/","posted_date":"2025-04-18","registrant_name":"THE FERGUSON GROUP, LLC"},{"client_name":"WITH HONOR ACTION, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7f1358f5-6961-4e96-a82a-14c1d2cac60f/print/","posted_date":"2025-04-21","registrant_name":"WITH HONOR ACTION, INC."},{"client_name":"WOUNDED WARRIOR PROJECT","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/418108c3-b126-41f1-b989-1bd073867908/print/","posted_date":"2025-04-21","registrant_name":"WOUNDED WARRIOR PROJECT"}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":7,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/708d38d3-0254-4022-943e-8bebac7d7137/print/","posted_date":"2025-04-15","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"MILITARY OFFICERS ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b9f3495b-500a-420b-b8de-b67d47c7b94c/print/","posted_date":"2025-04-24","registrant_name":"MILITARY OFFICERS ASSOCIATION OF AMERICA"},{"client_name":"NATIONAL WOMEN'S LAW CENTER ACTION FUND","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/af459315-1e94-48e1-b732-31689fa4b263/print/","posted_date":"2025-04-30","registrant_name":"NATIONAL WOMEN'S LAW CENTER ACTION FUND"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7ff4eefb-7a88-4e4b-b900-e978f37e1845/print/","posted_date":"2025-04-16","registrant_name":"PARALYZED VETERANS OF AMERICA"},{"client_name":"SOUTHERN CALIFORNIA PUBLIC POWER AUTHORITY (SCPPA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9f1d5a07-0dea-447d-bd75-414ca3ed053b/print/","posted_date":"2025-04-18","registrant_name":"THE FERGUSON GROUP, LLC"},{"client_name":"WITH HONOR ACTION, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7f1358f5-6961-4e96-a82a-14c1d2cac60f/print/","posted_date":"2025-04-21","registrant_name":"WITH HONOR ACTION, INC."},{"client_name":"WOUNDED WARRIOR PROJECT","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/418108c3-b126-41f1-b989-1bd073867908/print/","posted_date":"2025-04-21","registrant_name":"WOUNDED WARRIOR PROJECT"}],"organization_count":7,"quarter":1,"year":2025}
   ]
 }

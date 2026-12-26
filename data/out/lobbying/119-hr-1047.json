@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1047",
   "congress": 119,
-  "congress_measure_count": 178,
-  "congress_median_organizations": 2,
-  "filing_count": 4,
+  "congress_measure_count": 180,
+  "congress_median_organizations": 3,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"AMERICAN PUBLIC POWER ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2b1ed5f5-5e2e-4ddd-9d88-1299206222e7/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PUBLIC POWER ASSOCIATION"},{"client_name":"CONSTELLATION ENERGY GENERATION, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e46c4a3-b398-4b78-9ba8-af0d7c8e039b/print/","posted_date":"2025-04-21","registrant_name":"CONSTELLATION ENERGY GENERATION, LLC"},{"client_name":"CORPORATE ENERGY BUYERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3400bea7-ba9b-4fc1-ab0f-da0430a0ee3c/print/","posted_date":"2025-04-18","registrant_name":"CORPORATE ENERGY BUYERS ASSOCIATION"},{"client_name":"OHIO CHAMBER OF COMMERCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c19cedb1-f7e4-488e-a00f-37bdda991dd0/print/","posted_date":"2025-04-21","registrant_name":"OHIO CHAMBER OF COMMERCE"}],"organization_count":4,"quarter":1,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"AMERICAN PUBLIC POWER ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2b1ed5f5-5e2e-4ddd-9d88-1299206222e7/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PUBLIC POWER ASSOCIATION"},{"client_name":"CONSTELLATION ENERGY GENERATION, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e46c4a3-b398-4b78-9ba8-af0d7c8e039b/print/","posted_date":"2025-04-21","registrant_name":"CONSTELLATION ENERGY GENERATION, LLC"},{"client_name":"CORPORATE ENERGY BUYERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3400bea7-ba9b-4fc1-ab0f-da0430a0ee3c/print/","posted_date":"2025-04-18","registrant_name":"CORPORATE ENERGY BUYERS ASSOCIATION"},{"client_name":"OHIO CHAMBER OF COMMERCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c19cedb1-f7e4-488e-a00f-37bdda991dd0/print/","posted_date":"2025-04-21","registrant_name":"OHIO CHAMBER OF COMMERCE"},{"client_name":"OHIO MUNICIPAL ELECTRIC ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a6396929-5645-44aa-bac2-04f0a263d53a/print/","posted_date":"2025-05-02","registrant_name":"OHIO MUNICIPAL ELECTRIC ASSOCIATION"}],"organization_count":5,"quarter":1,"year":2025}
   ]
 }

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1770",
   "congress": 119,
-  "congress_measure_count": 178,
-  "congress_median_organizations": 2,
-  "filing_count": 6,
+  "congress_measure_count": 180,
+  "congress_median_organizations": 3,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 6,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":6,"filings":[{"client_name":"ABBOTT LABORATORIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a1f61878-e748-45cf-bfdd-a90b3daf2479/print/","posted_date":"2025-04-21","registrant_name":"ABBOTT LABORATORIES"},{"client_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ec1aac2f-e65c-4304-b70a-30d984a22fc8/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK, INC."},{"client_name":"CENCORA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d5ed688a-b02a-4b5c-a33d-cd4a3a075f9b/print/","posted_date":"2025-04-21","registrant_name":"BALLARD SPAHR LLP"},{"client_name":"KROGER CO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/88a819c8-f2af-4cc6-a7a3-825f39504444/print/","posted_date":"2025-04-21","registrant_name":"THE KROGER CO."},{"client_name":"NATIONAL ASSOCIATION OF CHAIN DRUG STORES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e005964-08dd-42a8-8c3b-09786f3d8541/print/","posted_date":"2025-04-18","registrant_name":"NATIONAL ASSOCIATION OF CHAIN DRUG STORES"},{"client_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f156180f-afc7-429a-95dc-2bc902720a69/print/","posted_date":"2025-04-21","registrant_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION"}],"organization_count":6,"quarter":1,"year":2025}
+    {"filing_count":7,"filings":[{"client_name":"ABBOTT LABORATORIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a1f61878-e748-45cf-bfdd-a90b3daf2479/print/","posted_date":"2025-04-21","registrant_name":"ABBOTT LABORATORIES"},{"client_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ec1aac2f-e65c-4304-b70a-30d984a22fc8/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK, INC."},{"client_name":"AMERICAN PHARMACISTS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/371cb94f-f6f4-44b6-a0f0-3b9c31235569/print/","posted_date":"2025-05-05","registrant_name":"AMERICAN PHARMACISTS ASSOCIATION"},{"client_name":"CENCORA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d5ed688a-b02a-4b5c-a33d-cd4a3a075f9b/print/","posted_date":"2025-04-21","registrant_name":"BALLARD SPAHR LLP"},{"client_name":"KROGER CO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/88a819c8-f2af-4cc6-a7a3-825f39504444/print/","posted_date":"2025-04-21","registrant_name":"THE KROGER CO."},{"client_name":"NATIONAL ASSOCIATION OF CHAIN DRUG STORES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e005964-08dd-42a8-8c3b-09786f3d8541/print/","posted_date":"2025-04-18","registrant_name":"NATIONAL ASSOCIATION OF CHAIN DRUG STORES"},{"client_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f156180f-afc7-429a-95dc-2bc902720a69/print/","posted_date":"2025-04-21","registrant_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION"}],"organization_count":7,"quarter":1,"year":2025}
   ]
 }

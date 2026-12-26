@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-993",
   "congress": 119,
-  "congress_measure_count": 178,
-  "congress_median_organizations": 2,
-  "filing_count": 1,
+  "congress_measure_count": 180,
+  "congress_median_organizations": 3,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ad5b9176-6d73-4cea-a671-e4a1af28465c/print/","posted_date":"2025-04-21","registrant_name":"AMERICANS FOR PROSPERITY"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ad5b9176-6d73-4cea-a671-e4a1af28465c/print/","posted_date":"2025-04-21","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3ff97369-758e-47e6-a65c-30835da604ad/print/","posted_date":"2025-04-24","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }
