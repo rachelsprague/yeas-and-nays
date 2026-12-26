@@ -179,6 +179,25 @@ def test_export_writes_a_senate_votes_amendment_sponsor(tmp_path):
     assert json.loads((out / "votes" / "s119-1-0001.json").read_text())["amendment_by"] == {"bioguide_id": "A000001"}
 
 
+def test_export_leaves_out_a_sponsor_the_roll_call_doesnt_list(tmp_path):
+    # scripts/check_data_artifact.py fails a Senate amendment_by that isn't one of the vote's
+    # positions, so export doesn't write one.
+    import duckdb
+    from export_helpers import _warehouse
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    con.execute("update votes set vote_id = 's119-1-0001', chamber = 'senate'")
+    con.execute("update positions set vote_id = 's119-1-0001', chamber = 'senate'")
+    con.execute("insert into senate_amendment_sponsors values ('s119-1-0001', 'S.Amdt. 10', 'Z000009')")
+    con.close()
+    out = tmp_path / "out"
+    run(warehouse, out)
+    assert "amendment_by" not in json.loads((out / "votes" / "s119-1-0001.json").read_text())
+
+
 def test_ingest_parses_the_senate_roll_calls_once(raw, monkeypatch):
     from yan.stage import senate
     calls = []
