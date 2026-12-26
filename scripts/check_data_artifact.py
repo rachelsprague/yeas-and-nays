@@ -17,7 +17,7 @@ with a malformed session-day log, voice-vote confirmations log or bill funnel, o
 file's text to another site or put markup in its summaries beyond a few bare tags, or
 lock in a session date out of range, or drop one or an old day of confirmations, or
 break or rewrite the log of House floor motions (which says who made the motion a vote
-decided), or name the wrong member in a vote file's motion_by or amendment_by (mover_problems).
+decided), or put a malformed or unsupported motion_by or amendment_by in a vote file (mover_problems).
 A new correction to a vote's result or counts must also match the vote's official roll call
 file, fetched from the House Clerk or senate.gov (check_official), and so must a vote's
 result or counts that changed from main's committed vote file without a correction
@@ -918,7 +918,9 @@ def mover_problems(vote_id: str, doc, lines: list | None) -> list[str]:
     name the member a vote page says made the motion or offered the amendment. Each has only the
     keys export writes, a Bioguide ID, and for motion_by a motion kind and day; `motion_by` is
     on a House vote the motions log has a result line for, after a motion line of that kind, on
-    that day, for the same measure. `lines` is the motions log, None if it can't be read."""
+    that day, for the same measure. A well-formed ID for the wrong member passes: matching it to
+    the log's Clerk name needs export's name lookup. `lines` is the motions log, None if it
+    can't be read."""
     if not isinstance(doc, dict):
         return []
     problems = []
@@ -936,7 +938,7 @@ def mover_problems(vote_id: str, doc, lines: list | None) -> list[str]:
     found = doc.get("motion_by")
     if problems or not isinstance(found, dict):
         return problems
-    if found["motion"] not in MOTION_KINDS:
+    if not isinstance(found["motion"], str) or found["motion"] not in MOTION_KINDS:
         problems.append(f"motion_by: motion must be one of {', '.join(sorted(MOTION_KINDS))}")
     if not _is_date(found["day"]):
         problems.append("motion_by: day isn't a date")

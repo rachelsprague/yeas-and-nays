@@ -2117,7 +2117,11 @@ def test_vote_files_with_the_movers_export_writes_pass(artifact, committed):
     ({"amendment_by": {"bioguide_id": "r000614"}}, "amendment_by: bioguide_id isn't a Bioguide ID"),
     ({"amendment_by": {"bioguide_id": None}}, "amendment_by: bioguide_id isn't a Bioguide ID"),
     ({"motion_by": {**MOTION_BY, "motion": "filibuster"}}, "motion_by: motion must be one of "),
+    ({"motion_by": {**MOTION_BY, "motion": ["suspend"]}}, "motion_by: motion must be one of "),
+    ({"motion_by": {**MOTION_BY, "motion": {"a": 1}}}, "motion_by: motion must be one of "),
     ({"motion_by": {**MOTION_BY, "day": "2026-13-01"}}, "motion_by: day isn't a date"),
+    ({"motion_by": {**MOTION_BY, "day": True}}, "motion_by: day isn't a date"),
+    ({"motion_by": {**MOTION_BY, "day": None}}, "motion_by: day isn't a date"),
     ({"motion_by": {**MOTION_BY, "day": "2026-12-13"}},
      "motion_by: the motions log has no motion line of that kind, on that day, for this vote's measure"),
     ({"motion_by": {**MOTION_BY, "motion": "adjourn"}},
@@ -2142,4 +2146,9 @@ def test_a_senate_vote_has_no_motion_by(artifact, committed):
 
 def test_a_senate_vote_may_have_an_amendment_by(artifact, committed):
     _write_vote_doc(artifact, "s119-2-0262", amendment_by={"bioguide_id": "R000614"})
+    assert cda.check(artifact, committed) == []
+
+
+def test_a_vote_file_that_isnt_an_object_has_no_movers_to_check(artifact, committed):
+    (artifact / "out" / "votes" / "h120-1-0001.json").write_text("[]")
     assert cda.check(artifact, committed) == []
