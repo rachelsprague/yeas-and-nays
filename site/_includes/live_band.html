@@ -3,8 +3,8 @@
   chamber, each shown by live-floor.js only from its convening time on (and
   filtered by the home page's chamber tabs); nothing without JS.
   include.watch adds a link to /watch/ on each line.
-  include.youtube adds a line for this site's own YouTube stream of the status
-  board, shown by youtube-live.js only while the channel is live (and only
+  include.youtube adds a line for this site's own YouTube channel, shown by
+  youtube-live.js only while the channel is streaming live (and only
   when site.youtube_live_status is set). Not on /watch/, which lists official
   streams only. No data-row, so the chamber tabs leave it alone.
 {%- endcomment -%}
@@ -32,7 +32,7 @@
   {%- if yt_live %}
   <p class="live-line small" data-youtube-live="{{ yt_live | escape }}" hidden>
     <span class="live-flag kicker"><span class="live-dot pulse" aria-hidden="true"></span>Live on YouTube</span>
-    <span>The <a class="link" href="/keep-up/#board">status board</a>, streaming on this site's channel</span>
+    <span>The Yeas &amp; Nays channel is streaming now</span>
     <a class="link" href="{{ site.youtube | escape }}" data-youtube-live-link>Watch on YouTube</a>
   </p>
   {%- endif %}

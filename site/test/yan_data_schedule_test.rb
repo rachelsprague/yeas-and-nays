@@ -445,6 +445,26 @@ class LiveFloorTest < Minitest::Test
     assert_includes html, "youtube-live.js"
   end
 
+  def pages(youtube)
+    build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], files: "index.html",
+               config: { "youtube_live_status" => youtube })
+  end
+
+  # Keep up's line and the privacy page's note on the check: only with the Worker set.
+  def test_keep_up_and_privacy_mention_the_check_only_when_the_worker_is_set
+    on = pages(YT)
+    keep_up = on.fetch("/keep-up/index.html")
+    assert_includes keep_up, %(<p data-youtube-live="#{YT}" hidden>)
+    assert_includes keep_up, '<a href="https://www.youtube.com/@yeasandnaysdata" data-youtube-live-link>Watch on YouTube</a>'
+    assert_includes keep_up, '<script src="/assets/js/youtube-live.js" defer></script>'
+    assert_includes on.fetch("/privacy/index.html"), "Cloudflare Workers"
+
+    off = pages("")
+    refute_includes off.fetch("/keep-up/index.html"), "data-youtube-live"
+    refute_includes off.fetch("/keep-up/index.html"), "youtube-live.js"
+    refute_includes off.fetch("/privacy/index.html"), "Cloudflare Workers"
+  end
+
   # /watch/ lists official streams only.
   def test_watch_has_no_youtube_line
     html = build({ "senate" => status(next_at: "2026-11-16T15:00:00-05:00", pro_forma: false), "house" => status },

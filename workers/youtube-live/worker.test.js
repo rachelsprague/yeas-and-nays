@@ -9,7 +9,11 @@ const LIVE = `<html><head><link rel="canonical" href="https://www.youtube.com/wa
   <script>var x = {"isLiveNow":true};</script></html>`;
 const OFFLINE = `<html><head><link rel="canonical" href="https://www.youtube.com/channel/UChQadJSloChoz_O-Ak1kzmg"></head></html>`;
 const UPCOMING = `<html><head><link rel="canonical" href="https://www.youtube.com/watch?v=${ID}"></head>
-  <script>var x = {"isUpcoming":true};</script></html>`;
+  <script>var x = {"isUpcoming":true, "isLiveNow":false};</script></html>`;
+const ENDED = `<html><head><link rel="canonical" href="https://www.youtube.com/watch?v=${ID}"></head>
+  <script>var x = {"isLiveContent":true, "isLiveNow":false};</script></html>`;
+// Live, with an upcoming stream elsewhere on the page (a suggested video).
+const LIVE_WITH_UPCOMING = LIVE.replace("</script>", "</script><script>var y = {\"isUpcoming\":true};</script>");
 
 const serve = (body, init = { status: 200 }) => {
   const calls = [];
@@ -33,6 +37,14 @@ test("the channel's own canonical link is not live", () => {
 
 test("a scheduled stream that hasn't started is not live", () => {
   assert.equal(liveUrl(UPCOMING), null);
+});
+
+test("a stream that has ended is not live", () => {
+  assert.equal(liveUrl(ENDED), null);
+});
+
+test("an upcoming stream elsewhere on a live page doesn't hide it", () => {
+  assert.equal(liveUrl(LIVE_WITH_UPCOMING), `https://www.youtube.com/watch?v=${ID}`);
 });
 
 test("a page without a canonical link is not live", () => {

@@ -28,3 +28,12 @@ the Worker and shows no live line.
 ## Test
 
 `make workertest` (Node, no dependencies; YouTube is never called).
+
+To check the deployed Worker against YouTube itself, open
+https://live.yeasandnaysdata.com/ while the channel is streaming: it should
+answer `"live": true` within about two minutes (YouTube's page is cached for
+60 seconds, and the answer for another 60). The Worker fetches YouTube from
+the Cloudflare location nearest the visitor; if YouTube ever answers some
+locations (in the EU, for example) with a consent page instead, the Worker
+finds no live marker there and answers not live, so the line just doesn't
+show for those visitors.

@@ -111,6 +111,27 @@ test("coming back within the minute waits for the next check", async () => {
   assert.equal(page.calls.length, 1);
 });
 
+test("a slow earlier answer doesn't overwrite a newer one", async () => {
+  const page = await load({ live: false });
+  // Hold the next answer, start a newer check that answers live, then release the old one.
+  let release;
+  page.window.fetch = (url, opts) => {
+    page.calls.push({ url, opts });
+    if (!release) {
+      return new Promise((resolve) => {
+        release = () => resolve({ ok: true, status: 200, json: () => Promise.resolve({ live: false }) });
+      });
+    }
+    return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve({ live: true, url: STREAM }) });
+  };
+  await page.tick();
+  await page.tick();
+  assert.equal(page.el("band").hidden, false);
+  release();
+  await settle();
+  assert.equal(page.el("band").hidden, false, "the late 'not live' is ignored");
+});
+
 test("a page without a live line never calls the Worker", async () => {
   const page = await load({ live: true, url: STREAM }, "<p>Nothing here</p>");
   assert.equal(page.calls.length, 0);

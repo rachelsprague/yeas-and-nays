@@ -107,7 +107,7 @@ nav: keep-up
       {%- if site.youtube_live_status != "" and site.youtube_live_status %}
       <p data-youtube-live="{{ site.youtube_live_status | escape }}" hidden>
         <span class="live-flag kicker"><span class="live-dot pulse" aria-hidden="true"></span>Live now</span>
-        The status board is streaming on the channel. <a href="{{ site.youtube | escape }}" data-youtube-live-link>Watch on YouTube</a>
+        The channel is streaming. <a href="{{ site.youtube | escape }}" data-youtube-live-link>Watch on YouTube</a>
       </p>
       <script src="/assets/js/youtube-live.js" defer></script>
       {%- endif %}

@@ -27,13 +27,17 @@
     var endpoint = els.length && els[0].dataset.youtubeLive;
     if (!endpoint) return;
     var last = 0;
+    var seq = 0;
 
     function check() {
       if (document.visibilityState === "hidden") return;
       last = Date.now();
+      // Only the newest check's answer applies, if a slow one arrives late.
+      var mine = ++seq;
+      var done = function (s) { if (mine === seq) apply(els, s); };
       fetch(endpoint, { credentials: "omit" })
         .then(function (r) { return r.ok ? r.json() : null; })
-        .then(function (s) { apply(els, s); }, function () { apply(els, null); });
+        .then(done, function () { done(null); });
     }
 
     check();
