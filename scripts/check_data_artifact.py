@@ -455,6 +455,14 @@ def plain(name: str) -> str:
     return " ".join("".join(c for c in decomposed if not unicodedata.combining(c)).split())
 
 
+def same_clerk_name(listed: str | None, mover: str) -> bool:
+    """Whether the roll call's name for a member (`listed`, from official_names) is the motion
+    line's `mover`: the same name, or that name plus the state suffix the Clerk adds once
+    two members share a surname ("Carter" and "Carter (GA)")."""
+    mover = plain(mover)
+    return listed == mover or (listed is not None and re.fullmatch(re.escape(mover) + r" \([A-Z]{2}\)", listed) is not None)
+
+
 def official_names(root: ET.Element) -> dict[str, str]:
     """Bioguide ID -> the name a House roll call file lists the member by ("Carter (GA)"), without
     accents: the names house_clerk_names keeps, from which export finds the member who made a
@@ -504,10 +512,13 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
         # Export matches the mover's name over each name's dates (ClerkNames.member); this
         # takes the name this roll call lists the member by. They differ only if the member's
         # name changed between the motion and the roll call on one day (another member of the
-        # same surname sworn in between): then this fails on export's correct motion_by.
+        # same surname sworn in between, so "Carter" became "Carter (GA)"): same_clerk_name
+        # accepts that suffix. A name that changed in another way (a mover sworn in after an
+        # earlier roll call that day, with a different form of the name) still fails here on
+        # export's correct motion_by.
         if vote_id in movers:
             claimed = movers[vote_id]
-            if names.get(claimed["bioguide_id"]) != plain(claimed["mover"]):
+            if not same_clerk_name(names.get(claimed["bioguide_id"]), claimed["mover"]):
                 problems.append(f"out/votes/{vote_id}.json: motion_by: the official roll call doesn't list "
                                 f"{claimed['bioguide_id']} as {show(claimed['mover'])}, the motion line's mover")
     return problems

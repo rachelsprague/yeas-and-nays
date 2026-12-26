@@ -2209,6 +2209,21 @@ def test_official_names_are_the_clerks_names_without_accents():
     assert cda.official_names(root) == {"C001103": "Carter (GA)", "V000081": "Velazquez"}
 
 
+@pytest.mark.parametrize(("listed", "mover", "same"), [
+    ("Carter (GA)", "Carter (GA)", True),
+    ("Carter (GA)", "Carter", True),  # a second Carter was sworn in between motion and roll call
+    ("Velazquez", "Vel\u00e1zquez", True),
+    ("Carter (TX)", "Carter (GA)", False),
+    ("Carter (GA)", "Cart", False),
+    ("Carter (Georgia)", "Carter", False),
+    ("Carter (GA) Jr.", "Carter", False),
+    ("Smith", "Carter", False),
+    (None, "Carter", False),
+])
+def test_a_mover_is_the_listed_name_or_that_name_with_a_state_suffix(listed, mover, same):
+    assert cda.same_clerk_name(listed, mover) is same
+
+
 def test_a_new_motion_by_must_be_the_member_the_roll_call_lists_by_the_movers_name(
         artifact, committed, official_files):
     files, fetched = official_files
