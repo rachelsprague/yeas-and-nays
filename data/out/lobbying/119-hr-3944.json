@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3944",
   "congress": 119,
-  "congress_measure_count": 192,
+  "congress_measure_count": 196,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 8,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 4,
+  "organization_count": 8,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"BEAVERFIT NORTH AMERICA, LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e4de7b2e-c75a-45ba-8602-14c7bee3b010/print/","posted_date":"2025-07-10","registrant_name":"NORTH BRIDGE STRATEGIC, LLC (FORMERLY KNOWN AS SCISSORTAIL STRATEGIC CONSULTING"},{"client_name":"DAVITA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/56cedba2-8c5b-42ce-9bfc-560f8b1bd235/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"MEDICOM TECHNOLOGIES, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b5dd8509-ed8b-41bc-986a-bf55a46be142/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"PICERNE MILITARY HOUSING A/K/A CORVIAS GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3f78f84f-7167-4455-aac1-dd0b76940598/print/","posted_date":"2025-07-11","registrant_name":"CAPITOL CITY GROUP, LTD."}],"organization_count":4,"quarter":2,"year":2025}
+    {"filing_count":8,"filings":[{"client_name":"BEAVERFIT NORTH AMERICA, LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e4de7b2e-c75a-45ba-8602-14c7bee3b010/print/","posted_date":"2025-07-10","registrant_name":"NORTH BRIDGE STRATEGIC, LLC (FORMERLY KNOWN AS SCISSORTAIL STRATEGIC CONSULTING"},{"client_name":"DAVITA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/56cedba2-8c5b-42ce-9bfc-560f8b1bd235/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"LENOVO (UNITED STATES) INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8a03fe53-5685-479f-baa4-d4b858050e85/print/","posted_date":"2025-07-15","registrant_name":"LENOVO (UNITED STATES) INC."},{"client_name":"MEDICOM TECHNOLOGIES, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b5dd8509-ed8b-41bc-986a-bf55a46be142/print/","posted_date":"2025-07-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"PICERNE MILITARY HOUSING A/K/A CORVIAS GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3f78f84f-7167-4455-aac1-dd0b76940598/print/","posted_date":"2025-07-11","registrant_name":"CAPITOL CITY GROUP, LTD."},{"client_name":"RIVERSIDE COMMUNITY COLLEGE DISTRICT","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/058f763d-c6c4-4295-b5a0-c5836ecd35ae/print/","posted_date":"2025-07-16","registrant_name":"KADESH & ASSOCIATES, LLC"},{"client_name":"TEAM HALLAHAN ON BEHALF OF LEIDOS, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/11ea87d1-4255-4157-a895-13c791d040c5/print/","posted_date":"2025-07-15","registrant_name":"AVISE SOLUTIONS"},{"client_name":"UNIVERSITY OF CALIFORNIA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/897a3f2a-70a5-4109-861e-4d33a7e5ff77/print/","posted_date":"2025-07-16","registrant_name":"UNIVERSITY OF CALIFORNIA"}],"organization_count":8,"quarter":2,"year":2025}
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3357",
+  "congress": 119,
+  "congress_measure_count": 196,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"COUNCIL OF INSTITUTIONAL INVESTORS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3f546e25-048d-4edc-b19e-e5ea65d00e4a/print/","posted_date":"2025-07-15","registrant_name":"COUNCIL OF INSTITUTIONAL INVESTORS"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}
