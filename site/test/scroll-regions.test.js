@@ -87,3 +87,22 @@ test("a region that stops overflowing on resize loses its attributes", async () 
   assert.equal(el.hasAttribute("tabindex"), false);
   assert.equal(el.hasAttribute("aria-label"), false);
 });
+
+test("a region with its own role or aria-label is left as written", async () => {
+  const dom = new JSDOM(
+    `<!doctype html><body><h2>Months</h2><div class="scroll" id="own" aria-label="Mine"><table><tr><td>a</td></tr></table></div></body>`,
+    { url: "https://example.test/", runScripts: "outside-only", pretendToBeVisual: true }
+  );
+  const { window } = dom;
+  const el = window.document.getElementById("own");
+  let widths = [500, 300];
+  Object.defineProperty(el, "scrollWidth", { get: () => widths[0], configurable: true });
+  Object.defineProperty(el, "clientWidth", { get: () => widths[1], configurable: true });
+  window.eval(SCRIPT);
+  assert.equal(el.getAttribute("aria-label"), "Mine");
+  assert.equal(el.hasAttribute("tabindex"), false);
+  widths = [200, 300];
+  window.dispatchEvent(new window.Event("resize"));
+  await new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+  assert.equal(el.getAttribute("aria-label"), "Mine");
+});
