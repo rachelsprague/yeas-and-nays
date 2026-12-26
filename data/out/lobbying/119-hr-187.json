@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-187",
   "congress": 119,
-  "congress_measure_count": 181,
+  "congress_measure_count": 183,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 4,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"AMERICAN SPORTFISHING ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e1cbfb09-be94-49bf-90f2-61b6683bbb32/print/","posted_date":"2025-05-07","registrant_name":"AMERICAN SPORTFISHING ASSOCIATION"},{"client_name":"BACKCOUNTRY HUNTERS & ANGLERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f25a530c-c835-4387-9415-c6872912495b/print/","posted_date":"2025-04-21","registrant_name":"BACKCOUNTRY HUNTERS & ANGLERS"},{"client_name":"THE MARINE RETAILERS ASSOCIATION OF THE AMERICAS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/60c9c878-cf8c-45ee-b3bc-e518adf10f5d/print/","posted_date":"2025-05-06","registrant_name":"THE MARINE RETAILERS ASSOCIATION OF THE AMERICAS"},{"client_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/576ff5bd-c566-4ac6-b6c4-14d250492954/print/","posted_date":"2025-04-22","registrant_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP"}],"organization_count":4,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN SPORTFISHING ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e1cbfb09-be94-49bf-90f2-61b6683bbb32/print/","posted_date":"2025-05-07","registrant_name":"AMERICAN SPORTFISHING ASSOCIATION"},{"client_name":"BACKCOUNTRY HUNTERS & ANGLERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f25a530c-c835-4387-9415-c6872912495b/print/","posted_date":"2025-04-21","registrant_name":"BACKCOUNTRY HUNTERS & ANGLERS"},{"client_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/576ff5bd-c566-4ac6-b6c4-14d250492954/print/","posted_date":"2025-04-22","registrant_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

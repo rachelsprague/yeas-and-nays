@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3633",
+  "congress": 119,
+  "congress_measure_count": 183,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"TRON BLOCKCHAIN AND DAO (AS SUPPORTED BY TRON TECH LIMITED AND RAINCO PTE LTD.)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/861c5d48-bdb6-48fb-9d4c-43e516020e45/print/","posted_date":"2025-06-30","registrant_name":"DIGITAL SOVEREIGNTY ALLIANCE"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}
