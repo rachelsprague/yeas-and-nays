@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-881",
   "congress": 119,
-  "congress_measure_count": 215,
+  "congress_measure_count": 218,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"STANFORD UNIVERSITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/194eaa0a-303f-46d0-bb75-11d4e8a1eeee/print/","posted_date":"2025-07-17","registrant_name":"STANFORD UNIVERSITY"}],"organization_count":2,"quarter":2,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"BOSTON UNIVERSITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/18e20bd5-4faf-4896-8fca-15e48132eba8/print/","posted_date":"2025-07-18","registrant_name":"BOSTON UNIVERSITY"},{"client_name":"STANFORD UNIVERSITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/194eaa0a-303f-46d0-bb75-11d4e8a1eeee/print/","posted_date":"2025-07-17","registrant_name":"STANFORD UNIVERSITY"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"FDD ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ec39fc69-b32f-488e-8550-5f18af978bae/print/","posted_date":"2025-04-21","registrant_name":"FDD ACTION"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }
