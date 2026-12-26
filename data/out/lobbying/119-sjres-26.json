@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-26",
   "congress": 119,
-  "congress_measure_count": 134,
+  "congress_measure_count": 137,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"A NEW POLICY INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e140eb33-c7c4-4aaf-9c3b-2f45b6069de0/print/","posted_date":"2025-04-18","registrant_name":"A NEW POLICY INC."},{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f91b0c9f-3424-470e-96ff-76e61de5b45e/print/","posted_date":"2025-04-18","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b6147b76-4055-42be-b4ab-86d5539ce519/print/","posted_date":"2025-04-17","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"A NEW POLICY INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e140eb33-c7c4-4aaf-9c3b-2f45b6069de0/print/","posted_date":"2025-04-18","registrant_name":"A NEW POLICY INC."},{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f91b0c9f-3424-470e-96ff-76e61de5b45e/print/","posted_date":"2025-04-18","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b6147b76-4055-42be-b4ab-86d5539ce519/print/","posted_date":"2025-04-17","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a660cc75-4b7b-4d7f-9bfd-767e8d96d1eb/print/","posted_date":"2025-04-21","registrant_name":"J STREET"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

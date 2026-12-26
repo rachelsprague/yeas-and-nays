@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-3",
   "congress": 119,
-  "congress_measure_count": 134,
+  "congress_measure_count": 137,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"ANCHOR LABS, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/10d4b843-33e6-4034-868d-5437e7c266c3/print/","posted_date":"2025-04-16","registrant_name":"ANCHOR LABS, INC."},{"client_name":"EXODUS MOVEMENT, INC.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/124074f4-8bf5-4285-9236-785469a54ed9/print/","posted_date":"2025-04-09","registrant_name":"EXODUS MOVEMENT, INC."},{"client_name":"UNISWAP LABS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/33b0c7b1-3f68-40bf-9348-c99bcc562e8f/print/","posted_date":"2025-04-10","registrant_name":"UNISWAP LABS"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"ANCHOR LABS, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/10d4b843-33e6-4034-868d-5437e7c266c3/print/","posted_date":"2025-04-16","registrant_name":"ANCHOR LABS, INC."},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/08874f20-a5b1-4415-a448-5d3e05c09222/print/","posted_date":"2025-04-21","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"EXODUS MOVEMENT, INC.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/124074f4-8bf5-4285-9236-785469a54ed9/print/","posted_date":"2025-04-09","registrant_name":"EXODUS MOVEMENT, INC."},{"client_name":"UNISWAP LABS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/33b0c7b1-3f68-40bf-9348-c99bcc562e8f/print/","posted_date":"2025-04-10","registrant_name":"UNISWAP LABS"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

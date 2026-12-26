@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1503",
   "congress": 119,
-  "congress_measure_count": 134,
+  "congress_measure_count": 137,
   "congress_median_organizations": 2,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7b75e3c2-13bf-442b-bb5e-1bf7aa7258c2/print/","posted_date":"2025-04-18","registrant_name":"ANTI-DEFAMATION LEAGUE"},{"client_name":"HEALTHCARE INSTITUTE OF NEW JERSEY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1e4cdc76-6261-4407-8292-ea8bf115f16b/print/","posted_date":"2025-04-14","registrant_name":"HEALTHCARE INSTITUTE OF NEW JERSEY"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7b75e3c2-13bf-442b-bb5e-1bf7aa7258c2/print/","posted_date":"2025-04-18","registrant_name":"ANTI-DEFAMATION LEAGUE"},{"client_name":"HEALTHCARE INSTITUTE OF NEW JERSEY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1e4cdc76-6261-4407-8292-ea8bf115f16b/print/","posted_date":"2025-04-14","registrant_name":"HEALTHCARE INSTITUTE OF NEW JERSEY"},{"client_name":"MERCK & CO INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aa930e7f-de26-4e50-885d-fea0bac63dc1/print/","posted_date":"2025-04-21","registrant_name":"MERCK & CO, INC."}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }
