@@ -34,7 +34,6 @@ MAX_LENGTHS = {
     "short_headline": 40,
     "cta": 30,
     "href": 200,
-    "aria_label": 160,
 }
 
 

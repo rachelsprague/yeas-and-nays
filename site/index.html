@@ -8,7 +8,7 @@ nav: votes
 {%- assign leads = site.data.leads -%}
 {%- assign home = site.data.home -%}
 {%- assign newest = site.data.votes.first -%}
-<div class="wrap session-line nums">
+<div class="wrap session-line nums" role="region" aria-label="Congress and session">
   <span>{{ meta.congress | ordinal }} Congress, {{ newest.session | ordinal }} Session</span><span aria-hidden="true">·</span><span>House and Senate</span><span aria-hidden="true">·</span><span>From the official record</span>
 </div>
 <div class="wrap" aria-hidden="true"><div class="rule-ink"></div></div>
