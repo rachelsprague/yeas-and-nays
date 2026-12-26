@@ -2340,7 +2340,8 @@ def test_the_check_reads_amendment_authors_as_export_does():
 AUTHOR_LEGISLATORS = (
     legislator("R000614", "Roy", "TX") + legislator("R000001", "Roy", "GA")
     + legislator("S001189", "Scott, Austin", "GA") + legislator("S001157", "Scott, David", "GA")
-    + legislator("C001051", "Carter (TX)", "TX") + legislator("C001103", "Carter (GA)", "GA"))
+    + legislator("C001051", "Carter (TX)", "TX") + legislator("C001103", "Carter (GA)", "GA")
+    + legislator("V000081", "Vel\u00e1zquez", "NY") + legislator("J000001", "Johnson, Dusty (SD)", "SD"))
 ROY_ROLL_CALL = house_xml(author="Roy of Texas Amendment No. 6", legislators=AUTHOR_LEGISLATORS)
 
 
@@ -2349,6 +2350,9 @@ ROY_ROLL_CALL = house_xml(author="Roy of Texas Amendment No. 6", legislators=AUT
     ("Austin Scott of Georgia Amendment", {"S001189"}),
     ("Scott of Georgia Amendment", {"S001189", "S001157"}),  # export matches neither
     ("Carter of Texas Amendment En Bloc No. 2", {"C001051"}),  # the state suffix is dropped
+    ("Velazquez of New York Amendment", {"V000081"}),  # accents don't count
+    ("Dusty Johnson of South Dakota Amendment", {"J000001"}),  # first name, surname and a suffix
+    ("Johnson of South Dakota Amendment", {"J000001"}),
     ("Smith of Texas Amendment", set()),
     ("Roy of Narnia Amendment", None),
     (None, None),
@@ -2392,21 +2396,34 @@ def test_an_unchanged_amendment_by_or_a_senate_one_isnt_fetched(artifact, commit
     assert cda.check(artifact, committed, offline=True) == []
 
 
-def test_a_vote_with_a_new_motion_by_and_amendment_by_is_fetched_once_and_counts_once_in_the_sample(
-        artifact, committed, official_files, monkeypatch):
+def test_a_vote_with_a_new_motion_by_and_amendment_by_is_fetched_once(artifact, committed, official_files):
     files, fetched = official_files
-    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 1)
     _write_vote_doc(artifact, motion_by=MOTION_BY, amendment_by={"bioguide_id": "R000001"})
     files[HOUSE_324] = ROY_ROLL_CALL
     assert cda.check(artifact, committed) == [
         "out/votes/h119-2-0324.json: amendment_by: R000001 isn't the one member the official roll call's "
         "amendment author 'Roy of Texas Amendment No. 6' names"]
     assert fetched == [HOUSE_324]
-    # Past the cap, the votes with a change are sampled: amendment_by on its own vote too.
+
+
+def test_motion_by_and_amendment_by_changes_share_one_sample_of_votes(
+        artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 1)
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    _write_vote_doc(artifact, "h120-1-0001", amendment_by={"bioguide_id": "R000614"})
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    files["https://clerk.house.gov/evs/2027/roll001.xml"] = house_xml(
+        congress="120", session="1st", roll="1", author="Roy of Texas Amendment No. 1",
+        legislators=legislator("R000614", "Roy", "TX"))
+    for _ in range(5):
+        fetched.clear()
+        assert cda.check(artifact, committed) == []
+        assert len(fetched) == 1
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 2)
     fetched.clear()
-    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 0)
     assert cda.check(artifact, committed) == []
-    assert fetched == []
+    assert sorted(fetched) == [HOUSE_324, "https://clerk.house.gov/evs/2027/roll001.xml"]
 
 
 def test_a_vote_file_that_isnt_an_object_has_no_movers_to_check(artifact, committed):
