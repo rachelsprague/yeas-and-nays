@@ -23,6 +23,27 @@ class BillPagesTest < Minitest::Test
     assert_nil Yan.bill_url(v.merge("congress" => "119"))
   end
 
+  # A long official title is cut at a word boundary with an ellipsis; short ones are untouched.
+  def test_clip_cuts_at_a_word_boundary
+    assert_equal "H.R. 1", Yan.clip("H.R. 1", 60)
+    assert_equal "A bill to amend the Act, and for…", Yan.clip("A bill to amend the Act, and for other purposes", 35)
+    assert_equal "Supercalifragilistic…", Yan.clip("Supercalifragilisticexpialidocious", 21)
+    assert_operator Yan.clip("word " * 100, 60).length, :<=, 60
+    assert_equal "a" * 60, Yan.clip("a" * 60, 60), "text exactly at the limit is kept whole"
+    assert_equal "é" * 9 + "…", Yan.clip("é" * 30, 10), "multibyte text is cut by character"
+  end
+
+  def test_long_bill_title_is_shortened_in_the_page_title_and_card_but_not_the_heading
+    long = "A bill to provide for #{"the orderly review of many things " * 14}"
+    page = Yan::BillPage.new(Jekyll::Site.new(Jekyll.configuration("source" => SOURCE, "quiet" => true)),
+                             "url" => "/bills/119/hr-1/", "label" => "H.R. 1", "title" => long)
+    assert_operator page.data["title"].length, :<=, Yan::BILL_TITLE_MAX
+    assert_operator page.data["og_title"].length, :<=, Yan::BILL_TITLE_MAX
+    assert page.data["title"].start_with?("H.R. 1: A bill to provide"), page.data["title"]
+    assert page.data["title"].end_with?("…")
+    assert_equal long, page.data["bill"]["title"]
+  end
+
   # Title and latest action come from the newest roll call that has one; rows run oldest first.
   def test_page_takes_the_latest_roll_call_and_lists_them_all
     base = { "congress" => 119, "bill_type" => "hr", "bill_number" => "1", "measure_label" => "H.R. 1", "session" => 1,

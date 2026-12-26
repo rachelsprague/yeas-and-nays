@@ -1,6 +1,19 @@
 # Part of _plugins/yan_data.rb (which loads every part): the generated page classes.
 
 module Yan
+  # Longest bill page <title> or card title in characters, before " · Yeas & Nays" is added.
+  BILL_TITLE_MAX = 60
+
+  # text cut at the last word boundary within max characters, with an ellipsis; text that
+  # already fits is returned as is.
+  def self.clip(text, max)
+    text = text.to_s.strip
+    return text if text.length <= max
+    cut = text[0, max - 1]
+    cut = cut.sub(/\s+\S*\z/, "") if text[max - 1] =~ /\S/ && cut =~ /\s/
+    "#{cut.sub(/[\s,;:.\-–]+\z/, "")}…"
+  end
+
   class VotePage < Jekyll::PageWithoutAFile
     def initialize(site, view, rows)
       vote = view["vote"]
@@ -66,8 +79,10 @@ module Yan
     def initialize(site, bill)
       super(site, site.source, bill["url"], "index.html")
       data["layout"] = "bill"
-      data["title"] = bill["title"] ? "#{bill["label"]}: #{bill["title"]}" : bill["label"]
-      data["og_title"] = bill["title"] || bill["label"]
+      # Official titles can run past 400 characters, which search results and tabs cut off. The
+      # <title> and card title are shortened (never reworded); the page's h1 keeps the full title.
+      data["title"] = bill["title"] ? Yan.clip("#{bill["label"]}: #{bill["title"]}", BILL_TITLE_MAX) : bill["label"]
+      data["og_title"] = bill["title"] ? Yan.clip(bill["title"], BILL_TITLE_MAX) : bill["label"]
       data["description"] = "Every recorded vote on #{bill["label"]} in the House and Senate, with its sponsor, " \
                             "latest action, path and Congressional Research Service summary."
       data["nav"] = "votes"
