@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-12",
   "congress": 119,
-  "congress_measure_count": 164,
+  "congress_measure_count": 167,
   "congress_median_organizations": 2,
-  "filing_count": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e11d8646-7b9c-47ee-ac3e-7a3654ee5bd9/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/94aa0f30-7984-4a4e-bb3c-9f50b25355b3/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd77f510-f0d8-416b-a11c-b304e8653c7d/print/","posted_date":"2025-04-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a37d54d8-550a-42f9-af35-de2deace3510/print/","posted_date":"2025-04-18","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":7,"filings":[{"client_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e11d8646-7b9c-47ee-ac3e-7a3654ee5bd9/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/94aa0f30-7984-4a4e-bb3c-9f50b25355b3/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ec270dc8-d5f6-4c1b-9399-349e44b8abda/print/","posted_date":"2025-04-21","registrant_name":"OGR"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd77f510-f0d8-416b-a11c-b304e8653c7d/print/","posted_date":"2025-04-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a37d54d8-550a-42f9-af35-de2deace3510/print/","posted_date":"2025-04-18","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"},{"client_name":"SOUTHERN ENVIRONMENTAL LAW CENTER","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e4083b2-a998-45cb-aa44-6dd80f30e3da/print/","posted_date":"2025-04-21","registrant_name":"SOUTHERN ENVIRONMENTAL LAW CENTER"}],"organization_count":7,"quarter":1,"year":2025}
   ]
 }

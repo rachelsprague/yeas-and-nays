@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-1326",
+  "congress": 119,
+  "congress_measure_count": 167,
+  "congress_median_organizations": 2,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5694c6c5-004f-41dc-a2b8-2c8499ae9a41/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"},{"client_name":"BIOTECHNOLOGY INNOVATION ORGANIZATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/88c831f3-1763-4962-a53c-4fa75c5904bf/print/","posted_date":"2025-04-21","registrant_name":"BIOTECHNOLOGY INNOVATION ORGANIZATION"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

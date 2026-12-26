@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-307",
   "congress": 119,
-  "congress_measure_count": 164,
+  "congress_measure_count": 167,
   "congress_median_organizations": 2,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AFGE LOCAL 4070","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/59e0e503-38ca-4fdf-b549-c8506c0b2a42/print/","posted_date":"2025-04-15","registrant_name":"MODERN FORTIS LLC"},{"client_name":"AMERICAN FED OF GOVERNMENT EMPLOYEES AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/07222184-3998-4880-9805-d7e3ace3f869/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN FED OF GOVERNMENT EMPLOYEES, AFL-CIO"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AFGE LOCAL 4070","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/59e0e503-38ca-4fdf-b549-c8506c0b2a42/print/","posted_date":"2025-04-15","registrant_name":"MODERN FORTIS LLC"},{"client_name":"AMERICAN FED OF GOVERNMENT EMPLOYEES AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/07222184-3998-4880-9805-d7e3ace3f869/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN FED OF GOVERNMENT EMPLOYEES, AFL-CIO"},{"client_name":"ASSOCIATION FOR UNCREWED VEHICLE SYSTEMS INTERNATIONAL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc8f67ac-e564-4743-8369-dff092208986/print/","posted_date":"2025-04-21","registrant_name":"ASSOCIATION FOR UNCREWED VEHICLE SYSTEMS INTERNATIONAL"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }
