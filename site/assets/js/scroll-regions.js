@@ -3,7 +3,8 @@
 // scroll it with the arrow keys. A table that fits is left alone, so Tab never
 // stops on a region with nothing to scroll. The label is the table's caption,
 // else the nearest heading above it, else "Table". Rechecked on resize, since
-// rotating a phone changes which tables overflow.
+// rotating a phone changes which tables overflow, and again when a <details>
+// opens, since a table inside a closed one has no width to measure.
 (function () {
   "use strict";
 
@@ -44,8 +45,12 @@
   }
 
   var queued = false;
-  window.addEventListener("resize", function () {
+  function queue() {
     if (!queued) { queued = true; window.requestAnimationFrame(function () { queued = false; update(); }); }
-  });
+  }
+  window.addEventListener("resize", queue);
+  // A table in a closed <details> has no width until it opens; "toggle" doesn't
+  // bubble, so listen in the capture phase.
+  document.addEventListener("toggle", queue, true);
   update();
 })();

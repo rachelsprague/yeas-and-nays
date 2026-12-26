@@ -59,6 +59,25 @@ test("the nearest heading above names a region without a caption", () => {
   assert.equal(document.getElementById("bare").getAttribute("aria-label"), "Counts, table");
 });
 
+test("a region inside a <details> is marked once the details opens", async () => {
+  const dom = new JSDOM(
+    `<!doctype html><body><h2>Months</h2><details><summary>Show</summary><div class="scroll" id="hid"><table><tr><td>a</td></tr></table></div></details></body>`,
+    { url: "https://example.test/", runScripts: "outside-only", pretendToBeVisual: true }
+  );
+  const { window } = dom;
+  const el = window.document.getElementById("hid");
+  let widths = [0, 0];
+  Object.defineProperty(el, "scrollWidth", { get: () => widths[0], configurable: true });
+  Object.defineProperty(el, "clientWidth", { get: () => widths[1], configurable: true });
+  window.eval(SCRIPT);
+  assert.equal(el.hasAttribute("tabindex"), false);
+  widths = [500, 300];
+  window.document.querySelector("details").dispatchEvent(new window.Event("toggle"));
+  await new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+  assert.equal(el.getAttribute("tabindex"), "0");
+  assert.equal(el.getAttribute("aria-label"), "Months, table");
+});
+
 test("a region that stops overflowing on resize loses its attributes", async () => {
   const window = load({ wide: [500, 300], narrow: [200, 300], bare: [200, 300] });
   const el = window.document.getElementById("wide");
