@@ -1,5 +1,6 @@
 {
   "against_party_majority": [],
+  "amendment_by": {"bioguide_id":"H001104"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":45},"I":{"no":2},"R":{"yes":53}},

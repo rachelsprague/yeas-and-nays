@@ -33,6 +33,7 @@
     {"bioguide_id":"S001150","member_label":"Schiff (D-CA)","position":"Nay"},
     {"bioguide_id":"Y000064","member_label":"Young (R-IN)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"B001305"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":11,"yes":34},"I":{"not_voting":1,"yes":1},"R":{"no":21,"not_voting":6,"yes":26}},

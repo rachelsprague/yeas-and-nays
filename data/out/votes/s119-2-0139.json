@@ -8,6 +8,7 @@
     {"bioguide_id":"S001198","member_label":"Sullivan (R-AK)","position":"Yea"},
     {"bioguide_id":"T000476","member_label":"Tillis (R-NC)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"M001176"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"not_voting":1,"yes":44},"I":{"yes":2},"R":{"no":46,"yes":7}},

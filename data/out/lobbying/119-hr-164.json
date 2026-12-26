@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-164",
   "congress": 119,
-  "congress_measure_count": 167,
+  "congress_measure_count": 176,
   "congress_median_organizations": 2,
-  "filing_count": 1,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NORTHEAST PUBLIC POWER ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3566abab-7a22-40be-9c2a-9bf656c19879/print/","posted_date":"2025-04-21","registrant_name":"MEGUIRE WHITNEY"}],"organization_count":1,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN PUBLIC POWER ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2b1ed5f5-5e2e-4ddd-9d88-1299206222e7/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PUBLIC POWER ASSOCIATION"},{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/284ea628-005f-4599-ae15-8304b5240b45/print/","posted_date":"2025-04-21","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"},{"client_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ef158b1e-462a-4f6f-88ab-23ca87c98372/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES"},{"client_name":"NORTHEAST PUBLIC POWER ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3566abab-7a22-40be-9c2a-9bf656c19879/print/","posted_date":"2025-04-21","registrant_name":"MEGUIRE WHITNEY"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

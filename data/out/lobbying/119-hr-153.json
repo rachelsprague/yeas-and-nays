@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-153",
+  "congress": 119,
+  "congress_measure_count": 176,
+  "congress_median_organizations": 2,
+  "filing_count": 2,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/284ea628-005f-4599-ae15-8304b5240b45/print/","posted_date":"2025-04-21","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"},{"client_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ef158b1e-462a-4f6f-88ab-23ca87c98372/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES"}],"organization_count":2,"quarter":1,"year":2025}
+  ]
+}

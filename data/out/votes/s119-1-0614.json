@@ -25,6 +25,7 @@
     {"bioguide_id":"W000800","member_label":"Welch (D-VT)","position":"Nay"},
     {"bioguide_id":"W000779","member_label":"Wyden (D-OR)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"P000603"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":21,"yes":24},"I":{"no":1,"yes":1},"R":{"no":2,"yes":51}},

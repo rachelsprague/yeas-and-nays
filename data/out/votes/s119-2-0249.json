@@ -3,6 +3,7 @@
     {"bioguide_id":"B001319","member_label":"Britt (R-AL)","position":"Yea"},
     {"bioguide_id":"C000127","member_label":"Cantwell (D-WA)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"B001288"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":1,"yes":44},"I":{"yes":2},"R":{"no":51,"not_voting":1,"yes":1}},

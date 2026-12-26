@@ -24,6 +24,7 @@
     {"bioguide_id":"W000790","member_label":"Warnock (D-GA)","position":"Yea"},
     {"bioguide_id":"W000802","member_label":"Whitehouse (D-RI)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"C001047"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":24,"not_voting":1,"yes":20},"I":{"no":1,"yes":1},"R":{"no":2,"not_voting":2,"yes":49}},

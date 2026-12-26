@@ -2,6 +2,7 @@
   "against_party_majority": [
     {"bioguide_id":"S001198","member_label":"Sullivan (R-AK)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"D000622"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"not_voting":3,"yes":42},"I":{"yes":2},"R":{"no":50,"not_voting":2,"yes":1}},

@@ -16,6 +16,7 @@
     {"bioguide_id":"T000476","member_label":"Tillis (R-NC)","position":"Yea"},
     {"bioguide_id":"Y000064","member_label":"Young (R-IN)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"T000476"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":41,"not_voting":1,"yes":3},"I":{"no":2},"R":{"no":41,"yes":12}},

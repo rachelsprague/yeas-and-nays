@@ -2,6 +2,7 @@
   "against_party_majority": [
     {"bioguide_id":"P000603","member_label":"Paul (R-KY)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"S001227"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":44,"not_voting":1},"I":{"no":2},"R":{"no":1,"yes":52}},

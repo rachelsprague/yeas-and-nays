@@ -2,6 +2,7 @@
   "against_party_majority": [
     {"bioguide_id":"T000278","member_label":"Tuberville (R-AL)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"B001230"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"yes":45},"I":{"yes":2},"R":{"no":1,"not_voting":3,"yes":49}},

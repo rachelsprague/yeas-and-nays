@@ -22,6 +22,7 @@
     {"bioguide_id":"W000790","member_label":"Warnock (D-GA)","position":"Nay"},
     {"bioguide_id":"W000817","member_label":"Warren (D-MA)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"C001098"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":17,"not_voting":6,"yes":22},"I":{"no":1,"yes":1},"R":{"no":3,"not_voting":3,"yes":47}},

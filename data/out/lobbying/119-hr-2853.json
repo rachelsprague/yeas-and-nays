@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2853",
   "congress": 119,
-  "congress_measure_count": 167,
+  "congress_measure_count": 176,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"BRAMBLES (PREVIOUSLY REPORTED AS BRAMBLES LIMITED)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/50eb6b0d-a8f9-4c2c-9dee-3341d1d1ce9e/print/","posted_date":"2025-04-21","registrant_name":"WILMER CUTLER PICKERING HALE AND DORR LLP"},{"client_name":"PEACE OFFICERS RESEARCH ASSOCIATION OF CALIFORNIA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a34a51b4-765f-4976-9b72-aeea219b073e/print/","posted_date":"2025-04-21","registrant_name":"STEPTOE LLP"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"BRAMBLES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/10f5aaea-7da7-4708-a5f1-4e52ec250ce1/print/","posted_date":"2025-04-21","registrant_name":"BRAMBLES"},{"client_name":"BRAMBLES (PREVIOUSLY REPORTED AS BRAMBLES LIMITED)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/50eb6b0d-a8f9-4c2c-9dee-3341d1d1ce9e/print/","posted_date":"2025-04-21","registrant_name":"WILMER CUTLER PICKERING HALE AND DORR LLP"},{"client_name":"EBAY INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/55e65dbf-18bd-4f50-b9e1-5c84bdce3536/print/","posted_date":"2025-04-21","registrant_name":"EBAY INC."},{"client_name":"LOWE'S COMPANIES INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4ff313e8-d645-466c-83a9-c1cdc2d51992/print/","posted_date":"2025-04-21","registrant_name":"LOWE'S COMPANIES INC."},{"client_name":"PEACE OFFICERS RESEARCH ASSOCIATION OF CALIFORNIA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a34a51b4-765f-4976-9b72-aeea219b073e/print/","posted_date":"2025-04-21","registrant_name":"STEPTOE LLP"}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }

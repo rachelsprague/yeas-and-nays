@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-72",
+  "congress": 119,
+  "congress_measure_count": 176,
+  "congress_median_organizations": 2,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6f7103a0-d224-4fc6-b2c6-2f95983665a8/print/","posted_date":"2025-04-21","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
+  ]
+}

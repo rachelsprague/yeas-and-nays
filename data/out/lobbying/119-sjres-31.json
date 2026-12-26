@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-31",
   "congress": 119,
-  "congress_measure_count": 167,
+  "congress_measure_count": 176,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAN PUBLIC HEALTH ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5ac53288-089f-49a4-8a6c-5bd016fb55f4/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PUBLIC HEALTH ASSOCIATION"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a37d54d8-550a-42f9-af35-de2deace3510/print/","posted_date":"2025-04-18","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ca17e6ba-021b-4296-a13c-7c1291dfc1d0/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"AMERICAN PUBLIC HEALTH ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5ac53288-089f-49a4-8a6c-5bd016fb55f4/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PUBLIC HEALTH ASSOCIATION"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a37d54d8-550a-42f9-af35-de2deace3510/print/","posted_date":"2025-04-18","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

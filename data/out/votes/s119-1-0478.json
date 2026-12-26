@@ -22,6 +22,7 @@
     {"bioguide_id":"R000584","member_label":"Risch (R-ID)","position":"Yea"},
     {"bioguide_id":"S001217","member_label":"Scott (R-FL)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"J000293"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":43,"not_voting":2},"I":{"no":2},"R":{"no":30,"not_voting":2,"yes":21}},

@@ -7,6 +7,7 @@
     {"bioguide_id":"R000605","member_label":"Rounds (R-SD)","position":"Nay"},
     {"bioguide_id":"W000800","member_label":"Welch (D-VT)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"C001114"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":41,"not_voting":1,"yes":3},"I":{"no":2},"R":{"no":3,"not_voting":2,"yes":48}},

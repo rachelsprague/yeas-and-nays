@@ -3,6 +3,7 @@
     {"bioguide_id":"C001035","member_label":"Collins (R-ME)","position":"Yea"},
     {"bioguide_id":"S001198","member_label":"Sullivan (R-AK)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"S000148"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"not_voting":1,"yes":44},"I":{"yes":2},"R":{"no":50,"not_voting":1,"yes":2}},

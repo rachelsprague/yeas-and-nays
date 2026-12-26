@@ -5,6 +5,7 @@
     {"bioguide_id":"M001153","member_label":"Murkowski (R-AK)","position":"Nay"},
     {"bioguide_id":"T000476","member_label":"Tillis (R-NC)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"K000393"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":44,"not_voting":1},"I":{"no":2},"R":{"no":4,"not_voting":1,"yes":48}},

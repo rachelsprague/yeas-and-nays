@@ -24,6 +24,7 @@
     {"bioguide_id":"W000802","member_label":"Whitehouse (D-RI)","position":"Nay"},
     {"bioguide_id":"W000437","member_label":"Wicker (R-MS)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"K000393"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":14,"yes":31},"I":{"yes":2},"R":{"no":40,"not_voting":4,"yes":9}},

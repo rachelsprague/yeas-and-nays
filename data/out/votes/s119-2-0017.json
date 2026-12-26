@@ -12,6 +12,7 @@
     {"bioguide_id":"T000476","member_label":"Tillis (R-NC)","position":"Yea"},
     {"bioguide_id":"W000437","member_label":"Wicker (R-MS)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"L000577"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"yes":45},"I":{"yes":2},"R":{"no":42,"yes":11}},

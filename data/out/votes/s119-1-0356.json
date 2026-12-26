@@ -2,6 +2,7 @@
   "against_party_majority": [
     {"bioguide_id":"K000383","member_label":"King (I-ME)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"K000393"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":45},"I":{"no":1,"yes":1},"R":{"yes":53}},

@@ -16,6 +16,7 @@
     {"bioguide_id":"W000817","member_label":"Warren (D-MA)","position":"Yea"},
     {"bioguide_id":"W000779","member_label":"Wyden (D-OR)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"S001217"},
   "caucus_majority_position": {"D":"no","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":36,"not_voting":1,"yes":8},"I":{"no":1,"yes":1},"R":{"no":6,"not_voting":3,"yes":44}},

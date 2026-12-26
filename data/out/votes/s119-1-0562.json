@@ -15,6 +15,7 @@
     {"bioguide_id":"W000817","member_label":"Warren (D-MA)","position":"Yea"},
     {"bioguide_id":"W000800","member_label":"Welch (D-VT)","position":"Yea"}
   ],
+  "amendment_by": {"bioguide_id":"P000603"},
   "caucus_majority_position": {"D":"no","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":37,"not_voting":1,"yes":7},"I":{"no":1,"yes":1},"R":{"no":45,"not_voting":2,"yes":6}},

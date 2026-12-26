@@ -3,6 +3,7 @@
     {"bioguide_id":"B001267","member_label":"Bennet (D-CO)","position":"Nay"},
     {"bioguide_id":"H000273","member_label":"Hickenlooper (D-CO)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"V000128"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":2,"not_voting":3,"yes":40},"I":{"yes":2},"R":{"no":51,"not_voting":2}},

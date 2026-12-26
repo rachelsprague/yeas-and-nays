@@ -16,6 +16,7 @@
     {"bioguide_id":"S001217","member_label":"Scott (R-FL)","position":"Nay"},
     {"bioguide_id":"W000817","member_label":"Warren (D-MA)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"M001190"},
   "caucus_majority_position": {"D":"yes","R":"yes"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":5,"not_voting":2,"yes":38},"I":{"no":1,"yes":1},"R":{"no":9,"not_voting":2,"yes":42}},

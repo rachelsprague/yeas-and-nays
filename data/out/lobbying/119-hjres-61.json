@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-61",
   "congress": 119,
-  "congress_measure_count": 167,
+  "congress_measure_count": 176,
   "congress_median_organizations": 2,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"GOODYEAR TIRE & RUBBER COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1fd2673f-b620-4173-a959-c17a168edb63/print/","posted_date":"2025-04-17","registrant_name":"THE GOODYEAR TIRE & RUBBER COMPANY"},{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc042226-a87f-42dc-8dec-3c1684b5496f/print/","posted_date":"2025-04-15","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"},{"client_name":"U.S. TIRE MANUFACTURERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3e5a37ac-2636-4f8f-aefa-ab1f120631cc/print/","posted_date":"2025-04-21","registrant_name":"ALPINE GROUP PARTNERS, LLC."},{"client_name":"U.S. TIRE MANUFACTURERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dd600df6-8586-45af-aafa-a8ecff3c9d4d/print/","posted_date":"2025-04-21","registrant_name":"U.S. TIRE MANUFACTURERS ASSOCIATION"}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ca17e6ba-021b-4296-a13c-7c1291dfc1d0/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"GOODYEAR TIRE & RUBBER COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1fd2673f-b620-4173-a959-c17a168edb63/print/","posted_date":"2025-04-17","registrant_name":"THE GOODYEAR TIRE & RUBBER COMPANY"},{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc042226-a87f-42dc-8dec-3c1684b5496f/print/","posted_date":"2025-04-15","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"},{"client_name":"U.S. TIRE MANUFACTURERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3e5a37ac-2636-4f8f-aefa-ab1f120631cc/print/","posted_date":"2025-04-21","registrant_name":"ALPINE GROUP PARTNERS, LLC."},{"client_name":"U.S. TIRE MANUFACTURERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dd600df6-8586-45af-aafa-a8ecff3c9d4d/print/","posted_date":"2025-04-21","registrant_name":"U.S. TIRE MANUFACTURERS ASSOCIATION"}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }

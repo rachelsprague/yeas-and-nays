@@ -19,6 +19,7 @@
     {"bioguide_id":"S001181","member_label":"Shaheen (D-NH)","position":"Nay"},
     {"bioguide_id":"W000802","member_label":"Whitehouse (D-RI)","position":"Nay"}
   ],
+  "amendment_by": {"bioguide_id":"P000603"},
   "caucus_majority_position": {"D":"yes","R":"no"},
   "members_as_of_vote": {},
   "party_totals": {"D":{"no":15,"not_voting":1,"yes":29},"I":{"no":1,"yes":1},"R":{"no":48,"not_voting":3,"yes":2}},
