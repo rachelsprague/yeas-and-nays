@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3898",
+  "congress": 119,
+  "congress_measure_count": 192,
+  "congress_median_organizations": 3,
+  "filing_count": 2,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"CALIFORNIA ASSOCIATION OF SANITATION AGENCIES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a8904035-8521-44b8-a62b-eec2eb9c2b07/print/","posted_date":"2025-07-14","registrant_name":"ENS RESOURCES, INC."},{"client_name":"NATIONAL HYDROPOWER ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5257ece4-0b50-4834-9af8-51bc4a6b43ea/print/","posted_date":"2025-07-11","registrant_name":"NATIONAL HYDROPOWER ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2025}
+  ]
+}
