@@ -1,14 +1,14 @@
 {
   "bill_id": "119-s-1020",
   "congress": 119,
-  "congress_measure_count": 196,
+  "congress_measure_count": 198,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"LOCK+ HYDRO FRIENDS FUND XLII, LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/148692aa-8b22-4dc8-9629-cb4eb933a98f/print/","posted_date":"2025-07-14","registrant_name":"STRATEGIC MARKETING INNOVATIONS"},{"client_name":"NATIONAL HYDROPOWER ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5257ece4-0b50-4834-9af8-51bc4a6b43ea/print/","posted_date":"2025-07-11","registrant_name":"NATIONAL HYDROPOWER ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"LOCK+ HYDRO FRIENDS FUND XLII, LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/148692aa-8b22-4dc8-9629-cb4eb933a98f/print/","posted_date":"2025-07-14","registrant_name":"STRATEGIC MARKETING INNOVATIONS"},{"client_name":"NATIONAL HYDROPOWER ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5257ece4-0b50-4834-9af8-51bc4a6b43ea/print/","posted_date":"2025-07-11","registrant_name":"NATIONAL HYDROPOWER ASSOCIATION"},{"client_name":"NORTHWEST PUBLIC POWER ASSOCIATION (NWPPA)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24b04926-da07-43d3-a271-afb7633d30ee/print/","posted_date":"2025-07-17","registrant_name":"DESIMONE CONSULTING, LLC"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CORPORATE ENERGY BUYERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3400bea7-ba9b-4fc1-ab0f-da0430a0ee3c/print/","posted_date":"2025-04-18","registrant_name":"CORPORATE ENERGY BUYERS ASSOCIATION"},{"client_name":"LOCK+ HYDRO FRIENDS FUND XLII, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/82095fbe-abea-4c8a-86f1-d989ff3eb532/print/","posted_date":"2025-04-17","registrant_name":"STRATEGIC MARKETING INNOVATIONS"},{"client_name":"NELSON ENERGY, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/de700bda-cdd2-4644-9d7f-92c2ea570af9/print/","posted_date":"2025-04-20","registrant_name":"CORNERSTONE GOVERNMENT AFFAIRS, INC."}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

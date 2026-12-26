@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4275",
   "congress": 119,
-  "congress_measure_count": 196,
+  "congress_measure_count": 198,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"DNV USA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/413a66a4-8320-4240-a624-02437899c37f/print/","posted_date":"2025-07-14","registrant_name":"DNV USA INC."}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"DNV USA INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d4a4fc5c-764e-4d9a-b30f-444891d151d8/print/","posted_date":"2025-07-16","registrant_name":"BLANK ROME GOVERNMENT RELATIONS"},{"client_name":"DNV USA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/413a66a4-8320-4240-a624-02437899c37f/print/","posted_date":"2025-07-14","registrant_name":"DNV USA INC."},{"client_name":"INTERNATIONAL MARINE CONTRACTORS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5bbf002f-2571-4397-86f6-57b3c2d06e4a/print/","posted_date":"2025-07-16","registrant_name":"BLANK ROME GOVERNMENT RELATIONS"}],"organization_count":3,"quarter":2,"year":2025}
   ]
 }

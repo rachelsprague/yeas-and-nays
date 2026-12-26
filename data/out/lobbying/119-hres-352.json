@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-352",
+  "congress": 119,
+  "congress_measure_count": 198,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/dc51bee1-4512-4301-a0b1-90bc3bcd888d/print/","posted_date":"2025-07-16","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}
