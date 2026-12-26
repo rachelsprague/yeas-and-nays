@@ -126,7 +126,7 @@ CHECK_OFFICIAL = cda.check_official
 def no_official_fetch(monkeypatch):
     """No network in tests: the official-file check is off unless a test turns it on
     (official_files), and then it reads fakes."""
-    monkeypatch.setattr(cda, "check_official", lambda entries, movers=None: [])
+    monkeypatch.setattr(cda, "check_official", lambda entries, movers=None, authors=None: [])
 
     def refuse(url, deadline):
         raise AssertionError(f"tried to fetch {url}")
@@ -826,15 +826,16 @@ def test_values_must_be_the_same_type_and_change(artifact, committed):
 
 
 def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="216", nays="214",
-              present="0", not_voting="3", legislators=""):
+              present="0", not_voting="3", legislators="", author=None):
     """A House Clerk roll call file, cut to the elements the check reads and their neighbors;
-    `legislators` is its recorded-vote elements (legislator())."""
+    `legislators` is its recorded-vote elements (legislator()), `author` its amendment author."""
+    amendment = f"<amendment-num>6</amendment-num><amendment-author>{author}</amendment-author>" if author else ""
     return f"""<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE rollcall-vote PUBLIC "-//US House of Representatives//DTD Roll Call Vote//EN"
   "http://clerk.house.gov/evs/vote.dtd">
 <rollcall-vote><vote-metadata>
 <majority>R</majority><congress>{congress}</congress><session>{session}</session>
-<chamber>U.S. House of Representatives</chamber><rollcall-num>{roll}</rollcall-num>
+<chamber>U.S. House of Representatives</chamber><rollcall-num>{roll}</rollcall-num>{amendment}
 <vote-question>On Passage</vote-question><vote-result>{result}</vote-result>
 <vote-totals>
 <totals-by-party><party>Republican</party><yea-total>200</yea-total><nay-total>10</nay-total></totals-by-party>
@@ -2198,9 +2199,9 @@ def test_lines_logged_the_same_second_are_paired_in_the_clerks_order():
     assert cda.paired_motion_lines(log[::-1]) == paired_motions(log) == {"h119-2-0300": log[0]}
 
 
-def legislator(bioguide_id, name):
+def legislator(bioguide_id, name, state="GA"):
     return (f'<recorded-vote><legislator name-id="{bioguide_id}" sort-field="{name}" unaccented-name="{name}" '
-            f'party="R" state="GA" role="legislator">{name}</legislator><vote>Yea</vote></recorded-vote>')
+            f'party="R" state="{state}" role="legislator">{name}</legislator><vote>Yea</vote></recorded-vote>')
 
 
 def test_official_names_are_the_clerks_names_without_accents():
@@ -2323,6 +2324,89 @@ def test_a_senate_vote_has_no_motion_by(artifact, committed):
 def test_a_senate_vote_may_have_an_amendment_by(artifact, committed):
     _write_vote_doc(artifact, "s119-2-0262", amendment_by={"bioguide_id": "R000614"})
     assert cda.check(artifact, committed) == []
+
+
+def test_the_check_reads_amendment_authors_as_export_does():
+    from yan.export.movers import _AUTHOR, amendment_author
+    from yan.stage.directory import STATES
+    assert cda.STATES == STATES
+    assert cda.AMENDMENT_AUTHOR.pattern == _AUTHOR.pattern and cda.AMENDMENT_AUTHOR.flags == _AUTHOR.flags
+    for author in ["Roy of Texas Amendment No. 6", "Waters of California Part B Amendment No. 3",
+                   "Austin Scott of Georgia Amendment", "Norton of District of Columbia Amendment No. 1",
+                   "Roy  of\nTexas Amendment", "Roy of Narnia Amendment", "Roy Amendment No. 6", "", None]:
+        assert cda.amendment_author(author) == amendment_author(author)
+
+
+AUTHOR_LEGISLATORS = (
+    legislator("R000614", "Roy", "TX") + legislator("R000001", "Roy", "GA")
+    + legislator("S001189", "Scott, Austin", "GA") + legislator("S001157", "Scott, David", "GA")
+    + legislator("C001051", "Carter (TX)", "TX") + legislator("C001103", "Carter (GA)", "GA"))
+ROY_ROLL_CALL = house_xml(author="Roy of Texas Amendment No. 6", legislators=AUTHOR_LEGISLATORS)
+
+
+@pytest.mark.parametrize(("author", "members"), [
+    ("Roy of Texas Amendment No. 6", {"R000614"}),  # by state: the Georgia Roy isn't named
+    ("Austin Scott of Georgia Amendment", {"S001189"}),
+    ("Scott of Georgia Amendment", {"S001189", "S001157"}),  # export matches neither
+    ("Carter of Texas Amendment En Bloc No. 2", {"C001051"}),  # the state suffix is dropped
+    ("Smith of Texas Amendment", set()),
+    ("Roy of Narnia Amendment", None),
+    (None, None),
+])
+def test_an_amendment_author_names_the_members_from_its_state_by_surname(author, members):
+    root = cda.read_official("h119-2-0324", house_xml(author=author, legislators=AUTHOR_LEGISLATORS))
+    assert cda.authored_by(root) == (author, members)
+
+
+def test_a_new_house_amendment_by_must_be_the_member_its_roll_call_names(artifact, committed, official_files):
+    files, fetched = official_files
+    _write_vote_doc(artifact, amendment_by={"bioguide_id": "R000614"})
+    files[HOUSE_324] = ROY_ROLL_CALL
+    assert cda.check(artifact, committed) == []
+    assert fetched == [HOUSE_324]
+    # Another member, even one with the author's surname from another state, fails.
+    _write_vote_doc(artifact, amendment_by={"bioguide_id": "R000001"})
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: amendment_by: R000001 isn't the one member the official roll call's "
+        "amendment author 'Roy of Texas Amendment No. 6' names"]
+    # So does a roll call with no amendment author, or one naming two members.
+    files[HOUSE_324] = house_xml(legislators=legislator("R000614", "Roy", "TX"))
+    _write_vote_doc(artifact, amendment_by={"bioguide_id": "R000614"})
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: amendment_by: R000614 isn't the one member the official roll call's "
+        "amendment author None names"]
+    files[HOUSE_324] = ROY_ROLL_CALL.replace(b"Roy of Texas", b"Scott of Georgia")
+    _write_vote_doc(artifact, amendment_by={"bioguide_id": "S001189"})
+    assert cda.check(artifact, committed)[0].startswith(
+        "out/votes/h119-2-0324.json: amendment_by: S001189 isn't the one member")
+
+
+def test_an_unchanged_amendment_by_or_a_senate_one_isnt_fetched(artifact, committed, official_files):
+    _, fetched = official_files
+    _write_vote_doc(artifact, amendment_by={"bioguide_id": "R000614"})
+    (cda.COMMITTED_VOTES / "h119-2-0324.json").write_text((artifact / "out/votes/h119-2-0324.json").read_text())
+    # A Senate amendment_by new since main's file (which is the artifact's before this edit).
+    _write_vote_doc(artifact, "s119-2-0262", amendment_by={"bioguide_id": "R000614"})
+    assert cda.check(artifact, committed) == []
+    assert fetched == []
+    assert cda.check(artifact, committed, offline=True) == []
+
+
+def test_a_vote_with_a_new_motion_by_and_amendment_by_is_fetched_once_and_counts_once_in_the_sample(
+        artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 1)
+    _write_vote_doc(artifact, motion_by=MOTION_BY, amendment_by={"bioguide_id": "R000001"})
+    files[HOUSE_324] = ROY_ROLL_CALL
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: amendment_by: R000001 isn't the one member the official roll call's "
+        "amendment author 'Roy of Texas Amendment No. 6' names"]
+    assert fetched == [HOUSE_324]
+    # Past the cap, the votes with a change are sampled: amendment_by on its own vote too.
+    fetched.clear()
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 0)
+    assert cda.check(artifact, committed) == []
+    assert fetched == []
 
 
 def test_a_vote_file_that_isnt_an_object_has_no_movers_to_check(artifact, committed):
