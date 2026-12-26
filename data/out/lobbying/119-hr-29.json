@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-29",
   "congress": 119,
-  "congress_measure_count": 137,
+  "congress_measure_count": 154,
   "congress_median_organizations": 2,
-  "filing_count": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 5,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"CASA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dcca9b20-29ec-43b6-aaad-05337d5e622e/print/","posted_date":"2025-04-08","registrant_name":"CASA, INC."},{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cdf8374c-e640-4021-bbc8-c4eaeeebf723/print/","posted_date":"2025-04-14","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b6147b76-4055-42be-b4ab-86d5539ce519/print/","posted_date":"2025-04-17","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/09d8c096-3d7a-4f5a-8be9-28d86db2faf6/print/","posted_date":"2025-04-16","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"},{"client_name":"THE GEO GROUP, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e5f2f757-63d7-476c-9e8b-ff0fb0dd61b0/print/","posted_date":"2025-04-18","registrant_name":"THE GEO GROUP, INC."}],"organization_count":5,"quarter":1,"year":2025}
+    {"filing_count":7,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bbfa197c-a78a-4d8d-b2f6-f45796c795c2/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"CASA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dcca9b20-29ec-43b6-aaad-05337d5e622e/print/","posted_date":"2025-04-08","registrant_name":"CASA, INC."},{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cdf8374c-e640-4021-bbc8-c4eaeeebf723/print/","posted_date":"2025-04-14","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b6147b76-4055-42be-b4ab-86d5539ce519/print/","posted_date":"2025-04-17","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/09d8c096-3d7a-4f5a-8be9-28d86db2faf6/print/","posted_date":"2025-04-16","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"},{"client_name":"NUMBERSUSA ACTION, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7deac8d8-a916-472c-b874-034bfaf2bec7/print/","posted_date":"2025-04-21","registrant_name":"NUMBERSUSA ACTION, INC."},{"client_name":"THE GEO GROUP, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e5f2f757-63d7-476c-9e8b-ff0fb0dd61b0/print/","posted_date":"2025-04-18","registrant_name":"THE GEO GROUP, INC."}],"organization_count":7,"quarter":1,"year":2025}
   ]
 }

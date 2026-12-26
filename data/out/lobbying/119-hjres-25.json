@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-25",
   "congress": 119,
-  "congress_measure_count": 137,
+  "congress_measure_count": 154,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CRYPTO COUNCIL FOR INNOVATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2ad3cd32-c1a7-4b24-939f-5d5f69bc27b1/print/","posted_date":"2025-04-14","registrant_name":"CRYPTO COUNCIL FOR INNOVATION"},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/08874f20-a5b1-4415-a448-5d3e05c09222/print/","posted_date":"2025-04-21","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"UNISWAP LABS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/33b0c7b1-3f68-40bf-9348-c99bcc562e8f/print/","posted_date":"2025-04-10","registrant_name":"UNISWAP LABS"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e11d8646-7b9c-47ee-ac3e-7a3654ee5bd9/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL"},{"client_name":"CRYPTO COUNCIL FOR INNOVATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2ad3cd32-c1a7-4b24-939f-5d5f69bc27b1/print/","posted_date":"2025-04-14","registrant_name":"CRYPTO COUNCIL FOR INNOVATION"},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/08874f20-a5b1-4415-a448-5d3e05c09222/print/","posted_date":"2025-04-21","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"LEDGER","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d4098724-7d2f-41f5-9664-923766c99bf6/print/","posted_date":"2025-04-21","registrant_name":"CAPITOL ASSET STRATEGIES"},{"client_name":"OZONE NETWORKS, INC. D/B/A OPENSEA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e0df51a9-9952-4825-af37-c4958412066b/print/","posted_date":"2025-04-21","registrant_name":"FRANKLIN SQUARE GROUP, LLC"},{"client_name":"UNISWAP LABS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/33b0c7b1-3f68-40bf-9348-c99bcc562e8f/print/","posted_date":"2025-04-10","registrant_name":"UNISWAP LABS"}],"organization_count":6,"quarter":1,"year":2025}
   ]
 }

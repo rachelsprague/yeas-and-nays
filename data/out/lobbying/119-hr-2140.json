@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-2140",
+  "congress": 119,
+  "congress_measure_count": 154,
+  "congress_median_organizations": 2,
+  "filing_count": 3,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 3,
+  "quarters": [
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"CUMMINS INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3e7ae3a6-e9c1-4776-8704-772e33d5b361/print/","posted_date":"2025-04-21","registrant_name":"CUMMINS, INC."},{"client_name":"ENGINE MANUFACTURERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5b4d006a-a676-44e8-b16a-6f31fe54c0f6/print/","posted_date":"2025-04-21","registrant_name":"CROWELL & MORING LLP"}],"organization_count":3,"quarter":1,"year":2025}
+  ]
+}

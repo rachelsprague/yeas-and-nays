@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-12",
   "congress": 119,
-  "congress_measure_count": 137,
+  "congress_measure_count": 154,
   "congress_median_organizations": 2,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a37d54d8-550a-42f9-af35-de2deace3510/print/","posted_date":"2025-04-18","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e11d8646-7b9c-47ee-ac3e-7a3654ee5bd9/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN EXPLORATION & PRODUCTION COUNCIL"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd77f510-f0d8-416b-a11c-b304e8653c7d/print/","posted_date":"2025-04-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a37d54d8-550a-42f9-af35-de2deace3510/print/","posted_date":"2025-04-18","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SIERRA CLUB","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4744312f-d4b1-43a3-878c-8b781e8622af/print/","posted_date":"2025-04-17","registrant_name":"SIERRA CLUB"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }

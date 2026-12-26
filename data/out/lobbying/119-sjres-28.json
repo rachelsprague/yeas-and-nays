@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-28",
   "congress": 119,
-  "congress_measure_count": 137,
+  "congress_measure_count": 154,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CRYPTO COUNCIL FOR INNOVATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2ad3cd32-c1a7-4b24-939f-5d5f69bc27b1/print/","posted_date":"2025-04-14","registrant_name":"CRYPTO COUNCIL FOR INNOVATION"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/832983d2-8243-41c6-9acb-2e584903ee88/print/","posted_date":"2025-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"U.S. PUBLIC INTEREST RESEARCH GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aa5c44c9-bb4f-4645-a621-93140e17a400/print/","posted_date":"2025-04-18","registrant_name":"U.S. PUBLIC INTEREST RESEARCH GROUP"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd77f510-f0d8-416b-a11c-b304e8653c7d/print/","posted_date":"2025-04-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CRYPTO COUNCIL FOR INNOVATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2ad3cd32-c1a7-4b24-939f-5d5f69bc27b1/print/","posted_date":"2025-04-14","registrant_name":"CRYPTO COUNCIL FOR INNOVATION"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/832983d2-8243-41c6-9acb-2e584903ee88/print/","posted_date":"2025-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FINANCIAL TECHNOLOGY ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e927e7e1-42c0-4c73-a5c4-339c3085e415/print/","posted_date":"2025-04-21","registrant_name":"FINANCIAL TECHNOLOGY ASSOCIATION"},{"client_name":"U.S. PUBLIC INTEREST RESEARCH GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aa5c44c9-bb4f-4645-a621-93140e17a400/print/","posted_date":"2025-04-18","registrant_name":"U.S. PUBLIC INTEREST RESEARCH GROUP"}],"organization_count":5,"quarter":1,"year":2025}
   ]
 }

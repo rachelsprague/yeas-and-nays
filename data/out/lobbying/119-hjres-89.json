@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-89",
+  "congress": 119,
+  "congress_measure_count": 154,
+  "congress_median_organizations": 2,
+  "filing_count": 3,
+  "first_quarter": {"quarter":1,"year":2025},
+  "last_quarter": {"quarter":1,"year":2025},
+  "organization_count": 3,
+  "quarters": [
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ec70a1d-acb7-4a28-8a26-488c779c7cae/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"ENVIRONMENTAL LAW AND POLICY CENTER","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/8b2a8e21-95b2-41b5-9121-5b15916588e5/print/","posted_date":"2025-04-21","registrant_name":"ENVIRONMENTAL LAW AND POLICY CENTER"},{"client_name":"KOCH GOVERNMENT AFFAIRS, LLC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6e888c7-cfbc-44c5-a7f3-df8954f5f1d6/print/","posted_date":"2025-04-21","registrant_name":"KOCH GOVERNMENT AFFAIRS, LLC"}],"organization_count":3,"quarter":1,"year":2025}
+  ]
+}

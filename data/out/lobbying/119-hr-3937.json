@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3937",
   "congress": 119,
-  "congress_measure_count": 137,
+  "congress_measure_count": 154,
   "congress_median_organizations": 2,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c1b7e95-cb4a-478b-ae42-41fa2cf792dc/print/","posted_date":"2025-04-18","registrant_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA"},{"client_name":"KANSAS FARM BUREAU","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5cb2d813-a844-40ac-a6e4-99edf928ddfd/print/","posted_date":"2025-04-14","registrant_name":"KANSAS FARM BUREAU"},{"client_name":"NATIONAL VENTURE CAPITAL ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/361f1010-bc6c-4163-b7d5-04074b14b422/print/","posted_date":"2025-04-20","registrant_name":"NATIONAL VENTURE CAPITAL ASSOCIATION"}],"organization_count":3,"quarter":1,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c1b7e95-cb4a-478b-ae42-41fa2cf792dc/print/","posted_date":"2025-04-18","registrant_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA"},{"client_name":"KANSAS FARM BUREAU","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5cb2d813-a844-40ac-a6e4-99edf928ddfd/print/","posted_date":"2025-04-14","registrant_name":"KANSAS FARM BUREAU"},{"client_name":"NATIONAL VENTURE CAPITAL ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/361f1010-bc6c-4163-b7d5-04074b14b422/print/","posted_date":"2025-04-20","registrant_name":"NATIONAL VENTURE CAPITAL ASSOCIATION"},{"client_name":"TEXAS CATTLE FEEDERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2e79c63f-240f-42e8-af4a-e13a410367e6/print/","posted_date":"2025-04-21","registrant_name":"TEXAS CATTLE FEEDERS ASSOCIATION"}],"organization_count":4,"quarter":1,"year":2025}
   ]
 }
