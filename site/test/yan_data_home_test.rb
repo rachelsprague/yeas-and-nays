@@ -380,7 +380,13 @@ class HouseAdTest < Minitest::Test
         assert_includes a.first, 'data-umami-event="house-ad-click"'
         assert_includes a.first, %(data-umami-event-unit="#{unit}")
         assert_includes a.first, 'target="_blank" rel="noopener"'
-        assert_match(/aria-label="[^"]+"/, a.first)
+        if unit == "keepscore"
+          # Named by its visible text: an aria-label that differs from it fails WCAG 2.5.3.
+          refute_includes a.first, "aria-label", unit
+          assert_includes html, 'alt="KeepScore"'
+        else
+          assert_match(/aria-label="[^"]+"/, a.first)
+        end
       end
   end
 
