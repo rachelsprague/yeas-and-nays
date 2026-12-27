@@ -6,7 +6,8 @@ layout: default
   and official title, sponsor, policy area, latest action, path, every roll
   call on it and its CRS summary; when the chambers passed different
   versions, each text version and CRS summary of a version
-  (Yan.bill_versions_view); then official sources. Title, latest action,
+  (Yan.bill_versions_view); the lobbying reports that name it, when there are any
+  (Yan.bill_lobbying); then official sources. Title, latest action,
   version names and links are outside text, so they're escaped (summaries
   are already cleaned by Yan.summary_view and Yan.bill_versions_view).
 {%- endcomment -%}
@@ -89,6 +90,33 @@ layout: default
       {%- endfor %}
     </ul>
     {%- endif %}
+  </section>
+  {%- endif %}
+
+  {%- comment -%} Lobbying reports that name the measure (Yan.bill_lobbying). STYLE.md: its own
+  section, never beside a vote; no dollars, no sides; every report dated and linked; context by
+  median only. Names are the filers' own words, so every one is escaped. {%- endcomment -%}
+  {%- if b.lobbying %}
+  {%- assign lb = b.lobbying %}
+  <section class="section" aria-labelledby="lobbying-h" data-pagefind-ignore>
+    <h2 id="lobbying-h" class="section-h sm">Lobbying reports that name {{ b.label | escape }}</h2>
+    <a class="link small" href="/how/lobbying/">What lobbying reports show</a>
+    <p>{{ lb.organizations | with_commas }} organization{% if lb.organizations != 1 %}s{% endif %} filed {{ lb.reports | with_commas }} lobbying report{% if lb.reports != 1 %}s{% endif %} under the Lobbying Disclosure Act that name {{ b.label | escape }}{% if lb.first %}, from the {{ lb.first }}{% if lb.last != lb.first %} to the {{ lb.last }}{% endif %}{% endif %}.</p>
+    {%- if lb.median %}
+    <p class="small soft">Among the {{ lb.measure_count | with_commas }} bills and resolutions with a roll call on this site that any report names in the {{ lb.congress | ordinal }} Congress, the median is {{ lb.median }} organization{% if lb.median != 1 %}s{% endif %}.</p>
+    {%- endif %}
+    <p class="small soft">From LDA.gov. Reports are matched by bill number as the filer wrote it, so a report that wrote the number another way isn't counted. Reports don't say whether an organization supported or opposed a measure. A report's income and expenses cover every issue in it, not one bill, so no amounts are shown here.</p>
+    {%- for q in lb.quarters %}
+    <details class="crs">
+      <summary class="small">{{ q.name }}: {{ q.organizations | with_commas }} organization{% if q.organizations != 1 %}s{% endif %}, {{ q.reports | with_commas }} report{% if q.reports != 1 %}s{% endif %}</summary>
+      <ul class="ruled thin">
+        {%- for f in q.filings %}
+        <li><span>{% if f.client %}{{ f.client | escape }}{% else %}Client not named{% endif %}<span class="soft"> · filed by {% if f.registrant %}{{ f.registrant | escape }}{% else %}registrant not named{% endif %}</span></span>
+          <span class="small soft nums">{% if f.type %}{{ f.type | escape }}{% endif %}{% if f.posted %}{% if f.type %}, {% endif %}posted {{ f.posted | ap_date }}{% endif %}{% if f.url %}{% if f.type or f.posted %} · {% endif %}<a class="link" href="{{ f.url | escape }}">Report</a>{% endif %}</span></li>
+        {%- endfor %}
+      </ul>
+    </details>
+    {%- endfor %}
   </section>
   {%- endif %}
 

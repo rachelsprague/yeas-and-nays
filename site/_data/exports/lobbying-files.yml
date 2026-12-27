@@ -5,7 +5,6 @@ heading: Lobbying reports that name one bill
 title: Lobbying reports that name one bill
 about: "One file per bill or resolution with a roll call on the site that a quarterly lobbying report (LD-2) filed under the Lobbying Disclosure Act names, named by its bill ID (e.g. lobbying/119-hr-1.json): how many organizations and reports named it, and each report by quarter, from LDA.gov. Reports are matched by bill number as the filer wrote it, so a report that wrote the number another way isn't counted. When a report was amended, only the newest version counts. Reports don't say whether an organization supported or opposed a measure, and their income and expenses cover every issue in them, so neither is here."
 example: lobbying/119-hr-1.json
-pending: true
 fields:
   - name: bill_id
     type: string

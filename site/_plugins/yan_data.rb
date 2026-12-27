@@ -67,6 +67,7 @@ require_relative "yan_data/activity"
 require_relative "yan_data/home"
 require_relative "yan_data/member_stats"
 require_relative "yan_data/campaign_finance"
+require_relative "yan_data/lobbying"
 require_relative "yan_data/policy_areas"
 require_relative "yan_data/bills"
 require_relative "yan_data/trends"
@@ -193,8 +194,10 @@ module Yan
       # Each vote's view is built in the loop above, so the measure tables come after it.
       Yan.measure_votes(votes, views).each { |id, group| vote_pages[id].data["measure_votes"] = group }
       votes.select { |v| v["bill_url"] }.group_by { |v| v["bill_url"] }.each_value do |list|
-        versions = ctx.read_optional("bills/#{Yan.bill_id(list.first)}.json")
-        site.pages << BillPage.new(site, Yan.bill_page(list, views, versions))
+        id = Yan.bill_id(list.first)
+        versions = ctx.read_optional("bills/#{id}.json")
+        lobbying = ctx.read_optional("lobbying/#{id}.json")
+        site.pages << BillPage.new(site, Yan.bill_page(list, views, versions, lobbying))
       end
       ctx.positions_by_member = positions_by_member
       ctx.views = views
