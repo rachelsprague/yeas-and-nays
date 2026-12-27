@@ -697,3 +697,20 @@ class CorrectionsTest < Minitest::Test
     assert_includes html, %(The official record does not give a reason for a missed vote. <a class="link" href="/how/missed-votes/">How missed votes work</a>)
   end
 end
+
+class ClipNominationsTest < Minitest::Test
+  include Yan::Filters
+
+  def test_a_long_en_bloc_list_keeps_the_first_three_and_counts_the_rest
+    q = "On the Nomination " + (1..10).map { |i| "PN#{i}-#{i}" }.join(" and ")
+    assert_equal "On the Nomination PN1-1 and PN2-2 and PN3-3 and 7 more nominations", clip_nominations(q)
+  end
+
+  def test_a_short_list_and_other_questions_are_unchanged
+    short = "On the Nomination PN1-1 and PN2-2 and PN3-3 and PN4-4"
+    assert_equal short, clip_nominations(short)
+    assert_equal "On the Nomination PN937-3", clip_nominations("On the Nomination PN937-3")
+    assert_equal "On Passage", clip_nominations("On Passage")
+    assert_equal "", clip_nominations(nil)
+  end
+end

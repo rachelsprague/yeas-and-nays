@@ -29,7 +29,7 @@
         <a class="vrow act-row headline-link" href="{{ v.url }}">
           <span class="kicker muted nums">{{ v.vote_date | ap_date }} · {{ v.chamber_name }} roll {{ v.roll_number }}</span>
           <span class="stack">
-            <span class="q">{{ v.question | escape }}{% if v.measure_label %}{% unless v.question contains v.measure_label %} · {{ v.measure_label | escape }}{% endunless %}{% endif %}</span>
+            <span class="q">{{ v.question | clip_nominations | escape }}{% if v.measure_label %}{% unless v.question contains v.measure_label %} · {{ v.measure_label | escape }}{% endunless %}{% endif %}</span>
             <span class="t">{% include vote_title.html vote=v %}</span>
           </span>
           <span class="how">

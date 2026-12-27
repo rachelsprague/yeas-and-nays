@@ -18,6 +18,25 @@ module Yan
     # 280000 -> "280,000"
     def with_commas(n) = Yan.with_commas(n.to_i)
 
+    # An en bloc question lists every nomination ("On the Nomination PN1479-14 and
+    # PN1430-8 and ... "), a wall of text in a list row. Keeps the first `keep` numbers
+    # and counts the rest: "On the Nomination PN1479-14 and PN1430-8 and PN1273-2
+    # and 40 more nominations". Any other text is returned as is; the vote page
+    # still shows the full question.
+    NOMINATION_RUN = /PN\d[\w-]*(?: and PN\d[\w-]*)+/
+
+    def clip_nominations(text, keep = 3)
+      text = text.to_s
+      run = text[NOMINATION_RUN]
+      return text unless run
+
+      numbers = run.split(" and ")
+      return text if numbers.size <= keep + 1
+
+      more = numbers.size - keep
+      text.sub(run, "#{numbers.first(keep).join(" and ")} and #{more} more nominations")
+    end
+
     def ordinal(n)
       n = n.to_i
       suffix = (11..13).cover?(n % 100) ? "th" : { 1 => "st", 2 => "nd", 3 => "rd" }.fetch(n % 10, "th")
