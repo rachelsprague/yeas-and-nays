@@ -105,7 +105,7 @@ class CampaignFinanceTest < Minitest::Test
     files = { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => filed } }
     page = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]], member_files: files)
            .fetch("/members/Z000001/index.html")
-    section = page[%r{<section aria-labelledby="money-h".*?</section>}m]
+    section = page[%r{<section id="campaign-finance" aria-labelledby="money-h".*?</section>}m]
     refute_nil section
     # STYLE.md: every figure says when it was filed and links the FEC record.
     assert_includes section, 'through the <a class="link" href="https://docquery.fec.gov/pdf/123/456.pdf">' \
@@ -117,7 +117,10 @@ class CampaignFinanceTest < Minitest::Test
     # STYLE.md: money never shares a section with votes or tallies. It's a group of
     # its own, after the member's other groups (contact, voting record).
     refute_match(/roll calls?\b|\bYeas?\b|\bNays?\b/i, section)
-    assert_includes section, %(<section aria-labelledby="money-h" class="group facts money" data-pagefind-ignore>)
+    assert_includes section, %(<section id="campaign-finance" aria-labelledby="money-h" class="group facts money" data-pagefind-ignore>)
+    # Each total says in a line what it counts.
+    assert_equal 3, section.scan('<span class="def">').size
+    assert_includes page, %(<li><a href="#campaign-finance">Campaign finance</a></li>)
     order = ['class="who"', 'id="part-contact-h"', 'id="part-record-h"', 'id="money-h"'].map { |s| page.index(s) }
     refute_includes order, nil
     assert_equal order.sort, order

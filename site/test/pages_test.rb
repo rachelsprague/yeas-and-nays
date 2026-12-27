@@ -753,6 +753,35 @@ class PagesTest < Minitest::Test
     assert_operator checked[false], :>, 0
   end
 
+  # Member pages' "On this page" row (_layouts/member.html, jumpnav.js): one
+  # link per group the page has, in page order, each to an id that's on the
+  # page once; every group is linked. Where campaign finance shows, each of its
+  # three totals says in a line what it counts.
+  def test_member_pages_link_each_group_from_the_jump_row
+    # Member pages only (by bioguide ID), not /members/report-cards/ and the like.
+    pages = Dir.glob(File.join(self.class.built, "members", "*", "index.html")).select { |f| File.basename(File.dirname(f)).match?(/\A[A-Z]\d{6}\z/) }
+    refute_empty pages
+    with_money = 0
+    pages.each do |file|
+      html = File.read(file)
+      rel = file.delete_prefix(self.class.built)
+      nav = html[%r{<nav class="jumpnav small" aria-label="On this page"[^>]*>.*?</nav>}m]
+      refute_nil nav, rel
+      assert_includes html, %(<script src="/assets/js/jumpnav.js" defer></script>), rel
+      linked = nav.scan(/href="#([^"]+)"/).flatten
+      groups = html.scan(/<(?:div|section) id="([^"]+)"[^>]* class="group\b/).flatten
+      assert_equal groups, linked, rel
+      assert_includes linked, "voting-record", rel
+      linked.each { |id| assert_equal 1, html.scan(%(id="#{id}")).size, "#{rel} ##{id}" }
+      next unless linked.include?("campaign-finance")
+
+      with_money += 1
+      money = html[%r{<section id="campaign-finance".*?</section>}m]
+      assert_equal 3, money.scan('<span class="def">').size, rel
+    end
+    puts "jump row: #{pages.size} member pages, #{with_money} with campaign finance"
+  end
+
   # The member votes-by-area include (_includes/member_vote_areas.html), rendered
   # on its own from rows shaped like Yan.member_vote_areas returns: the committed
   # export has no votes_by_area yet, so no built page shows the table.

@@ -770,6 +770,31 @@ table.roll { border-collapse: collapse; width: 100%; }
 .name-h { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: 34px; line-height: 38px; }
 .who .meta { font-size: 17px; line-height: 24px; font-weight: 500; color: var(--ink-soft); }
 .who .term { font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 22px; color: var(--ink-soft); }
+/* Jump to (member pages): "On this page" as a row of the page's groups that
+   stays at the top of the screen, under the pinned filter bar's z-index. On a
+   phone the row scrolls sideways; jumpnav.js marks the group being read
+   (aria-current) and keeps its link in view. A group jumped to lands below
+   the row with its name, which sits on the frame's top edge, in full. */
+.jumpnav {
+  position: sticky; z-index: 5; top: 0; margin-bottom: -20px;
+  background: var(--surface); border-bottom: 1px solid var(--ink);
+  padding-top: env(safe-area-inset-top);
+}
+.jumpnav ul {
+  position: relative; display: flex; gap: 20px; margin: 0; padding: 0; list-style: none;
+  overflow-x: auto; scrollbar-width: none; white-space: nowrap;
+}
+.jumpnav ul::-webkit-scrollbar { display: none; }
+.jumpnav a {
+  display: inline-flex; align-items: center; min-height: 44px;
+  border-bottom: 3px solid transparent; padding-top: 3px;
+  font-weight: 600; color: var(--ink-soft); text-decoration: none;
+}
+.jumpnav a:hover { color: var(--ink); }
+.jumpnav a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
+.jumpnav a:focus-visible { outline-offset: -2px; }
+.jumpnav ~ .group { scroll-margin-top: 72px; }
+@media print { .jumpnav { display: none; } }
 
 .facts { display: flex; flex-direction: column; gap: 12px; }
 .facts dl { margin: 0; border-top: 1px solid var(--line); }
@@ -799,6 +824,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .tiles > div + div { border-top: 1px solid var(--line); }
 .tiles .fig { font-size: 36px; }
 .tiles .what { font-size: 15px; font-weight: 600; }
+/* What the figure counts, in a line (campaign finance; /how/campaign-finance/ has more). */
+.tiles .def { font-size: 13px; line-height: 18px; color: var(--ink-soft); }
 .tiles .of { font-size: 13px; line-height: 18px; color: var(--ink-muted); }
 .tiles .med { font-size: 13px; line-height: 18px; color: var(--ink-soft); font-weight: 600; margin-top: 2px; }
 
