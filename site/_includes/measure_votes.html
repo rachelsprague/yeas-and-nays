@@ -43,7 +43,7 @@
     {%- capture row %}
         <tr{% if this %} class="current"{% endif %}>
           <td class="nums date">{{ r.date | ap_date }} <span class="small soft">{{ r.chamber }}</span></td>
-          <td class="question">{% if this %}<span class="kicker">This vote</span> {{ r.question | escape }}{% else %}<a class="headline-link" href="{{ r.url | escape }}">{{ r.question | escape }}</a>{% endif %}{% if r.amendment %} <span class="soft">({{ r.amendment | escape }})</span>{% endif %}</td>
+          <td class="question">{% if this %}<span class="kicker">This vote</span> {{ r.question | clip_nominations | escape }}{% else %}<a class="headline-link" href="{{ r.url | escape }}">{{ r.question | clip_nominations | escape }}</a>{% endif %}{% if r.amendment %} <span class="soft">({{ r.amendment | escape }})</span>{% endif %}</td>
           <td>{{ r.result | escape }}{% if r.tie %} <span class="small soft tie">{{ r.tie | escape }}</span>{% endif %}</td>
           <td class="nums split">{{ r.split | escape }}</td>
         </tr>

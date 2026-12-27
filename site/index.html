@@ -248,7 +248,7 @@ nav: votes
           <li class="close-item" data-row data-chamber="{{ v.chamber | escape }}"{% if forloop.index > 3 %} hidden{% endif %}>
             <a class="headline-link" href="{{ v.url | escape }}">
               <span class="kicker muted nums">{{ v.chamber_name | escape }} · Roll {{ v.roll_number }} · {{ v.vote_date | ap_date }}</span>
-              <span class="small soft">{{ v.question | escape }}</span>
+              <span class="small soft">{{ v.question | clip_nominations | escape }}</span>
               <span class="t">{% include vote_title.html vote=v %}</span>
             </a>
             <div class="close-bar" aria-hidden="true"><span class="yea" style="width: {{ r.yea_pct | escape }}%"></span>{% unless v.tie_breaker_by %}<span class="tick" style="left: {{ r.tick_pct | escape }}%"></span>{% endunless %}</div>

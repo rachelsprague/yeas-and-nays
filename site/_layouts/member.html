@@ -249,7 +249,7 @@ layout: default
           <a class="link" href="{{ r.url | escape }}">{{ r.label | escape }}</a>{% if r.title %} · {{ r.title | escape }}{% endif %}
           <ul>
             {%- for v in r.rows %}
-            <li class="small"><span class="nums">{{ v.date | ap_date }}</span> · <a class="link" href="{{ v.url | escape }}">{{ v.question | escape }}</a>: {{ v.result | escape }}</li>
+            <li class="small"><span class="nums">{{ v.date | ap_date }}</span> · <a class="link" href="{{ v.url | escape }}">{{ v.question | clip_nominations | escape }}</a>: {{ v.result | escape }}</li>
             {%- endfor %}
           </ul>
         </li>
