@@ -2,7 +2,7 @@
 # section, from members/{id}.json campaign_finance. STYLE.md's campaign finance rules apply:
 # its own section, FEC labels, every figure dated and linked, context by median only.
 module Yan
-  # Receipts by source, in the order the bar draws them, with the FEC's labels.
+  # Receipts by source, in the order the page lists them, with the FEC's labels.
   RECEIPT_SOURCES = [
     ["individual_unitemized_contributions", "Individual contributions, unitemized ($200 or less)"],
     ["individual_itemized_contributions", "Individual contributions, itemized (over $200)"],
@@ -34,18 +34,24 @@ module Yan
     receipts = latest["receipts"]
     year = latest["election_year"]
     senate = member["chamber"] == "senate"
-    sources = RECEIPT_SOURCES.map do |key, label|
-      amount = latest.dig("sources", key)
-      { "key" => key, "label" => label, "amount" => dollars(amount), "pct" => share(amount, receipts),
-        "index" => RECEIPT_SOURCES.index { |k, _| k == key } }
-    end
-    # The bar needs every part: with `other` null the parts don't add up to receipts, and a
-    # negative part (refunds over contributions) can't be drawn.
+    medians = latest.dig("median", "sources") || {}
+    # The bars need every part: with `other` null the parts don't add up to receipts, and a
+    # negative part (refunds over contributions) can't be drawn. A median can be negative
+    # too (a chamber's refunds): its marker is then left off, but its figure stays.
     drawable = receipts.to_f.positive? && !latest.dig("sources", "other").nil? &&
                latest["sources"].values.none? { |v| v.to_f.negative? }
+    # One scale for every bar and median marker, so rows compare with each other.
+    scale = RECEIPT_SOURCES.flat_map { |key, _| [latest.dig("sources", key), medians[key]] }.map(&:to_f).max
+    sources = RECEIPT_SOURCES.map do |key, label|
+      amount = latest.dig("sources", key)
+      median = medians[key]
+      { "key" => key, "label" => label, "amount" => dollars(amount), "pct" => share(amount, receipts),
+        "width" => drawable ? share(amount, scale) || 0 : nil,
+        "median" => dollars(median),
+        "median_at" => drawable && median.to_f >= 0 ? share(median, scale) : nil }
+    end
     individual = %w[individual_unitemized_contributions individual_itemized_contributions]
                  .map { |k| latest.dig("sources", k).to_f }.sum
-    bar = drawable ? sources.select { |s| s["pct"]&.positive? } : nil
     {
       "election_year" => year,
       "period" => senate ? "six-year" : "two-year",
@@ -63,8 +69,7 @@ module Yan
       "disbursements" => dollars(latest["disbursements"]),
       "cash_on_hand" => dollars(latest["cash_on_hand"]),
       "sources" => sources,
-      "bar" => bar,
-      "bar_label" => bar&.map { |s| "#{s["label"]} #{s["pct"]}%" }&.join(", "),
+      "bars" => drawable,
       "unitemized_share" => individual.positive? ? share(latest.dig("sources", "individual_unitemized_contributions"), individual) : nil,
       "by_state" => member_by_state(latest["individual_by_state"], member),
       "median" => member_median(latest["median"], member, year),

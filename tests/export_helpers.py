@@ -162,9 +162,18 @@ CAMPAIGN_FINANCE_SQL = """
            200::double as other_political_committee_contributions,
            10::double as political_party_committee_contributions, 0::double as candidate_contribution,
            0::double as loans_made_by_candidate, 140::double as other_receipts,
+           140::double as remaining_receipts,
            350::double as in_state_itemized, 100::double as out_of_state_itemized,
            date '2026-09-30' as transaction_coverage_date,
-           900::double as chamber_median_receipts, 400::bigint as chamber_median_count
+           900::double as chamber_median_receipts,
+           100::double as chamber_median_individual_unitemized_contributions,
+           400::double as chamber_median_individual_itemized_contributions,
+           250::double as chamber_median_other_political_committee_contributions,
+           5::double as chamber_median_political_party_committee_contributions,
+           0::double as chamber_median_candidate_contribution,
+           0::double as chamber_median_loans_made_by_candidate,
+           60::double as chamber_median_remaining_receipts,
+           400::bigint as chamber_median_count
 """
 
 

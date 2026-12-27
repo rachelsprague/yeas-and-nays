@@ -802,19 +802,23 @@ table.roll { border-collapse: collapse; width: 100%; }
 .facts dl > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 22px; }
 .facts dt { font-weight: 600; }
 .facts dd { margin: 0; color: var(--ink-soft); overflow-wrap: anywhere; }
-/* Member page campaign finance: receipts by source, one hue in steps (no party colors), each
-   part set off from the next so neighbors read apart. */
+/* Member page campaign finance: receipts by source, one labeled row per source, each with a
+   bar on one shared scale (a single hue, no party colors) from an ink baseline, and an ink
+   line at the chamber median, ringed in the surface color so it reads over the bar. */
 .money h3 { margin: 8px 0 0; font-weight: 600; }
-.money-bar { height: 18px; }
-.money-bar > div + div { border-left: 2px solid var(--surface); }
-.money .swatch { display: inline-block; width: 10px; height: 10px; margin-right: 6px; border: 1px solid var(--ink); vertical-align: baseline; }
-.money .src-0 { background: var(--accent); }
-.money .src-1 { background: color-mix(in srgb, var(--accent) 78%, var(--surface)); }
-.money .src-2 { background: color-mix(in srgb, var(--accent) 58%, var(--surface)); }
-.money .src-3 { background: color-mix(in srgb, var(--accent) 42%, var(--surface)); }
-.money .src-4 { background: color-mix(in srgb, var(--accent) 28%, var(--surface)); }
-.money .src-5 { background: color-mix(in srgb, var(--accent) 16%, var(--surface)); }
-.money .src-6 { background: var(--surface-alt); }
+.money .sources { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line); }
+.money .sources li { display: flex; flex-direction: column; gap: 6px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 15px; line-height: 22px; }
+.money .src-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 16px; }
+.money .src-label { font-weight: 600; }
+.money .src-head .nums { color: var(--ink-soft); }
+.money .src-track { position: relative; height: 10px; margin: 4px 0; border-left: 1px solid var(--ink); }
+.money .src-fill { height: 100%; background: var(--accent); border-radius: 0 4px 4px 0; }
+.money .src-med { position: absolute; top: -4px; bottom: -4px; width: 2px; margin-left: -1px; background: var(--ink); outline: 1px solid var(--surface); }
+.money .sources .med { font-size: 13px; line-height: 18px; color: var(--ink-soft); }
+/* Dollar figures size to their tile, so eight or nine digits fit a third of the page. */
+.money .tiles > div { container-type: inline-size; }
+.money .tiles .fig { font-size: clamp(28px, 13cqi, 56px); line-height: 1; }
+@media print { .money .src-fill { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
 /* 44px tap targets around 24px icons; the negative margin lines the first icon up with the text. */
 .account-icons { display: flex; flex-wrap: wrap; margin: 0 0 0 -10px; padding: 0; list-style: none; }
 .account-icons a { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; color: var(--ink-soft); }

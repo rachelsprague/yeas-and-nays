@@ -268,10 +268,21 @@ models:
         description: >
           Itemized individual contributions from the member's state, newest election only,
           from the FEC's processed records through transaction_coverage_date.
+      - name: remaining_receipts
+        description: >
+          Receipts less the six source categories (transfers from other authorized
+          committees, other loans, offsets and refunds), so the parts add up to receipts.
+          Null when no category is reported, or when they add up to more than receipts.
       - name: chamber_median_receipts
         description: >
           Median receipts among full-period members of the same chamber in the same
           election; null with fewer than 10 such members.
+      - name: chamber_median_individual_unitemized_contributions
+        description: >
+          Median of that source among the same members as chamber_median_receipts, over
+          those who reported it; likewise each chamber_median_<source> column (itemized,
+          other committee, party committee, candidate contributions, candidate loans and
+          remaining_receipts).
 
   - name: member_bios
     description: >
