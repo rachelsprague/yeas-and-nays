@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-5317",
+  "congress": 119,
+  "congress_measure_count": 277,
+  "congress_median_organizations": 3,
+  "filing_count": 2,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN FINTECH COUNCIL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e85ba7b2-7f3e-4e13-94ad-21a16101be67/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN FINTECH COUNCIL"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2628815b-87f0-49fb-945a-5fa2c84cec64/print/","posted_date":"2025-10-20","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":2,"quarter":3,"year":2025}
+  ]
+}

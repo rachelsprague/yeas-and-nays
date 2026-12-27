@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-4382",
+  "congress": 119,
+  "congress_measure_count": 277,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"LA 2028 -LOS ANGELES ORGANIZING COMMITTEE FOR OLYMPIC AND PARALYMPIC GAMES 2028","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cfcaf592-a89f-4f97-b09e-3fa31df8d034/print/","posted_date":"2025-10-20","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-3978",
   "congress": 119,
-  "congress_measure_count": 274,
+  "congress_measure_count": 277,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 4,
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 5,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PINNACLE WEST CAPITAL CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7098294a-44e4-4bd5-974f-fd5d3847a848/print/","posted_date":"2025-10-20","registrant_name":"PINNACLE WEST CAPITAL CORPORATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":4,"filings":[{"client_name":"NUCLEAR ENERGY INSTITUTE, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7afa22ea-36ae-4ce9-9fce-540132df29a2/print/","posted_date":"2025-07-16","registrant_name":"NUCLEAR ENERGY INSTITUTE, INC."},{"client_name":"NUCLEAR THREAT INITIATIVE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b80ec941-9172-412a-9c64-cd6777fb334d/print/","posted_date":"2025-07-21","registrant_name":"NUCLEAR THREAT INITIATIVE"},{"client_name":"OKLO INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7fb37277-65b9-43f7-a654-c23497dcba09/print/","posted_date":"2025-07-20","registrant_name":"HOLLAND & KNIGHT LLP"},{"client_name":"OKLO INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bf52f7c8-9e30-410e-ae4b-5f909ed635bc/print/","posted_date":"2025-07-21","registrant_name":"OKLO INC."}],"organization_count":4,"quarter":2,"year":2025}
   ]
 }

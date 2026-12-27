@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-3234",
   "congress": 119,
-  "congress_measure_count": 274,
+  "congress_measure_count": 277,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2628815b-87f0-49fb-945a-5fa2c84cec64/print/","posted_date":"2025-10-20","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9826ea1f-1451-4470-b0fe-adae6c6a80d8/print/","posted_date":"2025-07-11","registrant_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6df6b7ee-2f17-4b80-942f-b8ad6e1a6f7a/print/","posted_date":"2025-07-23","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"},{"client_name":"NEW YORK BANKERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/66c95a12-8974-4d3e-af21-636929664db4/print/","posted_date":"2025-07-21","registrant_name":"NEW YORK BANKERS ASSOCIATION"}],"organization_count":3,"quarter":2,"year":2025}
   ]
 }

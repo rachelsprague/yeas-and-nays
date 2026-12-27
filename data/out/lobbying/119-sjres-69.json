@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-69",
   "congress": 119,
-  "congress_measure_count": 274,
+  "congress_measure_count": 277,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"CENTER FOR BIOLOGICAL DIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/fe625c6e-4972-49e6-9d1b-3e1d22821c16/print/","posted_date":"2025-10-17","registrant_name":"CENTER FOR BIOLOGICAL DIVERSITY"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1f2863ff-12f3-4745-9396-75ca191337eb/print/","posted_date":"2025-10-17","registrant_name":"DEFENDERS OF WILDLIFE"}],"organization_count":2,"quarter":3,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"CENTER FOR BIOLOGICAL DIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/fe625c6e-4972-49e6-9d1b-3e1d22821c16/print/","posted_date":"2025-10-17","registrant_name":"CENTER FOR BIOLOGICAL DIVERSITY"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1f2863ff-12f3-4745-9396-75ca191337eb/print/","posted_date":"2025-10-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"PUBLIC CITIZEN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/de758689-5689-4c51-9727-a4c4429ba6b6/print/","posted_date":"2025-10-20","registrant_name":"PUBLIC CITIZEN"}],"organization_count":3,"quarter":3,"year":2025}
   ]
 }
