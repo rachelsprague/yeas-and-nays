@@ -2281,10 +2281,24 @@ def test_offline_skips_the_motion_by_official_check(artifact, committed, officia
     assert fetched == []
 
 
-def test_only_a_sample_of_motion_bys_on_votes_not_fetched_otherwise_is_checked(
+def _commit_vote_fields(vote_id="h119-2-0324", **fields):
+    """Main's committed vote file for `vote_id`, with `fields` set."""
+    path = cda.COMMITTED_VOTES / f"{vote_id}.json"
+    doc = json.loads(path.read_text()) if path.exists() else {}
+    path.write_text(json.dumps({**doc, **fields}))
+
+
+# A motion_by main committed for both votes, which export since rewrote.
+EARLIER_MOTION_BY = {**MOTION_BY, "day": "2026-12-13"}
+ROLL_001 = "https://clerk.house.gov/evs/2027/roll001.xml"
+
+
+def test_only_a_sample_of_changed_motion_bys_on_votes_not_fetched_otherwise_is_checked(
         artifact, committed, official_files, monkeypatch):
     files, fetched = official_files
     monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 1)
+    _commit_vote_fields(motion_by=EARLIER_MOTION_BY)
+    _commit_vote_fields("h120-1-0001", motion_by=EARLIER_MOTION_BY)
     second = {**MOTION_LINE, "action_id": "22797", "time": "2026-12-14T22:40:00", "measure": "H.R. 2"}
     second_result = {**RESULT_LINE, "action_id": "22798", "time": "2026-12-14T22:50:00", "measure": "H.R. 2",
                      "vote_id": "h120-1-0001"}
@@ -2302,16 +2316,17 @@ def test_only_a_sample_of_motion_bys_on_votes_not_fetched_otherwise_is_checked(
 def test_a_motion_by_on_a_vote_fetched_anyway_is_always_checked(artifact, committed, official_files, monkeypatch):
     files, fetched = official_files
     monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 0)
-    _write_vote_doc(artifact, motion_by={**MOTION_BY, "bioguide_id": "A000055"})
-    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
-    assert cda.check(artifact, committed) == []  # not sampled
+    # Same member as main's, a different day: sampled, so with no sample, not checked.
+    _commit_vote_fields(motion_by=EARLIER_MOTION_BY)
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Jones"))
+    assert cda.check(artifact, committed) == []
     assert fetched == []
     # Its counts changed too, so its file is fetched for them, and the motion_by is checked.
     unlogged_change(artifact, "h119-2-0324", yea_count=216, nay_count=214)
-    committed_file = cda.COMMITTED_VOTES / "h119-2-0324.json"
-    committed_file.write_text(json.dumps({**json.loads(committed_file.read_text()), "motion_by": MOTION_BY}))
+    _commit_vote_fields(motion_by=EARLIER_MOTION_BY)
     assert cda.check(artifact, committed) == [
-        "out/votes/h119-2-0324.json: motion_by: the official roll call doesn't list A000055 as "
+        "out/votes/h119-2-0324.json: motion_by: the official roll call doesn't list C001103 as "
         "'Carter (GA)', the motion line's mover"]
     assert fetched == [HOUSE_324]
 
@@ -2422,24 +2437,92 @@ def test_a_vote_with_a_new_motion_by_and_amendment_by_is_fetched_once(artifact, 
     assert fetched == [HOUSE_324]
 
 
-def test_motion_by_and_amendment_by_changes_share_one_sample_of_votes(
+def test_a_motion_by_or_amendment_by_naming_another_member_than_mains_is_always_checked(
+        artifact, committed, official_files, monkeypatch):
+    # Changes that keep main's member are sampled, so they can't hide a forged member: padding
+    # a run with motion_by day changes on many votes still leaves the forged one checked.
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 0)
+    _commit_vote_fields(motion_by=EARLIER_MOTION_BY)
+    _commit_vote_fields("h120-1-0001", amendment_by={"bioguide_id": "R000614"})
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    _write_vote_doc(artifact, "h120-1-0001", amendment_by={"bioguide_id": "R000001"})
+    files[ROLL_001] = house_xml(congress="120", session="1st", roll="1", author="Roy of Texas Amendment No. 1",
+                                legislators=legislator("R000614", "Roy", "TX"))
+    assert cda.check(artifact, committed) == [
+        "out/votes/h120-1-0001.json: amendment_by: R000001 isn't the one member the official roll call's "
+        "amendment author 'Roy of Texas Amendment No. 1' names"]
+    assert fetched == [ROLL_001]
+    # Likewise a motion_by naming another member.
+    fetched.clear()
+    _write_vote_doc(artifact, "h120-1-0001", amendment_by={"bioguide_id": "R000614"})
+    _write_vote_doc(artifact, motion_by={**MOTION_BY, "bioguide_id": "A000055"})
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the official roll call doesn't list A000055 as "
+        "'Carter (GA)', the motion line's mover"]
+    assert fetched == [HOUSE_324]
+
+
+def test_motion_by_and_amendment_by_main_has_null_or_cant_read_is_checked(
         artifact, committed, official_files, monkeypatch):
     files, fetched = official_files
-    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 1)
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 0)
+    _commit_vote_fields(motion_by=None)
+    (cda.COMMITTED_VOTES / "h120-1-0001.json").write_text("{not json")
     _write_vote_doc(artifact, motion_by=MOTION_BY)
     _write_vote_doc(artifact, "h120-1-0001", amendment_by={"bioguide_id": "R000614"})
     files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
-    files["https://clerk.house.gov/evs/2027/roll001.xml"] = house_xml(
-        congress="120", session="1st", roll="1", author="Roy of Texas Amendment No. 1",
-        legislators=legislator("R000614", "Roy", "TX"))
-    for _ in range(5):
-        fetched.clear()
-        assert cda.check(artifact, committed) == []
-        assert len(fetched) == 1
-    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 2)
-    fetched.clear()
+    files[ROLL_001] = house_xml(congress="120", session="1st", roll="1", author="Roy of Texas Amendment No. 1",
+                                legislators=legislator("R000614", "Roy", "TX"))
     assert cda.check(artifact, committed) == []
-    assert sorted(fetched) == [HOUSE_324, "https://clerk.house.gov/evs/2027/roll001.xml"]
+    assert sorted(fetched) == [HOUSE_324, ROLL_001]
+
+
+def test_a_senate_amendment_by_isnt_fetched_or_counted_toward_the_limit(
+        artifact, committed, official_files, monkeypatch):
+    _, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_NEW_MEMBER_CHECKS", 0)
+    _write_vote_doc(artifact, "s119-2-0262", positions=SENATE_POSITIONS, amendment_by={"bioguide_id": "W000779"})
+    (cda.COMMITTED_VOTES / "s119-2-0262.json").write_text(json.dumps({"positions": SENATE_POSITIONS}))
+    assert cda.check(artifact, committed) == []
+    assert fetched == []
+
+
+def test_every_motion_by_and_amendment_by_main_doesnt_have_is_checked(
+        artifact, committed, official_files, monkeypatch):
+    # Dropping them isn't checked, so restoring a dropped batch can't be sampled: a forged
+    # value restored among real ones is caught however many there are.
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_MOVER_CHECKS", 0)
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    _write_vote_doc(artifact, "h120-1-0001", amendment_by={"bioguide_id": "R000001"})
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    files[ROLL_001] = house_xml(congress="120", session="1st", roll="1", author="Roy of Texas Amendment No. 1",
+                                legislators=legislator("R000614", "Roy", "TX"))
+    assert cda.check(artifact, committed) == [
+        "out/votes/h120-1-0001.json: amendment_by: R000001 isn't the one member the official roll call's "
+        "amendment author 'Roy of Texas Amendment No. 1' names"]
+    assert sorted(fetched) == [HOUSE_324, ROLL_001]
+
+
+def test_more_votes_naming_a_member_main_doesnt_than_one_run_confirms_fail(
+        artifact, committed, official_files, monkeypatch):
+    files, fetched = official_files
+    monkeypatch.setattr(cda, "MAX_NEW_MEMBER_CHECKS", 1)
+    _write_vote_doc(artifact, motion_by=MOTION_BY)
+    _write_vote_doc(artifact, "h120-1-0001", amendment_by={"bioguide_id": "R000614"})
+    assert cda.check(artifact, committed) == [
+        "motion_by and amendment_by: 2 votes name a member main's vote file doesn't, more than the 1 the "
+        "official check confirms in one run"]
+    assert fetched == []
+    # A vote whose file is fetched anyway doesn't count toward the limit.
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    files[ROLL_001] = house_xml(congress="120", session="1st", roll="1", author="Roy of Texas Amendment No. 1",
+                                legislators=legislator("R000614", "Roy", "TX"))
+    unlogged_change(artifact, "h119-2-0324", yea_count=216, nay_count=214)
+    assert cda.check(artifact, committed) == []
+    assert sorted(fetched) == [HOUSE_324, ROLL_001]
 
 
 def test_a_vote_file_that_isnt_an_object_has_no_movers_to_check(artifact, committed):

@@ -608,12 +608,18 @@ MAX_UNLOGGED_CHECKS = 20
 MAX_NEW_CHECKS = 40
 # A new or changed motion_by or House amendment_by is checked against its vote's official
 # file, which lists the member by the Clerk's name for them and names the amendment's author
-# (check_official). Those on votes whose file is fetched anyway cost nothing; of the other votes
-# with such a change (one found later for an older vote, or rewritten by a change to export),
-# at most this many are checked, chosen at random. Unlike counts, a batch of real changes can be
-# made to order (drop motion_by or amendment_by from many votes in one run, which isn't checked,
-# and restore them in the next), so one forged value among N such votes is checked with
-# probability MAX_MOVER_CHECKS / N per run.
+# (check_official). Those on votes whose file is fetched anyway cost nothing. Every one that
+# names a member main's committed vote file doesn't (a new vote's, one found later for an older
+# vote, or a different member) is checked: a sample could be diluted, since dropping motion_by
+# or amendment_by isn't checked (one run drops a batch, the next restores it with one forged
+# member among them), and nor is motion_by's motion or day beyond the artifact's own motions log
+# (a run changes those on many votes beside one forged member). More than
+# MAX_NEW_MEMBER_CHECKS such votes in one run fails without fetching them, which keeps the
+# check's fetches within reach of OFFICIAL_BUDGET_SECONDS, though slow answers can still run past
+# it and fail the run (a normal run adds a few; a change to export that adds them to many older
+# votes needs its output to land in smaller batches). Of the votes whose value changed but names
+# the same member, at most MAX_MOVER_CHECKS are checked, chosen at random.
+MAX_NEW_MEMBER_CHECKS = 150
 MAX_MOVER_CHECKS = 20
 
 
@@ -668,15 +674,18 @@ def changed_tallies(vote_files: dict[str, Path], rows: dict | None, committed_vo
 
 def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
                      new: dict[str, dict] | None = None, last: dict | None = None,
-                     movers: dict[str, dict] | None = None, authors: dict[str, dict] | None = None) -> list[str]:
+                     movers: dict[str, dict] | None = None, authors: dict[str, dict] | None = None,
+                     named: set[str] | None = None) -> list[str]:
     """Checks against the official files each new correction's new values (`corrected`: vote_id
     -> {field: value}), each result or count that changed in a vote file or votes.json row
     (`changed`, from changed_tallies) and isn't one of those, up to MAX_UNLOGGED_CHECKS of the
     votes with such changes, the result and counts of new votes (`new`, from new_tallies):
     each one after main's committed last vote in its chamber (`last`, from read_state), and up
     to MAX_NEW_CHECKS of the others; and each new or changed motion_by and House amendment_by
-    (`movers` and `authors`, from changed_movers) on a vote whose file is fetched for those, and
-    those on up to MAX_MOVER_CHECKS of the other votes."""
+    (`movers` and `authors`, from changed_movers) on a vote whose file is fetched for those or
+    that names a member main's vote file doesn't (`named`, vote IDs, from new_members), and
+    those on up to MAX_MOVER_CHECKS of the other votes. More than MAX_NEW_MEMBER_CHECKS votes in
+    `named` that aren't fetched anyway is a problem, and those aren't fetched."""
     entries = {vote_id: {"corrections.json": fields} for vote_id, fields in corrected.items()}
     unlogged = {}
     for vote_id, sources in changed.items():
@@ -692,9 +701,18 @@ def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
         entries.setdefault(vote_id, {}).update(new[vote_id])
     movers, authors = movers or {}, authors or {}
     claimed = movers.keys() | authors.keys()
-    chosen = set(claimed & entries.keys()) | set(_sample(claimed - entries.keys(), MAX_MOVER_CHECKS))
-    return check_official(entries, {v: movers[v] for v in sorted(chosen & movers.keys())},
-                          {v: authors[v] for v in sorted(chosen & authors.keys())})
+    fetched = claimed & entries.keys()
+    named = (claimed & (named or set())) - fetched
+    problems = []
+    if len(named) > MAX_NEW_MEMBER_CHECKS:
+        problems.append(f"motion_by and amendment_by: {len(named)} votes name a member main's vote file doesn't, "
+                        f"more than the {MAX_NEW_MEMBER_CHECKS} the official check confirms in one run")
+        chosen = set(fetched)
+    else:
+        chosen = fetched | named
+    chosen |= set(_sample(claimed - fetched - named, MAX_MOVER_CHECKS))
+    return problems + check_official(entries, {v: movers[v] for v in sorted(chosen & movers.keys())},
+                                     {v: authors[v] for v in sorted(chosen & authors.keys())})
 
 
 def correction_ids(corrections: list) -> list[str]:
@@ -1148,16 +1166,29 @@ def check_vote_movers(vote_files: list[Path], motions_path: Path | None
 def changed_movers(claims: dict[str, dict], committed_votes: Path, field: str = "motion_by") -> dict[str, dict]:
     """The claims (from check_vote_movers) whose `field` (motion_by or amendment_by) isn't the
     one in main's committed vote file, or that main has no file for."""
-    changed = {}
-    for vote_id, claim in claims.items():
-        committed_path = committed_votes / f"{vote_id}.json"
-        try:
-            committed = load_json(committed_path) if committed_path.exists() else None
-        except (OSError, UnicodeDecodeError, ValueError, RecursionError):
-            committed = None
-        if not isinstance(committed, dict) or committed.get(field) != claim[field]:
-            changed[vote_id] = claim
-    return changed
+    return {vote_id: claim for vote_id, claim in claims.items()
+            if _committed_claim(vote_id, committed_votes, field) != claim[field]}
+
+
+def new_members(claims: dict[str, dict], committed_votes: Path, field: str = "motion_by") -> set[str]:
+    """The votes of the claims (from changed_movers) whose `field` names a member that main's
+    committed vote file doesn't: it has no `field`, or one without that bioguide_id, or main
+    has no file for the vote, or one that can't be read."""
+    def committed_member(vote_id):
+        committed = _committed_claim(vote_id, committed_votes, field)
+        return committed.get("bioguide_id") if isinstance(committed, dict) else None
+    return {vote_id for vote_id, claim in claims.items() if committed_member(vote_id) != claim["bioguide_id"]}
+
+
+def _committed_claim(vote_id: str, committed_votes: Path, field: str):
+    """A vote's `field` in main's committed vote file: None if it has none, or main has no
+    file for the vote, or it can't be read."""
+    committed_path = committed_votes / f"{vote_id}.json"
+    try:
+        committed = load_json(committed_path) if committed_path.exists() else None
+    except (OSError, UnicodeDecodeError, ValueError, RecursionError):
+        committed = None
+    return committed.get(field) if isinstance(committed, dict) else None
 
 
 def check_senate_actions(path: Path, committed_path: Path | None = None) -> list[str]:
@@ -1863,10 +1894,12 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
     mover_problems_found, mover_claims, author_claims = check_vote_movers(
         vote_files, motions if motions in files else None)
     if not offline:
+        movers = changed_movers(mover_claims, committed_votes)
+        authors = changed_movers(author_claims, committed_votes, "amendment_by")
+        named = new_members(movers, committed_votes) | new_members(authors, committed_votes, "amendment_by")
         problems += confirm_official(corrected, changed_tallies(by_id, vote_rows, committed_votes),
                                      new_tallies(by_id, vote_rows, committed_votes), last_posted,
-                                     changed_movers(mover_claims, committed_votes),
-                                     changed_movers(author_claims, committed_votes, "amendment_by"))
+                                     movers, authors, named)
     if votes_path in files and vote_rows is None and load_json_ok(votes_path):
         problems.append('votes.json: must be {"votes": [...]}, each row with its own vote ID')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
