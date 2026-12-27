@@ -102,6 +102,7 @@ class ProcedureTest < Minitest::Test
   def test_measure_note_only_on_passage_votes
     passage = Yan.procedure({ "question" => "On Passage", "bill_type" => "hr" }, PROCEDURES)
     assert_match(/\ABills become law/, passage["measure_note"])
+    assert_equal "Bill", passage["measure_term"]
 
     suspend = Yan.procedure({ "question" => "On Motion to Suspend the Rules and Pass", "bill_type" => "hres" },
                             PROCEDURES)
@@ -110,6 +111,8 @@ class ProcedureTest < Minitest::Test
     assert_nil Yan.procedure({ "question" => "On Motion to Recommit", "bill_type" => "hr" },
                              PROCEDURES)["measure_note"]
     assert_nil Yan.procedure({ "question" => "On the Nomination", "bill_type" => nil }, PROCEDURES)["measure_note"]
+    assert_nil Yan.procedure({ "question" => "On Motion to Recommit", "bill_type" => "hr" },
+                             PROCEDURES)["measure_term"]
   end
 
   def test_empty_procedures
