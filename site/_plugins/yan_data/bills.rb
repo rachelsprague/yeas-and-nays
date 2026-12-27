@@ -32,8 +32,9 @@ module Yan
   # missing latest action falls back to the next newest roll call that has one.
   # The roll calls on it, both chambers, run in date order (Yan.measure_rows).
   # `versions` is its bills/{id}.json, when the chambers had differences to
-  # resolve (Yan.bill_versions_view).
-  def self.bill_page(list, views, versions = nil)
+  # resolve (Yan.bill_versions_view); `lobbying` is its lobbying/{id}.json, when a lobbying
+  # report names it (Yan.bill_lobbying).
+  def self.bill_page(list, views, versions = nil, lobbying = nil)
     newest = list.sort_by { |v| vote_order(v) }.reverse
     latest = newest.first
     view = views[latest["vote_id"]] || {}
@@ -51,7 +52,7 @@ module Yan
       "sponsor" => view["sponsor"], "introduced_date" => latest["introduced_date"],
       "cosponsor_count" => latest["cosponsor_count"], "policy_area_page" => latest["policy_area_page"],
       "latest_action" => action && { "text" => action["latest_action_text"].strip, "date" => action_date },
-      "bill_path" => view["bill_path"], "summary" => view["summary"], "versions" => bill_versions_view(versions),
+      "bill_path" => view["bill_path"], "summary" => view["summary"], "versions" => bill_versions_view(versions), "lobbying" => bill_lobbying(lobbying),
       "measure_votes" => { "rows" => rows, "house" => counts.fetch("House", 0), "senate" => counts.fetch("Senate", 0) } }
   end
 
