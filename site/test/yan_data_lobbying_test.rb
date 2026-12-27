@@ -52,6 +52,18 @@ class LobbyingTest < Minitest::Test
     assert_nil Yan.bill_lobbying({})
     assert_nil Yan.bill_lobbying(doc("quarters" => []))
     assert_nil Yan.bill_lobbying(doc("quarters" => [{ "year" => 2025, "quarter" => 9, "filings" => [filing("A", "B")] }]))
+    # A quarter with nothing usable in it is dropped, and a file without its counts is no section
+    # (never a false "0 organizations").
+    assert_nil Yan.bill_lobbying(doc("quarters" => [{ "year" => 2025, "quarter" => 2, "filings" => ["x", nil, 3] }]))
+    assert_nil Yan.bill_lobbying(doc("organization_count" => nil))
+    assert_nil Yan.bill_lobbying(doc("filing_count" => "3"))
+  end
+
+  def test_no_median_sentence_without_a_number
+    ["3", nil].each do |bad|
+      section = page_for("119-hr-1" => doc("congress_median_organizations" => bad))[%r{<section class="section" aria-labelledby="lobbying-h".*?</section>}m]
+      refute_includes section, "the median is"
+    end
   end
 
   def test_page_lists_every_report_by_quarter_with_links_and_no_amounts

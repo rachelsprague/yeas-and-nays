@@ -27,7 +27,7 @@ module Yan
   # The section's view from a measure's lobbying file, or nil when there's no file or no report in
   # it. Names are the filers' own words and are escaped by the template.
   def self.bill_lobbying(doc)
-    return nil unless doc.is_a?(Hash)
+    return nil unless doc.is_a?(Hash) && doc["organization_count"].is_a?(Integer) && doc["filing_count"].is_a?(Integer)
 
     quarters = Array(doc["quarters"]).filter_map do |q|
       next unless q.is_a?(Hash) && q["year"].is_a?(Integer) && QUARTER_NAMES.key?(q["quarter"])
