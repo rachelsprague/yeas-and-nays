@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3978",
   "congress": 119,
-  "congress_measure_count": 221,
+  "congress_measure_count": 223,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NUCLEAR ENERGY INSTITUTE, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7afa22ea-36ae-4ce9-9fce-540132df29a2/print/","posted_date":"2025-07-16","registrant_name":"NUCLEAR ENERGY INSTITUTE, INC."}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"NUCLEAR ENERGY INSTITUTE, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7afa22ea-36ae-4ce9-9fce-540132df29a2/print/","posted_date":"2025-07-16","registrant_name":"NUCLEAR ENERGY INSTITUTE, INC."},{"client_name":"OKLO INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7fb37277-65b9-43f7-a654-c23497dcba09/print/","posted_date":"2025-07-20","registrant_name":"HOLLAND & KNIGHT LLP"}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }

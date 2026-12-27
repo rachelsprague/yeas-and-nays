@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3100",
+  "congress": 119,
+  "congress_measure_count": 223,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":2,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"HOPSKIPDRIVE, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e1c36e6c-6b1e-4bfb-94bb-444727e7be79/print/","posted_date":"2025-07-20","registrant_name":"FRANKLIN SQUARE GROUP, LLC"}],"organization_count":1,"quarter":2,"year":2025}
+  ]
+}
