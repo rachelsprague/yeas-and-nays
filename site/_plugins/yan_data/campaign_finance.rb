@@ -70,6 +70,10 @@ module Yan
       "cash_on_hand" => dollars(latest["cash_on_hand"]),
       "sources" => sources,
       "bars" => drawable,
+      # Whether any row has a median line, and whether any has a median figure: the note
+      # above the rows mentions only what's there.
+      "median_lines" => sources.any? { |s| s["median_at"] },
+      "source_medians" => sources.any? { |s| s["median"] },
       "unitemized_share" => individual.positive? ? share(latest.dig("sources", "individual_unitemized_contributions"), individual) : nil,
       "by_state" => member_by_state(latest["individual_by_state"], member),
       "median" => member_median(latest["median"], member, year),

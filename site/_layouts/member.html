@@ -334,7 +334,9 @@ layout: default
 
     <h3 class="small">Receipts by source</h3>
     {%- if cf.bars %}
-    <p class="small soft">The bars share one scale{% if cf.median %}; each line marks the median for {{ cf.median.group }}{% endif %}.</p>
+    <p class="small soft">The bars share one scale{% if cf.median and cf.median_lines %}; each line marks the median for {{ cf.median.group }}{% endif %}.</p>
+    {%- elsif cf.median and cf.source_medians %}
+    <p class="small soft">Each median is for {{ cf.median.group }}.</p>
     {%- endif %}
     {%- comment -%} The figures are the chart's values in text, so the bars are hidden from
     screen readers. {%- endcomment -%}

@@ -171,4 +171,31 @@ class CampaignFinanceTest < Minitest::Test
     assert_includes amended_page, "Post-General report</a>, amended Dec. 10, 2026, as published"
     refute_includes amended_page, "filed Dec. 10"
   end
+
+  def source_rows(cf)
+    page = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                      member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => cf } })
+           .fetch("/members/Z000001/index.html")
+    page[%r{<h3 class="small">Receipts by source</h3>.*?</ul>}m]
+  end
+
+  # The note over the rows mentions median lines only when some are drawn, and names the
+  # group for median figures shown without bars.
+  def test_the_note_over_the_sources_says_only_what_is_drawn
+    rows = source_rows(block)
+    assert_includes rows, "The bars share one scale; each line marks the median for House members who ran in the 2026 election."
+    # A line for each median of 0 or more (five); none for -$20 or a missing one.
+    assert_equal 5, rows.scan('class="src-med"').size
+    assert_includes rows, "Median: $600"
+    # An older file, with no source medians: bars without lines, and the note says so.
+    older = source_rows(block({ "median" => block["latest"]["median"].except("sources") }))
+    assert_includes older, "The bars share one scale.</p>"
+    refute_includes older, "each line marks"
+    refute_includes older, "Median:"
+    # No bars (the parts don't add up), medians still shown: the note names their group.
+    unbarred = source_rows(block({ "sources" => block["latest"]["sources"].merge("other" => nil) }))
+    assert_includes unbarred, "Each median is for House members who ran in the 2026 election."
+    refute_includes unbarred, "src-track"
+    assert_includes unbarred, "Median: $100"
+  end
 end

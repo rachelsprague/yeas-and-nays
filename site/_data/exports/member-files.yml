@@ -232,7 +232,7 @@ fields:
     about: Loans from the candidate.
   - name: campaign_finance.latest.sources.other
     type: number or null
-    about: "The rest of receipts: transfers from other authorized committees, other loans, offsets to expenditures and other receipts. The categories add up to receipts. Null when the reported categories add up to more than receipts."
+    about: "The rest of receipts: transfers from other authorized committees, other loans, offsets to expenditures and other receipts. The categories add up to receipts. Null when receipts or every category is unreported, or when the reported categories add up to more than receipts."
   - name: campaign_finance.latest.individual_by_state
     type: object or null
     about: Itemized individual contributions split by the contributor's state, from the FEC's processed records. These lag the filed totals, so they can add up to less than individual_itemized_contributions. Null when the FEC has none processed.
