@@ -114,6 +114,9 @@ class VotePageTest < Minitest::Test
     %w[yea present nv].each { |mark| assert_equal 1, html.scan(%(<g class="dot #{mark}")).size, mark }
     assert_includes html, '<g class="dot nay" fill="url(#hatch-R)">'
     assert_includes html, 'data-vmap data-src="/assets/maps/119.json" data-chamber="house"'
+    # Nay stripes are half ink: each stripe is half of its pattern's repeat.
+    assert_includes html, '<pattern id="hatch-R" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="2.5" height="5"/></pattern>'
+    assert_includes html, '<rect class="bg" width="10" height="10"/><rect class="stripe" width="5.0" height="10"/>'
     # vote-map.js calls the zoom map-zoom.js defines, so it has to load second.
     assert_operator html.index("/assets/js/map-zoom.js"), :<, html.index("/assets/js/vote-map.js")
     assert_includes html, '<h2 id="state-h" class="section-h sm">By district</h2>'
