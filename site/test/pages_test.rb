@@ -435,6 +435,15 @@ class PagesTest < Minitest::Test
     assert_includes current[1], Yan::Filters.ap_date(TODAY - 10)
   end
 
+  def test_home_says_what_the_site_is_before_the_session_line
+    html = built_page("")
+    about = html[%r{<p class="wrap home-about">.*?</p>}m]
+    refute_nil about
+    assert_includes about, "publishes every recorded vote in the U.S. House and Senate"
+    assert_includes about, %(<a href="/how/">How it works</a>)
+    assert_operator html.index("home-about"), :<, html.index("session-line")
+  end
+
   def test_home_shows_current_notes_filtered_by_chamber
     band = built_page("")[%r{<section class="note-band".*?</section>}m]
     refute_nil band
