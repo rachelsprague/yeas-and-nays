@@ -17,7 +17,7 @@
     {%- endfor %}
   </div>
   <div class="m-months-x small muted nums" aria-hidden="true">
-    {%- for r in mo.months %}<span>{% if r.year %}<b>{{ r.year }}</b>{% else %}<span class="ini">{{ r.initial }}</span>{% endif %}</span>{% endfor %}
+    {%- for r in mo.months %}<span><span class="ini">{{ r.initial }}</span>{% if r.year %}<b>{{ r.year }}</b>{% endif %}</span>{% endfor %}
   </div>
   <figcaption class="m-months-key small soft">
     <span><i class="sw with" aria-hidden="true"></i>With the majority</span>

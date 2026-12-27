@@ -8,15 +8,25 @@
   top of the scale, shown above the plot when the columns aren't full height;
   include.none: the row field that is true when a month has nothing to show,
   marked in its column and explained by include.key_none in the key.
+  include.labels: the chamber field with direct labels for the solid and open
+  parts (part "with" or "against", label, y in percent from the bottom; see
+  Yan.trend_majority_labels), shown beside the last column where there's room,
+  as in trend_margins.html; the key then shows only the "none" mark.
   The table under each chart, on the page, is its text version.
 {%- endcomment -%}
 {%- assign c = include.c -%}
-<figure class="m-months">
+{%- assign trend_labels = nil %}{% if include.labels %}{% assign trend_labels = c[include.labels] %}{% endif -%}
+<figure class="m-months{% if trend_labels.size > 0 %} labeled{% endif %}">
   {%- if include.top %}
   <div class="small muted nums" aria-hidden="true">Top of scale: {{ include.top }}%</div>
   {%- endif %}
   <div class="m-months-plot" role="img"
        aria-label="{{ c.name }}: {{ include.label }}, {{ c.first }} through {{ c.last }}. The table below lists each month.">
+    {%- if trend_labels.size > 0 %}
+    <span class="m-months-labels small soft" aria-hidden="true">
+      {%- for l in trend_labels %}<span style="bottom: {{ l.y }}%"><i class="sw {{ l.part }}"></i>{{ l.label }}</span>{% endfor -%}
+    </span>
+    {%- endif %}
     {%- for r in c.months %}
     {%- assign trend_open = 0 %}{% if include.open %}{% assign trend_open = r[include.open] %}{% endif %}
     <span class="m-month" title="{{ r[include.tip] | escape }}">
@@ -27,12 +37,12 @@
     {%- endfor %}
   </div>
   <div class="m-months-x small muted nums" aria-hidden="true">
-    {%- for r in c.months %}<span>{% if r.year %}<b>{{ r.year }}</b>{% else %}<span class="ini">{{ r.initial }}</span>{% endif %}</span>{% endfor %}
+    {%- for r in c.months %}<span><span class="ini">{{ r.initial }}</span>{% if r.year %}<b>{{ r.year }}</b>{% endif %}</span>{% endfor %}
   </div>
   <figcaption class="m-months-key small soft">
-    <span><i class="sw with" aria-hidden="true"></i>{{ include.key_solid }}</span>
+    <span class="direct"><i class="sw with" aria-hidden="true"></i>{{ include.key_solid }}</span>
     {%- if include.key_open %}
-    <span><i class="sw against" aria-hidden="true"></i>{{ include.key_open }}</span>
+    <span class="direct"><i class="sw against" aria-hidden="true"></i>{{ include.key_open }}</span>
     {%- endif %}
     {%- if include.key_none %}{% assign trend_nil = c.months | where: include.none, true | size %}{% if trend_nil > 0 %}
     <span><i class="sw nil" aria-hidden="true"></i>{{ include.key_none }}</span>
