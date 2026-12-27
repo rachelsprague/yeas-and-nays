@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3978",
   "congress": 119,
-  "congress_measure_count": 229,
+  "congress_measure_count": 235,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"NUCLEAR ENERGY INSTITUTE, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7afa22ea-36ae-4ce9-9fce-540132df29a2/print/","posted_date":"2025-07-16","registrant_name":"NUCLEAR ENERGY INSTITUTE, INC."},{"client_name":"OKLO INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7fb37277-65b9-43f7-a654-c23497dcba09/print/","posted_date":"2025-07-20","registrant_name":"HOLLAND & KNIGHT LLP"}],"organization_count":2,"quarter":2,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"NUCLEAR ENERGY INSTITUTE, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7afa22ea-36ae-4ce9-9fce-540132df29a2/print/","posted_date":"2025-07-16","registrant_name":"NUCLEAR ENERGY INSTITUTE, INC."},{"client_name":"NUCLEAR THREAT INITIATIVE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b80ec941-9172-412a-9c64-cd6777fb334d/print/","posted_date":"2025-07-21","registrant_name":"NUCLEAR THREAT INITIATIVE"},{"client_name":"OKLO INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7fb37277-65b9-43f7-a654-c23497dcba09/print/","posted_date":"2025-07-20","registrant_name":"HOLLAND & KNIGHT LLP"}],"organization_count":3,"quarter":2,"year":2025}
   ]
 }

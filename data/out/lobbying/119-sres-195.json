@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sres-195",
   "congress": 119,
-  "congress_measure_count": 229,
+  "congress_measure_count": 235,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"AMNESTY INTERNATIONAL OF THE USA INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f6b5c26e-ae6b-4188-8d16-f287ba545c02/print/","posted_date":"2025-07-21","registrant_name":"AMNESTY INTERNATIONAL OF THE USA, INC."}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }
