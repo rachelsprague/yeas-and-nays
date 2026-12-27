@@ -793,7 +793,7 @@ table.roll { border-collapse: collapse; width: 100%; }
 .jumpnav a:hover { color: var(--ink); }
 .jumpnav a[aria-current] { color: var(--ink); border-bottom-color: var(--accent); }
 .jumpnav a:focus-visible { outline-offset: -2px; }
-.jumpnav ~ .group { scroll-margin-top: 72px; }
+.jumpnav ~ .group { scroll-margin-top: calc(72px + env(safe-area-inset-top)); }
 @media print { .jumpnav { display: none; } }
 
 .facts { display: flex; flex-direction: column; gap: 12px; }
