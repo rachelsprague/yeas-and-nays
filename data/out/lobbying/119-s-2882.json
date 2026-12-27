@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-2882",
   "congress": 119,
-  "congress_measure_count": 257,
+  "congress_measure_count": 258,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"COALITION ON HUMAN NEEDS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/138a7173-6e4a-44cd-b839-b7f00c0d6f24/print/","posted_date":"2025-10-13","registrant_name":"COALITION ON HUMAN NEEDS"},{"client_name":"SOCIETY FOR INDUSTRIAL AND APPLIED MATHEMATICS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5281c34b-ff9e-44c6-a6a4-30cf81ac0c47/print/","posted_date":"2025-10-13","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"}],"organization_count":2,"quarter":3,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"CENTER FOR COMMUNITY CHANGE ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7917495d-4806-4ff9-b1c6-87422ea48bfe/print/","posted_date":"2025-10-15","registrant_name":"CENTER FOR COMMUNITY CHANGE ACTION"},{"client_name":"COALITION ON HUMAN NEEDS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/138a7173-6e4a-44cd-b839-b7f00c0d6f24/print/","posted_date":"2025-10-13","registrant_name":"COALITION ON HUMAN NEEDS"},{"client_name":"ENTERPRISE COMMUNITY PARTNERS, INC. .","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/828352c6-0176-41a9-8223-7c0b5ccad161/print/","posted_date":"2025-10-14","registrant_name":"ENTERPRISE COMMUNITY PARTNERS, INC."},{"client_name":"SOCIETY FOR INDUSTRIAL AND APPLIED MATHEMATICS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5281c34b-ff9e-44c6-a6a4-30cf81ac0c47/print/","posted_date":"2025-10-13","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"}],"organization_count":4,"quarter":3,"year":2025}
   ]
 }

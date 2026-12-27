@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-142",
   "congress": 119,
-  "congress_measure_count": 257,
+  "congress_measure_count": 258,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/30d14850-edcd-4846-97ea-1390c1f247a6/print/","posted_date":"2025-10-15","registrant_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a17a6626-c8c6-4c3a-a586-c6cd5fbc22e4/print/","posted_date":"2025-07-17","registrant_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e926b820-bcce-4d04-a7a6-c85e2ffd2b59/print/","posted_date":"2025-04-11","registrant_name":"SECURITIES INDUSTRY AND FINANCIAL MARKETS ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
   ]
