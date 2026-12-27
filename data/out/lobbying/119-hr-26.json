@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-26",
   "congress": 119,
-  "congress_measure_count": 224,
+  "congress_measure_count": 227,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7c941160-fa97-4619-89a2-4dcd6508164e/print/","posted_date":"2025-07-17","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"}],"organization_count":1,"quarter":2,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7c941160-fa97-4619-89a2-4dcd6508164e/print/","posted_date":"2025-07-17","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"},{"client_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8f672edb-eb0a-419d-b42c-c5ce03f44ad5/print/","posted_date":"2025-07-21","registrant_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/6abef28a-f277-46f2-8473-a2505b9d886f/print/","posted_date":"2025-07-16","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"},{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/c8bf61b6-7c17-4dfa-88f2-44d81762bec1/print/","posted_date":"2025-07-17","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/595dda29-58d6-435d-b351-0f3e609ef0cd/print/","posted_date":"2025-04-21","registrant_name":"HERITAGE ACTION FOR AMERICA"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }
