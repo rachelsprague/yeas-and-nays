@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2988",
   "congress": 119,
-  "congress_measure_count": 223,
+  "congress_measure_count": 224,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"INSURED RETIREMENT INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d91752fc-aae4-4aa7-8613-fb26fab93f77/print/","posted_date":"2025-07-17","registrant_name":"INSURED RETIREMENT INSTITUTE"},{"client_name":"INVESTMENT COMPANY INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5ab1d9b6-b2ea-49a8-a1f1-cd5b378e8704/print/","posted_date":"2025-07-18","registrant_name":"INVESTMENT COMPANY INSTITUTE"},{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bc8dfa9e-cc0d-441b-a195-a08a698e5c11/print/","posted_date":"2025-07-15","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":3,"quarter":2,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"INSURED RETIREMENT INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d91752fc-aae4-4aa7-8613-fb26fab93f77/print/","posted_date":"2025-07-17","registrant_name":"INSURED RETIREMENT INSTITUTE"},{"client_name":"INTERNATIONAL BROTHERHOOD OF ELECTRICAL WORKERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/14cf503c-8005-427c-9812-9c1c3a95f2a7/print/","posted_date":"2025-07-21","registrant_name":"INTERNATIONAL BROTHERHOOD OF ELECTRICAL WORKERS"},{"client_name":"INVESTMENT COMPANY INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5ab1d9b6-b2ea-49a8-a1f1-cd5b378e8704/print/","posted_date":"2025-07-18","registrant_name":"INVESTMENT COMPANY INSTITUTE"},{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bc8dfa9e-cc0d-441b-a195-a08a698e5c11/print/","posted_date":"2025-07-15","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":4,"quarter":2,"year":2025}
   ]
 }
