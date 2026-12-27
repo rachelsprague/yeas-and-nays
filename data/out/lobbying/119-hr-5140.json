@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-5140",
   "congress": 119,
-  "congress_measure_count": 277,
+  "congress_measure_count": 278,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3ee5a839-7e44-4cee-87fd-bf403c88d8f8/print/","posted_date":"2025-10-17","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/027a2814-4863-47f0-ac8c-32fdf13b2351/print/","posted_date":"2025-10-17","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2838e649-7c8a-46bd-b00e-2bfb176655c5/print/","posted_date":"2025-10-17","registrant_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS"},{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3d16801e-9a9f-49b9-81c9-a4c62665f475/print/","posted_date":"2025-10-09","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"},{"client_name":"THE SENTENCING PROJECT","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c46f05cc-c218-47f5-a84f-91dd69c26582/print/","posted_date":"2025-10-15","registrant_name":"THE SENTENCING PROJECT"}],"organization_count":5,"quarter":3,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3ee5a839-7e44-4cee-87fd-bf403c88d8f8/print/","posted_date":"2025-10-17","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/027a2814-4863-47f0-ac8c-32fdf13b2351/print/","posted_date":"2025-10-17","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2838e649-7c8a-46bd-b00e-2bfb176655c5/print/","posted_date":"2025-10-17","registrant_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS"},{"client_name":"LEAGUE OF WOMEN VOTERS OF THE U.S.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/358249f7-4b33-45b5-a02d-156b2e429677/print/","posted_date":"2025-10-20","registrant_name":"LEAGUE OF WOMEN VOTERS OF THE U.S."},{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3d16801e-9a9f-49b9-81c9-a4c62665f475/print/","posted_date":"2025-10-09","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"},{"client_name":"THE SENTENCING PROJECT","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c46f05cc-c218-47f5-a84f-91dd69c26582/print/","posted_date":"2025-10-15","registrant_name":"THE SENTENCING PROJECT"}],"organization_count":6,"quarter":3,"year":2025}
   ]
 }

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2493",
   "congress": 119,
-  "congress_measure_count": 277,
+  "congress_measure_count": 278,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"BCBSM INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/71fa53ae-4554-4ba6-9d03-2242e9063925/print/","posted_date":"2025-10-17","registrant_name":"BCBSM, INC."}],"organization_count":1,"quarter":3,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"BCBSM INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/71fa53ae-4554-4ba6-9d03-2242e9063925/print/","posted_date":"2025-10-17","registrant_name":"BCBSM, INC."},{"client_name":"BLUE CROSS BLUE SHIELD OF MICHIGAN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/22873437-b489-43d3-a00a-869fec4c3fd6/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS BLUE SHIELD OF MICHIGAN"}],"organization_count":2,"quarter":3,"year":2025}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-3492",
   "congress": 119,
-  "congress_measure_count": 277,
+  "congress_measure_count": 278,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3ee5a839-7e44-4cee-87fd-bf403c88d8f8/print/","posted_date":"2025-10-17","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2838e649-7c8a-46bd-b00e-2bfb176655c5/print/","posted_date":"2025-10-17","registrant_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/59e57665-fbd1-4c53-afd9-47f1c623a39d/print/","posted_date":"2025-10-17","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"}],"organization_count":3,"quarter":3,"year":2025},
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3ee5a839-7e44-4cee-87fd-bf403c88d8f8/print/","posted_date":"2025-10-17","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/624f2257-8b86-4e1d-bbca-c08f195fdc69/print/","posted_date":"2025-10-20","registrant_name":"HUMAN RIGHTS CAMPAIGN"},{"client_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2838e649-7c8a-46bd-b00e-2bfb176655c5/print/","posted_date":"2025-10-17","registrant_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/59e57665-fbd1-4c53-afd9-47f1c623a39d/print/","posted_date":"2025-10-17","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"}],"organization_count":4,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"PLANNED PARENTHOOD FEDERATION OF AMERICA INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/85764517-c9cc-4ce9-bcc4-a5db1e49a199/print/","posted_date":"2025-07-21","registrant_name":"PLANNED PARENTHOOD FEDERATION OF AMERICA, INC."}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-3668",
   "congress": 119,
-  "congress_measure_count": 277,
+  "congress_measure_count": 278,
   "congress_median_organizations": 3,
-  "filing_count": 9,
+  "filing_count": 10,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 7,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CENTERPOINT ENERGY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/76711c56-61a9-40d1-ba9f-99763f633327/print/","posted_date":"2025-10-16","registrant_name":"CENTERPOINT ENERGY"},{"client_name":"CMS ENERGY CORP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/02f085fa-0208-4fae-bf66-841f64609eb4/print/","posted_date":"2025-10-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"PUGET SOUND ENERGY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cbcdbe4e-e055-4126-a84f-67ad44f08e40/print/","posted_date":"2025-10-17","registrant_name":"PUGET SOUND ENERGY"}],"organization_count":3,"quarter":3,"year":2025},
+    {"filing_count":4,"filings":[{"client_name":"CENTERPOINT ENERGY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/76711c56-61a9-40d1-ba9f-99763f633327/print/","posted_date":"2025-10-16","registrant_name":"CENTERPOINT ENERGY"},{"client_name":"CMS ENERGY CORP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/02f085fa-0208-4fae-bf66-841f64609eb4/print/","posted_date":"2025-10-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d6e5cc70-7ee3-40e7-bd01-a9c80c075f8b/print/","posted_date":"2025-10-20","registrant_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA"},{"client_name":"PUGET SOUND ENERGY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cbcdbe4e-e055-4126-a84f-67ad44f08e40/print/","posted_date":"2025-10-17","registrant_name":"PUGET SOUND ENERGY"}],"organization_count":4,"quarter":3,"year":2025},
     {"filing_count":6,"filings":[{"client_name":"AMERICAN GAS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a03312ac-7416-4aa9-87cb-92ad0eb42b8d/print/","posted_date":"2025-07-17","registrant_name":"AMERICAN GAS ASSOCIATION"},{"client_name":"CENTERPOINT ENERGY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e915ab01-eab6-4c15-bc65-dcf608f0025e/print/","posted_date":"2025-07-18","registrant_name":"CENTERPOINT ENERGY"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CMS ENERGY CORP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fc556842-f762-4087-b76f-2d5db776c918/print/","posted_date":"2025-07-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8f672edb-eb0a-419d-b42c-c5ce03f44ad5/print/","posted_date":"2025-07-21","registrant_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA"},{"client_name":"XCEL ENERGY INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/945878c1-65bc-4ec0-80c6-183d3599f3af/print/","posted_date":"2025-07-21","registrant_name":"XCEL ENERGY, INC"}],"organization_count":6,"quarter":2,"year":2025}
   ]
 }

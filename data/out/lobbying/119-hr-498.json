@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-498",
   "congress": 119,
-  "congress_measure_count": 277,
+  "congress_measure_count": 278,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/624f2257-8b86-4e1d-bbca-c08f195fdc69/print/","posted_date":"2025-10-20","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN PRINCIPLES PROJECT","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30dbbebb-c1a1-4a9b-896b-6ed841b0847b/print/","posted_date":"2025-07-19","registrant_name":"AMERICAN PRINCIPLES PROJECT"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f01e38b4-9536-458a-9c7f-de1d38cbf913/print/","posted_date":"2025-07-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN PRINCIPLES PROJECT","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ae52635a-0eff-4c1b-8877-39864cb1d695/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PRINCIPLES PROJECT"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/14c06996-3c25-47a1-8dca-38472c4a0644/print/","posted_date":"2025-04-17","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":1,"year":2025}
   ]
