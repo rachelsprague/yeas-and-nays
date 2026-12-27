@@ -706,6 +706,17 @@ class ClipNominationsTest < Minitest::Test
     assert_equal "On the Nomination PN1-1 and PN2-2 and PN3-3 and 7 more nominations", clip_nominations(q)
   end
 
+  def test_four_numbers_stay_and_five_are_clipped
+    four = "On the Nomination PN1-1 and PN2-2 and PN3-3 and PN4-4"
+    assert_equal four, clip_nominations(four)
+    assert_equal "On the Nomination PN1-1 and PN2-2 and PN3-3 and 2 more nominations", clip_nominations("#{four} and PN5-5")
+  end
+
+  def test_text_after_the_list_is_kept
+    assert_equal "On the Nomination PN1-1 and PN2-2 and PN3-3 and 2 more nominations (x)",
+                 clip_nominations("On the Nomination PN1-1 and PN2-2 and PN3-3 and PN4-4 and PN5-5 (x)")
+  end
+
   def test_a_short_list_and_other_questions_are_unchanged
     short = "On the Nomination PN1-1 and PN2-2 and PN3-3 and PN4-4"
     assert_equal short, clip_nominations(short)
