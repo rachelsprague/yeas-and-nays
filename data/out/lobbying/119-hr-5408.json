@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-5408",
   "congress": 119,
-  "congress_measure_count": 258,
+  "congress_measure_count": 259,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"UNITED BROTHERHOOD OF CARPENTERS AND JOINERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/20596a8b-e8da-423f-81db-0fe9bf156c42/print/","posted_date":"2025-10-13","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":1,"quarter":3,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f6c6b158-1b5f-4524-8edb-8c509724adb4/print/","posted_date":"2025-10-16","registrant_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA"},{"client_name":"INTERNATIONAL FOODSERVICE DISTRIBUTORS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/efc1beb6-74ca-4665-8b57-83e8ecab640a/print/","posted_date":"2025-10-16","registrant_name":"INTERNATIONAL FOODSERVICE DISTRIBUTORS ASSOCIATION"},{"client_name":"UNITED BROTHERHOOD OF CARPENTERS AND JOINERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/20596a8b-e8da-423f-81db-0fe9bf156c42/print/","posted_date":"2025-10-13","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":3,"quarter":3,"year":2025}
   ]
 }

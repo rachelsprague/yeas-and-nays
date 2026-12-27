@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-2393",
+  "congress": 119,
+  "congress_measure_count": 259,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ed0f3cfc-3028-45ea-b492-2d8a99d5923b/print/","posted_date":"2025-10-16","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

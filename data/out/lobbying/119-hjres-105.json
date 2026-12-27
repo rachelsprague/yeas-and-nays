@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-105",
   "congress": 119,
-  "congress_measure_count": 258,
+  "congress_measure_count": 259,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 2,
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6343fc88-d2c4-418f-9c97-22643479c9f6/print/","posted_date":"2025-10-15","registrant_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/88ca9cb6-f6d6-440b-bc25-da1db5732aa1/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL MINING ASSOCIATION"},{"client_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c46171b6-c585-43c4-9c86-b0641b9085f3/print/","posted_date":"2025-07-21","registrant_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP"}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }

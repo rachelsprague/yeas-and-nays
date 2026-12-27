@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4776",
   "congress": 119,
-  "congress_measure_count": 258,
+  "congress_measure_count": 259,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 5,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5e7fe0b6-2cb3-4592-a271-a3aa1b4a1e19/print/","posted_date":"2025-10-13","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"},{"client_name":"BLACK & VEATCH","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/69881be5-8df7-4218-a3c7-abfba44a13ff/print/","posted_date":"2025-10-14","registrant_name":"BLACK & VEATCH"},{"client_name":"MERIDIAM INFRASTRUCTURE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/70383c2f-9d5d-43ba-9ee2-30b0a87c617c/print/","posted_date":"2025-10-15","registrant_name":"CAPITOL POINT GROUP, LLC"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"},{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1883ef19-0f76-4040-a9f6-5b57ee353343/print/","posted_date":"2025-10-13","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":5,"quarter":3,"year":2025}
+    {"filing_count":7,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5e7fe0b6-2cb3-4592-a271-a3aa1b4a1e19/print/","posted_date":"2025-10-13","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"},{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/66cd4d03-edfa-417a-b4a7-f9236f7597ab/print/","posted_date":"2025-10-15","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"},{"client_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f6c6b158-1b5f-4524-8edb-8c509724adb4/print/","posted_date":"2025-10-16","registrant_name":"ASSOCIATED GENERAL CONTRACTORS OF AMERICA"},{"client_name":"BLACK & VEATCH","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/69881be5-8df7-4218-a3c7-abfba44a13ff/print/","posted_date":"2025-10-14","registrant_name":"BLACK & VEATCH"},{"client_name":"MERIDIAM INFRASTRUCTURE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/70383c2f-9d5d-43ba-9ee2-30b0a87c617c/print/","posted_date":"2025-10-15","registrant_name":"CAPITOL POINT GROUP, LLC"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"},{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1883ef19-0f76-4040-a9f6-5b57ee353343/print/","posted_date":"2025-10-13","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":7,"quarter":3,"year":2025}
   ]
 }

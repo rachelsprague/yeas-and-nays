@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-43",
   "congress": 119,
-  "congress_measure_count": 258,
+  "congress_measure_count": 259,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5abe750d-eebf-4dc4-b840-c351575f1764/print/","posted_date":"2025-10-15","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5dab38fa-d15d-4a54-82fd-a4bc6696f66b/print/","posted_date":"2025-10-15","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4bff101d-e9a8-4d82-b871-c531e58894e4/print/","posted_date":"2025-07-19","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"2T","filing_url":"https://lda.gov/filings/public/filing/93f9ea10-e05b-4897-9f7e-5e6536f770da/print/","posted_date":"2025-07-18","registrant_name":"RBW GROUP, LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/356e54ad-a5ae-4d49-a4e6-0b2dd12e5ba5/print/","posted_date":"2025-07-18","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/40e0f49a-3838-4fdf-a30e-35984b963c29/print/","posted_date":"2025-04-17","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/34f9b77e-9d17-4a03-94fe-c064acdc1a2f/print/","posted_date":"2025-04-12","registrant_name":"RBW GROUP, LLC"}],"organization_count":2,"quarter":1,"year":2025}
   ]
