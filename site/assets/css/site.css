@@ -367,9 +367,9 @@ main.home { gap: 20px; padding-top: 20px; }
   .bill-path .step.done:not(:last-child)::before { left: 18px; top: 8.75px; width: auto; height: 2.5px; }
 }
 
-/* Vote page: the heading, then "The vote" group (tally and By party in one
-   column, side by side from 960px); below it "On this page" and the other
-   groups (Groups). */
+/* Vote page: the heading, then "The vote" group (tally, then By party, whose
+   squares and table sit side by side from 960px); below it "On this page" and
+   the other groups (Groups). */
 .vote-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 .vote-head { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
 .vote-head .back { margin-bottom: -8px; }
@@ -746,7 +746,6 @@ table.roll { border-collapse: collapse; width: 100%; }
 .group.stack > :not(.group-h) + * { border-top: 1px solid var(--line); padding-top: 20px; }
 /* Without JS a first, JS-only section is hidden, so the next one starts the group. */
 :root:not(.has-js) .group.stack > .group-h + .js-only + * { border-top: 0; padding-top: 0; }
-.group .vote-top > .by-party { border-left-color: var(--line); }
 .group.money > .group-h + a { align-self: flex-start; }
 
 /* ---- Members ----------------------------------------------------------- */
@@ -1173,12 +1172,20 @@ footer.wrap { padding-bottom: 76px; }
    block, which sets two). */
 @media (min-width: 960px) { .ctas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
-/* Vote page: By party beside the tally, in "The vote" group. From 960px, so
-   the tally's four figures have room beside it. */
+/* Vote page, "The vote" group from 960px: the tally across the top, then By
+   party under a thin rule, its squares on the left and its table on the right. */
 @media (min-width: 960px) {
-  .vote-top { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 0; }
-  .vote-top > .tally:not(.by-party) { align-self: start; padding-right: 36px; }
-  .vote-top > .by-party { padding-left: 28px; border-left: 1px solid var(--ink); }
+  .vote-top { gap: 20px; }
+  .vote-top > .by-party {
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: auto auto auto 1fr; column-gap: 48px; row-gap: 14px;
+    border-top: 1px solid var(--line); padding-top: 20px;
+  }
+  .vote-top > .by-party > h2 { grid-column: 1 / -1; }
+  .vote-top > .by-party > .grid-chart { grid-column: 1; grid-row: 2 / -1; }
+  .vote-top > .by-party > :not(h2, .grid-chart) { grid-column: 2; }
+  /* No squares (party_grid.html draws none): the table across the page. */
+  .vote-top > .by-party:not(:has(.grid-chart)) { display: flex; }
 }
 
 /* Vote page: "On this page" as a sticky column on the right, as on text pages. */
