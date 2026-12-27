@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-59",
   "congress": 119,
-  "congress_measure_count": 227,
+  "congress_measure_count": 229,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3cf55620-b4ec-4bf7-9c23-771dbe9a4681/print/","posted_date":"2025-07-17","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bd35b5e4-1468-47c0-9a04-65c1a6a4e2a5/print/","posted_date":"2025-07-18","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/da1c9c4d-7d29-42ad-9060-d9b4eb2a1bc9/print/","posted_date":"2025-07-18","registrant_name":"J STREET"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bc60a5f1-78a0-4360-9da7-1b1181a75422/print/","posted_date":"2025-07-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c65cb189-b90a-4429-8fcb-c12043f93120/print/","posted_date":"2025-07-18","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":5,"quarter":2,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3cf55620-b4ec-4bf7-9c23-771dbe9a4681/print/","posted_date":"2025-07-17","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"FDD ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8f898c1a-ec1c-45e1-9ea1-a83c90321cb8/print/","posted_date":"2025-07-21","registrant_name":"FDD ACTION"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bd35b5e4-1468-47c0-9a04-65c1a6a4e2a5/print/","posted_date":"2025-07-18","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/da1c9c4d-7d29-42ad-9060-d9b4eb2a1bc9/print/","posted_date":"2025-07-18","registrant_name":"J STREET"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bc60a5f1-78a0-4360-9da7-1b1181a75422/print/","posted_date":"2025-07-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c65cb189-b90a-4429-8fcb-c12043f93120/print/","posted_date":"2025-07-18","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":6,"quarter":2,"year":2025}
   ]
 }
