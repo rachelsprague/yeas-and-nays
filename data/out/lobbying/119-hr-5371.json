@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-5371",
+  "congress": 119,
+  "congress_measure_count": 243,
+  "congress_median_organizations": 3,
+  "filing_count": 2,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN MEDICAL ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c3d266a3-3045-4390-9fd8-d12c172ea1d5/print/","posted_date":"2025-10-02","registrant_name":"LOPER CONSULTING LLC"},{"client_name":"LEIDOS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/80a01e0c-9d9e-4b24-bc99-79d769657591/print/","posted_date":"2025-10-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"}],"organization_count":2,"quarter":3,"year":2025}
+  ]
+}
