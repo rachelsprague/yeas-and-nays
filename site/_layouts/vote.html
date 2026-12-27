@@ -5,9 +5,9 @@ layout: default
 <main id="main" class="wrap">
   {%- comment -%}
     The heading, unframed, then the page's groups (site.css, "Groups"): the vote
-    itself across the page (tally and By party side by side from 960px, then the
-    map and any corrections); below it "On this page" beside who voted how, the
-    measure, and contact and sources.
+    itself across the page (the tally, then By party with its squares and table
+    side by side from 960px, then the map and any corrections); below it "On
+    this page" beside who voted how, the measure, and contact and sources.
   {%- endcomment %}
   <section class="vote-head">
     <a class="back" href="/votes/" data-pagefind-ignore>← All votes</a>
@@ -38,7 +38,7 @@ layout: default
 
   <div class="group stack" role="group" aria-labelledby="part-vote-h">
     <p id="part-vote-h" class="group-h">The vote</p>
-    {%- comment -%} Tally on the left, By party down the right (one column on phones). {%- endcomment %}
+    {%- comment -%} The tally, then By party: its squares beside its table from 960px (site.css). {%- endcomment %}
     <div class="vote-top">
       <section class="tally" aria-labelledby="tally-h" data-pagefind-ignore>
         <h2 id="tally-h" class="kicker soft">Tally</h2>
