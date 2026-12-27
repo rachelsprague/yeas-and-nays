@@ -158,6 +158,7 @@ test("a Senate state's outline is the whole state, unclipped: one halo under one
   assert.equal(m.caption(), "Sen One; Sen Two");
   const drawn = [...m.svg.querySelector(".sel").children];
   assert.deepEqual(drawn.map((p) => p.getAttribute("class")), ["halo", "line"]);
+  assert.equal(halves[1].getAttribute("d"), halves[0].getAttribute("d"));
   assert.ok(drawn.every((p) => !p.hasAttribute("clip-path") && p.getAttribute("d") === halves[0].getAttribute("d")));
 });
 
