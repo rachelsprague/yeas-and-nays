@@ -132,6 +132,22 @@ test("a tap names the seat; the end of a drag doesn't", async () => {
   assert.equal(m.caption(), "No member recorded");
 });
 
+test("the named seat is outlined on top, halo under line, and only one at a time", async () => {
+  const m = await load();
+  const outlines = () => m.svg.querySelectorAll(".sel");
+  m.click(m.shape(0));
+  assert.equal(outlines().length, 1);
+  const sel = outlines()[0];
+  assert.equal(sel, m.svg.lastElementChild, "drawn above the shapes and state lines");
+  assert.deepEqual([...sel.children].map((p) => p.getAttribute("class")), ["halo", "line"]);
+  assert.ok([...sel.children].every((p) => p.getAttribute("d") === m.shape(0).getAttribute("d")));
+  m.click(m.shape(1));
+  assert.equal(outlines().length, 1);
+  assert.equal(outlines()[0].firstElementChild.getAttribute("d"), m.shape(1).getAttribute("d"));
+  m.svg.dispatchEvent(new m.window.MouseEvent("mouseleave"));
+  assert.equal(outlines().length, 0);
+});
+
 // The status board's maps: static, each with its own pattern ids.
 const STATIC = (id, chamber, seats) => `
   <div class="vmap js-only" data-vmap data-src="/assets/maps/119.json" data-chamber="${chamber}" data-static>

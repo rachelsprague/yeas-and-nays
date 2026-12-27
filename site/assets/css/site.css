@@ -398,11 +398,12 @@ main.home { gap: 20px; padding-top: 20px; }
 .fig { font-family: var(--font-display); font-weight: 500; font-size: 40px; line-height: 40px; }
 .fig-label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
 
-/* Legend marks: Yea solid ink, Nay diagonal stripes, Not Voting open box,
-   Present a dashed box. Same in grayscale; never party or position colors. */
+/* Legend marks: Yea solid mid-gray, Nay diagonal stripes (half ink, so the
+   two weigh about the same), Not Voting open box, Present a dashed box.
+   Same in grayscale; never party or position colors. */
 .mark { display: inline-block; flex: none; width: 11px; height: 11px; border: 1px solid var(--ink); background: var(--surface); }
-.mark.yea { background: var(--ink); }
-.mark.nay, .hatch { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--surface) 2px 5px); }
+.mark.yea { background: var(--yea); }
+.mark.nay, .hatch { background: repeating-linear-gradient(135deg, var(--ink) 0 3px, var(--surface) 3px 6px); }
 .mark.present { border-style: dashed; }
 .pos { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 
@@ -412,7 +413,7 @@ main.home { gap: 20px; padding-top: 20px; }
 .grid-label { font-size: 14px; line-height: 18px; }
 .grid-party svg { display: block; max-width: 100%; height: auto; }
 .dot rect { stroke: var(--ink); stroke-width: 1; }
-.dot.yea rect { fill: var(--ink); }
+.dot.yea rect { fill: var(--yea); }
 .dot.present rect, .dot.nv rect { fill: var(--surface); }
 .dot.present rect { stroke-dasharray: 3 2; }
 .grid-chart pattern rect { fill: var(--ink); stroke: none; }
@@ -423,11 +424,15 @@ main.home { gap: 20px; padding-top: 20px; }
    column, with its caption and key under it. */
 .vmap { flex-direction: column; align-items: center; gap: 8px; margin-bottom: 12px; text-align: center; }
 .vmap svg { display: block; width: 100%; max-width: 720px; height: auto; aspect-ratio: 975 / 610; }
-.vmap .shapes path { fill: var(--map-aye); stroke: var(--surface); stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
+.vmap .shapes path { fill: var(--yea); stroke: var(--surface); stroke-width: 0.5px; vector-effect: non-scaling-stroke; }
 /* Nay and Present shapes are filled with their own map's pattern by vote-map.js. */
 .vmap .shapes path.nv { fill: var(--surface); stroke: var(--ink); }
 .vmap .shapes path.none { fill: var(--no-record); stroke: var(--line); }
-.vmap .seat.on path { stroke: var(--map-select); stroke-width: 2px; }
+/* The seat being hovered or tapped (vote-map.js): its outline drawn again on
+   top, a halo in the page color under a purple line. */
+.vmap .sel path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; pointer-events: none; }
+.vmap .sel .halo { stroke: var(--surface); stroke-width: 6px; }
+.vmap .sel .line { stroke: var(--map-select); stroke-width: 2.5px; }
 .vmap .states path { fill: none; stroke: var(--ink-muted); stroke-width: 1px; vector-effect: non-scaling-stroke; pointer-events: none; }
 .vmap pattern rect, .vmap pattern circle { fill: var(--ink); }
 .vmap pattern .bg { fill: var(--surface); }
@@ -444,7 +449,6 @@ main.home { gap: 20px; padding-top: 20px; }
 .vmap-caption { min-height: 1.5em; }
 .vmap-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 16px; margin: 0; padding: 0; list-style: none; }
 .vmap-key li { display: inline-flex; align-items: center; gap: 6px; }
-.vmap-key .mark.yea { background: var(--map-aye); }
 .mark.dots { background: radial-gradient(circle, var(--ink) 1.2px, var(--surface) 1.5px) 0 0 / 4px 4px; }
 .mark.none { background: var(--no-record); border-color: var(--line); }
 
@@ -516,7 +520,7 @@ main.home { gap: 20px; padding-top: 20px; }
 }
 
 .bar { display: flex; height: 14px; border: 1px solid var(--ink); background: var(--surface); }
-.bar .yea { background: var(--ink); }
+.bar .yea { background: var(--yea); }
 .bar .nay { border-left: 2px solid var(--surface); }
 
 /* ---- Tables ------------------------------------------------------------ */
