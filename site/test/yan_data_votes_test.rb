@@ -218,6 +218,25 @@ class VotePageTest < Minitest::Test
     assert_includes built.fetch("/how/bills/index.html"), "<h1 class=\"vote-h\">How a bill becomes law</h1>"
   end
 
+  # The measure note renders in its own paragraph with a bold measure-term label
+  # on passage and suspension votes of a bill, and nowhere on a recommit vote
+  # of a bill or a vote with no measure.
+  def test_measure_note_renders_in_its_own_labeled_paragraph
+    yea = doc({ "A000001" => "Yea" }, { "yes" => 1 })
+    built = build_site([member("A000001", "AL", 1)],
+                       [[vote(1, "On Passage").merge("bill_type" => "hr"), yea],
+                        [vote(2, "On Motion to Suspend the Rules and Pass").merge("bill_type" => "hres"), yea],
+                        [vote(3, "On Motion to Recommit").merge("bill_type" => "hr"), yea],
+                        [vote(4, "On the Nomination"), yea]])
+    passage = built.fetch("/votes/119/house/1/1/index.html")
+    assert_match(%r{<p class="procedure-measure"><strong>Bill:</strong> Bills become law[^<]*</p>}, passage)
+    suspend = built.fetch("/votes/119/house/1/2/index.html")
+    assert_match(%r{<p class="procedure-measure"><strong>[^<]+:</strong> Simple resolutions[^<]*</p>}, suspend)
+    [3, 4].each do |n|
+      refute_includes built.fetch("/votes/119/house/1/#{n}/index.html"), "procedure-measure"
+    end
+  end
+
   # A vote page labels its kind of vote (not "About this vote", since the text
   # is the general definition) and links that kind's own dictionary page; the dictionary
   # page has every entry as an anchor, each linking its term page; About and
