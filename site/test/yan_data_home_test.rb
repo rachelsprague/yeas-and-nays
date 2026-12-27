@@ -208,6 +208,32 @@ class HomeModulesTest < Minitest::Test
     refute_includes against, "<x>"
   end
 
+  # A vote with more than three members against their party shows three, then
+  # "and N more" linking to the vote page; with three or fewer there is no link.
+  def test_against_caps_names_at_three_with_a_more_link
+    against_for = lambda do |n|
+      ids = (1..n).map { |i| format("Z%06d", i) }
+      members = ids.each_with_index.map do |id, i|
+        EscapingTest::MEMBER.merge("bioguide_id" => id, "official_full_name" => "Member #{i}", "last_name" => "Last#{i}")
+      end
+      doc = EscapingTest::DOC.merge("positions" => ids.to_h { |id| [id, "Nay"] },
+                                    "against_party_majority" => ids.map { |id| { "bioguide_id" => id, "position" => "Nay" } })
+      vote = EscapingTest::VOTE.merge("against_party_majority_count" => n)
+      build_site(members, [[vote, doc]]).fetch("/index.html")[%r{<section aria-labelledby="against-h".*?</section>}m]
+    end
+
+    five = against_for.call(5)
+    vote_url = five[/<a class="headline-link" href="([^"]*)"/, 1]
+    assert_equal 3, five.scan('<a class="against-member"').size
+    assert_equal 1, five.scan(%r{<a class="against-more soft" href="#{Regexp.escape(vote_url)}">and 2 more members</a>}).size
+
+    four = against_for.call(4)
+    assert_equal 3, four.scan('<a class="against-member"').size
+    assert_includes four, ">and 1 more member</a>"
+
+    refute_includes against_for.call(3), "against-more"
+  end
+
   # Each member named in the module has a small portrait beside the name, with their
   # initials underneath for when there is no portrait yet.
   def test_against_members_show_a_portrait_with_initials
