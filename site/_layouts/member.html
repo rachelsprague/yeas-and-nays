@@ -188,7 +188,7 @@ layout: default
       {%- include member_agreement.html colleagues=page.agreement name=m.name %}
       {%- endif %}
       {%- if m.report_card %}
-      <h3 class="kicker soft">Report card</h3>
+      <h3 class="kicker soft">Record in numbers</h3>
       {%- include member_report_card.html card=m.report_card %}
       {%- endif %}
       {%- else %}
@@ -361,13 +361,14 @@ layout: default
     {%- if cf.history.size > 0 %}
     <h3 class="small">Earlier elections</h3>
     <table class="roll nums">
-      <thead><tr><th scope="col">Election</th><th scope="col">Total receipts</th><th scope="col">Total disbursements</th></tr></thead>
+      <thead><tr><th scope="col">Election</th><th scope="col">Total receipts</th><th scope="col">Change in receipts</th><th scope="col">Total disbursements</th></tr></thead>
       <tbody>
         {%- for e in cf.history %}
-        <tr><td>{% if e.url %}<a class="link" href="{{ e.url | escape }}">{{ e.election_year }}</a>{% else %}{{ e.election_year }}{% endif %}</td><td>{{ e.receipts | default: "—" }}</td><td>{{ e.disbursements | default: "—" }}</td></tr>
+        <tr><td>{% if e.url %}<a class="link" href="{{ e.url | escape }}">{{ e.election_year }}</a>{% else %}{{ e.election_year }}{% endif %}{% if e.through %} <span class="soft">(through {{ e.through | ap_date }})</span>{% endif %}</td><td>{{ e.receipts | default: "—" }}</td><td>{{ e.change | default: "—" }}</td><td>{{ e.disbursements | default: "—" }}</td></tr>
         {%- endfor %}
       </tbody>
     </table>
+    <p class="small soft">The change compares an election's total receipts with the member's previous election in this list, only when the FEC's totals for both cover the whole period. <a class="link" href="/how/campaign-finance/#on-this-site">How the figures work</a></p>
     {%- endif %}
     <p class="small soft">From reports filed with the FEC by the candidate's authorized committees{% if cf.report_type %}, through the {% if cf.filing_url %}<a class="link" href="{{ cf.filing_url | escape }}">{{ cf.report_type | escape }} report</a>{% else %}{{ cf.report_type | escape }} report{% endif %}{% if cf.filed %}{% if cf.amended %}, amended{% else %} filed{% endif %} {{ cf.filed | ap_date }}{% endif %}{% endif %}, as published in the FEC's data. {% if cf.url %}<a class="link" href="{{ cf.url | escape }}">FEC totals for the {{ cf.election_year }} election</a>{% endif %}</p>
   </section>

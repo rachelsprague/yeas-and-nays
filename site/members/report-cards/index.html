@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Report cards
+title: Record in numbers
 nav: members
 description: Counts for each member from the official record (votes missed, votes with party majority, bills introduced and how far they got, cross-party cosponsors).
 ---
@@ -14,7 +14,7 @@ description: Counts for each member from the official record (votes missed, vote
 <main id="main" class="wrap" data-filter-scope>
   <section class="vote-head">
     <span class="kicker muted">{{ congress | ordinal }} Congress</span>
-    <h1 class="vote-h">Report cards</h1>
+    <h1 class="vote-h">Record in numbers</h1>
     <p class="soft intro">The same counts for every member of the House and Senate in the {{ congress | ordinal }} Congress, each ranked within the member's chamber. Every count comes from the official record and can be checked against it. There are no grades or scores.</p>
     {% include share.html %}
   </section>
@@ -39,7 +39,7 @@ description: Counts for each member from the official record (votes missed, vote
 
     <section id="ranks">
       <h2>How ranks work</h2>
-      <p>Each count is ranked within the chamber from the highest value down, so 1st is the highest. Members with the same value share a rank, and the next rank skips accordingly (two members at 3rd, then 5th). A rank is a position in the list and nothing more.</p>
+      <p>Each count is ranked within the chamber from the highest value down, so 1st is the highest. Members with the same value share a rank, and the next rank skips accordingly (two members at 3rd, then 5th). A rank is a position in the list and nothing more. On member pages, the number after "of" (as in "4th of 103") is how many members of the chamber are ranked on that count. It includes members who served only part of this Congress, so it can be more than the chamber's seats.</p>
       <p>Members with fewer than a tenth as many roll calls as the member of their chamber with the most in this Congress are listed without ranks, so a few weeks in office are not compared with a full term. The same rule decides which members the chamber medians on member pages count. Counts not yet available from Congress.gov are blank and unranked.</p>
     </section>
   </div>
