@@ -3,6 +3,18 @@ layout: default
 ---
 {%- assign m = page.member -%}
 {%- assign congress = m.last_congress | ordinal -%}
+{%- comment -%}
+  Which groups the page has, decided once: each group's own condition and the
+  "On this page" row below (jumpnav.js) both read these.
+{%- endcomment -%}
+{%- assign has_contact = false -%}
+{%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 or page.map %}{% assign has_contact = true %}{% endif -%}
+{%- assign has_bills = false -%}
+{%- if page.cosponsored or page.cosponsored_earlier.size > 0 or site.data.meta.has_sponsored_bills and page.sponsored or page.sponsored_earlier.size > 0 %}{% assign has_bills = true %}{% endif -%}
+{%- assign has_background = false -%}
+{%- if page.bio or page.committees.size > 0 or page.resolutions.size > 0 %}{% assign has_background = true %}{% endif -%}
+{%- assign contact_h = "Contact and state" -%}
+{%- if m.chamber == "house" %}{% assign contact_h = "Contact and district" %}{% endif -%}
 <main id="main" class="wrap">
   {%- comment -%}
     The name and portrait, unframed, then the page's groups (site.css, "Groups"):
@@ -34,9 +46,36 @@ layout: default
     </div>
   </section>
 
-  {%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 or page.map %}
-  <div class="group stack" role="group" aria-labelledby="part-contact-h">
-    <p id="part-contact-h" class="group-h">Contact and {% if m.chamber == "house" %}district{% else %}state{% endif %}</p>
+  {%- comment -%}
+    "On this page": a link to each group, in page order, in a row that stays at
+    the top of the screen (site.css, "Jump to"; scrolls sideways on phones).
+    jumpnav.js marks the group being read. Voting record is always there, so
+    the row shows when any other group is.
+  {%- endcomment %}
+  {%- if has_contact or has_bills or has_background or page.campaign_finance %}
+  <nav class="jumpnav small" aria-label="On this page" data-jumpnav data-pagefind-ignore>
+    <ul>
+      {%- if has_contact %}
+      <li><a href="#contact">{{ contact_h }}</a></li>
+      {%- endif %}
+      <li><a href="#voting-record">Voting record</a></li>
+      {%- if has_bills %}
+      <li><a href="#bills">Bills</a></li>
+      {%- endif %}
+      {%- if has_background %}
+      <li><a href="#background">Background</a></li>
+      {%- endif %}
+      {%- if page.campaign_finance %}
+      <li><a href="#campaign-finance">Campaign finance</a></li>
+      {%- endif %}
+    </ul>
+  </nav>
+  <script src="/assets/js/jumpnav.js" defer></script>
+  {%- endif %}
+
+  {%- if has_contact %}
+  <div id="contact" class="group stack" role="group" aria-labelledby="part-contact-h">
+    <p id="part-contact-h" class="group-h">{{ contact_h }}</p>
     {%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 %}
     <section aria-labelledby="links-h" class="facts" data-pagefind-ignore>
       <h2 id="links-h" class="kicker soft">Official links</h2>
@@ -103,7 +142,7 @@ layout: default
   </div>
   {%- endif %}
 
-  <div class="group stack" role="group" aria-labelledby="part-record-h">
+  <div id="voting-record" class="group stack" role="group" aria-labelledby="part-record-h">
     <p id="part-record-h" class="group-h">Voting record</p>
     {%- if m.roll_calls or m.earlier_congresses.size > 0 %}
     <section aria-labelledby="stats-h" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
@@ -172,8 +211,8 @@ layout: default
     {% include member_activity.html weeks=page.activity shown=page.activity_shown %}
   </div>
 
-  {%- if page.cosponsored or page.cosponsored_earlier.size > 0 or site.data.meta.has_sponsored_bills and page.sponsored or page.sponsored_earlier.size > 0 %}
-  <div class="group stack" role="group" aria-labelledby="part-bills-h">
+  {%- if has_bills %}
+  <div id="bills" class="group stack" role="group" aria-labelledby="part-bills-h">
     <p id="part-bills-h" class="group-h">Bills</p>
     {%- if site.data.meta.has_sponsored_bills and page.sponsored or page.sponsored_earlier.size > 0 %}
     <section aria-labelledby="bills-h" style="display: flex; flex-direction: column; gap: 12px" data-filter-scope data-pagefind-ignore>
@@ -201,8 +240,8 @@ layout: default
   </div>
   {%- endif %}
 
-  {%- if page.bio or page.committees.size > 0 or page.resolutions.size > 0 %}
-  <div class="group stack" role="group" aria-labelledby="part-background-h">
+  {%- if has_background %}
+  <div id="background" class="group stack" role="group" aria-labelledby="part-background-h">
     <p id="part-background-h" class="group-h">Background</p>
     {%- if page.bio %}
     <section aria-labelledby="bio-h" class="facts">
@@ -266,7 +305,7 @@ layout: default
   beside a vote, a tally or a position; FEC labels; dated and linked; context by median only. {%- endcomment -%}
   {%- if page.campaign_finance %}
   {%- assign cf = page.campaign_finance %}
-  <section aria-labelledby="money-h" class="group facts money" data-pagefind-ignore>
+  <section id="campaign-finance" aria-labelledby="money-h" class="group facts money" data-pagefind-ignore>
     <h2 id="money-h" class="group-h">Campaign finance: {{ cf.election_year }} election</h2>
     <a class="link small" href="/how/campaign-finance/">What these reports show</a>
     <p>What the campaign reported to the Federal Election Commission for the {{ cf.period }} period leading up to the {{ cf.election_year }} election{% if cf.coverage_end %}, through {{ cf.coverage_end | ap_date }}{% endif %}.</p>
@@ -274,15 +313,18 @@ layout: default
       <div>
         <span class="fig">{{ cf.receipts | default: "—" }}</span>
         <span class="what">Total receipts</span>
+        <span class="def">All money the campaign took in, from every source, including loans and transfers</span>
         {%- if cf.median %}<span class="med">Median for {{ cf.median.group }}: {{ cf.median.receipts }}</span>{% endif %}
       </div>
       <div>
         <span class="fig">{{ cf.disbursements | default: "—" }}</span>
         <span class="what">Total disbursements</span>
+        <span class="def">All money the campaign paid out: operating expenses, transfers, loan repayments and refunds of contributions</span>
       </div>
       <div>
         <span class="fig">{{ cf.cash_on_hand | default: "—" }}</span>
         <span class="what">Cash on hand</span>
+        <span class="def">What the campaign had at the end of the latest report's period</span>
         {%- if cf.coverage_end %}<span class="of">as of {{ cf.coverage_end | ap_date }}</span>{% endif %}
       </div>
     </div>

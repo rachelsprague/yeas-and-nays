@@ -1047,4 +1047,21 @@ class MemberGroupsTest < Minitest::Test
     # The voting record always shows: its activity list says when it's empty.
     [rep, senator, bare].each { |page| assert_includes page, 'id="part-record-h"' }
   end
+
+  # The "On this page" row links the same groups, in page order, by the ids
+  # the groups carry.
+  def test_the_jump_row_links_each_group_the_page_has
+    pages = build
+    {
+      "Z000001" => [%w[contact Contact\ and\ district], %w[voting-record Voting\ record], %w[background Background]],
+      "S000001" => [%w[contact Contact\ and\ state], %w[voting-record Voting\ record], %w[bills Bills]],
+      "N000001" => [%w[contact Contact\ and\ district], %w[voting-record Voting\ record]]
+    }.each do |id, groups|
+      page = pages.fetch("/members/#{id}/index.html")
+      nav = page[%r{<nav class="jumpnav small" aria-label="On this page" data-jumpnav data-pagefind-ignore>.*?</nav>}m]
+      refute_nil nav, id
+      assert_equal groups, nav.scan(%r{<a href="#([^"]+)">([^<]+)</a>}), id
+      groups.each { |(gid, _)| assert_match(/<(?:div|section) id="#{gid}" class="group /, page, "#{id} ##{gid}") }
+    end
+  end
 end
