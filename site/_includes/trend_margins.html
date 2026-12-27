@@ -3,15 +3,25 @@
   style of trend_months.html. Each column is full height, one band per range
   of members who would have had to vote the other way to change the result,
   1 member at the bottom; the darkest band is the fewest members. include.c:
-  one of site.data.trends.chambers. The table under the chart, on the page,
-  is its text version.
+  one of site.data.trends.chambers. Where there's room, each range is labeled
+  beside the last column (c.margin_labels, from its latest month with roll
+  calls counted) and the key shows only the "none" mark; on narrow screens the
+  key names every range. A month with no roll calls counted is marked in its
+  column. The table under the chart, on the page, is its text version.
 {%- endcomment -%}
 {%- assign c = include.c -%}
-<figure class="m-months">
+{%- assign trend_nil = c.months | where: "margin_none", true | size -%}
+<figure class="m-months{% if c.margin_labels.size > 0 %} labeled{% endif %}">
   <div class="m-months-plot" role="img"
        aria-label="{{ c.name }}: share of roll calls by how many members would have had to vote the other way to change the result, per month, {{ c.first }} through {{ c.last }}. The table below lists each month.">
+    {%- if c.margin_labels.size > 0 %}
+    <span class="m-months-labels small soft" aria-hidden="true">
+      {%- for b in c.margin_labels %}<span style="bottom: {{ b.y }}%"><i class="sw band b{{ b.band }}"></i>{{ b.label }}</span>{% endfor -%}
+    </span>
+    {%- endif %}
     {%- for r in c.months %}
     <span class="m-month" title="{{ r.margin_tip | escape }}">
+      {%- if r.margin_none %}<i class="nil"></i>{% endif %}
       {%- for b in r.margin_bands reversed %}{% if b.count > 0 %}<span class="band b{{ b.band }}" style="height: {{ b.pct }}%"></span>{% endif %}{% endfor %}
     </span>
     {%- endfor %}
@@ -21,7 +31,10 @@
   </div>
   <figcaption class="m-months-key small soft">
     {%- for b in c.margin_totals %}
-    <span><i class="sw band b{{ b.band }}" aria-hidden="true"></i>{{ b.label }}</span>
+    <span class="range"><i class="sw band b{{ b.band }}" aria-hidden="true"></i>{{ b.label }}</span>
     {%- endfor %}
+    {%- if trend_nil > 0 %}
+    <span><i class="sw nil" aria-hidden="true"></i>No roll calls counted</span>
+    {%- endif %}
   </figcaption>
 </figure>

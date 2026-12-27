@@ -20,6 +20,35 @@ module Yan
     end
   end
 
+  # The least room between two of the margin chart's direct labels, in percent of
+  # the plot's height (14% of the 120px plot is about 17px, a line of label text).
+  TREND_LABEL_GAP = 14.0
+
+  # The margin chart's direct labels, beside its last column: each range's label
+  # at the middle of its band in the latest month with roll calls counted, in
+  # percent from the bottom, then spread apart so no two are closer than
+  # TREND_LABEL_GAP and none runs past the plot's top or bottom. Bands are
+  # stacked fewest members first, so the labels stay in band order. A range with
+  # no roll calls that month still gets its label, at the edge of its neighbours.
+  # [] when no month has roll calls counted.
+  def self.trend_margin_labels(rows)
+    last = rows.reverse.find { |r| r["margin_votes"].positive? }
+    return [] unless last
+
+    below = 0.0
+    ys = last["margin_bands"].map do |b|
+      mid = below + (b["pct"] / 2.0)
+      below += b["pct"]
+      mid
+    end
+    half = TREND_LABEL_GAP / 2
+    ys.each_index { |i| ys[i] = [ys[i], i.zero? ? half : ys[i - 1] + TREND_LABEL_GAP].max }
+    (ys.size - 1).downto(0) { |i| ys[i] = [ys[i], i == ys.size - 1 ? 100 - half : ys[i + 1] - TREND_LABEL_GAP].min }
+    last["margin_bands"].zip(ys).map do |b, y|
+      { "band" => b["band"], "label" => b["label"], "y" => y.round(1) }
+    end
+  end
+
   # trends.json's months (the vote_trends_monthly mart), for /trends/; nil before
   # the first export. One series per chamber, House first: every month from its
   # first roll call to its last, months with none included, each month's counts
@@ -31,7 +60,9 @@ module Yan
   # whole percent, so both chambers' charts share one scale. Margins: each column
   # is full height, one band per range (fewest members at the bottom), each that
   # month's share of the roll calls with a margin. "margins" is false until the
-  # export carries the margin counts, and the page then says so.
+  # export carries the margin counts, and the page then says so. A month with
+  # nothing to show in a chart (majority_none, not_voting_none, margin_none) gets
+  # a "none" mark in that chart's column instead of an unexplained gap.
   def self.trends(months)
     return nil if months.nil? || months.empty?
 
@@ -71,6 +102,7 @@ module Yan
         month_label(ym, i).merge(c).merge(
           "majority_tip" => majority_tip, "not_voting_tip" => not_voting_tip,
           "margin_bands" => margin_bands, "margin_tip" => margin_tip,
+          "majority_none" => both.zero?, "not_voting_none" => nv.nil?, "margin_none" => c["margin_votes"].zero?,
           "opposed_pct" => opposed_pct, "agreed_pct" => both.zero? ? 0.0 : (100 - opposed_pct).round(1),
           "not_voting_pct" => nv&.round(1), "not_voting_height" => nv ? (100.0 * nv / top).round(1) : 0.0
         )
@@ -78,7 +110,7 @@ module Yan
       { "chamber" => chamber, "name" => CHAMBER_NAMES[chamber], "months" => rows,
         "first" => rows.first["name"], "last" => rows.last["name"],
         "totals" => (totals = TREND_COUNTS.to_h { |k| [k, rows.sum { |r| r[k] }] }),
-        "margin_totals" => trend_margin_bands(totals) }
+        "margin_totals" => trend_margin_bands(totals), "margin_labels" => trend_margin_labels(rows) }
     end
     { "chambers" => chambers, "not_voting_top" => top, "margins" => months.any? { |m| m.key?("margin_votes") } }
   end

@@ -17,6 +17,15 @@
   --kind-amendment: #0E917E;
   --kind-nomination: #C08A2E;
   --kind-procedural: #C9628F;
+  /* /trends/ margin ranges, fewest members (1) to most (more than 25): one
+     ramp on the aubergine hue, stepped in OKLCH lightness so neighbours stay
+     apart and the palest still shows on the page (2.2:1). Dark mode runs from
+     light (fewest) to dark (2.4:1 on the page). */
+  --band-1: #5A3463;
+  --band-2: #734D7C;
+  --band-3: #8B6993;
+  --band-4: #A083A7;
+  --band-5: #B39BB9;
   /* The frame around a picture of a screen (/keep-up/): dark in both themes,
      like a display's bezel. */
   --bezel: #1C1C1C;
@@ -60,6 +69,11 @@
     --kind-amendment: #2AA88F;
     --kind-nomination: #BC8628;
     --kind-procedural: #C9628F;
+    --band-1: #D0B0DC;
+    --band-2: #B593C2;
+    --band-3: #9878A5;
+    --band-4: #7D6188;
+    --band-5: #644C6D;
     --bezel: #050505;
     /* Lighter than --surface-alt, which is too close to the page to show. */
     --no-record: #55534D;

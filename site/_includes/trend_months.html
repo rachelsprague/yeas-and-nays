@@ -5,7 +5,9 @@
   percent (open may be left out); include.tip: the row field with the column's
   title; include.key_solid and include.key_open: the key's labels;
   include.label: the chart's description, for screen readers; include.top: the
-  top of the scale, shown above the plot when the columns aren't full height.
+  top of the scale, shown above the plot when the columns aren't full height;
+  include.none: the row field that is true when a month has nothing to show,
+  marked in its column and explained by include.key_none in the key.
   The table under each chart, on the page, is its text version.
 {%- endcomment -%}
 {%- assign c = include.c -%}
@@ -18,6 +20,7 @@
     {%- for r in c.months %}
     {%- assign trend_open = 0 %}{% if include.open %}{% assign trend_open = r[include.open] %}{% endif %}
     <span class="m-month" title="{{ r[include.tip] | escape }}">
+      {%- if include.none and r[include.none] %}<i class="nil"></i>{% endif %}
       {%- if trend_open > 0 %}<span class="against" style="height: {{ trend_open }}%"></span>{% endif %}
       {%- if r[include.solid] > 0 %}<span class="with" style="height: {{ r[include.solid] }}%"></span>{% endif %}
     </span>
@@ -31,5 +34,8 @@
     {%- if include.key_open %}
     <span><i class="sw against" aria-hidden="true"></i>{{ include.key_open }}</span>
     {%- endif %}
+    {%- if include.key_none %}{% assign trend_nil = c.months | where: include.none, true | size %}{% if trend_nil > 0 %}
+    <span><i class="sw nil" aria-hidden="true"></i>{{ include.key_none }}</span>
+    {%- endif %}{% endif %}
   </figcaption>
 </figure>
