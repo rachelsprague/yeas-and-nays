@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-980",
   "congress": 119,
-  "congress_measure_count": 240,
+  "congress_measure_count": 242,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6e6742d2-9b27-4005-bfc2-23d80620eb71/print/","posted_date":"2025-07-14","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ccb60b0c-228b-4294-b4e6-89a1194e8764/print/","posted_date":"2025-07-18","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":2,"quarter":2,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6e6742d2-9b27-4005-bfc2-23d80620eb71/print/","posted_date":"2025-07-14","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"FLEET RESERVE ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1cacada9-7339-4028-b7ea-97fbe2b5c817/print/","posted_date":"2025-08-05","registrant_name":"FLEET RESERVE ASSOCIATION"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ccb60b0c-228b-4294-b4e6-89a1194e8764/print/","posted_date":"2025-07-18","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/708d38d3-0254-4022-943e-8bebac7d7137/print/","posted_date":"2025-04-15","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"FLEET RESERVE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/93d5acc2-f713-4f34-8ac5-15b31e37ac27/print/","posted_date":"2025-04-18","registrant_name":"FLEET RESERVE ASSOCIATION"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7ff4eefb-7a88-4e4b-b900-e978f37e1845/print/","posted_date":"2025-04-16","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }
