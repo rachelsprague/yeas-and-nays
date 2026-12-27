@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-2503",
   "congress": 119,
-  "congress_measure_count": 260,
+  "congress_measure_count": 266,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"VERTICAL AVIATION INTERNATIONAL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d9e95a77-d2ff-496c-82c4-9e8eca346e63/print/","posted_date":"2025-10-08","registrant_name":"VERTICAL AVIATION INTERNATIONAL"}],"organization_count":1,"quarter":3,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/df803eff-a6c7-4b9e-aadf-73852958f230/print/","posted_date":"2025-10-17","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"VERTICAL AVIATION INTERNATIONAL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d9e95a77-d2ff-496c-82c4-9e8eca346e63/print/","posted_date":"2025-10-08","registrant_name":"VERTICAL AVIATION INTERNATIONAL"}],"organization_count":2,"quarter":3,"year":2025}
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-5348",
+  "congress": 119,
+  "congress_measure_count": 266,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AARP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/97250792-ba63-41d9-aa3c-ce0fd2d17286/print/","posted_date":"2025-10-17","registrant_name":"AARP"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}
