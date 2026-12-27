@@ -259,7 +259,6 @@ fields:
     about: Whether this member is one of them.
   - name: campaign_finance.latest.median.sources
     type: object
-    optional: true
     about: The median of each source of receipts among the same members, under the same keys as campaign_finance.latest.sources.
   - name: campaign_finance.latest.median.sources.{source}
     type: number or null
