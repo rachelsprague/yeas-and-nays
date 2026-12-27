@@ -278,12 +278,16 @@ nav: votes
               <span class="small soft nums">{{ v.result_label | escape }} · {{ v.yea_count }}–{{ v.nay_count }}</span>
               {%- if r.names.size > 0 %}
               <span class="against-who small">
-                {%- for a in r.names %}
+                {%- for a in r.names limit: 3 %}
                 <a class="against-member" href="{{ a.url | escape }}">
                   {% include portrait.html member=a size="sm" %}
                   <span class="against-member-text"><span class="n">{{ a.name | escape }}</span> <span class="soft">({{ a.code | escape }})</span></span>
                 </a>
                 {%- endfor %}
+                {%- if r.count > 3 and r.names.size > 3 %}
+                {%- assign more = r.count | minus: 3 %}
+                <a class="against-more soft" href="{{ v.url | escape }}">and {{ more }} more</a>
+                {%- endif %}
               </span>
               {%- endif %}
             </span>

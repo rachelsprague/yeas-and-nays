@@ -667,6 +667,7 @@ table.roll { border-collapse: collapse; width: 100%; }
 .against-who { display: flex; flex-wrap: wrap; gap: 8px 16px; margin-top: 4px; }
 .against-member { display: flex; gap: 8px; align-items: center; min-width: 0; }
 .against-member-text { min-width: 0; }
+.against-more { align-self: center; }
 .against-member-text .n { font-weight: 600; }
 
 .area-top-bar { display: block; height: 8px; background: var(--surface-alt); }

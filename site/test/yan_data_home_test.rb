@@ -208,6 +208,27 @@ class HomeModulesTest < Minitest::Test
     refute_includes against, "<x>"
   end
 
+  # A vote with more than three members against their party shows three, then
+  # "and N more" linking to the vote page; with three or fewer there is no link.
+  def test_against_caps_names_at_three_with_a_more_link
+    ids = %w[Z000001 Z000002 Z000003 Z000004 Z000005]
+    members = ids.each_with_index.map do |id, i|
+      EscapingTest::MEMBER.merge("bioguide_id" => id, "official_full_name" => "Member #{i}", "last_name" => "Last#{i}")
+    end
+    doc = EscapingTest::DOC.merge("positions" => ids.to_h { |id| [id, "Nay"] },
+                                  "against_party_majority" => ids.map { |id| { "bioguide_id" => id, "position" => "Nay" } })
+    vote = EscapingTest::VOTE.merge("against_party_majority_count" => 5)
+    html = build_site(members, [[vote, doc]]).fetch("/index.html")
+    against = html[%r{<section aria-labelledby="against-h".*?</section>}m]
+    assert_equal 3, against.scan('<a class="against-member"').size
+    assert_equal 1, against.scan(/<a class="against-more[^>]*>and 2 more<\/a>/).size
+
+    few = build_site(members.first(3), [[vote.merge("against_party_majority_count" => 3),
+                                         doc.merge("positions" => doc["positions"].first(3).to_h,
+                                                    "against_party_majority" => doc["against_party_majority"].first(3))]]).fetch("/index.html")
+    refute_includes few[%r{<section aria-labelledby="against-h".*?</section>}m], "against-more"
+  end
+
   # Each member named in the module has a small portrait beside the name, with their
   # initials underneath for when there is no portrait yet.
   def test_against_members_show_a_portrait_with_initials
