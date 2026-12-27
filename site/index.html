@@ -286,7 +286,7 @@ nav: votes
                 {%- endfor %}
                 {%- if r.count > 3 and r.names.size > 3 %}
                 {%- assign more = r.count | minus: 3 %}
-                <a class="against-more soft" href="{{ v.url | escape }}">and {{ more }} more</a>
+                <a class="against-more soft" href="{{ v.url | escape }}">and {{ more }} more member{% if more != 1 %}s{% endif %}</a>
                 {%- endif %}
               </span>
               {%- endif %}
