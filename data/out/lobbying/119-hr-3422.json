@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-3422",
   "congress": 119,
-  "congress_measure_count": 239,
+  "congress_measure_count": 240,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICANS FOR FINANCIAL REFORM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3faf39b4-e569-4cab-9cab-d88082d3de2c/print/","posted_date":"2025-07-22","registrant_name":"AMERICANS FOR FINANCIAL REFORM"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }
