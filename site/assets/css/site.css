@@ -1173,9 +1173,7 @@ footer.wrap { padding-bottom: 76px; }
 @media (min-width: 960px) { .ctas { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 
 /* Vote page, "The vote" group from 960px: the tally across the top, then By
-   party under a thin rule, its squares on the left and its table on the right.
-   (By party beside the tally left a block of empty space under the tally,
-   since a House chart runs twice the tally's height.) */
+   party under a thin rule, its squares on the left and its table on the right. */
 @media (min-width: 960px) {
   .vote-top { gap: 20px; }
   .vote-top > .by-party {
