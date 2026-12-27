@@ -1,6 +1,7 @@
-// Tests for the vote map colors in assets/css/tokens.css: run with `make jstest`.
-// The selected-seat outline must stand out (3:1 or more) against the Aye fill
-// in both themes, so dimming the dark Aye can't quietly break it.
+// Tests for the Yea mark and vote map colors in assets/css/tokens.css: run
+// with `make jstest`. Yea must stand out against the page and weigh about
+// the same as the Nay stripes, and the selected-seat outline must stand out
+// against the halo it's drawn on, in both themes.
 "use strict";
 
 const test = require("node:test");
@@ -30,19 +31,35 @@ function contrast(a, b) {
   return (hi + 0.05) / (lo + 0.05);
 }
 
-test("light mode fills Aye with the ink color", () => {
-  assert.equal(token(LIGHT, "--map-aye"), "var(--ink)");
+const THEMES = [["light", LIGHT], ["dark", DARK]];
+
+test("the Yea mark stands out (3:1 or more) against the page in both themes", () => {
+  for (const [name, block] of THEMES) {
+    assert.ok(contrast(token(block, "--yea"), token(block, "--surface")) >= 3, name);
+  }
 });
 
-test("dark mode dims Aye below the ink color", () => {
-  const aye = token(DARK, "--map-aye");
-  assert.match(aye, /^#[0-9A-Fa-f]{6}$/);
-  assert.ok(luminance(aye) < luminance(token(DARK, "--ink")));
+// Perceived lightness, CIE L* (0 black, 100 white).
+function lightness(hex) {
+  const y = luminance(hex);
+  return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y;
+}
+
+// The Nay stripes are half ink and half page, and stay visible as stripes,
+// so they read about halfway between the two in perceived lightness. Yea
+// should land near that, so neither position looks heavier: within 10.
+test("the Yea mark is about as dark as the Nay stripes in both themes", () => {
+  for (const [name, block] of THEMES) {
+    const stripes = (lightness(token(block, "--ink")) + lightness(token(block, "--surface"))) / 2;
+    assert.ok(Math.abs(lightness(token(block, "--yea")) - stripes) <= 10, name);
+  }
 });
 
-test("the selection outline stands out against Aye in both themes", () => {
+// The outline is drawn over a halo in the page color (site.css .vmap .sel),
+// so it only has to stand out against the page.
+test("the selection outline stands out against the page in both themes", () => {
   const select = token(LIGHT, "--map-select");
-  assert.ok(contrast(select, token(DARK, "--ink")) >= 3);
-  assert.ok(contrast(select, token(DARK, "--map-aye")) >= 3);
-  assert.ok(contrast(select, token(LIGHT, "--ink")) >= 3);
+  for (const [name, block] of THEMES) {
+    assert.ok(contrast(select, token(block, "--surface")) >= 3, name);
+  }
 });

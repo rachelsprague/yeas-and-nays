@@ -21,8 +21,8 @@ const SHAPES = {
 };
 const SEATS = { "KY-1": { title: "Kentucky, 1st District: Rep One (R), Yea", marks: ["yea"] } };
 
-const PAGE = `
-  <div class="vmap js-only" data-vmap data-src="/assets/maps/119.json" data-chamber="house">
+const PAGE = (chamber, seats) => `
+  <div class="vmap js-only" data-vmap data-src="/assets/maps/119.json" data-chamber="${chamber}">
     <svg focusable="false" aria-hidden="true">
       <defs><pattern id="vmap-nay"></pattern><pattern id="vmap-present"></pattern></defs>
     </svg>
@@ -30,11 +30,11 @@ const PAGE = `
       <button data-zoom="in">+</button><button data-zoom="out">-</button><button data-zoom="reset">Whole map</button>
     </div>
     <p data-caption>&nbsp;</p>
-    <script type="application/json" data-seats>${JSON.stringify(SEATS)}</script>
+    <script type="application/json" data-seats>${JSON.stringify(seats)}</script>
   </div>`;
 
-async function load({ ok = true } = {}) {
-  const dom = new JSDOM(`<!doctype html><body>${PAGE}</body>`, {
+async function load({ ok = true, chamber = "house", seats = SEATS } = {}) {
+  const dom = new JSDOM(`<!doctype html><body>${PAGE(chamber, seats)}</body>`, {
     url: "https://example.test/votes/119/house/1/1/",
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -44,6 +44,8 @@ async function load({ ok = true } = {}) {
   proto.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 500, right: 1000, bottom: 500 });
   proto.setPointerCapture = () => {};
   proto.hasPointerCapture = () => false;
+  // A Senate state is measured to split it in two.
+  proto.getBBox = () => ({ x: 0, y: 0, width: 20, height: 10 });
   let loaded;
   const done = new Promise((resolve) => { loaded = resolve; });
   window.fetch = () => {
@@ -130,6 +132,35 @@ test("a tap names the seat; the end of a drag doesn't", async () => {
   assert.equal(m.caption(), "Kentucky, 1st District: Rep One (R), Yea");
   m.click(m.shape(1));
   assert.equal(m.caption(), "No member recorded");
+});
+
+test("the named seat is outlined on top, halo under line, and only one at a time", async () => {
+  const m = await load();
+  const outlines = () => m.svg.querySelectorAll(".sel");
+  m.click(m.shape(0));
+  assert.equal(outlines().length, 1);
+  const sel = outlines()[0];
+  assert.equal(sel, m.svg.lastElementChild, "drawn above the shapes and state lines");
+  assert.deepEqual([...sel.children].map((p) => p.getAttribute("class")), ["halo", "line"]);
+  assert.ok([...sel.children].every((p) => p.getAttribute("d") === m.shape(0).getAttribute("d")));
+  m.click(m.shape(1));
+  assert.equal(outlines().length, 1);
+  assert.equal(outlines()[0].firstElementChild.getAttribute("d"), m.shape(1).getAttribute("d"));
+  m.svg.dispatchEvent(new m.window.MouseEvent("mouseleave"));
+  assert.equal(outlines().length, 0);
+});
+
+test("a Senate state's outline keeps each half's clip, both halos under both lines", async () => {
+  const m = await load({ chamber: "senate", seats: { KY: { title: "Sen One; Sen Two", marks: ["yea", "nay"] } } });
+  const halves = [...m.svg.querySelectorAll(".seat path")];
+  assert.equal(halves.length, 2);
+  m.click(halves[1]);
+  assert.equal(m.caption(), "Sen One; Sen Two");
+  const drawn = [...m.svg.querySelector(".sel").children];
+  assert.deepEqual(drawn.map((p) => p.getAttribute("class")), ["halo", "halo", "line", "line"]);
+  const clips = halves.map((p) => p.getAttribute("clip-path"));
+  assert.deepEqual(drawn.map((p) => p.getAttribute("clip-path")), [...clips, ...clips]);
+  assert.ok(clips.every((c) => /^url\(#vmap-KY-\d\)$/.test(c)));
 });
 
 // The status board's maps: static, each with its own pattern ids.

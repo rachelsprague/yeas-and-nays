@@ -98,11 +98,23 @@
       .catch(function (err) { console.error("vote map:", err); root.hidden = true; });
 
     if (still) return;
-    var current = null;
+    var current = null, outline = null;
+    // The seat being hovered or tapped is outlined on top of every shape: a
+    // wide halo in the page color under a purple line, so the line stands out
+    // whatever fills the seat and its neighbors.
     function show(seat) {
       if (current) current.classList.remove("on");
+      if (outline) { outline.remove(); outline = null; }
       current = seat;
-      if (seat) seat.classList.add("on");
+      if (seat) {
+        seat.classList.add("on");
+        outline = el("g", { "class": "sel" }, svg);
+        ["halo", "line"].forEach(function (kind) {
+          seat.querySelectorAll("path").forEach(function (p) {
+            el("path", { d: p.getAttribute("d"), "class": kind, "clip-path": p.getAttribute("clip-path") || "" }, outline);
+          });
+        });
+      }
       caption.textContent = seat ? seat.getAttribute("data-title") || "No member recorded" : " ";
     }
     function seatAt(target) { return target.closest ? target.closest(".seat") : null; }

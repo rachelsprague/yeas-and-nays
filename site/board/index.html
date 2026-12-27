@@ -293,7 +293,7 @@ stylesheet: board.css
           {%- if smap.src %}
           <div class="board-map">
             {%- assign map_id = "vmap-" | append: sid %}
-            {%- include vote_map.html map=smap words=view.words id=map_id static=true hatch=9 %}
+            {%- include vote_map.html map=smap words=view.words id=map_id static=true %}
           </div>
           {%- endif %}
           {%- if path %}
