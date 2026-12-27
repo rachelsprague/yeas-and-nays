@@ -1013,6 +1013,25 @@ class PagesTest < Minitest::Test
     end
   end
 
+  # A month with nothing to show gets a dot, never alongside a bar, and the key
+  # explains the dot only when one is shown. Majority and margin columns are full
+  # height whenever they have data, so there an empty column always has the dot;
+  # a Not Voting column can be empty at 0% without one.
+  def test_trends_mark_empty_months
+    %w[majorities not-voting margins].each do |id|
+      trend_chambers(id).each do |name, html|
+        cols = html.split('<span class="m-month" ').drop(1).map { |c| c.split("</div>").first }
+        cols.each do |col|
+          nil_mark = col.include?('<i class="nil">')
+          bars = col.include?("height:")
+          refute(nil_mark && bars, "#{id} #{name}: #{col}")
+          assert(nil_mark, "#{id} #{name}: #{col}") if !bars && id != "not-voting"
+        end
+        assert_equal cols.any? { |c| c.include?('<i class="nil">') }, html.include?('<i class="sw nil"'), "#{id} #{name}"
+      end
+    end
+  end
+
   def test_trends_majority_counts_add_up
     trend_chambers("majorities").each do |name, html|
       table_rows(html).each do |roll_calls, both, opposed, agreed, _pct|

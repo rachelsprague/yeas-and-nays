@@ -153,6 +153,48 @@ class TrendsTest < Minitest::Test
     doc["chambers"].find { |c| c["chamber"] == name }
   end
 
+  def test_margin_labels_sit_at_their_bands_in_the_latest_month_counted
+    doc = Yan.trends([
+      month("house", "2025-01", 9, [3, 1], [20, 2175], margins: [0, 0, 0, 0, 1]),
+      month("house", "2025-02", 10, [3, 1], [20, 2175], margins: [2, 2, 2, 2, 2]),
+      month("house", "2025-03", 0, [0, 0], [0, 0], margins: [0, 0, 0, 0, 0])   # nothing counted: skipped
+    ])
+    labels = chamber(doc, "house")["margin_labels"]
+    assert_equal [1, 2, 3, 4, 5], labels.map { |l| l["band"] }
+    assert_equal "1 member", labels.first["label"]
+    assert_equal [10.0, 30.0, 50.0, 70.0, 90.0], labels.map { |l| l["y"] }
+  end
+
+  def test_margin_labels_spread_apart_and_stay_inside_the_plot
+    # Almost all "more than 25": the four thin bands crowd the foot of the column.
+    doc = Yan.trends([month("house", "2025-01", 100, [3, 1], [20, 2175], margins: [1, 1, 1, 1, 96])])
+    ys = chamber(doc, "house")["margin_labels"].map { |l| l["y"] }
+    gap = Yan::TREND_LABEL_GAP
+    assert_equal gap / 2, ys.first
+    ys.each_cons(2) { |a, b| assert_operator b - a, :>=, gap - 0.05, ys.inspect }
+    assert_operator ys.last, :<=, 100 - (gap / 2)
+    # All "1 member": the labels crowd the top and are pushed back down.
+    ys = chamber(Yan.trends([month("house", "2025-01", 4, [3, 1], [20, 2175], margins: [4, 0, 0, 0, 0])]),
+                 "house")["margin_labels"].map { |l| l["y"] }
+    assert_equal 100 - (gap / 2), ys.last
+    ys.each_cons(2) { |a, b| assert_operator b - a, :>=, gap - 0.05, ys.inspect }
+  end
+
+  def test_no_margin_labels_before_the_export_counts_any
+    assert_equal [], chamber(Yan.trends([month("house", "2025-01", 5, [3, 1], [20, 2175])]), "house")["margin_labels"]
+  end
+
+  def test_empty_months_are_flagged_for_each_chart
+    doc = Yan.trends([
+      month("house", "2025-01", 5, [3, 1], [20, 2175], margins: [1, 1, 1, 1, 1]),
+      month("house", "2025-03", 1, [0, 0], [0, 435], margins: [0, 0, 0, 0, 0])   # a quorum call only
+    ])
+    jan, feb, mar = chamber(doc, "house")["months"]
+    assert_equal [false, false, false], jan.values_at("majority_none", "not_voting_none", "margin_none")
+    assert_equal [true, true, true], feb.values_at("majority_none", "not_voting_none", "margin_none")
+    assert_equal [true, false, true], mar.values_at("majority_none", "not_voting_none", "margin_none")
+  end
+
   def test_nothing_before_the_export
     assert_nil Yan.trends(nil)
     assert_nil Yan.trends([])
