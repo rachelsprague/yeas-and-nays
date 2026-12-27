@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4626",
   "congress": 119,
-  "congress_measure_count": 266,
+  "congress_measure_count": 271,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6df6cbdf-3a2c-41a7-8120-32f9ee593dac/print/","posted_date":"2025-10-17","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"CMS ENERGY CORP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/02f085fa-0208-4fae-bf66-841f64609eb4/print/","posted_date":"2025-10-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":3,"quarter":3,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6df6cbdf-3a2c-41a7-8120-32f9ee593dac/print/","posted_date":"2025-10-17","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ab2e92b4-5d96-403f-b484-6827af30d7c2/print/","posted_date":"2025-10-17","registrant_name":"LOT SIXTEEN LLC"},{"client_name":"CMS ENERGY CORP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/02f085fa-0208-4fae-bf66-841f64609eb4/print/","posted_date":"2025-10-17","registrant_name":"CMS ENERGY CORP"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":4,"quarter":3,"year":2025}
   ]
 }

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-5143",
   "congress": 119,
-  "congress_measure_count": 266,
+  "congress_measure_count": 271,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3ee5a839-7e44-4cee-87fd-bf403c88d8f8/print/","posted_date":"2025-10-17","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/027a2814-4863-47f0-ac8c-32fdf13b2351/print/","posted_date":"2025-10-17","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"}],"organization_count":2,"quarter":3,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3ee5a839-7e44-4cee-87fd-bf403c88d8f8/print/","posted_date":"2025-10-17","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/027a2814-4863-47f0-ac8c-32fdf13b2351/print/","posted_date":"2025-10-17","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2838e649-7c8a-46bd-b00e-2bfb176655c5/print/","posted_date":"2025-10-17","registrant_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS"}],"organization_count":3,"quarter":3,"year":2025}
   ]
 }
