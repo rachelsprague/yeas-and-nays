@@ -18,7 +18,12 @@ class CampaignFinanceTest < Minitest::Test
                      "political_party_committee_contributions" => 10.0, "candidate_contribution" => 0.0,
                      "loans_made_by_candidate" => nil, "other" => 140.0 },
       "individual_by_state" => { "in_state" => 300.0, "out_of_state" => 100.0, "through" => "2026-09-30" },
-      "median" => { "receipts" => 900.0, "members" => 400, "counted" => true },
+      "median" => { "receipts" => 900.0, "members" => 400, "counted" => true,
+                    "sources" => { "individual_unitemized_contributions" => 100.0,
+                                   "individual_itemized_contributions" => 600.0,
+                                   "other_political_committee_contributions" => 250.0,
+                                   "political_party_committee_contributions" => 5.0, "candidate_contribution" => 0.0,
+                                   "loans_made_by_candidate" => nil, "other" => -20.0 } },
     }.merge(latest)
     { "candidate_id" => "H0KY00001", "latest" => latest,
       "elections" => elections || [{ "election_year" => 2026, "receipts" => 1000.0, "disbursements" => 800.4 },
@@ -35,13 +40,10 @@ class CampaignFinanceTest < Minitest::Test
     unitemized = v["sources"].first
     assert_equal ["Individual contributions, unitemized ($200 or less)", "$150", 15.0],
                  unitemized.values_at("label", "amount", "pct")
-    # Every FEC category is listed, a zero or unreported one too; the bar draws only parts with a share.
+    # Every FEC category is listed, a zero or unreported one too.
     assert_equal 7, v["sources"].size
     assert_nil v["sources"].find { |s| s["key"] == "loans_made_by_candidate" }["amount"]
-    assert_equal %w[individual_unitemized_contributions individual_itemized_contributions
-                    other_political_committee_contributions political_party_committee_contributions other],
-                 v["bar"].map { |s| s["key"] }
-    assert_in_delta 100.0, v["bar"].sum { |s| s["pct"] }, 0.2
+    assert_in_delta 100.0, v["sources"].sum { |s| s["pct"] || 0 }, 0.2
     assert_equal 23.1, v["unitemized_share"]
     assert_equal({ "in_state" => "$300", "out_of_state" => "$100", "in_state_pct" => 75.0, "state" => "Kentucky",
                    "through" => "2026-09-30" }, v["by_state"])
@@ -56,12 +58,38 @@ class CampaignFinanceTest < Minitest::Test
     assert_nil Yan.member_campaign_finance(block({ "median" => nil }), HOUSE)["median"]
   end
 
-  def test_no_bar_when_the_parts_do_not_add_up_or_there_are_no_receipts
+  # Bars and median lines share one scale, the largest of any source or median (itemized's
+  # median, 600, here). A negative median keeps its figure but gets no line.
+  def test_each_source_gets_a_bar_and_a_median_on_one_scale
+    v = Yan.member_campaign_finance(block, HOUSE)
+    assert v["bars"]
+    rows = v["sources"].to_h { |s| [s["key"], s.values_at("width", "median", "median_at")] }
+    assert_equal({ "individual_unitemized_contributions" => [25.0, "$100", 16.7],
+                   "individual_itemized_contributions" => [83.3, "$600", 100.0],
+                   "other_political_committee_contributions" => [33.3, "$250", 41.7],
+                   "political_party_committee_contributions" => [1.7, "$5", 0.8],
+                   "candidate_contribution" => [0.0, "$0", 0.0],
+                   "loans_made_by_candidate" => [0, nil, nil],
+                   "other" => [23.3, "-$20", nil] }, rows)
+  end
+
+  def test_medians_without_bars_when_the_parts_do_not_add_up_or_there_are_no_receipts
     sources = block["latest"]["sources"].merge("other" => nil)
-    assert_nil Yan.member_campaign_finance(block({ "sources" => sources }), HOUSE)["bar"]
-    assert_nil Yan.member_campaign_finance(block({ "receipts" => 0.0 }), HOUSE)["bar"]
     refunds = block["latest"]["sources"].merge("candidate_contribution" => -50.0, "other" => 190.0)
-    assert_nil Yan.member_campaign_finance(block({ "sources" => refunds }), HOUSE)["bar"]
+    [block({ "sources" => sources }), block({ "receipts" => 0.0 }), block({ "sources" => refunds })].each do |b|
+      v = Yan.member_campaign_finance(b, HOUSE)
+      refute v["bars"]
+      assert_equal [nil], v["sources"].map { |s| [s["width"], s["median_at"]] }.flatten.uniq
+      assert_equal "$100", v["sources"].first["median"]
+    end
+  end
+
+  def test_no_source_medians_from_an_older_file
+    median = block["latest"]["median"].except("sources")
+    v = Yan.member_campaign_finance(block({ "median" => median }), HOUSE)
+    assert_equal [nil], v["sources"].map { |s| s["median"] }.uniq
+    # The scale is then the largest source alone (itemized, 500).
+    assert_equal 30.0, v["sources"].first["width"]
   end
 
   def test_history_is_every_earlier_election_linked_to_the_fec
@@ -142,5 +170,32 @@ class CampaignFinanceTest < Minitest::Test
                    .fetch("/members/Z000001/index.html")
     assert_includes amended_page, "Post-General report</a>, amended Dec. 10, 2026, as published"
     refute_includes amended_page, "filed Dec. 10"
+  end
+
+  def source_rows(cf)
+    page = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                      member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [], "campaign_finance" => cf } })
+           .fetch("/members/Z000001/index.html")
+    page[%r{<h3 class="small">Receipts by source</h3>.*?</ul>}m]
+  end
+
+  # The note over the rows mentions median lines only when some are drawn, and names the
+  # group for median figures shown without bars.
+  def test_the_note_over_the_sources_says_only_what_is_drawn
+    rows = source_rows(block)
+    assert_includes rows, "The bars share one scale; each line marks the median for House members who ran in the 2026 election."
+    # A line for each median of 0 or more (five); none for -$20 or a missing one.
+    assert_equal 5, rows.scan('class="src-med"').size
+    assert_includes rows, "Median: $600"
+    # An older file, with no source medians: bars without lines, and the note says so.
+    older = source_rows(block({ "median" => block["latest"]["median"].except("sources") }))
+    assert_includes older, "The bars share one scale.</p>"
+    refute_includes older, "each line marks"
+    refute_includes older, "Median:"
+    # No bars (the parts don't add up), medians still shown: the note names their group.
+    unbarred = source_rows(block({ "sources" => block["latest"]["sources"].merge("other" => nil) }))
+    assert_includes unbarred, "Each median is for House members who ran in the 2026 election."
+    refute_includes unbarred, "src-track"
+    assert_includes unbarred, "Median: $100"
   end
 end

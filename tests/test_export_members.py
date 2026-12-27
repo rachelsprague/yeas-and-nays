@@ -251,6 +251,17 @@ def test_run_flags_missing_sponsored_lists(tmp_path):
     assert json.loads((tmp_path / "out" / "meta.json").read_text())["has_sponsored_bills"] is False
 
 
+FINANCE_SOURCE_MEDIANS = {
+    "chamber_median_individual_unitemized_contributions": 100.0,
+    "chamber_median_individual_itemized_contributions": 400.0,
+    "chamber_median_other_political_committee_contributions": 250.0,
+    "chamber_median_political_party_committee_contributions": 5.0,
+    "chamber_median_candidate_contribution": 0.0,
+    "chamber_median_loans_made_by_candidate": 0.0,
+    "chamber_median_remaining_receipts": 60.0,
+}
+
+
 def _finance_row(**changes):
     row = {
         "bioguide_id": "A000001", "chamber": "house", "candidate_id": "H0AL00001", "election_year": 2026,
@@ -262,9 +273,11 @@ def _finance_row(**changes):
         "individual_contributions": 650.0, "individual_itemized_contributions": 500.0,
         "individual_unitemized_contributions": 150.0, "other_political_committee_contributions": 200.0,
         "political_party_committee_contributions": 10.0, "candidate_contribution": None,
-        "loans_made_by_candidate": 0.0, "other_receipts": 140.0, "in_state_itemized": 350.0,
+        "loans_made_by_candidate": 0.0, "other_receipts": 140.0, "remaining_receipts": 140.0,
+        "in_state_itemized": 350.0,
         "out_of_state_itemized": 100.0, "transaction_coverage_date": dt.date(2026, 9, 30),
         "chamber_median_receipts": 900.0, "chamber_median_count": 400,
+        **FINANCE_SOURCE_MEDIANS,
     }
     return {**row, **changes}
 
@@ -278,34 +291,36 @@ def test_campaign_finance_shows_the_newest_election_in_full_and_every_elections_
     assert block["candidate_id"] == "H0AL00001"
     latest = block["latest"]
     assert latest["election_year"] == 2026
-    # The named categories plus `other` add up to receipts; a null category counts as zero.
+    # `other` is the model's remaining_receipts, so the parts add up to receipts.
     assert latest["sources"]["other"] == 140.0
     assert sum(v or 0 for v in latest["sources"].values()) == latest["receipts"]
     assert latest["individual_by_state"] == {"in_state": 350.0, "out_of_state": 100.0,
                                              "through": dt.date(2026, 9, 30)}
-    assert latest["median"] == {"receipts": 900.0, "members": 400, "counted": True}
+    assert latest["median"] == {
+        "receipts": 900.0, "members": 400, "counted": True,
+        # Each source's median, under the same keys as latest.sources.
+        "sources": {"individual_unitemized_contributions": 100.0, "individual_itemized_contributions": 400.0,
+                    "other_political_committee_contributions": 250.0,
+                    "political_party_committee_contributions": 5.0, "candidate_contribution": 0.0,
+                    "loans_made_by_candidate": 0.0, "other": 60.0},
+    }
+    assert latest["median"]["sources"].keys() == latest["sources"].keys()
     assert [e["election_year"] for e in block["elections"]] == [2026, 2024]
 
 
 def test_campaign_finance_leaves_out_what_does_not_add_up_or_is_missing():
     from yan.export.members import member_campaign_finance
 
-    over = member_campaign_finance([_finance_row(receipts=500.0)])["A000001"]["latest"]
+    # The model leaves remaining_receipts null when the parts don't add up (its unit test
+    # member_campaign_finance_remaining_receipts_and_source_medians covers when).
+    over = member_campaign_finance([_finance_row(remaining_receipts=None)])["A000001"]["latest"]
     assert over["sources"]["other"] is None
     bare = member_campaign_finance([_finance_row(
         receipts=None, in_state_itemized=None, chamber_median_receipts=None, chamber_median_count=None,
         is_full_period=False)])["A000001"]["latest"]
-    assert bare["sources"]["other"] is None
     assert bare["individual_by_state"] is None
     assert bare["median"] is None
     partial = member_campaign_finance([_finance_row(is_full_period=False)])["A000001"]["latest"]
     assert partial["median"]["counted"] is False
-    # Receipts but no category reported: the remainder would be all of receipts, so it's unknown.
-    no_categories = _finance_row(**{k: None for k in ("individual_unitemized_contributions",
-                                                      "individual_itemized_contributions",
-                                                      "other_political_committee_contributions",
-                                                      "political_party_committee_contributions",
-                                                      "candidate_contribution", "loans_made_by_candidate")})
-    assert member_campaign_finance([no_categories])["A000001"]["latest"]["sources"]["other"] is None
     # No election with receipts reported yet: no block.
     assert member_campaign_finance([_finance_row(is_latest=False, receipts=None)]) == {}

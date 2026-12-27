@@ -232,7 +232,7 @@ fields:
     about: Loans from the candidate.
   - name: campaign_finance.latest.sources.other
     type: number or null
-    about: "The rest of receipts: transfers from other authorized committees, other loans, offsets to expenditures and other receipts. The categories add up to receipts. Null when the reported categories add up to more than receipts."
+    about: "The rest of receipts: transfers from other authorized committees, other loans, offsets to expenditures and other receipts. The categories add up to receipts. Null when receipts or every category is unreported, or when the reported categories add up to more than receipts."
   - name: campaign_finance.latest.individual_by_state
     type: object or null
     about: Itemized individual contributions split by the contributor's state, from the FEC's processed records. These lag the filed totals, so they can add up to less than individual_itemized_contributions. Null when the FEC has none processed.
@@ -257,6 +257,13 @@ fields:
   - name: campaign_finance.latest.median.counted
     type: boolean
     about: Whether this member is one of them.
+  - name: campaign_finance.latest.median.sources
+    type: object
+    optional: true
+    about: The median of each source of receipts among the same members, under the same keys as campaign_finance.latest.sources.
+  - name: campaign_finance.latest.median.sources.{source}
+    type: number or null
+    about: The median of that source, in dollars, among the members who reported it. Null when none did.
   - name: campaign_finance.elections
     type: list
     about: Every election the member's campaign reported for under this ID, newest first.

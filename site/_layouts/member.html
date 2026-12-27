@@ -333,18 +333,24 @@ layout: default
     {%- endif %}
 
     <h3 class="small">Receipts by source</h3>
-    {%- if cf.bar %}
-    <div class="bar money-bar" role="img" aria-label="{{ cf.bar_label | escape }}">
-      {%- for s in cf.bar %}
-      <div class="src-{{ s.index }}" style="width: {{ s.pct }}%"></div>
-      {%- endfor %}
-    </div>
+    {%- if cf.bars %}
+    <p class="small soft">The bars share one scale{% if cf.median and cf.median_lines %}; each line marks the median for {{ cf.median.group }}{% endif %}.</p>
+    {%- elsif cf.median and cf.source_medians %}
+    <p class="small soft">Each median is for {{ cf.median.group }}.</p>
     {%- endif %}
-    <dl>
+    {%- comment -%} The figures are the chart's values in text, so the bars are hidden from
+    screen readers. {%- endcomment -%}
+    <ul class="sources">
       {%- for s in cf.sources %}
-      <div><dt>{% if cf.bar %}<span class="swatch src-{{ s.index }}" aria-hidden="true"></span>{% endif %}{{ s.label }}</dt><dd class="nums">{{ s.amount | default: "Not reported" }}{% if s.pct %} · {{ s.pct }}%{% endif %}</dd></div>
+      <li>
+        <div class="src-head"><span class="src-label">{{ s.label }}</span><span class="nums">{{ s.amount | default: "Not reported" }}{% if s.pct %} · {{ s.pct }}%{% endif %}</span></div>
+        {%- if cf.bars %}
+        <div class="src-track" aria-hidden="true"><div class="src-fill" style="width: {{ s.width }}%"></div>{% if s.median_at %}<div class="src-med" style="left: {{ s.median_at }}%"></div>{% endif %}</div>
+        {%- endif %}
+        {%- if cf.median and s.median %}<span class="med nums">Median: {{ s.median }}</span>{% endif %}
+      </li>
       {%- endfor %}
-    </dl>
+    </ul>
     {%- if cf.unitemized_share %}
     <p class="small">{{ cf.unitemized_share }}% of individual contributions came from contributors who gave $200 or less in the period, which campaigns report as a total without names.</p>
     {%- endif %}

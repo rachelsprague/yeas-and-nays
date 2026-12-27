@@ -27,9 +27,28 @@
   left it before the period ended is left out (their own row still carries the
   median, and the page says they aren't counted in it). chamber_median_count says
   how many members the median covers; with fewer than min_peers there's no median.
+
+  remaining_receipts is the rest of receipts after the six source categories below
+  (transfers from other authorized committees, other loans, offsets and refunds), so
+  the parts add up to receipts. It's null when receipts or every category is unreported
+  (the remainder would be all of receipts), or when the categories add up to more than
+  receipts (amended reports can briefly disagree).
+
+  chamber_median_<source> is the median of that source among the same members as
+  chamber_median_receipts, over those who reported it (a member whose
+  remaining_receipts is null isn't in that one's median).
 -#}
 
 {% set min_peers = var('fec_median_min_members', 10) %}
+{% set sources = [
+    'individual_unitemized_contributions',
+    'individual_itemized_contributions',
+    'other_political_committee_contributions',
+    'political_party_committee_contributions',
+    'candidate_contribution',
+    'loans_made_by_candidate',
+    'remaining_receipts',
+] %}
 
 with members as (
     select bioguide_id, fec_candidate_id, chamber, state
@@ -87,6 +106,22 @@ service_end as (
 flagged as (
     select
         mt.*,
+        case
+            when mt.receipts is null
+                or coalesce(
+                    mt.individual_unitemized_contributions, mt.individual_itemized_contributions,
+                    mt.other_political_committee_contributions, mt.political_party_committee_contributions,
+                    mt.candidate_contribution, mt.loans_made_by_candidate
+                ) is null
+                then null
+            else round(mt.receipts
+                - coalesce(mt.individual_unitemized_contributions, 0)
+                - coalesce(mt.individual_itemized_contributions, 0)
+                - coalesce(mt.other_political_committee_contributions, 0)
+                - coalesce(mt.political_party_committee_contributions, 0)
+                - coalesce(mt.candidate_contribution, 0)
+                - coalesce(mt.loans_made_by_candidate, 0), 2)
+        end as receipts_rest,
         partial_start.bioguide_id is null
             and coalesce(service_end.last_term_end >= least(mt.period_end, current_date), false)
             as is_full_period
@@ -97,13 +132,24 @@ flagged as (
         on service_end.bioguide_id = mt.bioguide_id and service_end.chamber = mt.chamber
 ),
 
+-- The remainder can't be negative: categories over receipts mean the reports disagree.
+parts as (
+    select
+        * exclude (receipts_rest),
+        case when receipts_rest >= 0 then receipts_rest end as remaining_receipts
+    from flagged
+),
+
 medians as (
     select
         chamber,
         election_year,
         median(receipts) as chamber_median_receipts,
+        {%- for s in sources %}
+        median({{ s }}) as chamber_median_{{ s }},
+        {%- endfor %}
         count(*) as chamber_median_count
-    from flagged
+    from parts
     where is_full_period and receipts is not null
     group by chamber, election_year
     having count(*) >= {{ min_peers }}
@@ -123,37 +169,41 @@ by_state as (
 )
 
 select
-    flagged.bioguide_id,
-    flagged.chamber,
-    flagged.candidate_id,
-    flagged.election_year,
-    flagged.is_latest,
-    flagged.is_full_period,
-    flagged.period_start,
-    flagged.coverage_start_date,
-    flagged.coverage_end_date,
-    flagged.last_report_type,
-    flagged.filed_date,
-    flagged.filing_url,
-    flagged.filing_amended,
-    flagged.receipts,
-    flagged.disbursements,
-    flagged.cash_on_hand,
-    flagged.individual_contributions,
-    flagged.individual_itemized_contributions,
-    flagged.individual_unitemized_contributions,
-    flagged.other_political_committee_contributions,
-    flagged.political_party_committee_contributions,
-    flagged.candidate_contribution,
-    flagged.loans_made_by_candidate,
-    flagged.other_receipts,
+    parts.bioguide_id,
+    parts.chamber,
+    parts.candidate_id,
+    parts.election_year,
+    parts.is_latest,
+    parts.is_full_period,
+    parts.period_start,
+    parts.coverage_start_date,
+    parts.coverage_end_date,
+    parts.last_report_type,
+    parts.filed_date,
+    parts.filing_url,
+    parts.filing_amended,
+    parts.receipts,
+    parts.disbursements,
+    parts.cash_on_hand,
+    parts.individual_contributions,
+    parts.individual_itemized_contributions,
+    parts.individual_unitemized_contributions,
+    parts.other_political_committee_contributions,
+    parts.political_party_committee_contributions,
+    parts.candidate_contribution,
+    parts.loans_made_by_candidate,
+    parts.other_receipts,
+    parts.remaining_receipts,
     by_state.in_state_itemized,
     by_state.out_of_state_itemized,
-    flagged.transaction_coverage_date,
+    parts.transaction_coverage_date,
     medians.chamber_median_receipts,
+    {%- for s in sources %}
+    medians.chamber_median_{{ s }},
+    {%- endfor %}
     medians.chamber_median_count
-from flagged
+from parts
 left join by_state
-    on by_state.bioguide_id = flagged.bioguide_id and by_state.election_year = flagged.election_year
+    on by_state.bioguide_id = parts.bioguide_id and by_state.election_year = parts.election_year
 left join medians
-    on medians.chamber = flagged.chamber and medians.election_year = flagged.election_year
+    on medians.chamber = parts.chamber and medians.election_year = parts.election_year
