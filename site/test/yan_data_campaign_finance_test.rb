@@ -94,10 +94,56 @@ class CampaignFinanceTest < Minitest::Test
 
   def test_history_is_every_earlier_election_linked_to_the_fec
     v = Yan.member_campaign_finance(block, HOUSE)
-    assert_equal [{ "election_year" => 2024, "receipts" => "$700", "disbursements" => nil,
+    assert_equal [{ "election_year" => 2024, "receipts" => "$700", "disbursements" => nil, "change" => nil,
+                    "through" => nil,
                     "url" => "https://www.fec.gov/data/candidate/H0KY00001/?cycle=2024&election_full=true" }],
                  v["history"]
     assert_equal "https://www.fec.gov/data/candidate/H0KY00001/?cycle=2026&election_full=true", v["url"]
+  end
+
+  def election(year, receipts, through: "#{year}-12-31")
+    { "election_year" => year, "coverage_start_date" => "#{year - 1}-01-01", "coverage_end_date" => through,
+      "receipts" => receipts, "disbursements" => 1.0 }
+  end
+
+  def test_the_change_is_between_completed_periods_only
+    elections = [election(2026, 500.0, through: "2026-11-23"), election(2024, 1500.0), election(2022, 1000.0),
+                 election(2020, 1000.0), election(2018, 1250.0, through: "2018-11-26"), election(2016, 900.0)]
+    history = Yan.member_campaign_finance(block({}, elections: elections), HOUSE)["history"]
+    assert_equal [2024, 2022, 2020, 2018, 2016], history.map { |e| e["election_year"] }
+    # The latest election (in progress) is above the table, not compared; 2020 is compared
+    # with nothing because 2018's period isn't complete, and 2018 itself is dated instead.
+    assert_equal ["+50.0%", "0.0%", nil, nil, nil], history.map { |e| e["change"] }
+    assert_equal [nil, nil, nil, "2018-11-26", nil], history.map { |e| e["through"] }
+  end
+
+  def test_an_unfinished_earlier_period_is_dated_and_not_compared
+    # A member whose latest election is the next one: the one before is still being reported.
+    elections = [election(2028, 50.0, through: "2026-11-23"), election(2026, 800.0, through: "2026-11-23"),
+                 election(2024, 1000.0)]
+    v = Yan.member_campaign_finance(block({ "election_year" => 2028 }, elections: elections), HOUSE)
+    assert_equal [[2026, nil, "2026-11-23"], [2024, nil, nil]],
+                 v["history"].map { |e| e.values_at("election_year", "change", "through") }
+  end
+
+  def test_a_decrease_is_signed_and_no_change_without_a_positive_base
+    elections = [election(2026, 1.0, through: "2026-11-23"), election(2024, 750.0), election(2022, 1000.0),
+                 election(2020, 0.0), election(2018, nil)]
+    changes = Yan.member_campaign_finance(block({}, elections: elections), HOUSE)["history"].map { |e| e["change"] }
+    assert_equal ["-25.0%", nil, nil, nil], changes
+  end
+
+  def test_the_member_page_shows_the_change_column
+    elections = [election(2026, 500.0, through: "2026-11-23"), election(2024, 1500.0), election(2022, 1000.0)]
+    elections << election(2020, 900.0, through: "2020-10-14")
+    page = build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]],
+                      member_files: { "Z000001" => { "sponsored" => [], "cosponsored" => [],
+                                                     "campaign_finance" => block({}, elections: elections) } })
+           .fetch("/members/Z000001/index.html")
+    table = page[%r{<h3 class="small">Earlier elections</h3>.*?</table>}m]
+    assert_includes table, '<th scope="col">Change in receipts</th>'
+    assert_includes table, "<td>$1,500</td><td>+50.0%</td>"
+    assert_includes table, '2020</a> <span class="soft">(through Oct. 14, 2020)</span></td><td>$900</td><td>—</td>'
   end
 
   def test_a_malformed_candidate_id_gets_no_link

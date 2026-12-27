@@ -77,12 +77,45 @@ module Yan
       "unitemized_share" => individual.positive? ? share(latest.dig("sources", "individual_unitemized_contributions"), individual) : nil,
       "by_state" => member_by_state(latest["individual_by_state"], member),
       "median" => member_median(latest["median"], member, year),
-      "history" => (cf["elections"] || []).reject { |e| e["election_year"] == year }.map do |e|
-        { "election_year" => e["election_year"], "receipts" => dollars(e["receipts"]),
-          "disbursements" => dollars(e["disbursements"]), "url" => fec_candidate_url(cf["candidate_id"], e["election_year"]) }
-      end,
+      "history" => member_history(cf, year),
       "url" => fec_candidate_url(cf["candidate_id"], year),
     }
+  end
+
+  # Earlier elections, newest first, each with the change in receipts from the one before it
+  # in the member's own list. The change is only between two completed periods: a period
+  # still being reported looks low next to a finished one, so it gets no change and is
+  # dated instead ("through").
+  def self.member_history(cf, year)
+    elections = (cf["elections"] || []).sort_by { |e| -e["election_year"].to_i }
+    elections.each_with_index.filter_map do |e, i|
+      next if e["election_year"] == year
+
+      previous = elections[i + 1]
+      done = period_complete?(e)
+      { "election_year" => e["election_year"], "receipts" => dollars(e["receipts"]),
+        "disbursements" => dollars(e["disbursements"]),
+        "change" => done && previous && period_complete?(previous) ? change_pct(e["receipts"], previous["receipts"]) : nil,
+        "through" => done ? nil : e["coverage_end_date"],
+        "url" => fec_candidate_url(cf["candidate_id"], e["election_year"]) }
+    end
+  end
+
+  # Whether the FEC's totals cover the whole two-year period, through Dec. 31 of the
+  # election year.
+  def self.period_complete?(election)
+    election["coverage_end_date"].is_a?(String) && election["election_year"].is_a?(Integer) &&
+      election["coverage_end_date"] >= "#{election["election_year"]}-12-31"
+  end
+
+  # The percent change from `before` to `now`, signed, to one decimal ("+12.5%", "-3.0%");
+  # nil without both figures or when `before` isn't positive.
+  def self.change_pct(now, before)
+    return nil unless now && before && before.to_f.positive?
+
+    pct = (100.0 * (now.to_f - before.to_f) / before.to_f).round(1)
+    pct = 0.0 if pct.zero? # not "-0.0%"
+    "#{pct.positive? ? "+" : ""}#{format("%.1f", pct)}%"
   end
 
   def self.member_by_state(by_state, member)
