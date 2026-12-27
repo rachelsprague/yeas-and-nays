@@ -2,12 +2,12 @@
   "bill_id": "119-hr-2493",
   "congress": 119,
   "congress_measure_count": 279,
-  "congress_median_organizations": 3,
-  "filing_count": 4,
+  "congress_median_organizations": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"BCBSM INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/71fa53ae-4554-4ba6-9d03-2242e9063925/print/","posted_date":"2025-10-17","registrant_name":"BCBSM, INC."},{"client_name":"BLUE CROSS AND BLUE SHIELD ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8c91be72-f6f0-48eb-aa71-9049bc9a81b3/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS AND BLUE SHIELD ASSOCIATION"},{"client_name":"BLUE CROSS AND BLUE SHIELD OF KANSAS INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/953834db-95d6-418c-b125-d77471d5d7e7/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS AND BLUE SHIELD OF KANSAS, INC."},{"client_name":"BLUE CROSS BLUE SHIELD OF MICHIGAN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/22873437-b489-43d3-a00a-869fec4c3fd6/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS BLUE SHIELD OF MICHIGAN"}],"organization_count":4,"quarter":3,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"BCBSM INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/71fa53ae-4554-4ba6-9d03-2242e9063925/print/","posted_date":"2025-10-17","registrant_name":"BCBSM, INC."},{"client_name":"BLUE CROSS AND BLUE SHIELD ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8c91be72-f6f0-48eb-aa71-9049bc9a81b3/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS AND BLUE SHIELD ASSOCIATION"},{"client_name":"BLUE CROSS AND BLUE SHIELD OF FLORIDA INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cc9c71e7-4638-4e6d-a79e-8b9baa264f3a/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS AND BLUE SHIELD OF FLORIDA, INC."},{"client_name":"BLUE CROSS AND BLUE SHIELD OF KANSAS INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/953834db-95d6-418c-b125-d77471d5d7e7/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS AND BLUE SHIELD OF KANSAS, INC."},{"client_name":"BLUE CROSS BLUE SHIELD OF MICHIGAN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/22873437-b489-43d3-a00a-869fec4c3fd6/print/","posted_date":"2025-10-20","registrant_name":"BLUE CROSS BLUE SHIELD OF MICHIGAN"}],"organization_count":5,"quarter":3,"year":2025}
   ]
 }

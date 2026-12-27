@@ -2,7 +2,7 @@
   "bill_id": "119-hr-1402",
   "congress": 119,
   "congress_measure_count": 279,
-  "congress_median_organizations": 3,
+  "congress_median_organizations": 4,
   "filing_count": 48,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
