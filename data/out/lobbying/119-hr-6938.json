@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-6938",
   "congress": 119,
-  "congress_measure_count": 249,
+  "congress_measure_count": 257,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"T. ROWE PRICE GROUP, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7db47e91-64c0-44e4-aec3-9f612b20b610/print/","posted_date":"2025-10-10","registrant_name":"T. ROWE PRICE GROUP, INC."}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"T. ROWE PRICE GROUP, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e431d34b-167a-4d8a-9326-ac402d7e31bf/print/","posted_date":"2025-07-17","registrant_name":"T. ROWE PRICE GROUP, INC."}],"organization_count":1,"quarter":2,"year":2025}
   ]
 }

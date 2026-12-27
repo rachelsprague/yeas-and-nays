@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-4922",
+  "congress": 119,
+  "congress_measure_count": 257,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3d16801e-9a9f-49b9-81c9-a4c62665f475/print/","posted_date":"2025-10-09","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

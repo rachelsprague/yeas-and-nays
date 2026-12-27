@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-2403",
+  "congress": 119,
+  "congress_measure_count": 257,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f58a0c0a-c4d1-44fd-aeb9-76fde8a8df69/print/","posted_date":"2025-10-13","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

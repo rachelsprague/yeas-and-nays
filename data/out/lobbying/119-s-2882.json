@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-2882",
+  "congress": 119,
+  "congress_measure_count": 257,
+  "congress_median_organizations": 3,
+  "filing_count": 2,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"COALITION ON HUMAN NEEDS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/138a7173-6e4a-44cd-b839-b7f00c0d6f24/print/","posted_date":"2025-10-13","registrant_name":"COALITION ON HUMAN NEEDS"},{"client_name":"SOCIETY FOR INDUSTRIAL AND APPLIED MATHEMATICS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5281c34b-ff9e-44c6-a6a4-30cf81ac0c47/print/","posted_date":"2025-10-13","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"}],"organization_count":2,"quarter":3,"year":2025}
+  ]
+}

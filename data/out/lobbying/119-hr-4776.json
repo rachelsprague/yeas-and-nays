@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4776",
   "congress": 119,
-  "congress_measure_count": 249,
+  "congress_measure_count": 257,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":1,"quarter":3,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5e7fe0b6-2cb3-4592-a271-a3aa1b4a1e19/print/","posted_date":"2025-10-13","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"},{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1883ef19-0f76-4040-a9f6-5b57ee353343/print/","posted_date":"2025-10-13","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":3,"quarter":3,"year":2025}
   ]
 }

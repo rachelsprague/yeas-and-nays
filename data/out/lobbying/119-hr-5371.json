@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-5371",
   "congress": 119,
-  "congress_measure_count": 249,
+  "congress_measure_count": 257,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 6,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 3,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAN MEDICAL ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c3d266a3-3045-4390-9fd8-d12c172ea1d5/print/","posted_date":"2025-10-02","registrant_name":"LOPER CONSULTING LLC"},{"client_name":"LEIDOS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/80a01e0c-9d9e-4b24-bc99-79d769657591/print/","posted_date":"2025-10-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":3,"quarter":3,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN MEDICAL ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c3d266a3-3045-4390-9fd8-d12c172ea1d5/print/","posted_date":"2025-10-02","registrant_name":"LOPER CONSULTING LLC"},{"client_name":"INTERNATIONAL ASSOCIATION OF SHEET METAL AIR RAIL & TRANSPORTATION WORKERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ec6db6bd-7a52-4cab-8754-529f6620b9d0/print/","posted_date":"2025-10-13","registrant_name":"INTERNATIONAL ASSOCIATION OF SHEET METAL, AIR, RAIL & TRANSPORTATION WORKERS"},{"client_name":"LEIDOS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/80a01e0c-9d9e-4b24-bc99-79d769657591/print/","posted_date":"2025-10-01","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"},{"client_name":"SOCIETY FOR INDUSTRIAL AND APPLIED MATHEMATICS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5281c34b-ff9e-44c6-a6a4-30cf81ac0c47/print/","posted_date":"2025-10-13","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"},{"client_name":"SOUTHWEST AIRLINES PILOTS' ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6b171d14-9e5d-4324-9c45-50905d28f9f7/print/","posted_date":"2025-10-09","registrant_name":"SOUTHWEST AIRLINES PILOTS' ASSOCIATION"}],"organization_count":6,"quarter":3,"year":2025}
   ]
 }

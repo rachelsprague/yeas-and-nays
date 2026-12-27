@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-4090",
   "congress": 119,
-  "congress_measure_count": 249,
+  "congress_measure_count": 257,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 3,
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5e7fe0b6-2cb3-4592-a271-a3aa1b4a1e19/print/","posted_date":"2025-10-13","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/29536d1f-c585-4715-b4c3-0854dfff9102/print/","posted_date":"2025-07-21","registrant_name":"EARTHJUSTICE ACTION"},{"client_name":"EARTHWORKS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/38f05d47-7e1f-4ee3-a412-3c6099a58fa9/print/","posted_date":"2025-07-18","registrant_name":"EARTHWORKS"},{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/88ca9cb6-f6d6-440b-bc25-da1db5732aa1/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL MINING ASSOCIATION"}],"organization_count":3,"quarter":2,"year":2025}
   ]
 }
