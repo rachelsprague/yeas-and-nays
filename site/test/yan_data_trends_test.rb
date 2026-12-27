@@ -184,6 +184,35 @@ class TrendsTest < Minitest::Test
     assert_equal [], chamber(Yan.trends([month("house", "2025-01", 5, [3, 1], [20, 2175])]), "house")["margin_labels"]
   end
 
+  def test_majority_labels_sit_at_their_parts_in_the_latest_month_with_both_majorities
+    doc = Yan.trends([
+      month("house", "2025-01", 9, [1, 3], [20, 2175]),
+      month("house", "2025-02", 10, [6, 4], [20, 2175]),
+      month("house", "2025-03", 1, [0, 0], [0, 435])   # no roll call with both majorities: skipped
+    ])
+    labels = chamber(doc, "house")["majority_labels"]
+    assert_equal [%w[with Opposite\ sides], ["against", "Same side"]], labels.map { |l| [l["part"], l["label"]] }
+    assert_equal [30.0, 80.0], labels.map { |l| l["y"] }
+  end
+
+  def test_majority_labels_spread_apart_and_stay_inside_the_plot
+    # All on opposite sides: "Same side" has no height and sits just inside the top.
+    gap = Yan::TREND_LABEL_GAP
+    ys = chamber(Yan.trends([month("house", "2025-01", 4, [4, 0], [20, 2175])]), "house")["majority_labels"].map { |l| l["y"] }
+    assert_equal [50.0, 100 - (gap / 2)], ys
+    # All on the same side: "Opposite sides" sits just inside the foot.
+    ys = chamber(Yan.trends([month("house", "2025-01", 4, [0, 4], [20, 2175])]), "house")["majority_labels"].map { |l| l["y"] }
+    assert_equal [gap / 2, 50.0], ys
+    # A thin opposite-sides part: "Same side" is pushed up to keep a line apart.
+    ys = chamber(Yan.trends([month("house", "2025-01", 100, [96, 4], [20, 2175])]), "house")["majority_labels"].map { |l| l["y"] }
+    assert_operator ys[1] - ys[0], :>=, gap - 0.05, ys.inspect
+    assert_operator ys[1], :<=, 100 - (gap / 2)
+  end
+
+  def test_no_majority_labels_without_both_majorities
+    assert_equal [], chamber(Yan.trends([month("house", "2025-01", 1, [0, 0], [0, 435])]), "house")["majority_labels"]
+  end
+
   def test_empty_months_are_flagged_for_each_chart
     doc = Yan.trends([
       month("house", "2025-01", 5, [3, 1], [20, 2175], margins: [1, 1, 1, 1, 1]),

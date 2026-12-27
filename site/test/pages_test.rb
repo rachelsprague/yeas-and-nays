@@ -1076,6 +1076,29 @@ class PagesTest < Minitest::Test
     end
   end
 
+  # The majorities and margin charts label each part beside the last column
+  # (shown at 760px and wider), in stacking order, and their keys keep every
+  # labeled entry as a "direct" span for narrower screens. Not Voting has none.
+  def test_trends_label_the_majorities_and_margin_charts_directly
+    expected = { "majorities" => ["Opposite sides", "Same side"],
+                 "margins" => ["1 member", "2 to 5 members", "6 to 10 members", "11 to 25 members", "More than 25 members"] }
+    expected.each do |id, labels|
+      trend_chambers(id).each do |name, html|
+        assert_includes html, '<figure class="m-months labeled">', "#{id} #{name}"
+        gutter = html[%r{<span class="m-months-labels[^>]*>(.*?)</span></span>}m, 1]
+        refute_nil gutter, "#{id} #{name}"
+        assert_equal labels, gutter.scan(%r{</i>([^<]+)}).flatten, "#{id} #{name}"
+        ys = gutter.scan(/bottom: ([\d.]+)%/).flatten.map(&:to_f)
+        assert_equal ys.sort, ys, "#{id} #{name}"
+        assert_equal labels, html.scan(%r{<span class="direct"><i [^>]*></i>([^<]+)</span>}).flatten, "#{id} #{name}"
+      end
+    end
+    trend_chambers("not-voting").each do |name, html|
+      refute_includes html, "m-months-labels", name
+      refute_includes html, "m-months labeled", name
+    end
+  end
+
   def test_trends_are_linked_from_explore
     assert_includes built_page("explore"), '<a href="/trends/">Trends by month</a>'
   end

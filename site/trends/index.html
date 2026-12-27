@@ -33,7 +33,7 @@ description: Month by month in each chamber, how often the Democratic and Republ
       {%- if t %}
       {%- for c in t.chambers %}
       <h3>{{ c.name }}</h3>
-      {% include trend_months.html c=c solid="opposed_pct" open="agreed_pct" tip="majority_tip" key_solid="Opposite sides" key_open="Same side" none="majority_none" key_none="No roll calls with both majorities" label="share of roll calls with both caucus majorities on which they voted on opposite sides or the same side, per month" %}
+      {% include trend_months.html c=c solid="opposed_pct" open="agreed_pct" tip="majority_tip" key_solid="Opposite sides" key_open="Same side" labels="majority_labels" none="majority_none" key_none="No roll calls with both majorities" label="share of roll calls with both caucus majorities on which they voted on opposite sides or the same side, per month" %}
       <details class="crs">
         <summary class="small">Show the {{ c.name }} table by month</summary>
         <div class="scroll">

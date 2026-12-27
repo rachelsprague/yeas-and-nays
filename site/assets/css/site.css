@@ -812,12 +812,14 @@ table.roll { border-collapse: collapse; width: 100%; }
 .m-months-x { display: flex; gap: 2px; }
 .m-months-x > span { flex: 1 1 0; min-width: 0; text-align: center; overflow: visible; white-space: nowrap; }
 .m-months-x b { font-weight: 600; }
-/* Month initials only where columns are wide enough; phones show the years alone. */
+/* Month initials only where columns are wide enough; phones show the years alone.
+   With initials, the year goes on a second line from its month's left edge,
+   running under the next months' empty space instead of over their initials. */
 .m-months-x .ini { display: none; }
 .m-months-key { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 .m-months-key .sw { display: inline-block; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; box-sizing: border-box; }
-.m-months-key .sw.cast, .m-months-key .sw.with { background: var(--accent); }
-.m-months-key .sw.missed, .m-months-key .sw.against { border: 1px solid var(--ink); }
+.m-months .sw.cast, .m-months .sw.with { background: var(--accent); }
+.m-months .sw.missed, .m-months .sw.against { border: 1px solid var(--ink); }
 /* /trends/ margins: one band per range (--band-1, 1 member, to --band-5, more
    than 25), each band parted from the next by a surface line. */
 .m-month .band, .m-months .sw.band { display: block; box-sizing: border-box; min-height: 2px; }
@@ -831,16 +833,17 @@ table.roll { border-collapse: collapse; width: 100%; }
 /* A month with nothing to show in the chart: a small dot at the column's foot. */
 .m-month .nil, .m-months-key .sw.nil { display: block; width: 4px; height: 4px; margin: 0 auto 4px; border-radius: 50%; background: var(--ink-muted); }
 .m-months-key .sw.nil { display: inline-block; margin: 0 10px 2px 4px; vertical-align: middle; }
-/* Direct labels beside the margin chart's last column, where there's room; the
-   key then shows only the "none" mark. Narrower, the key names every range. */
+/* Direct labels beside a /trends/ chart's last column (margins, party majorities),
+   where there's room; the key then shows only the "none" mark. Narrower, the key
+   names every part. */
 .m-months-labels { display: none; }
 @media (min-width: 760px) {
   .m-months.labeled .m-months-plot, .m-months.labeled .m-months-x { margin-right: 192px; }
   .m-months.labeled .m-months-plot { position: relative; }
   .m-months-labels { display: block; position: absolute; top: 0; bottom: 0; left: 100%; width: 184px; margin-left: 8px; }
-  .m-months-labels .sw { width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
+  .m-months-labels .sw { display: inline-block; box-sizing: border-box; width: 12px; height: 12px; margin-right: 6px; vertical-align: -1px; }
   .m-months-labels > span { position: absolute; left: 0; transform: translateY(50%); white-space: nowrap; line-height: 16px; }
-  .m-months.labeled .m-months-key .range { display: none; }
+  .m-months.labeled .m-months-key .direct { display: none; }
 }
 
 /* A member's bills by policy area; with JS each bar filters the list below. */
@@ -1155,7 +1158,8 @@ footer.wrap { padding-bottom: 76px; }
   .facts dt { flex: 0 0 170px; }
   .tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .m-area-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .m-months-x .ini { display: inline; }
+  .m-months-x .ini { display: block; }
+  .m-months-x b { display: block; text-align: left; }
   .tiles .fig { font-size: 56px; line-height: 56px; }
   .tiles > div + div { border-top: 0; border-left: 1px solid var(--line); padding-left: 20px; }
   .vrow { display: grid; grid-template-columns: 170px minmax(0, 1fr) 260px; gap: 24px; align-items: baseline; }

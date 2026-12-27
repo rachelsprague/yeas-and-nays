@@ -27,11 +27,11 @@
     {%- endfor %}
   </div>
   <div class="m-months-x small muted nums" aria-hidden="true">
-    {%- for r in c.months %}<span>{% if r.year %}<b>{{ r.year }}</b>{% else %}<span class="ini">{{ r.initial }}</span>{% endif %}</span>{% endfor %}
+    {%- for r in c.months %}<span><span class="ini">{{ r.initial }}</span>{% if r.year %}<b>{{ r.year }}</b>{% endif %}</span>{% endfor %}
   </div>
   <figcaption class="m-months-key small soft">
     {%- for b in c.margin_totals %}
-    <span class="range"><i class="sw band b{{ b.band }}" aria-hidden="true"></i>{{ b.label }}</span>
+    <span class="direct"><i class="sw band b{{ b.band }}" aria-hidden="true"></i>{{ b.label }}</span>
     {%- endfor %}
     {%- if trend_nil > 0 %}
     <span><i class="sw nil" aria-hidden="true"></i>No roll calls counted</span>
