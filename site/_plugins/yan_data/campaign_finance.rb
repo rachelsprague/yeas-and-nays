@@ -96,7 +96,8 @@ module Yan
       { "election_year" => e["election_year"], "receipts" => dollars(e["receipts"]),
         "disbursements" => dollars(e["disbursements"]),
         "change" => done && previous && period_complete?(previous) ? change_pct(e["receipts"], previous["receipts"]) : nil,
-        "through" => done ? nil : e["coverage_end_date"],
+        # Only a real date, so a malformed one shows no date rather than failing ap_date.
+        "through" => done || iso_date(e["coverage_end_date"]).nil? ? nil : e["coverage_end_date"],
         "url" => fec_candidate_url(cf["candidate_id"], e["election_year"]) }
     end
   end
@@ -104,8 +105,8 @@ module Yan
   # Whether the FEC's totals cover the whole two-year period, through Dec. 31 of the
   # election year.
   def self.period_complete?(election)
-    election["coverage_end_date"].is_a?(String) && election["election_year"].is_a?(Integer) &&
-      election["coverage_end_date"] >= "#{election["election_year"]}-12-31"
+    end_date = iso_date(election["coverage_end_date"]) # bills.rb: a Date, or nil if malformed
+    !end_date.nil? && election["election_year"].is_a?(Integer) && end_date >= Date.new(election["election_year"], 12, 31)
   end
 
   # The percent change from `before` to `now`, signed, to one decimal ("+12.5%", "-3.0%");

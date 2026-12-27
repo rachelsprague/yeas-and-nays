@@ -126,6 +126,14 @@ class CampaignFinanceTest < Minitest::Test
                  v["history"].map { |e| e.values_at("election_year", "change", "through") }
   end
 
+  def test_a_malformed_coverage_date_is_not_dated
+    # "zzz" sorts after any date, but isn't one: neither complete nor dated.
+    elections = [election(2026, 1.0, through: "2026-11-23"), election(2024, 750.0, through: "zzz"),
+                 election(2022, 1000.0, through: nil), election(2020, 900.0)]
+    history = Yan.member_campaign_finance(block({}, elections: elections), HOUSE)["history"]
+    assert_equal [[nil, nil], [nil, nil], [nil, nil]], history.map { |e| e.values_at("change", "through") }
+  end
+
   def test_a_decrease_is_signed_and_no_change_without_a_positive_base
     elections = [election(2026, 1.0, through: "2026-11-23"), election(2024, 750.0), election(2022, 1000.0),
                  election(2020, 0.0), election(2018, nil)]
