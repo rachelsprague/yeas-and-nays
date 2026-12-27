@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 271,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5690f680-f0ee-4e42-b293-30e48bf8b7d2/print/","posted_date":"2025-10-19","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5173d9b8-b490-4bfa-b923-73cd5f24ac89/print/","posted_date":"2025-10-19","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2f6dc41a-04e6-47f6-9d22-29cdd2be33fe/print/","posted_date":"2025-07-20","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/22c573d5-dfaf-47f0-8adc-ac5d7b161bba/print/","posted_date":"2025-07-19","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ff493126-1e6d-4860-8299-b8e9ef7fa467/print/","posted_date":"2025-04-20","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/aae2aa92-2303-4863-b445-bdabba646c19/print/","posted_date":"2025-04-21","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":1,"year":2025}
   ]
