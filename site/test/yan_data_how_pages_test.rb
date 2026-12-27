@@ -164,6 +164,35 @@ class WhenCongressMeetsPageTest < Minitest::Test
   end
 end
 
+# How a new Congress begins: listed on the /how/ hub, linked from the
+# opening-day quorum call's definition, and its site links resolve.
+class NewCongressPageTest < Minitest::Test
+  include SiteBuild
+
+  PATH = "/how/new-congress/index.html"
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_hub_links_it
+    assert_includes pages.fetch(PATH), %(<h1 class="vote-h">How a new Congress begins</h1>)
+    assert_includes without_footer(pages.fetch("/how/index.html")), %(<a href="/how/new-congress/">How a new Congress begins</a>)
+  end
+
+  def test_site_links_resolve
+    page = pages.fetch(PATH)
+    page.scan(%r{href="(/how/[^"#]*)"}).flatten.each { |url| assert_includes pages.keys, "#{url}index.html" }
+    ids = pages.fetch("/how/dictionary/index.html").scan(/<dt id="([^"]*)">/).flatten
+    anchors = page.scan(%r{href="/how/dictionary/#([^"]*)"}).flatten
+    refute_empty anchors
+    anchors.each { |id| assert_includes ids, id }
+    %w[speaker president-pro-tempore].each do |id|
+      assert_includes pages.fetch("/how/leaders/index.html"), %(<section id="#{id}">)
+    end
+  end
+end
+
 # Amendments between the House and Senate: listed on the /how/ hub, and its
 # dictionary and section links resolve.
 class AmendmentsBetweenChambersPageTest < Minitest::Test

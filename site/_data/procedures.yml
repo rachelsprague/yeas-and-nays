@@ -259,6 +259,9 @@ questions:
       The quorum call that opens a new Congress. Before the House has
       organized, the Clerk calls the roll of members-elect by state to
       establish that a quorum (a majority) is present so business can proceed.
+    more:
+      url: /how/new-congress/
+      label: How a new Congress begins
 
   - key: retain_division
     term: Retaining a division (House)
