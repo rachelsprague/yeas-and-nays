@@ -3,12 +3,12 @@
   "congress": 119,
   "congress_measure_count": 223,
   "congress_median_organizations": 3,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3c913439-c6aa-49ae-a9f2-b8a08c6e00a5/print/","posted_date":"2025-07-20","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":1,"quarter":2,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF PEOPLE SUPPORTING EMPLOYMENT FIRST (APSE)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f2830dab-fb56-4973-9bda-a180972a5d64/print/","posted_date":"2025-07-20","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"COUNCIL OF STATE ADMINISTRATORS OF VOCATIONAL REHABILITATION (CSAVR)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/88d6ae1c-0334-4905-83b9-0e5b27feebf9/print/","posted_date":"2025-07-20","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3c913439-c6aa-49ae-a9f2-b8a08c6e00a5/print/","posted_date":"2025-07-20","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF PEOPLE SUPPORTING EMPLOYMENT FIRST (APSE)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e54027cd-21d6-4800-9e49-bcb6dd07351c/print/","posted_date":"2025-04-21","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"COUNCIL OF STATE ADMINISTRATORS OF VOCATIONAL REHABILITATION (CSAVR)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc5202d9-80da-49e9-a596-f2b4d8e8e007/print/","posted_date":"2025-04-21","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a6ed3af6-37ad-4078-bd86-18bc62813dfe/print/","posted_date":"2025-04-21","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":3,"quarter":1,"year":2025}
   ]
 }

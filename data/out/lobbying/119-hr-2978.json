@@ -3,11 +3,11 @@
   "congress": 119,
   "congress_measure_count": 223,
   "congress_median_organizations": 3,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"CONSUMER BANKERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/afb4e456-8ae1-41e6-867a-60c9859d9daf/print/","posted_date":"2025-07-18","registrant_name":"CONSUMER BANKERS ASSOCIATION"},{"client_name":"INSURED RETIREMENT INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d91752fc-aae4-4aa7-8613-fb26fab93f77/print/","posted_date":"2025-07-17","registrant_name":"INSURED RETIREMENT INSTITUTE"}],"organization_count":2,"quarter":2,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AARP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a116fa97-8cdf-4dfd-8d04-dda85d35d830/print/","posted_date":"2025-07-21","registrant_name":"AARP"},{"client_name":"CONSUMER BANKERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/afb4e456-8ae1-41e6-867a-60c9859d9daf/print/","posted_date":"2025-07-18","registrant_name":"CONSUMER BANKERS ASSOCIATION"},{"client_name":"INSURED RETIREMENT INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d91752fc-aae4-4aa7-8613-fb26fab93f77/print/","posted_date":"2025-07-17","registrant_name":"INSURED RETIREMENT INSTITUTE"}],"organization_count":3,"quarter":2,"year":2025}
   ]
 }
