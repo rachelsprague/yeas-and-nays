@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4626",
   "congress": 119,
-  "congress_measure_count": 259,
+  "congress_measure_count": 260,
   "congress_median_organizations": 3,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":1,"quarter":3,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6df6cbdf-3a2c-41a7-8120-32f9ee593dac/print/","posted_date":"2025-10-17","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":2,"quarter":3,"year":2025}
   ]
 }
