@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-2503",
   "congress": 119,
-  "congress_measure_count": 271,
+  "congress_measure_count": 274,
   "congress_median_organizations": 3,
-  "filing_count": 3,
+  "filing_count": 5,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 3,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/df803eff-a6c7-4b9e-aadf-73852958f230/print/","posted_date":"2025-10-17","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"CITY OF DENTON","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/919f0f0e-442f-40b4-9865-2e5f40abd2e8/print/","posted_date":"2025-10-19","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"VERTICAL AVIATION INTERNATIONAL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d9e95a77-d2ff-496c-82c4-9e8eca346e63/print/","posted_date":"2025-10-08","registrant_name":"VERTICAL AVIATION INTERNATIONAL"}],"organization_count":3,"quarter":3,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/df803eff-a6c7-4b9e-aadf-73852958f230/print/","posted_date":"2025-10-17","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/11413ef0-338f-44dc-8f97-ff222bcd669a/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES"},{"client_name":"CITY OF DENTON","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/919f0f0e-442f-40b4-9865-2e5f40abd2e8/print/","posted_date":"2025-10-19","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"GARMIN INTERNATIONAL, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d04b56bc-4d4b-46c3-8d19-58fd857dd8f2/print/","posted_date":"2025-10-20","registrant_name":"GARMIN INTERNATIONAL, INC."},{"client_name":"VERTICAL AVIATION INTERNATIONAL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d9e95a77-d2ff-496c-82c4-9e8eca346e63/print/","posted_date":"2025-10-08","registrant_name":"VERTICAL AVIATION INTERNATIONAL"}],"organization_count":5,"quarter":3,"year":2025}
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-2806",
+  "congress": 119,
+  "congress_measure_count": 274,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4fac9227-9708-4fc2-aac1-791fe8b197c3/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

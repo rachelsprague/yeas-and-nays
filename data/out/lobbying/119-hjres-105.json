@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hjres-105",
   "congress": 119,
-  "congress_measure_count": 271,
+  "congress_measure_count": 274,
   "congress_median_organizations": 3,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1f2863ff-12f3-4745-9396-75ca191337eb/print/","posted_date":"2025-10-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6343fc88-d2c4-418f-9c97-22643479c9f6/print/","posted_date":"2025-10-15","registrant_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)"},{"client_name":"TROUT UNLIMITED","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a67abdcb-aa29-4412-a96f-ed50c678f0c6/print/","posted_date":"2025-10-17","registrant_name":"TROUT UNLIMITED"}],"organization_count":3,"quarter":3,"year":2025},
+    {"filing_count":4,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ef4c896a-c754-4149-a0c9-8638cef9a8f3/print/","posted_date":"2025-10-20","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1f2863ff-12f3-4745-9396-75ca191337eb/print/","posted_date":"2025-10-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6343fc88-d2c4-418f-9c97-22643479c9f6/print/","posted_date":"2025-10-15","registrant_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)"},{"client_name":"TROUT UNLIMITED","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a67abdcb-aa29-4412-a96f-ed50c678f0c6/print/","posted_date":"2025-10-17","registrant_name":"TROUT UNLIMITED"}],"organization_count":4,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/88ca9cb6-f6d6-440b-bc25-da1db5732aa1/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL MINING ASSOCIATION"},{"client_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c46171b6-c585-43c4-9c86-b0641b9085f3/print/","posted_date":"2025-07-21","registrant_name":"THEODORE ROOSEVELT CONSERVATION PARTNERSHIP"}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }
