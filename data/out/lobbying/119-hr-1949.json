@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-1949",
   "congress": 119,
-  "congress_measure_count": 235,
+  "congress_measure_count": 239,
   "congress_median_organizations": 3,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/487bc001-13d0-4255-89ef-087d1acbd9c0/print/","posted_date":"2025-07-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bf0223a0-b8c1-4f56-a1e8-e4492c427c9d/print/","posted_date":"2025-07-17","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"DOMTAR CORPORATION FKA PAPER EXCELLENCE HOLDINGS CORPORATION FKA DOMTAR","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/113f87df-1530-435d-a44e-e400693dad0d/print/","posted_date":"2025-07-07","registrant_name":"ORION ADVOCATES"},{"client_name":"INDUSTRIAL ENERGY CONSUMERS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7451ee63-97c3-4356-8530-baede79f98c3/print/","posted_date":"2025-07-16","registrant_name":"CARBONLEAF LLC"}],"organization_count":5,"quarter":2,"year":2025},
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/487bc001-13d0-4255-89ef-087d1acbd9c0/print/","posted_date":"2025-07-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bf0223a0-b8c1-4f56-a1e8-e4492c427c9d/print/","posted_date":"2025-07-17","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"DOMTAR CORPORATION FKA PAPER EXCELLENCE HOLDINGS CORPORATION FKA DOMTAR","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/113f87df-1530-435d-a44e-e400693dad0d/print/","posted_date":"2025-07-07","registrant_name":"ORION ADVOCATES"},{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/29536d1f-c585-4715-b4c3-0854dfff9102/print/","posted_date":"2025-07-21","registrant_name":"EARTHJUSTICE ACTION"},{"client_name":"INDUSTRIAL ENERGY CONSUMERS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7451ee63-97c3-4356-8530-baede79f98c3/print/","posted_date":"2025-07-16","registrant_name":"CARBONLEAF LLC"}],"organization_count":6,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/94aa0f30-7984-4a4e-bb3c-9f50b25355b3/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }
