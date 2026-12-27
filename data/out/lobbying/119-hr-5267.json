@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-5267",
+  "congress": 119,
+  "congress_measure_count": 249,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN ASSOCIATION OF FRANCHISEE & DEALERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/22113c2a-85ed-46a3-bb11-2fca277be570/print/","posted_date":"2025-10-07","registrant_name":"FRANCHISEE ADVOCACY CONSULTING"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

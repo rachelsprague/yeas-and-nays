@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-83",
+  "congress": 119,
+  "congress_measure_count": 249,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8ef1620c-fd3d-493c-8994-baf27295782a/print/","posted_date":"2025-10-08","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

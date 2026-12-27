@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-2503",
+  "congress": 119,
+  "congress_measure_count": 249,
+  "congress_median_organizations": 3,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"VERTICAL AVIATION INTERNATIONAL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d9e95a77-d2ff-496c-82c4-9e8eca346e63/print/","posted_date":"2025-10-08","registrant_name":"VERTICAL AVIATION INTERNATIONAL"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}
