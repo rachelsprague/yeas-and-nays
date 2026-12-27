@@ -7,7 +7,10 @@
     <span class="procedure-term">{{ p.term | escape }}</span>
     <a class="link small" href="/how/dictionary/{{ p.key | escape }}/" aria-label="What's this? {{ p.term | escape }}, dictionary entry" data-pagefind-ignore>What's this?</a>
   </p>
-  <p>{{ p.definition }}{% if p.measure_note %} {{ p.measure_note }}{% endif %}</p>
+  <p>{{ p.definition }}</p>
+  {%- if p.measure_note %}
+  <p class="procedure-measure"><strong>{{ p.measure_term | escape }}:</strong> {{ p.measure_note }}</p>
+  {%- endif %}
   {%- if p.more %}
   <a class="link small" href="{{ p.more.url | escape }}" data-pagefind-ignore>{{ p.more.label | escape }}</a>
   {%- endif %}

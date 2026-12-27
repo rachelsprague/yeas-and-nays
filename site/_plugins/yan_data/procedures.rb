@@ -12,7 +12,8 @@ module Yan
 
     note = (procedures["measures"] || []).find { |m| m["types"].include?(v["bill_type"]) }
     { "key" => q["key"], "term" => q["term"], "definition" => q["definition"], "more" => q["more"],
-      "measure_note" => (%w[passage suspend].include?(q["key"]) && note) ? note["definition"] : nil }
+      "measure_note" => (%w[passage suspend].include?(q["key"]) && note) ? note["definition"] : nil,
+      "measure_term" => (%w[passage suspend].include?(q["key"]) && note) ? note["term"] : nil }
   end
 
   # The dictionary page's entries: every question, kind of measure and other
