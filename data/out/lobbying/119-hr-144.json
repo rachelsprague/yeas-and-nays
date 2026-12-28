@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-144",
   "congress": 119,
-  "congress_measure_count": 288,
+  "congress_measure_count": 293,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"APPALACHIAN VOICES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/549b6d3f-e908-4e08-8ade-a427de98248e/print/","posted_date":"2026-01-15","registrant_name":"APPALACHIAN VOICES"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"APPALACHIAN VOICES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f3cdc619-9208-4cc8-97a9-737161791680/print/","posted_date":"2025-10-20","registrant_name":"APPALACHIAN VOICES"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"APPALACHIAN VOICES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/929fd0c7-c71d-4a72-94ee-f2fa0ba47bf3/print/","posted_date":"2025-07-20","registrant_name":"APPALACHIAN VOICES"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"APPALACHIAN VOICES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f02c8783-f831-4dd6-8458-8b7c80de2c25/print/","posted_date":"2025-04-18","registrant_name":"APPALACHIAN VOICES"}],"organization_count":1,"quarter":1,"year":2025}

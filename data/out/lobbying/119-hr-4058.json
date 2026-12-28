@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-4058",
+  "congress": 119,
+  "congress_measure_count": 293,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/86ae6c45-8c11-4895-b62a-44d489712b12/print/","posted_date":"2026-01-15","registrant_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

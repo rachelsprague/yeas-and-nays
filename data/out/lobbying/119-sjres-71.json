@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-71",
   "congress": 119,
-  "congress_measure_count": 288,
+  "congress_measure_count": 293,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 2,
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a2404ca2-816e-41c6-b6ca-db2b298c170c/print/","posted_date":"2025-10-20","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":2,"quarter":3,"year":2025}
   ]
 }

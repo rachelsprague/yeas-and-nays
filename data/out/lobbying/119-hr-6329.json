@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-6329",
   "congress": 119,
-  "congress_measure_count": 288,
+  "congress_measure_count": 293,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b76b04d0-06e2-4466-b473-d65e85a564f7/print/","posted_date":"2026-01-15","registrant_name":"60 PLUS ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/41593d69-3667-4d15-bb7e-5ac86bc83285/print/","posted_date":"2025-11-13","registrant_name":"60 PLUS ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/17e87d24-d212-4169-b268-4cefc924e619/print/","posted_date":"2025-07-19","registrant_name":"60 PLUS ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/397e5444-b345-4c45-846d-b12aef36486d/print/","posted_date":"2025-04-26","registrant_name":"60 PLUS ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
