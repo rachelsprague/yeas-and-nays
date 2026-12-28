@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-780",
+  "congress": 119,
+  "congress_measure_count": 306,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AARP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1d87877b-79da-42ac-9cc3-dc5036fdcc57/print/","posted_date":"2026-01-20","registrant_name":"AARP"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

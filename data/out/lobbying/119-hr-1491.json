@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1491",
   "congress": 119,
-  "congress_measure_count": 305,
+  "congress_measure_count": 306,
   "congress_median_organizations": 4,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dd3c83d4-ec33-49c2-825c-ee50b82f4e52/print/","posted_date":"2026-01-20","registrant_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cac57238-50e9-481b-bb27-0b0ed4df5e41/print/","posted_date":"2025-10-20","registrant_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS"},{"client_name":"ASSOCIATION OF CALIFORNIA WATER AGENCIES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0f383271-d76e-46ee-b1dd-69ae3137f333/print/","posted_date":"2025-11-06","registrant_name":"ASSOCIATION OF CALIFORNIA WATER AGENCIES"},{"client_name":"NATIONAL ASSOCIATION OF REALTORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e211c869-b8d4-4d4a-890a-35bc46df5d8d/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL ASSOCIATION OF REALTORS"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9efe535e-97f9-4157-8889-2812d942ed27/print/","posted_date":"2025-07-18","registrant_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS"},{"client_name":"ASSOCIATION OF CALIFORNIA WATER AGENCIES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8a7b11da-5263-4a4c-a13d-538934a7492a/print/","posted_date":"2025-08-28","registrant_name":"ASSOCIATION OF CALIFORNIA WATER AGENCIES"},{"client_name":"NATIONAL ASSOCIATION OF REALTORS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/761926db-6a74-4b64-8a91-fe688569eed8/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL ASSOCIATION OF REALTORS"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/45114ab2-7d4a-4ac5-9484-ca0e1ca55a80/print/","posted_date":"2025-04-17","registrant_name":"AICPA ASSOCIATION OF INTERNATIONAL CERTIFIED PROFESSIONAL ACCOUNTANTS"},{"client_name":"NATIONAL ASSOCIATION OF REALTORS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b1d2129d-9624-41a0-9886-3d1495594a8f/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL ASSOCIATION OF REALTORS"}],"organization_count":2,"quarter":1,"year":2025}

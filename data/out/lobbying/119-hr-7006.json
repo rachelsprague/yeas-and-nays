@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7006",
   "congress": 119,
-  "congress_measure_count": 305,
+  "congress_measure_count": 306,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"BEECHER EMISSION SOLUTION TECHNOLOGIES, LLC D/B/A WARD DIESEL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dac9ae33-2213-45cb-9876-050aa0f63342/print/","posted_date":"2026-01-19","registrant_name":"BARNES & THORNBURG, LLP"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF AMERICAN MEDICAL COLLEGES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1ff7a813-040e-4580-8273-c54c18af2d78/print/","posted_date":"2026-01-20","registrant_name":"ASSOCIATION OF AMERICAN MEDICAL COLLEGES"},{"client_name":"BEECHER EMISSION SOLUTION TECHNOLOGIES, LLC D/B/A WARD DIESEL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dac9ae33-2213-45cb-9876-050aa0f63342/print/","posted_date":"2026-01-19","registrant_name":"BARNES & THORNBURG, LLP"},{"client_name":"GENERAL FEDERATION OF WOMEN'S CLUBS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/949e6872-2bc2-45e9-bf63-96c43a2383d8/print/","posted_date":"2026-01-20","registrant_name":"UNIFIED SOLUTIONS, LLC"}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }

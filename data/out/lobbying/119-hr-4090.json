@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-4090",
   "congress": 119,
-  "congress_measure_count": 305,
+  "congress_measure_count": 306,
   "congress_median_organizations": 4,
-  "filing_count": 10,
+  "filing_count": 11,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 7,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a0a03655-dddd-44ae-a522-633e61c6c93f/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a0a03655-dddd-44ae-a522-633e61c6c93f/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"},{"client_name":"EARTHWORKS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ae0e7777-0679-409d-bad8-9a607830b5fd/print/","posted_date":"2026-01-20","registrant_name":"EARTHWORKS"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":6,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5e7fe0b6-2cb3-4592-a271-a3aa1b4a1e19/print/","posted_date":"2025-10-13","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"},{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ef4c896a-c754-4149-a0c9-8638cef9a8f3/print/","posted_date":"2025-10-20","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"EARTHWORKS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/32d21e2c-39f2-48df-a433-0cafcb572fd4/print/","posted_date":"2025-10-20","registrant_name":"EARTHWORKS"},{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9e79637a-064c-4e85-8393-e2da310de273/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL MINING ASSOCIATION"},{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/14201da8-e3a4-47db-8b83-17425b48a2fb/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"},{"client_name":"ZERO EMISSION TRANSPORTATION ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/565a8aba-f81e-404f-88a4-e558c94aea14/print/","posted_date":"2025-10-17","registrant_name":"ZERO EMISSION TRANSPORTATION ASSOCIATION"}],"organization_count":6,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/29536d1f-c585-4715-b4c3-0854dfff9102/print/","posted_date":"2025-07-21","registrant_name":"EARTHJUSTICE ACTION"},{"client_name":"EARTHWORKS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/38f05d47-7e1f-4ee3-a412-3c6099a58fa9/print/","posted_date":"2025-07-18","registrant_name":"EARTHWORKS"},{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/88ca9cb6-f6d6-440b-bc25-da1db5732aa1/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL MINING ASSOCIATION"}],"organization_count":3,"quarter":2,"year":2025}
   ]

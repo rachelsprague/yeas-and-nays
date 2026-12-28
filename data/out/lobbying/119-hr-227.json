@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-227",
   "congress": 119,
-  "congress_measure_count": 305,
+  "congress_measure_count": 306,
   "congress_median_organizations": 4,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/35aaf3fe-3793-4196-9dad-aaf273790e45/print/","posted_date":"2026-01-19","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"AARP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1d87877b-79da-42ac-9cc3-dc5036fdcc57/print/","posted_date":"2026-01-20","registrant_name":"AARP"},{"client_name":"CHURCH ALLIANCE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/35aaf3fe-3793-4196-9dad-aaf273790e45/print/","posted_date":"2026-01-19","registrant_name":"K&L GATES, LLP"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/09c6a318-f6ed-44e6-9474-5073f71ee2d9/print/","posted_date":"2025-10-23","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1b78cab-d9a7-494d-87e2-6aedf9ad58db/print/","posted_date":"2025-07-21","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/58ea75d5-39f2-4560-8450-3a15f65fc43d/print/","posted_date":"2025-05-08","registrant_name":"K&L GATES, LLP"},{"client_name":"THE FIRST CHURCH OF CHRIST, SCIENTIST","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/647914df-3588-4caa-88e6-3b2b1a680e24/print/","posted_date":"2025-04-21","registrant_name":"K&L GATES, LLP"}],"organization_count":2,"quarter":1,"year":2025}
