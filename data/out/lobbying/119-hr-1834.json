@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1834",
   "congress": 119,
-  "congress_measure_count": 306,
+  "congress_measure_count": 308,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/69313fd9-d81f-4f95-8124-aba23fd1d084/print/","posted_date":"2026-01-19","registrant_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT"}],"organization_count":2,"quarter":4,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"NATIONAL RIGHT LIFE COMMITTEE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/83665569-794e-4529-ac1b-4809490796e1/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL RIGHT TO LIFE COMMITTEE"},{"client_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/69313fd9-d81f-4f95-8124-aba23fd1d084/print/","posted_date":"2026-01-19","registrant_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT"}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }

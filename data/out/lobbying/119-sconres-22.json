@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sconres-22",
   "congress": 119,
-  "congress_measure_count": 306,
+  "congress_measure_count": 308,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/39a02ece-ba4f-4845-90b7-f23d26261777/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/b3ce92c4-658b-4467-9d75-3c6221fb384b/print/","posted_date":"2025-10-20","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4fac9227-9708-4fc2-aac1-791fe8b197c3/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":2,"quarter":3,"year":2025}
   ]
 }

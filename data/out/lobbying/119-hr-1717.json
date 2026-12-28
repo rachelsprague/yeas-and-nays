@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-1717",
   "congress": 119,
-  "congress_measure_count": 306,
+  "congress_measure_count": 308,
   "congress_median_organizations": 4,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"WTA -- ADVOCATES FOR RURAL BROADBAND","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/5077cc2f-2ed8-43eb-8724-b47d94c3d048/print/","posted_date":"2026-01-16","registrant_name":"WTA -- ADVOCATES FOR RURAL BROADBAND"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/487dfed6-69ed-4f62-8202-fac8080840f5/print/","posted_date":"2026-01-20","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"WTA -- ADVOCATES FOR RURAL BROADBAND","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/5077cc2f-2ed8-43eb-8724-b47d94c3d048/print/","posted_date":"2026-01-16","registrant_name":"WTA -- ADVOCATES FOR RURAL BROADBAND"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/842f2a1c-d587-4d49-b9f6-29b5015b1be5/print/","posted_date":"2025-10-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"WTA -- ADVOCATES FOR RURAL BROADBAND","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5d74bf2b-3a33-41ab-a105-2ea43264121c/print/","posted_date":"2025-10-22","registrant_name":"WTA -- ADVOCATES FOR RURAL BROADBAND"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e00c04ec-b742-455c-acf0-a8b7bcc19fba/print/","posted_date":"2025-07-17","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7757dddd-0db1-457c-815c-ee5acdc4f2ec/print/","posted_date":"2025-07-21","registrant_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION"},{"client_name":"WTA -- ADVOCATES FOR RURAL BROADBAND","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/aab04c78-bb34-466c-a3b7-670fd3aad2fd/print/","posted_date":"2025-07-24","registrant_name":"WTA -- ADVOCATES FOR RURAL BROADBAND"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d531bccc-1898-4d97-ae5f-d9a95c64951d/print/","posted_date":"2025-04-11","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f156180f-afc7-429a-95dc-2bc902720a69/print/","posted_date":"2025-04-21","registrant_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION"}],"organization_count":2,"quarter":1,"year":2025}
