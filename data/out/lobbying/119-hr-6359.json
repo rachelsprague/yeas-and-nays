@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6359",
   "congress": 119,
-  "congress_measure_count": 320,
+  "congress_measure_count": 321,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSN OF INDEPENDENT COLLEGES & UNIVERSITIES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f66636c3-801f-4781-9973-7b585c6de019/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL ASSN OF INDEPENDENT COLLEGES & UNIVERSITIES"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"NATIONAL ASSN OF INDEPENDENT COLLEGES & UNIVERSITIES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f66636c3-801f-4781-9973-7b585c6de019/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL ASSN OF INDEPENDENT COLLEGES & UNIVERSITIES"},{"client_name":"SUSAN B ANTHONY LIST","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/7ac75df8-4005-48f3-a1b5-c773ade5134c/print/","posted_date":"2026-01-20","registrant_name":"SUSAN B ANTHONY LIST"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-84",
+  "congress": 119,
+  "congress_measure_count": 321,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN MEDICAL ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fa43da19-c39f-46bb-93a5-859c4345151d/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN MEDICAL ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

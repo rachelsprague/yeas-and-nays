@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-130",
   "congress": 119,
-  "congress_measure_count": 320,
+  "congress_measure_count": 321,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/41eaf687-362d-45e4-8bc6-4e073403766f/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL MINING ASSOCIATION"},{"client_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb0ca918-84ae-4899-8486-b1527779c11d/print/","posted_date":"2026-01-20","registrant_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)"}],"organization_count":2,"quarter":4,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0e0db444-61c1-4521-b37e-30eac251f911/print/","posted_date":"2026-01-20","registrant_name":"EARTHJUSTICE ACTION"},{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/41eaf687-362d-45e4-8bc6-4e073403766f/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL MINING ASSOCIATION"},{"client_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb0ca918-84ae-4899-8486-b1527779c11d/print/","posted_date":"2026-01-20","registrant_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)"}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }

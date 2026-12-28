@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6472",
   "congress": 119,
-  "congress_measure_count": 320,
+  "congress_measure_count": 321,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN COUNCIL ON EDUCATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d0d8ba92-4240-4194-b76a-d6785636fa17/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN COUNCIL ON EDUCATION"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN COUNCIL ON EDUCATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d0d8ba92-4240-4194-b76a-d6785636fa17/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN COUNCIL ON EDUCATION"},{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dc4b9b2c-4e0e-41fa-9401-ad3676451c09/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"PENNSYLVANIA STATE UNIVERSITY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4d49d77d-6036-44cf-b7bc-5de50bf9902a/print/","posted_date":"2026-01-20","registrant_name":"THE PENNSYLVANIA STATE UNIVERSITY"}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }
