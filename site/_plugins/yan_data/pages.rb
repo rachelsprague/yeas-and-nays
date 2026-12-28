@@ -15,11 +15,12 @@ module Yan
     return text if text.length <= max
     cut = text[0, max - 1]
     cut = cut.sub(/\s+\S*\z/, "") if text[max - 1] =~ /\S/ && cut =~ /\s/
-    cut = cut.sub(/[\s,;:.\-–]+\z/, "")
+    cut = cut.sub(/[\s,;:.\-–—]+\z/, "")
     loop do
-      shorter = cut.sub(/[\s,;:.\-–]+(\S+)\z/) { CLIP_SMALL_WORDS.include?($1.downcase) ? "" : $& }
+      # Only a whole word after whitespace counts, so "Medicare-for-All" is never split.
+      shorter = cut.sub(/\s+(\S+)\z/) { CLIP_SMALL_WORDS.include?($1.downcase) ? "" : $& }
       break if shorter == cut || shorter.empty?
-      cut = shorter.sub(/[\s,;:.\-–]+\z/, "")
+      cut = shorter.sub(/[\s,;:.\-–—]+\z/, "")
     end
     "#{cut}…"
   end
