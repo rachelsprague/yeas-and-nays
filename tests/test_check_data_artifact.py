@@ -2843,3 +2843,23 @@ def test_an_official_file_is_fetched_once_per_run_and_a_failure_is_tried_again(m
     first = cda.official_root("h119-2-0324", 0)
     assert cda.official_root("h119-2-0324", 0) is first
     assert fetched == [HOUSE_324, HOUSE_324]
+
+
+def test_a_vote_read_as_a_lookback_target_and_as_a_vote_to_check_is_fetched_once(
+        artifact, committed, official_files):
+    # h119-2-0324's bare "Carter" is looked up through the day's earlier roll calls, and
+    # h119-2-0323, the first of them, is itself a vote whose motion_by is under check.
+    files, fetched = official_files
+    _bare_carter(artifact, files)
+    earlier_motion = {**MOTION_LINE, "action_id": "22780", "time": "2026-12-14T20:00:00", "measure": "H.R. 99"}
+    earlier_result = {**earlier_motion, "action_id": "22781", "time": "2026-12-14T20:30:00", "line": "result",
+                      "mover": None, "vote_id": "h119-2-0323"}
+    motion = {**MOTION_LINE, "mover": "Carter"}
+    _new_motion_by(artifact, [earlier_motion, earlier_result, motion, RESULT_LINE])
+    _write_vote_doc(artifact, "h119-2-0323", motion_by=MOTION_BY)
+    files[FLOOR_1214] = floor_xml([earlier_motion, earlier_result, motion, RESULT_LINE])
+    files[ROLL_323] = house_xml(roll="323", legislators=TWO_CARTERS)
+    files[ROLL_322] = house_xml(roll="322", legislators=legislator("C001103", "Carter"))
+    assert cda.check(artifact, committed) == []
+    assert sorted(fetched) == sorted(set(fetched))
+    assert fetched.count(ROLL_323) == 1
