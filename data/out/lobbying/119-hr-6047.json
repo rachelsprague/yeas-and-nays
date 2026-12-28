@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6047",
   "congress": 119,
-  "congress_measure_count": 301,
+  "congress_measure_count": 303,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"GOLD STAR WIVES OF AMERICA, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/65419c59-01b1-4754-8838-3f62d3155abd/print/","posted_date":"2026-01-16","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"BROKER ACTION COALITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e999d9bf-6a1e-41af-9661-ae41ac74d84e/print/","posted_date":"2026-01-17","registrant_name":"FORBES-TATE"},{"client_name":"GOLD STAR WIVES OF AMERICA, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/65419c59-01b1-4754-8838-3f62d3155abd/print/","posted_date":"2026-01-16","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

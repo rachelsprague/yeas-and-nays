@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-7128",
+  "congress": 119,
+  "congress_measure_count": 303,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"BUILDING OWNERS AND MANAGERS ASSOCIATION INTERNATIONAL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/30a04c04-fc0a-41e3-a439-77eb8fede7af/print/","posted_date":"2026-01-17","registrant_name":"BUILDING OWNERS AND MANAGERS ASSOCIATION INTERNATIONAL"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

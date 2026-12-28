@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-498",
   "congress": 119,
-  "congress_measure_count": 301,
+  "congress_measure_count": 303,
   "congress_median_organizations": 4,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c791eddf-23c9-494e-a02d-be3c8db6c2cb/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6bb899a9-ec0f-402a-a8fd-49c36a34b2d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"}],"organization_count":2,"quarter":4,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c791eddf-23c9-494e-a02d-be3c8db6c2cb/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6bb899a9-ec0f-402a-a8fd-49c36a34b2d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6d9065cd-a0cf-4e8a-9fa1-daee10c7c350/print/","posted_date":"2026-01-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN PRINCIPLES PROJECT","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/55f0f57e-e559-44b0-a664-648195ae80ac/print/","posted_date":"2025-10-31","registrant_name":"AMERICAN PRINCIPLES PROJECT"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/624f2257-8b86-4e1d-bbca-c08f195fdc69/print/","posted_date":"2025-10-20","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN PRINCIPLES PROJECT","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30dbbebb-c1a1-4a9b-896b-6ed841b0847b/print/","posted_date":"2025-07-19","registrant_name":"AMERICAN PRINCIPLES PROJECT"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f01e38b4-9536-458a-9c7f-de1d38cbf913/print/","posted_date":"2025-07-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN PRINCIPLES PROJECT","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ae52635a-0eff-4c1b-8877-39864cb1d695/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PRINCIPLES PROJECT"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/14c06996-3c25-47a1-8dca-38472c4a0644/print/","posted_date":"2025-04-17","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":1,"year":2025}

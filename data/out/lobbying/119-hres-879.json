@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-879",
+  "congress": 119,
+  "congress_measure_count": 303,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6d9065cd-a0cf-4e8a-9fa1-daee10c7c350/print/","posted_date":"2026-01-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}
