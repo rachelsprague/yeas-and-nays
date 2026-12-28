@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-7006",
+  "congress": 119,
+  "congress_measure_count": 305,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"BEECHER EMISSION SOLUTION TECHNOLOGIES, LLC D/B/A WARD DIESEL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dac9ae33-2213-45cb-9876-050aa0f63342/print/","posted_date":"2026-01-19","registrant_name":"BARNES & THORNBURG, LLP"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

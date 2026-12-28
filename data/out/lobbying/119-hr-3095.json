@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-3095",
+  "congress": 119,
+  "congress_measure_count": 305,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL ZIP CODE ADVOCACY COALITION (INFORMAL COALITION)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ee90b786-7ce0-4d86-8de8-e77afb3946ba/print/","posted_date":"2026-01-19","registrant_name":"VAN SCOYOC ASSOCIATES"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}
