@@ -3,11 +3,11 @@
   "congress": 119,
   "congress_measure_count": 321,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/34b08450-8630-4593-8d17-813bbf884146/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN PETROLEUM INSTITUTE"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/34b08450-8630-4593-8d17-813bbf884146/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c4e548c4-7036-4263-8061-bb32644123cf/print/","posted_date":"2026-01-20","registrant_name":"LEAGUE OF CONSERVATION VOTERS"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

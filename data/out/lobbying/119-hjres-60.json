@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 321,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b5bc8222-7579-4dd6-9977-51bc9a7f4fc1/print/","posted_date":"2026-01-20","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/92aa1b53-bddd-4a60-802e-ada0b4150706/print/","posted_date":"2025-10-20","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6ea48d6f-fdb3-49dc-8937-fc90faae7099/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"},{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/257d36b0-c1b9-44ec-9e5f-e31d8c9540c9/print/","posted_date":"2025-07-18","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e502b512-1992-43d0-a0fa-8399895742e7/print/","posted_date":"2025-04-18","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
