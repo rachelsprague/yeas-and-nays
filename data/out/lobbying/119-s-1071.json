@@ -1,13 +1,14 @@
 {
   "bill_id": "119-s-1071",
   "congress": 119,
-  "congress_measure_count": 282,
+  "congress_measure_count": 284,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"MEDICOM TECHNOLOGIES, INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f9a0c8d9-e8dd-4983-8064-583761f895d4/print/","posted_date":"2026-01-05","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ASSOCIATION ON HIGHER EDUCATION AND DISABILITY (AHEAD)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a4d7d3b6-ccdc-43bc-a06b-4663b38a0c36/print/","posted_date":"2025-10-03","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ASSOCIATION ON HIGHER EDUCATION AND DISABILITY (AHEAD)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2b0c9a0d-af50-4e43-8111-657ee4f2b42c/print/","posted_date":"2025-07-15","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ASSOCIATION ON HIGHER EDUCATION AND DISABILITY (AHEAD)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/51649c6c-c0ea-4572-a614-8dfd3f458def/print/","posted_date":"2025-04-07","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"}],"organization_count":1,"quarter":1,"year":2025}

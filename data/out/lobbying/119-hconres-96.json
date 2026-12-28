@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hconres-96",
   "congress": 119,
-  "congress_measure_count": 282,
+  "congress_measure_count": 284,
   "congress_median_organizations": 4,
-  "filing_count": 6,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"COUNCIL ON FEDERAL PROCUREMENT OF ARCHITECTURAL ENGINEERING SVC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a8df2042-b29e-418a-98b9-b2554dd2cfd4/print/","posted_date":"2025-12-23","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"},{"client_name":"NATIONAL SOCIETY OF PROFESSIONAL SURVEYORS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f1bed87f-332c-4804-b11d-a13daf91eb99/print/","posted_date":"2025-12-23","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"COUNCIL ON FEDERAL PROCUREMENT OF ARCHITECTURAL ENGINEERING SVC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/540d7522-b614-463c-a147-ce0234bad3a1/print/","posted_date":"2025-11-20","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"},{"client_name":"NATIONAL SOCIETY OF PROFESSIONAL SURVEYORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e48bfbda-7f65-4fda-b022-5a3c73caf825/print/","posted_date":"2025-11-20","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"COUNCIL ON FEDERAL PROCUREMENT OF ARCHITECTURAL ENGINEERING SVC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/177c6afe-16bb-49f2-bcfd-5e00fb4e9c0b/print/","posted_date":"2025-07-02","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"},{"client_name":"NATIONAL SOCIETY OF PROFESSIONAL SURVEYORS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c551aef7-5a4f-4339-818a-a0a3fcb0962b/print/","posted_date":"2025-07-02","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"COUNCIL ON FEDERAL PROCUREMENT OF ARCHITECTURAL ENGINEERING SVC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8d3c809e-b340-470f-a40d-3d72721bd469/print/","posted_date":"2025-03-26","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"},{"client_name":"NATIONAL SOCIETY OF PROFESSIONAL SURVEYORS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5dbf6a0d-6c4a-46e4-9d4d-1217c744c642/print/","posted_date":"2025-03-26","registrant_name":"MILLER & WENHOLD CAPITOL STRATEGIES"}],"organization_count":2,"quarter":1,"year":2025}

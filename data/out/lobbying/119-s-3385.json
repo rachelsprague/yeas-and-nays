@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-3385",
+  "congress": 119,
+  "congress_measure_count": 284,
+  "congress_median_organizations": 4,
+  "filing_count": 2,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"BANNER HEALTH","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/14a0d8a7-a111-4f5b-a114-88ce8f563dc8/print/","posted_date":"2026-01-02","registrant_name":"THE D MAJOR GROUP"},{"client_name":"HEALTH CARE SERVICE CORPORATION, A MUTUAL LEGAL RESERVE COMPANY (HCSC)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/2a245dca-a7e1-480b-8b65-dc6fdd2c9404/print/","posted_date":"2026-01-02","registrant_name":"THE D MAJOR GROUP"}],"organization_count":2,"quarter":4,"year":2025}
+  ]
+}
