@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-6955",
+  "congress": 119,
+  "congress_measure_count": 320,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"COMMUNITY BANK ADVISORY SERVICES, LLC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cba1228e-dddf-4f71-ac34-6855d858fe37/print/","posted_date":"2026-01-20","registrant_name":"COMMUNITY BANK ADVISORY SERVICES, LLC"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1834",
   "congress": 119,
-  "congress_measure_count": 316,
+  "congress_measure_count": 320,
   "congress_median_organizations": 4,
-  "filing_count": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 5,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":5,"filings":[{"client_name":"AFL-CIO","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dd83832a-ce15-4ebe-9521-cd8d2e6f3538/print/","posted_date":"2026-01-20","registrant_name":"AFL-CIO"},{"client_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6fd1ff47-2f91-46bc-841e-1d6d5843a7a8/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK, INC."},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"NATIONAL RIGHT LIFE COMMITTEE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/83665569-794e-4529-ac1b-4809490796e1/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL RIGHT TO LIFE COMMITTEE"},{"client_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/69313fd9-d81f-4f95-8124-aba23fd1d084/print/","posted_date":"2026-01-19","registrant_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT"}],"organization_count":5,"quarter":4,"year":2025}
+    {"filing_count":7,"filings":[{"client_name":"AFL-CIO","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dd83832a-ce15-4ebe-9521-cd8d2e6f3538/print/","posted_date":"2026-01-20","registrant_name":"AFL-CIO"},{"client_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6fd1ff47-2f91-46bc-841e-1d6d5843a7a8/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK, INC."},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6b2dece9-d8bb-41f1-9cb0-a096abf16976/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE"},{"client_name":"NATIONAL RIGHT LIFE COMMITTEE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/83665569-794e-4529-ac1b-4809490796e1/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL RIGHT TO LIFE COMMITTEE"},{"client_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/69313fd9-d81f-4f95-8124-aba23fd1d084/print/","posted_date":"2026-01-19","registrant_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT"},{"client_name":"USAGAINSTALZHEIMERS ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3c4d091e-6cd3-426e-b6fd-854b4bac38af/print/","posted_date":"2026-01-20","registrant_name":"USAGAINSTALZHEIMERS ACTION"}],"organization_count":7,"quarter":4,"year":2025}
   ]
 }

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-88",
   "congress": 119,
-  "congress_measure_count": 316,
+  "congress_measure_count": 320,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/753033a2-2c6d-4ca9-8bbb-3f4a529982d2/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"TRAVEL GOODS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/47a761d0-176e-4323-91a3-f42bf19b74d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"}],"organization_count":3,"quarter":4,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/753033a2-2c6d-4ca9-8bbb-3f4a529982d2/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL RETAIL FEDERATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/56100c67-5b1b-418d-ab19-097e4db418c7/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL RETAIL FEDERATION"},{"client_name":"TRAVEL GOODS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/47a761d0-176e-4323-91a3-f42bf19b74d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"}],"organization_count":4,"quarter":4,"year":2025}
   ]
 }
