@@ -2824,3 +2824,23 @@ def test_a_bare_surname_only_one_member_has_with_a_suffix_reads_no_earlier_roll_
     files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("S000001", "Smith"))
     assert cda.check(artifact, committed) == []
     assert fetched == [HOUSE_324, FLOOR_1214]
+
+
+def test_an_official_file_is_fetched_once_per_run_and_a_failure_is_tried_again(monkeypatch):
+    fetched = []
+    answers = [OSError("down"), house_xml(legislators=legislator("C001103", "Carter (GA)"))]
+
+    def fetch(url, deadline):
+        fetched.append(url)
+        answer = answers.pop(0)
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
+    monkeypatch.setattr(cda, "fetch_official", fetch)
+    cda._official_roots.clear()
+    with pytest.raises(OSError):
+        cda.official_root("h119-2-0324", 0)
+    first = cda.official_root("h119-2-0324", 0)
+    assert cda.official_root("h119-2-0324", 0) is first
+    assert fetched == [HOUSE_324, HOUSE_324]
+    cda._official_roots.clear()

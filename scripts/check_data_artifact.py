@@ -537,13 +537,26 @@ def official_names(root: ET.Element) -> dict[str, str]:
     return names
 
 
+# Parsed roll call files read during one check_official run, by vote ID, so a vote read as
+# a lookback target (name_holder_problem) or as a vote to check is fetched once. Only files
+# that were read are kept; a failure is tried again.
+_official_roots: dict[str, ET.Element] = {}
+
+
+def official_root(vote_id: str, deadline: float) -> ET.Element:
+    """The vote's parsed official file, fetched at most once per check_official run."""
+    if vote_id not in _official_roots:
+        _official_roots[vote_id] = read_official(vote_id, fetch_official(official_url(vote_id), deadline))
+    return _official_roots[vote_id]
+
+
 def official_record(vote_id: str, deadline: float) -> tuple[dict, dict, tuple, str | None] | str:
     """The vote's correction fields and, for a House vote, its members' names (official_names),
     its amendment author and the members it can name (authored_by), and its date as the file
     writes it ("14-Dec-2026"), from its official file, or why they can't be read."""
     url = official_url(vote_id)
     try:
-        root = read_official(vote_id, fetch_official(url, deadline))
+        root = official_root(vote_id, deadline)
         house = vote_id.startswith("h")
         names = official_names(root) if house else {}
         return (official_fields_from(vote_id, root), names, authored_by(root) if house else (None, None),
@@ -571,6 +584,7 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
     member ID, and the Senate file names no amendment sponsor, so it isn't checked here; only
     that it's a senator the vote file lists (mover_problems)."""
     problems = []
+    _official_roots.clear()
     movers, authors = movers or {}, authors or {}
     deadline = time.monotonic() + OFFICIAL_BUDGET_SECONDS
     for vote_id in list(dict.fromkeys([*entries, *movers, *authors])):
@@ -644,7 +658,7 @@ def name_holder_problem(vote_id: str, claimed: dict, names: dict[str, str], vote
         earlier_id = f"{chamber}{congress}-{session}-{earlier:04d}"
         url = official_url(earlier_id)
         try:
-            root = read_official(earlier_id, fetch_official(url, deadline))
+            root = official_root(earlier_id, deadline)
         except (OSError, http.client.HTTPException, ValueError) as e:
             return f"official file {url} can't be read ({show(str(e) or type(e).__name__)})"
         if _text(root, "vote-metadata/action-date") != vote_date:
