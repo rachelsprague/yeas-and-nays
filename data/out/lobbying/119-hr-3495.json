@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-3495",
   "congress": 119,
-  "congress_measure_count": 279,
+  "congress_measure_count": 280,
   "congress_median_organizations": 4,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CALIFORNIA ASSOCIATION OF REALTORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a8986cb6-a6bb-4ab7-910a-5e88adcf29aa/print/","posted_date":"2025-10-14","registrant_name":"CALIFORNIA ASSOCIATION OF REALTORS"},{"client_name":"DIRECT SELLING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e688f16c-99d9-45f3-b944-f85a282282b0/print/","posted_date":"2025-10-15","registrant_name":"DIRECT SELLING ASSOCIATION"},{"client_name":"NATIONAL ASSOCIATION OF REALTORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e211c869-b8d4-4d4a-890a-35bc46df5d8d/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL ASSOCIATION OF REALTORS"}],"organization_count":3,"quarter":3,"year":2025},
+    {"filing_count":4,"filings":[{"client_name":"ALTICOR INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ff97812c-e764-40d3-91e1-0ea2f1df0411/print/","posted_date":"2025-11-06","registrant_name":"ALTICOR INC."},{"client_name":"CALIFORNIA ASSOCIATION OF REALTORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a8986cb6-a6bb-4ab7-910a-5e88adcf29aa/print/","posted_date":"2025-10-14","registrant_name":"CALIFORNIA ASSOCIATION OF REALTORS"},{"client_name":"DIRECT SELLING ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e688f16c-99d9-45f3-b944-f85a282282b0/print/","posted_date":"2025-10-15","registrant_name":"DIRECT SELLING ASSOCIATION"},{"client_name":"NATIONAL ASSOCIATION OF REALTORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e211c869-b8d4-4d4a-890a-35bc46df5d8d/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL ASSOCIATION OF REALTORS"}],"organization_count":4,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"ALTICOR INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/72497a1d-2191-47f4-9a54-aa2c14220fa1/print/","posted_date":"2025-07-17","registrant_name":"ALTICOR INC."},{"client_name":"CALIFORNIA ASSOCIATION OF REALTORS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9bcf547b-7c3a-463e-b7ad-837936a780de/print/","posted_date":"2025-07-18","registrant_name":"CALIFORNIA ASSOCIATION OF REALTORS"}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }
