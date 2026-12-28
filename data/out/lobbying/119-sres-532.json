@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sres-532",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/241dbc3a-f495-47d7-b139-0b94a993cc7e/print/","posted_date":"2026-01-20","registrant_name":"ASSOCIATED BUILDERS AND CONTRACTORS, INC."}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AFL-CIO","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dd83832a-ce15-4ebe-9521-cd8d2e6f3538/print/","posted_date":"2026-01-20","registrant_name":"AFL-CIO"},{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/241dbc3a-f495-47d7-b139-0b94a993cc7e/print/","posted_date":"2026-01-20","registrant_name":"ASSOCIATED BUILDERS AND CONTRACTORS, INC."}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-5587",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"FERVO ENERGY COMPANY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/478e92da-4e37-42f5-861c-7a0cb85e99c8/print/","posted_date":"2026-01-17","registrant_name":"FERVO ENERGY COMPANY"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"CITIZENS FOR RESPONSIBLE ENERGY SOLUTIONS, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a6d70ce7-00e1-4666-adfc-a93c552cfd51/print/","posted_date":"2026-01-20","registrant_name":"CITIZENS FOR RESPONSIBLE ENERGY SOLUTIONS, INC."},{"client_name":"CORPORATE ENERGY BUYERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/90221358-3eaf-41f7-a06c-96e1c8bdb5e5/print/","posted_date":"2026-01-20","registrant_name":"CORPORATE ENERGY BUYERS ASSOCIATION"},{"client_name":"FERVO ENERGY COMPANY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/478e92da-4e37-42f5-861c-7a0cb85e99c8/print/","posted_date":"2026-01-17","registrant_name":"FERVO ENERGY COMPANY"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1f2863ff-12f3-4745-9396-75ca191337eb/print/","posted_date":"2025-10-17","registrant_name":"DEFENDERS OF WILDLIFE"}],"organization_count":1,"quarter":3,"year":2025}
   ]
 }

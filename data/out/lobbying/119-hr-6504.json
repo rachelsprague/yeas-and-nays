@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6504",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/753033a2-2c6d-4ca9-8bbb-3f4a529982d2/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"},{"client_name":"CINTAS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/94626334-e279-478d-9847-fae081319188/print/","posted_date":"2026-01-20","registrant_name":"CINTAS"},{"client_name":"INTERNATIONAL LABOUR ORGANIZATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4e862ef6-ff34-4633-b55d-60598b6dcf4a/print/","posted_date":"2026-01-17","registrant_name":"RADIUS ADVOCACY, LLC"},{"client_name":"TRAVEL GOODS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/47a761d0-176e-4323-91a3-f42bf19b74d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"}],"organization_count":4,"quarter":4,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"AFL-CIO","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dd83832a-ce15-4ebe-9521-cd8d2e6f3538/print/","posted_date":"2026-01-20","registrant_name":"AFL-CIO"},{"client_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/753033a2-2c6d-4ca9-8bbb-3f4a529982d2/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"},{"client_name":"CINTAS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/94626334-e279-478d-9847-fae081319188/print/","posted_date":"2026-01-20","registrant_name":"CINTAS"},{"client_name":"INTERNATIONAL LABOUR ORGANIZATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4e862ef6-ff34-4633-b55d-60598b6dcf4a/print/","posted_date":"2026-01-17","registrant_name":"RADIUS ADVOCACY, LLC"},{"client_name":"TRAVEL GOODS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/47a761d0-176e-4323-91a3-f42bf19b74d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"}],"organization_count":5,"quarter":4,"year":2025}
   ]
 }

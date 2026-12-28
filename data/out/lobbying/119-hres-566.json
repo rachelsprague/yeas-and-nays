@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hres-566",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/7b3aeb18-d5fc-4d57-8b7f-3fd1543aefaa/print/","posted_date":"2026-01-20","registrant_name":"PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"GSK (FKA GLAXOSMITHKLINE INC.)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9f072fb9-7163-49fa-ba37-39630f2dfd42/print/","posted_date":"2025-10-20","registrant_name":"GSK (FKA GLAXOSMITHKLINE INC.)"},{"client_name":"PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/58c76360-7456-4db5-ad64-8e4ed4b734ae/print/","posted_date":"2025-10-20","registrant_name":"PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA"},{"client_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8db306ed-fc16-47bd-81b4-6f21757af35b/print/","posted_date":"2025-10-20","registrant_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"GSK (FKA GLAXOSMITHKLINE INC.)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b4fc9eca-1428-460d-be6a-ee4e377b29ad/print/","posted_date":"2025-07-21","registrant_name":"GSK (FKA GLAXOSMITHKLINE INC.)"},{"client_name":"PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/05706bbb-39a8-4a45-91d5-151396fd20a1/print/","posted_date":"2025-07-21","registrant_name":"PHARMACEUTICAL RESEARCH AND MANUFACTURERS OF AMERICA"},{"client_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/77f8fc35-91e5-4229-97c5-5ae1e1d46712/print/","posted_date":"2025-07-21","registrant_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN"}],"organization_count":3,"quarter":2,"year":2025}
   ]

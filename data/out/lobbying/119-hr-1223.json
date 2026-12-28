@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1223",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"UNIVERSITY OF WASHINGTON","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/8fb7eff7-78d1-4c92-999c-359bf91dda03/print/","posted_date":"2026-01-20","registrant_name":"UNIVERSITY OF WASHINGTON"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"UNIVERSITY OF CALIFORNIA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a4825224-cf09-4357-8feb-727708c2811a/print/","posted_date":"2025-10-20","registrant_name":"UNIVERSITY OF CALIFORNIA"},{"client_name":"UNIVERSITY OF WASHINGTON","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/581b5602-b3e7-48c7-84de-77d06f93c783/print/","posted_date":"2025-10-21","registrant_name":"UNIVERSITY OF WASHINGTON"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"UNIVERSITY OF CALIFORNIA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/897a3f2a-70a5-4109-861e-4d33a7e5ff77/print/","posted_date":"2025-07-16","registrant_name":"UNIVERSITY OF CALIFORNIA"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"UNIVERSITY OF CALIFORNIA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9985ec73-b25e-409e-8500-f2dbfaa14008/print/","posted_date":"2025-04-21","registrant_name":"UNIVERSITY OF CALIFORNIA"}],"organization_count":1,"quarter":1,"year":2025}

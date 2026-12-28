@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-4305",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/241dbc3a-f495-47d7-b139-0b94a993cc7e/print/","posted_date":"2026-01-20","registrant_name":"ASSOCIATED BUILDERS AND CONTRACTORS, INC."},{"client_name":"PUBLIC CITIZEN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/33abe508-df00-4fe7-a8b4-fa62c8630dba/print/","posted_date":"2026-01-15","registrant_name":"PUBLIC CITIZEN"}],"organization_count":2,"quarter":4,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/241dbc3a-f495-47d7-b139-0b94a993cc7e/print/","posted_date":"2026-01-20","registrant_name":"ASSOCIATED BUILDERS AND CONTRACTORS, INC."},{"client_name":"PUBLIC CITIZEN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/33abe508-df00-4fe7-a8b4-fa62c8630dba/print/","posted_date":"2026-01-15","registrant_name":"PUBLIC CITIZEN"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/bac8c9aa-3f3a-43fb-a303-39e3c1e712c1/print/","posted_date":"2026-01-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }

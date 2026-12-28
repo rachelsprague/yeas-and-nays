@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-1118",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"HP INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/2c66ae77-c5a5-454c-97bd-26a6d14c18ac/print/","posted_date":"2026-01-15","registrant_name":"HP INC."}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"HEWLETT PACKARD ENTERPRISE COMPANY & AFFILIATES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ca082462-2d9c-49f8-8fd0-536af6cf6414/print/","posted_date":"2026-01-20","registrant_name":"HEWLETT PACKARD ENTERPRISE COMPANY"},{"client_name":"HP INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/2c66ae77-c5a5-454c-97bd-26a6d14c18ac/print/","posted_date":"2026-01-15","registrant_name":"HP INC."}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8e807bb0-2cb6-4fc9-8714-73eaa8747339/print/","posted_date":"2025-11-21","registrant_name":"COMMON CAUSE"},{"client_name":"HEWLETT PACKARD ENTERPRISE COMPANY & AFFILIATES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a2220c60-e233-406f-8a9d-5fed9d83dea7/print/","posted_date":"2025-10-20","registrant_name":"HEWLETT PACKARD ENTERPRISE COMPANY"},{"client_name":"HP INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/fc404bdd-3cae-4f51-82be-96f6482797d7/print/","posted_date":"2025-10-15","registrant_name":"HP INC."}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"HEWLETT PACKARD ENTERPRISE COMPANY & AFFILIATES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6eeac2bd-532d-4297-b760-9ffa475b9cfb/print/","posted_date":"2025-07-21","registrant_name":"HEWLETT PACKARD ENTERPRISE COMPANY"},{"client_name":"HP INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7e8c65b8-2c8d-4763-8777-5296851247ab/print/","posted_date":"2025-07-18","registrant_name":"HP INC."}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"HEWLETT PACKARD ENTERPRISE COMPANY & AFFILIATES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/44988b25-6dff-435c-8f5e-b644f3ef3e92/print/","posted_date":"2025-04-21","registrant_name":"HEWLETT PACKARD ENTERPRISE COMPANY"},{"client_name":"HP INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a60e4a93-72b9-4663-a463-68b5b77acb64/print/","posted_date":"2025-04-17","registrant_name":"HP INC."}],"organization_count":2,"quarter":1,"year":2025}

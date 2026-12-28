@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sres-520",
+  "congress": 119,
+  "congress_measure_count": 315,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AFL-CIO","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dd83832a-ce15-4ebe-9521-cd8d2e6f3538/print/","posted_date":"2026-01-20","registrant_name":"AFL-CIO"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

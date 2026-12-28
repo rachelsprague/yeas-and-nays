@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hjres-131",
   "congress": 119,
-  "congress_measure_count": 308,
+  "congress_measure_count": 315,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d7e477ce-f1ad-40dd-8373-0b0df7fbe7f2/print/","posted_date":"2026-01-14","registrant_name":"DEFENDERS OF WILDLIFE"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/34b08450-8630-4593-8d17-813bbf884146/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"CITIZENS FOR RESPONSIBLE ENERGY SOLUTIONS, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a6d70ce7-00e1-4666-adfc-a93c552cfd51/print/","posted_date":"2026-01-20","registrant_name":"CITIZENS FOR RESPONSIBLE ENERGY SOLUTIONS, INC."},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d7e477ce-f1ad-40dd-8373-0b0df7fbe7f2/print/","posted_date":"2026-01-14","registrant_name":"DEFENDERS OF WILDLIFE"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ALASKA WILDERNESS LEAGUE ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/aa588362-e77b-48f3-b91d-892749aa4131/print/","posted_date":"2025-11-12","registrant_name":"ALASKA WILDERNESS LEAGUE ACTION"}],"organization_count":1,"quarter":3,"year":2025}
   ]
 }
