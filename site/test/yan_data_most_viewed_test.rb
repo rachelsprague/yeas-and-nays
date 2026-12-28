@@ -33,8 +33,9 @@ class MostViewedHomeTest < Minitest::Test
     assert_includes s, "for votes with at least 10."
     assert_includes s, 'data-chamber="senate house"'
     assert_equal ["/votes/119/senate/1/2/", "/votes/119/house/1/1/"], s.scan(/class="headline-link" href="([^"]+)"/).flatten
-    assert_equal ["1,234", "12"], s.scan(%r{<span class="fig-sm">([^<]*)</span>}).flatten
-    assert_equal 2, s.scan(%r{<span class="small soft">views</span>}).size
+    # The count is the last part of each row's small detail line, visible as text.
+    assert_equal ["1,234 views", "12 views"], s.scan(%r{ · ([^<·]*views?)</span>}).flatten
+    refute_includes s, 'class="fig-sm"'
     # The title comes from the vote, escaped like the other home lists.
     assert_includes s, "&quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office"
     refute_includes s, "<kk>"
@@ -46,7 +47,7 @@ class MostViewedHomeTest < Minitest::Test
     rows = s.scan(/<li class="against-item viewed-item"[^>]*>/)
     assert_equal 4, rows.size
     assert_equal [false, false, false, true], rows.map { |r| r.include?(" hidden") }
-    assert_includes s, '<span class="small soft">view</span>'
+    assert_equal ["20 views", "20 views", "20 views", "1 view"], s.scan(%r{ · ([^<·]*views?)</span>}).flatten
     assert_includes s, 'data-limit="3"'
   end
 

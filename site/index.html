@@ -315,13 +315,12 @@ nav: votes
         {%- assign viewed_shown = viewed_shown | plus: 1 %}
         {%- assign viewed_chambers = viewed_chambers | append: " " | append: v.chamber %}
           <li class="against-item viewed-item" data-row data-chamber="{{ v.chamber | escape }}"{% if viewed_shown > 3 %} hidden{% endif %}>
-            <span class="against-n nums"><span class="fig-sm">{{ r.views | with_commas }}</span><span class="small soft">view{% if r.views != 1 %}s{% endif %}</span></span>
             <span class="against-v">
               <a class="headline-link" href="{{ v.url | escape }}">
                 <span class="kicker muted nums">{{ v.chamber_name | escape }} · Roll {{ v.roll_number }} · {{ v.vote_date | ap_date }}</span>
                 <span class="t">{% include vote_title.html vote=v %}</span>
               </a>
-              <span class="small soft nums">{{ v.result_label | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %}</span>
+              <span class="small soft nums">{{ v.result_label | escape }}{% if v.yea_count %} · {{ v.yea_count }}–{{ v.nay_count }}{% endif %} · {{ r.views | with_commas }} view{% if r.views != 1 %}s{% endif %}</span>
             </span>
           </li>
         {%- endif %}
