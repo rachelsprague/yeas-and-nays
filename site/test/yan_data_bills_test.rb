@@ -26,7 +26,13 @@ class BillPagesTest < Minitest::Test
   # A long official title is cut at a word boundary with an ellipsis; short ones are untouched.
   def test_clip_cuts_at_a_word_boundary
     assert_equal "H.R. 1", Yan.clip("H.R. 1", 60)
-    assert_equal "A bill to amend the Act, and for…", Yan.clip("A bill to amend the Act, and for other purposes", 35)
+    assert_equal "A bill to amend the Act…", Yan.clip("A bill to amend the Act, and for other purposes", 35)
+    assert_equal "Expanding access to care…", Yan.clip("Expanding access to care for the aged", 33), "trailing small words are dropped"
+    assert_equal "To…", Yan.clip("To the", 4), "a cut of nothing but small words is kept"
+    assert_equal "Expanding care…", Yan.clip("Expanding care for THE aged", 25), "small words match in any case and in a chain"
+    assert_equal "Act…", Yan.clip("Act of the, other things here", 14), "punctuation before a small word is trimmed too"
+    assert_equal "Act…", Yan.clip("Act — the other thing here", 13), "a dash left at the cut is trimmed"
+    assert_equal "Medicare-for…", Yan.clip("Medicare-for-All Act long", 14), "a small word inside a hyphenated compound stays"
     assert_equal "Supercalifragilistic…", Yan.clip("Supercalifragilisticexpialidocious", 21)
     assert_operator Yan.clip("word " * 100, 60).length, :<=, 60
     assert_equal "a" * 60, Yan.clip("a" * 60, 60), "text exactly at the limit is kept whole"

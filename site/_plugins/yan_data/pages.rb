@@ -4,14 +4,25 @@ module Yan
   # Longest bill page <title> or card title in characters, before " · Yeas & Nays" is added.
   BILL_TITLE_MAX = 60
 
+  # Words a cut never ends on (the same list as STYLE.md's rule for post titles).
+  CLIP_SMALL_WORDS = %w[of to the and for a in on by with or].freeze
+
   # text cut at the last word boundary within max characters, with an ellipsis; text that
-  # already fits is returned as is.
+  # already fits is returned as is. A cut also drops trailing small words (CLIP_SMALL_WORDS),
+  # unless that would leave nothing but small words.
   def self.clip(text, max)
     text = text.to_s.strip
     return text if text.length <= max
     cut = text[0, max - 1]
     cut = cut.sub(/\s+\S*\z/, "") if text[max - 1] =~ /\S/ && cut =~ /\s/
-    "#{cut.sub(/[\s,;:.\-–]+\z/, "")}…"
+    cut = cut.sub(/[\s,;:.\-–—]+\z/, "")
+    loop do
+      # Only a whole word after whitespace counts, so "Medicare-for-All" is never split.
+      shorter = cut.sub(/\s+(\S+)\z/) { CLIP_SMALL_WORDS.include?($1.downcase) ? "" : $& }
+      break if shorter == cut || shorter.empty?
+      cut = shorter.sub(/[\s,;:.\-–—]+\z/, "")
+    end
+    "#{cut}…"
   end
 
   class VotePage < Jekyll::PageWithoutAFile
