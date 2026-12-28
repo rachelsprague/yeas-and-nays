@@ -126,7 +126,7 @@ CHECK_OFFICIAL = cda.check_official
 def no_official_fetch(monkeypatch):
     """No network in tests: the official-file check is off unless a test turns it on
     (official_files), and then it reads fakes."""
-    monkeypatch.setattr(cda, "check_official", lambda entries, movers=None, authors=None: [])
+    monkeypatch.setattr(cda, "check_official", lambda entries, movers=None, authors=None, motion_log=None: [])
 
     def refuse(url, deadline):
         raise AssertionError(f"tried to fetch {url}")
@@ -826,7 +826,7 @@ def test_values_must_be_the_same_type_and_change(artifact, committed):
 
 
 def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="216", nays="214",
-              present="0", not_voting="3", legislators="", author=None):
+              present="0", not_voting="3", legislators="", author=None, action_date="14-Dec-2026"):
     """A House Clerk roll call file, cut to the elements the check reads and their neighbors;
     `legislators` is its recorded-vote elements (legislator()), `author` its amendment author."""
     amendment = f"<amendment-num>6</amendment-num><amendment-author>{author}</amendment-author>" if author else ""
@@ -836,12 +836,48 @@ def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="
 <rollcall-vote><vote-metadata>
 <majority>R</majority><congress>{congress}</congress><session>{session}</session>
 <chamber>U.S. House of Representatives</chamber><rollcall-num>{roll}</rollcall-num>{amendment}
+<action-date>{action_date}</action-date>
 <vote-question>On Passage</vote-question><vote-result>{result}</vote-result>
 <vote-totals>
 <totals-by-party><party>Republican</party><yea-total>200</yea-total><nay-total>10</nay-total></totals-by-party>
 <totals-by-vote><total-stub>Totals</total-stub><yea-total>{yeas}</yea-total><nay-total>{nays}</nay-total>
 <present-total>{present}</present-total><not-voting-total>{not_voting}</not-voting-total></totals-by-vote>
 </vote-totals></vote-metadata><vote-data>{legislators}</vote-data></rollcall-vote>""".encode()
+
+
+# How the Clerk's floor proceedings word a motion, and the result that decides it, by kind.
+CLERK_WORDS = {"suspend": ("moved to suspend the rules and pass the bill.", "to suspend the rules and pass the bill"),
+               "recommit": ("moved to recommit to the Committee on Rules.", "to recommit"),
+               "adjourn": ("moved that the House do now adjourn.", "to adjourn")}
+
+
+def clerk_action(entry) -> str:
+    """A floor action the Clerk's floor proceedings would record for a motions log line."""
+    made, decided = CLERK_WORDS[entry["motion"]]
+    if entry["line"] == "motion":
+        text = f"Mr. {entry['mover']} {made}"
+    else:
+        roll = f" (Roll no. {int(entry['vote_id'].split('-')[2])})" if entry["vote_id"] else ""
+        text = f"On motion {decided} Agreed to by the Yeas and Nays: 216 - 214{roll}."
+    item = f"<action_item>{entry['measure']}</action_item>" if entry["measure"] else ""
+    time = entry["time"].replace("-", "")
+    return (f'<floor_action act-id="H00000" unique-id="{entry["action_id"]}"><action_time for-search="{time}">'
+            f"x</action_time>{item}<action_description>\n{text}\n</action_description></floor_action>")
+
+
+def floor_xml(lines, day="20261214", congress="119") -> bytes:
+    """The Clerk's floor proceedings for `day` that give these motions log lines; the Clerk lists
+    the newest action first."""
+    convened = (f'<floor_action act-id="H20100" unique-id="1"><action_time for-search="{day}T09:00:00">x'
+                "</action_time><action_description>The House convened, starting a new legislative day."
+                "</action_description></floor_action>")
+    actions = [convened] + [clerk_action(e) for e in sorted(lines, key=lambda e: e["time"])]
+    return (f'<?xml version="1.0" encoding="UTF-8"?><legislative_activity><legislative_day date="{day}"/>'
+            f'<legislative_congress congress="{congress}" session="2"/><floor_actions>'
+            + "".join(reversed(actions)) + "</floor_actions></legislative_activity>").encode()
+
+
+FLOOR_1214 = "https://clerk.house.gov/floor/20261214.xml"
 
 
 def senate_xml(congress="119", session="2", number="00262", result="Bill Passed", yeas="51", nays="48",
@@ -915,9 +951,11 @@ def test_a_file_that_isnt_the_votes_roll_call_is_refused(vote_id, content, expec
 @pytest.fixture
 def official_files(artifact, monkeypatch):
     """Turns the official-file check on, serving `files` (URL -> bytes, or an exception to raise).
-    Main has already committed the artifact's vote files, so only votes a test adds are new."""
+    Main has already committed the artifact's vote files and motions log, so only votes and
+    motion lines a test adds are new."""
     for path in (artifact / "out" / "votes").glob("*.json"):
         (cda.COMMITTED_VOTES / path.name).write_text(path.read_text())
+    cda.COMMITTED_MOTIONS.write_text((artifact / "out" / "house_floor_motions.json").read_text())
     files, fetched = {}, []
     monkeypatch.setattr(cda, "check_official", CHECK_OFFICIAL)
 
@@ -2232,6 +2270,7 @@ def test_a_motion_by_may_be_listed_with_a_state_suffix_the_motion_line_lacks(art
     (artifact / "out" / "house_floor_motions.json").write_text(json.dumps({"lines": [motion, RESULT_LINE]}))
     _write_vote_doc(artifact, motion_by=MOTION_BY)
     files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("S000001", "Smith (NJ)"))
+    files[FLOOR_1214] = floor_xml([motion, RESULT_LINE])  # the motion line is new since main's log
     assert cda.check(artifact, committed) == []
     # A member whose official name isn't "Carter" plus a suffix still fails.
     _write_vote_doc(artifact, motion_by={**MOTION_BY, "bioguide_id": "S000001"})
@@ -2304,6 +2343,8 @@ def test_only_a_sample_of_changed_motion_bys_on_votes_not_fetched_otherwise_is_c
                      "vote_id": "h120-1-0001"}
     (artifact / "out" / "house_floor_motions.json").write_text(
         json.dumps({"lines": [MOTION_LINE, RESULT_LINE, second, second_result]}))
+    # Main's log has the lines too, so only the roll calls are fetched.
+    cda.COMMITTED_MOTIONS.write_text((artifact / "out" / "house_floor_motions.json").read_text())
     _write_vote_doc(artifact, motion_by=MOTION_BY)
     _write_vote_doc(artifact, "h120-1-0001", motion_by=MOTION_BY)
     files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
@@ -2528,3 +2569,258 @@ def test_more_votes_naming_a_member_main_doesnt_than_one_run_confirms_fail(
 def test_a_vote_file_that_isnt_an_object_has_no_movers_to_check(artifact, committed):
     (artifact / "out" / "votes" / "h120-1-0001.json").write_text("[]")
     assert cda.check(artifact, committed) == []
+
+
+def _floor_action(uid, time, text, item=None, code="H00000"):
+    item_el = f"<action_item>{item}</action_item>" if item else ""
+    return (f'<floor_action act-id="{code}" unique-id="{uid}"><action_time for-search="{time}">x</action_time>'
+            f"{item_el}<action_description>\n{text}\n</action_description></floor_action>")
+
+
+def _floor_day(date, *actions, congress="119"):
+    return (f'<legislative_activity><legislative_day date="{date}"/><legislative_congress congress="{congress}" '
+            f'session="1"/><floor_actions>' + "".join(reversed(actions)) + "</floor_actions></legislative_activity>"
+            ).encode()
+
+
+# The Clerk's wordings for each kind of line the log keeps, and lines it leaves out.
+CLERK_DAY = _floor_day(
+    "20251119",
+    _floor_action(1, "20251119T09:00:00", "The House convened, starting a new legislative day.", code="H20100"),
+    _floor_action(2, "20251119T10:01:00", 'Mr. Guest moved to suspend the rules and pass the bill, as amended. <a rel="bill" '
+            'href="https://www.congress.gov/bill/119th-congress/house-bill/1327">H.R. 1327</a> &#8212; "<b>To '
+            'direct ...</b>".', "H.R.  1327"),
+    _floor_action(3, "20251119T10:30:00", "On motion to suspend the rules and pass the bill, as amended Agreed to by voice "
+            "vote.", "H.R. 1327"),
+    _floor_action(4, "20251119T11:00:00", "Ms. Vel\u00e1zquez moved to table the motion.", "H. Res. 893"),
+    _floor_action(5, "20251119T11:10:00", "Mr. Scott, Austin moved that the House suspend the rules and pass the bill.",
+            "H.R. 4058"),
+    _floor_action(6, "20251119T18:00:00", "On motion to suspend the rules and pass the bill Agreed to by the Yeas and Nays: "
+            '(2/3 required): 380 - 45 (<a rel="vote" href="https://clerk.house.gov/Votes/2025300">Roll no. 300</a>).',
+            "H.R. 4058"),
+    _floor_action(7, "20251119T18:30:00", "MOTION TO DISCHARGE COMMITTEE - Pursuant to clause 2 of Rule XV, Mr. Golden (ME) "
+            "called up motion No. 3, to discharge the Committee on Rules from further consideration of H. Res. 432.",
+            "H. Res. 432"),
+    _floor_action(8, "20251119T18:40:00", "Table Motion to Discharge Agreed to by the Yeas and Nays: 213 - 211 (Roll no. "
+            "301).", "H. Res. 432"),
+    _floor_action(9, "20251119T19:00:00", "Pursuant to the provisions of H. Res. 873, Mr. Cole moved that the House agree "
+            "to the Senate amendment to H.R. 5371.", "H.R. 5371"),
+    _floor_action(10, "20251119T19:10:00", "On passage Passed by the Yeas and Nays: 237 - 179 (Roll no. 302).", "H.R. 1"),
+    _floor_action(11, "2025-11-19 bad", "Mr. Mills moved to refer to Ethics.", "H. Res. 893"),
+    _floor_action(12, "20251119T21:59:11", "Mr. Carter (GA) moved that the House do now adjourn."),
+    _floor_action(13, "20251119T21:59:21", "On motion to adjourn Agreed to by voice vote."),
+)
+# Jan. 3, 2025: the 118th's last legislative day and the 119th's first in one file.
+CLERK_SESSION_CHANGE_DAY = _floor_day(
+    "20250103",
+    _floor_action(1, "20250103T11:00:00", "The House convened, starting a new legislative day.", code="H20100"),
+    _floor_action(2, "20250103T11:30:00", "Mr. Guest moved that the House do now adjourn."),
+    _floor_action(3, "20250103T11:57:00", "On motion to adjourn Agreed to by the Yeas and Nays: 200 - 10 (Roll no. 500)."),
+    _floor_action(4, "20250103T12:00:00", "The House convened, starting a new legislative day.", code="H20100"),
+    _floor_action(5, "20250103T15:00:00", "Mr. Cole moved that the House do now adjourn."),
+    _floor_action(6, "20250103T15:30:00", "On motion to adjourn Agreed to by the Yeas and Nays: 210 - 200 (Roll no. 3)."),
+    congress="119:118",
+)
+
+
+@pytest.mark.parametrize("content, day", [(CLERK_DAY, dt.date(2025, 11, 19)),
+                                          (CLERK_SESSION_CHANGE_DAY, dt.date(2025, 1, 3)),
+                                          (floor_xml([MOTION_LINE, RESULT_LINE]), dt.date(2026, 12, 14))])
+def test_the_check_reads_the_clerks_floor_proceedings_as_export_logs_them(content, day):
+    from yan.export.movers import _order, merge_motions
+    from yan.ingest.house_motions_backfill import mart_rows
+    logged = merge_motions([], mart_rows(content, day))
+    assert sorted(cda.clerk_motion_lines(day, content), key=_order) == logged
+    assert len(logged) > 1
+
+
+def test_the_check_reads_the_clerks_wordings_as_staging_does():
+    from yan.stage import floor
+    assert cda.CLERK_MOVER.pattern == floor._MOVER.pattern and cda.CLERK_MOVER.flags == floor._MOVER.flags
+    assert cda.CLERK_MOTIONS == floor._MOTIONS
+    assert cda.CLERK_ROLL_NUMBER.pattern == floor._ROLL_NUMBER.pattern
+    assert cda.HOUSE_CONVENED == floor.HOUSE_CONVENED
+    from yan.ingest.floor import HOUSE_DAY_URL
+    assert cda.HOUSE_DAY_URL == HOUSE_DAY_URL
+
+
+def test_the_clerks_floor_proceedings_for_another_day_are_refused():
+    with pytest.raises(ValueError, match="isn't the floor proceedings for 2026-12-15"):
+        cda.clerk_motion_lines(dt.date(2026, 12, 15), floor_xml([MOTION_LINE]))
+    with pytest.raises(ValueError, match="declares entities"):
+        cda.clerk_motion_lines(dt.date(2026, 12, 14), b'<!DOCTYPE x [<!ENTITY a "aaaa">]><x>&a;</x>')
+
+
+def _new_motion_by(artifact, lines, motion_by=MOTION_BY):
+    """The artifact's log with `lines` and h119-2-0324's motion_by; main has neither."""
+    (artifact / "out" / "house_floor_motions.json").write_text(json.dumps({"lines": lines}))
+    _write_vote_doc(artifact, motion_by=motion_by)
+
+
+def test_a_new_motion_line_must_be_the_clerks(artifact, committed, official_files):
+    files, fetched = official_files
+    cda.COMMITTED_MOTIONS.write_text(json.dumps({"lines": []}))
+    _new_motion_by(artifact, [MOTION_LINE, RESULT_LINE])
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("G000591", "Guest"))
+    files[FLOOR_1214] = floor_xml([MOTION_LINE, RESULT_LINE])
+    assert cda.check(artifact, committed) == []
+    assert fetched == [HOUSE_324, FLOOR_1214]
+    # The Clerk's file names another mover: the log's line, and the motion_by that matches it, are forged.
+    files[FLOOR_1214] = floor_xml([{**MOTION_LINE, "mover": "Guest"}, RESULT_LINE])
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the motions log pairs this vote with a suspend motion by "
+        "'Carter (GA)' on 2026-12-14, the Clerk's floor proceedings with a suspend motion by 'Guest' on 2026-12-14"]
+    # Or no such motion at all, or a result line for another roll call.
+    files[FLOOR_1214] = floor_xml([RESULT_LINE])
+    assert cda.check(artifact, committed)[0].endswith("the Clerk's floor proceedings with no motion line")
+    files[FLOOR_1214] = floor_xml([MOTION_LINE, {**RESULT_LINE, "vote_id": "h119-2-0325"}])
+    assert cda.check(artifact, committed)[0].endswith("the Clerk's floor proceedings with no motion line")
+
+
+def test_a_motion_line_taken_out_of_the_log_is_caught(artifact, committed, official_files):
+    # Main logged two motions to suspend on the measure; the roll call decided the later one,
+    # by Guest. Dropping it pairs the vote with Carter's, so the day is read again.
+    files, fetched = official_files
+    later = {**MOTION_LINE, "action_id": "22795", "time": "2026-12-14T22:00:00", "mover": "Guest"}
+    earlier = {**MOTION_LINE, "action_id": "22790", "time": "2026-12-14T21:00:00"}
+    voice = {**RESULT_LINE, "action_id": "22791", "time": "2026-12-14T21:30:00", "vote_id": None}
+    cda.COMMITTED_MOTIONS.write_text(json.dumps({"lines": [earlier, later, RESULT_LINE]}))
+    _new_motion_by(artifact, [earlier, RESULT_LINE])
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    files[FLOOR_1214] = floor_xml([earlier, later, RESULT_LINE])
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the motions log pairs this vote with a suspend motion by "
+        "'Carter (GA)' on 2026-12-14, the Clerk's floor proceedings with a suspend motion by 'Guest' on 2026-12-14"]
+    assert FLOOR_1214 in fetched
+    # With the Clerk's lines, the earlier motion decided by voice vote, it passes.
+    files[FLOOR_1214] = floor_xml([earlier, voice, {**later, "mover": "Carter (GA)"}, RESULT_LINE])
+    _new_motion_by(artifact, [earlier, voice, {**later, "mover": "Carter (GA)"}, RESULT_LINE])
+    assert cda.check(artifact, committed) == []
+
+
+def test_floor_proceedings_that_cant_be_read_are_a_problem(artifact, committed, official_files):
+    files, _ = official_files
+    cda.COMMITTED_MOTIONS.unlink()  # none committed: every line is new
+    _new_motion_by(artifact, [MOTION_LINE, RESULT_LINE])
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)"))
+    files[FLOOR_1214] = OSError("down")
+    assert cda.check(artifact, committed) == [
+        "house_floor_motions.json: official floor proceedings https://clerk.house.gov/floor/20261214.xml "
+        "can't be read ('down')"]
+    files[FLOOR_1214] = floor_xml([MOTION_LINE, RESULT_LINE], day="20261215")
+    assert cda.check(artifact, committed)[0].endswith("(\"isn't the floor proceedings for 2026-12-14\")")
+
+
+def test_only_the_days_that_decide_a_new_pairing_are_read():
+    motion = {**MOTION_LINE, "day": "2026-12-10", "time": "2026-12-10T21:00:00"}
+    claim = {"motion": motion, "result": RESULT_LINE}
+    other_measure = {**MOTION_LINE, "action_id": "9", "day": "2026-12-11", "time": "2026-12-11T10:00:00",
+                     "measure": "H.R. 2"}
+    between = {**MOTION_LINE, "action_id": "8", "day": "2026-12-12", "time": "2026-12-12T10:00:00"}
+    after = {**MOTION_LINE, "action_id": "7", "day": "2026-12-15", "time": "2026-12-15T10:00:00"}
+    before = {**MOTION_LINE, "action_id": "6", "day": "2026-12-09", "time": "2026-12-09T10:00:00"}
+    old = [motion, RESULT_LINE]
+    # Unchanged from main's log: nothing to read.
+    assert cda.motion_days_to_confirm({"v": claim}, old, old) == set()
+    # A new result line: its day. A new line of another measure, or before the motion, changes nothing.
+    assert cda.motion_days_to_confirm({"v": claim}, old + [other_measure, before], [motion]) == {"2026-12-14"}
+    # A line of the motion's kind after the motion, added or dropped, is read, even after the
+    # result: the artifact sets the result line's time.
+    assert cda.motion_days_to_confirm({"v": claim}, old + [between], old) == {"2026-12-12"}
+    assert cda.motion_days_to_confirm({"v": claim}, old, old + [between]) == {"2026-12-12"}
+    assert cda.motion_days_to_confirm({"v": claim}, old, old + [after]) == {"2026-12-15"}
+    # No main log to read: the motion's, the result's and every line after the motion.
+    assert cda.motion_days_to_confirm({"v": claim}, old + [between, after], None) == {
+        "2026-12-10", "2026-12-12", "2026-12-14", "2026-12-15"}
+
+
+def test_a_motion_dropped_after_a_moved_result_line_is_caught(artifact, committed, official_files):
+    # Main logged Carter's motion, then Guest's, which the roll call decided. The artifact drops
+    # Guest's and moves the vote's result before it, where it pairs with Carter's, with a second
+    # result line for the vote on a later day: the drop is outside the motion-to-result window.
+    files, fetched = official_files
+    carter = {**MOTION_LINE, "action_id": "22780", "day": "2026-12-10", "time": "2026-12-10T21:00:00"}
+    guest = {**MOTION_LINE, "mover": "Guest"}
+    moved = {**RESULT_LINE, "action_id": "22781", "day": "2026-12-11", "time": "2026-12-11T10:00:00"}
+    second = {**RESULT_LINE, "action_id": "22799", "day": "2026-12-15", "time": "2026-12-15T10:00:00"}
+    cda.COMMITTED_MOTIONS.write_text(json.dumps({"lines": [carter, guest, RESULT_LINE]}))
+    _new_motion_by(artifact, [carter, moved, second], {**MOTION_BY, "day": "2026-12-10"})
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("G000591", "Guest"))
+    for day, lines in (("20261210", [carter]), ("20261211", []), ("20261214", [guest, RESULT_LINE]),
+                       ("20261215", [])):
+        files[f"https://clerk.house.gov/floor/{day}.xml"] = floor_xml(lines, day=day)
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the motions log pairs this vote with a suspend motion by "
+        "'Carter (GA)' on 2026-12-10, the Clerk's floor proceedings with a suspend motion by 'Guest' on 2026-12-14"]
+    assert {FLOOR_1214, "https://clerk.house.gov/floor/20261215.xml"} <= set(fetched)
+
+
+# Two Carters on the roll call: the motion line's bare "Carter" stood for one of them.
+TWO_CARTERS = legislator("C001103", "Carter (GA)") + legislator("C001051", "Carter (TX)", "TX")
+ROLL_323 = "https://clerk.house.gov/evs/2026/roll323.xml"
+ROLL_322 = "https://clerk.house.gov/evs/2026/roll322.xml"
+
+
+def _bare_carter(artifact, files, bioguide_id="C001103"):
+    motion = {**MOTION_LINE, "mover": "Carter"}
+    _new_motion_by(artifact, [motion, RESULT_LINE], {**MOTION_BY, "bioguide_id": bioguide_id})
+    files[HOUSE_324] = house_xml(legislators=TWO_CARTERS)
+    files[FLOOR_1214] = floor_xml([motion, RESULT_LINE])
+
+
+def test_a_bare_surname_two_members_share_is_the_member_an_earlier_roll_call_lists_by_it(
+        artifact, committed, official_files):
+    files, fetched = official_files
+    _bare_carter(artifact, files)
+    # Roll call 323 came after the second Carter was sworn in; 322, before, lists the first as "Carter".
+    files[ROLL_323] = house_xml(roll="323", legislators=TWO_CARTERS)
+    files[ROLL_322] = house_xml(roll="322", legislators=legislator("C001103", "Carter"))
+    assert cda.check(artifact, committed) == []
+    assert fetched == [HOUSE_324, ROLL_323, ROLL_322, FLOOR_1214]
+    # The other Carter, also listed with a suffix on the roll call, fails.
+    _bare_carter(artifact, files, "C001051")
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: C001051 isn't the member official roll call h119-2-0322 lists "
+        "as 'Carter', the motion line's mover"]
+
+
+def test_a_bare_surname_is_looked_up_through_the_days_earlier_roll_calls(artifact, committed, official_files):
+    # A series of votes after the swearing-in: the last plain "Carter" is several roll calls back.
+    files, fetched = official_files
+    _bare_carter(artifact, files)
+    for roll in range(318, 324):
+        files[f"https://clerk.house.gov/evs/2026/roll{roll}.xml"] = house_xml(roll=str(roll), legislators=TWO_CARTERS)
+    files["https://clerk.house.gov/evs/2026/roll317.xml"] = house_xml(
+        roll="317", legislators=legislator("C001103", "Carter"))
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 9
+
+
+def test_a_bare_surname_no_roll_call_that_day_settles_fails(artifact, committed, official_files, monkeypatch):
+    # Export matches the name on the vote's date only: a plain "Carter" on an earlier day settles nothing.
+    files, fetched = official_files
+    _bare_carter(artifact, files)
+    files[ROLL_323] = house_xml(roll="323", legislators=TWO_CARTERS)
+    files[ROLL_322] = house_xml(roll="322", legislators=legislator("C001103", "Carter"), action_date="11-Dec-2026")
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the official roll call lists more than one member as 'Carter' "
+        "with a state suffix, and no earlier roll call on '14-Dec-2026' lists one by that name alone"]
+    assert "https://clerk.house.gov/evs/2026/roll321.xml" not in fetched
+    # A day with more earlier roll calls than the check reads fails too.
+    monkeypatch.setattr(cda, "MAX_NAME_LOOKBACK", 1)
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: more than 1 roll calls on '14-Dec-2026' came before this one, "
+        "more than the check reads to find whom 'Carter' stood for"]
+    files[ROLL_323] = OSError("down")
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: official file https://clerk.house.gov/evs/2026/roll323.xml "
+        "can't be read ('down')"]
+
+
+def test_a_bare_surname_only_one_member_has_with_a_suffix_reads_no_earlier_roll_call(
+        artifact, committed, official_files):
+    files, fetched = official_files
+    _bare_carter(artifact, files)
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("S000001", "Smith"))
+    assert cda.check(artifact, committed) == []
+    assert fetched == [HOUSE_324, FLOOR_1214]

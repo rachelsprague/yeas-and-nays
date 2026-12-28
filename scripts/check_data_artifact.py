@@ -24,8 +24,10 @@ file, fetched from the House Clerk or senate.gov (check_official), and so must a
 result or counts that changed from main's committed vote file without a correction
 (changed_tallies), and a new vote's result and counts (new_tallies); and a new or changed
 motion_by must name the member that roll call file lists by the name on the motion line
-(changed_movers), and a new or changed House amendment_by the one member its amendment author
-names: the only network requests the check makes, and only on a run that adds a vote or
+(changed_movers; for a surname two members share, the one an earlier roll call that day
+lists by it), and that motion line must be the one the Clerk's floor proceedings pair with
+the vote (confirm_motion_lines), and a new or changed House amendment_by the one member its amendment
+author names: the only network requests the check makes, and only on a run that adds a vote or
 changes a vote's result, counts, motion_by or amendment_by. --offline skips those requests, and
 only those checks.
 It uses only the standard library and runs from a fresh checkout of main:
@@ -309,6 +311,9 @@ def correction_problems(entry) -> list[str]:
 HOUSE_URL = "https://clerk.house.gov/evs/{year}/roll{roll:03d}.xml"
 SENATE_URL = ("https://www.senate.gov/legislative/LIS/roll_call_votes/"
               "vote{congress}{session}/vote_{congress}_{session}_{roll:05d}.xml")
+# The Clerk's floor proceedings for a legislative day (yan.ingest.floor.HOUSE_DAY_URL), which the
+# House floor motions log's lines come from: a motion_by's motion line is checked against it.
+HOUSE_DAY_URL = "https://clerk.house.gov/floor/{day:%Y%m%d}.xml"
 USER_AGENT = "yeas-and-nays-data (+https://yeasandnaysdata.com)"  # yan.http.USER_AGENT
 OFFICIAL_TIMEOUT_SECONDS = 30
 # A roll call file is about 100 KB; anything much larger isn't one.
@@ -394,12 +399,11 @@ def _text(root, path: str) -> str | None:
     return value or None
 
 
-def read_official(vote_id: str, content: bytes) -> ET.Element:
-    """A vote's official file, parsed. Raises ValueError for a file that isn't that vote's
-    roll call. A file declaring entities is refused unparsed (as defusedxml refuses it at
-    ingest), so none can expand: the file must be UTF-8, and the text that's searched is the
-    text that's parsed (given text, the parser ignores the encoding the file declares), so
-    no other encoding can hide a declaration."""
+def parse_xml(content: bytes) -> ET.Element:
+    """An official XML file, parsed. A file declaring entities is refused unparsed (as
+    defusedxml refuses it at ingest), so none can expand: the file must be UTF-8, and the text
+    that's searched is the text that's parsed (given text, the parser ignores the encoding the
+    file declares), so no other encoding can hide a declaration. Raises ValueError."""
     try:
         text = content.decode("utf-8").removeprefix("\ufeff")
     except UnicodeDecodeError:
@@ -411,9 +415,15 @@ def read_official(vote_id: str, content: bytes) -> ET.Element:
     if "<!ENTITY" in text:
         raise ValueError("declares entities")
     try:
-        root = ET.fromstring(text)
+        return ET.fromstring(text)
     except ET.ParseError as e:
         raise ValueError(f"isn't XML ({e})") from None
+
+
+def read_official(vote_id: str, content: bytes) -> ET.Element:
+    """A vote's official file, parsed (parse_xml). Raises ValueError for a file that isn't that
+    vote's roll call, or that parse_xml refuses."""
+    root = parse_xml(content)
     chamber, congress, session, roll = VOTE_ID.fullmatch(vote_id).groups()
     house = chamber == "h"
     number = _text(root, "vote-metadata/rollcall-num" if house else "vote_number")
@@ -527,27 +537,34 @@ def official_names(root: ET.Element) -> dict[str, str]:
     return names
 
 
-def official_record(vote_id: str, deadline: float) -> tuple[dict, dict, tuple] | str:
-    """The vote's correction fields and, for a House vote, its members' names (official_names)
-    and its amendment author and the members it can name (authored_by), from its official
-    file, or why they can't be read."""
+def official_record(vote_id: str, deadline: float) -> tuple[dict, dict, tuple, str | None] | str:
+    """The vote's correction fields and, for a House vote, its members' names (official_names),
+    its amendment author and the members it can name (authored_by), and its date as the file
+    writes it ("14-Dec-2026"), from its official file, or why they can't be read."""
     url = official_url(vote_id)
     try:
         root = read_official(vote_id, fetch_official(url, deadline))
         house = vote_id.startswith("h")
         names = official_names(root) if house else {}
-        return official_fields_from(vote_id, root), names, authored_by(root) if house else (None, None)
+        return (official_fields_from(vote_id, root), names, authored_by(root) if house else (None, None),
+                _text(root, "vote-metadata/action-date") if house else None)
     except (OSError, http.client.HTTPException, ValueError) as e:
         return f"official file {url} can't be read ({show(str(e) or type(e).__name__)})"
 
 
 def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] | None = None,
-                   authors: dict[str, dict] | None = None) -> list[str]:
+                   authors: dict[str, dict] | None = None,
+                   motion_log: tuple[list, list | None] | None = None) -> list[str]:
     """Each vote's new values (vote_id -> {file they're in: {field: new value}}) are what its
     official file says now, each motion_by in `movers` (vote_id -> {"bioguide_id", "mover":
-    the Clerk's name on the motion line}, from changed_movers) names the member the vote's
-    roll call lists by that name, and each House amendment_by in `authors` (vote_id ->
-    {"bioguide_id"}, from changed_movers) names the one member the roll call's amendment
+    the Clerk's name on the motion line, and the "motion" and "result" lines}, from
+    changed_movers) names the member the vote's roll call lists by that name (and, if that name
+    is a bare surname two members share with a state suffix, the one an earlier roll call that
+    day lists by it: name_holder_problem), and its motion line is the one the Clerk's floor
+    proceedings pair with the vote, given `motion_log` (the artifact's motions log lines and
+    main's, or None if main's can't be read: confirm_motion_lines), and each House
+    amendment_by in `authors` (vote_id -> {"bioguide_id"}, from changed_movers) names the one
+    member the roll call's amendment
     author can name (authored_by); each vote's file is fetched once. Positions aren't checked:
     the Senate file names members by LIS ID, not member ID, and the bot replies only to
     corrections to the result or counts. A Senate amendment_by comes from Congress.gov by
@@ -562,7 +579,7 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
         if isinstance(official, str):
             problems.append(f"{next(iter(sources), f'out/votes/{vote_id}.json')}: {vote_id}: {official}")
             continue
-        fields_found, names, (author, authored) = official
+        fields_found, names, (author, authored), vote_date = official
         for name, fields in sources.items():
             for field, value in sorted(fields.items()):
                 if not same(fields_found[field], value):
@@ -572,14 +589,17 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
         # takes the name this roll call lists the member by. They differ only if the member's
         # name changed between the motion and the roll call on one day (another member of the
         # same surname sworn in between, so "Carter" became "Carter (GA)"): same_clerk_name
-        # accepts that suffix. A name that changed in another way (a mover sworn in after an
-        # earlier roll call that day, with a different form of the name) still fails here on
-        # export's correct motion_by.
+        # accepts that suffix, and when the roll call lists more than one member with it
+        # ("Carter (TX)" too), name_holder_problem finds which one the bare name stood for. A
+        # name that changed in another way (a mover sworn in after an earlier roll call that
+        # day, with a different form of the name) still fails here on export's correct motion_by.
         if vote_id in movers:
             claimed = movers[vote_id]
             if not same_clerk_name(names.get(claimed["bioguide_id"]), claimed["mover"]):
                 problems.append(f"out/votes/{vote_id}.json: motion_by: the official roll call doesn't list "
                                 f"{claimed['bioguide_id']} as {show(claimed['mover'])}, the motion line's mover")
+            elif problem := name_holder_problem(vote_id, claimed, names, vote_date, deadline):
+                problems.append(f"out/votes/{vote_id}.json: motion_by: {problem}")
         # Export matches the author over house_clerk_names' dates (ClerkNames.member_from) and
         # writes amendment_by only when exactly one member matches on the vote's date; every
         # member then serving is on this roll call, so the same one member matches here.
@@ -588,7 +608,55 @@ def check_official(entries: dict[str, dict[str, dict]], movers: dict[str, dict] 
             if authored != {claimed}:
                 problems.append(f"out/votes/{vote_id}.json: amendment_by: {claimed} isn't the one member the "
                                 f"official roll call's amendment author {show(author)} names")
+    if motion_log is not None:
+        lines, committed = motion_log
+        problems += confirm_motion_lines(movers, lines, committed, deadline)
     return problems
+
+
+# At most this many earlier roll calls on a vote's date are read by name_holder_problem. A long
+# day has 30 to 40; a day with more fails the run rather than fetching without end.
+MAX_NAME_LOOKBACK = 50
+
+
+def name_holder_problem(vote_id: str, claimed: dict, names: dict[str, str], vote_date: str | None,
+                        deadline: float) -> str | None:
+    """Why a motion_by whose roll call lists its member only with a state suffix the motion
+    line's mover lacks ("Carter (GA)" for "Carter") isn't confirmed, if another member the roll
+    call lists has that name plus a suffix too ("Carter (TX)"); None if it is, or there's no
+    such member. Export matches the mover to the member the name stood for on the vote's date
+    (ClerkNames.member, from house_clerk_names' first and last dates for each name), so only if
+    a roll call that day listed a member by it: the second Carter was sworn in that day, after
+    it. So the earlier roll calls on the vote's date (`vote_date`, as its file writes it) are
+    read, newest first, up to MAX_NAME_LOOKBACK, and the newest that lists the plain name must
+    list the claimed member by it; with none, export would have written no motion_by."""
+    mover = plain(claimed["mover"])
+    if names.get(claimed["bioguide_id"]) == mover or not any(
+            member != claimed["bioguide_id"] and same_clerk_name(name, mover) for member, name in names.items()):
+        return None
+    if vote_date is None:
+        return "the official roll call gives no date"
+    chamber, congress, session, roll = VOTE_ID.fullmatch(vote_id).groups()
+    for earlier in range(int(roll) - 1, 0, -1):
+        if int(roll) - 1 - earlier == MAX_NAME_LOOKBACK:
+            return (f"more than {MAX_NAME_LOOKBACK} roll calls on {show(vote_date)} came before this one, more "
+                    f"than the check reads to find whom {show(claimed['mover'])} stood for")
+        earlier_id = f"{chamber}{congress}-{session}-{earlier:04d}"
+        url = official_url(earlier_id)
+        try:
+            root = read_official(earlier_id, fetch_official(url, deadline))
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            return f"official file {url} can't be read ({show(str(e) or type(e).__name__)})"
+        if _text(root, "vote-metadata/action-date") != vote_date:
+            break
+        holders = {member for member, name in official_names(root).items() if name == mover}
+        if holders:
+            if holders == {claimed["bioguide_id"]}:
+                return None
+            return (f"{claimed['bioguide_id']} isn't the member official roll call {earlier_id} lists as "
+                    f"{show(claimed['mover'])}, the motion line's mover")
+    return (f"the official roll call lists more than one member as {show(claimed['mover'])} with a state "
+            f"suffix, and no earlier roll call on {show(vote_date)} lists one by that name alone")
 
 
 # At most this many votes whose result or counts changed without a correction are checked
@@ -675,7 +743,8 @@ def changed_tallies(vote_files: dict[str, Path], rows: dict | None, committed_vo
 def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
                      new: dict[str, dict] | None = None, last: dict | None = None,
                      movers: dict[str, dict] | None = None, authors: dict[str, dict] | None = None,
-                     named: set[str] | None = None) -> list[str]:
+                     named: set[str] | None = None,
+                     motion_log: tuple[list, list | None] | None = None) -> list[str]:
     """Checks against the official files each new correction's new values (`corrected`: vote_id
     -> {field: value}), each result or count that changed in a vote file or votes.json row
     (`changed`, from changed_tallies) and isn't one of those, up to MAX_UNLOGGED_CHECKS of the
@@ -685,7 +754,8 @@ def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
     (`movers` and `authors`, from changed_movers) on a vote whose file is fetched for those or
     that names a member main's vote file doesn't (`named`, vote IDs, from new_members), and
     those on up to MAX_MOVER_CHECKS of the other votes. More than MAX_NEW_MEMBER_CHECKS votes in
-    `named` that aren't fetched anyway is a problem, and those aren't fetched."""
+    `named` that aren't fetched anyway is a problem, and those aren't fetched. `motion_log` goes
+    to check_official, for the motion lines of the motion_bys checked."""
     entries = {vote_id: {"corrections.json": fields} for vote_id, fields in corrected.items()}
     unlogged = {}
     for vote_id, sources in changed.items():
@@ -712,7 +782,7 @@ def confirm_official(corrected: dict[str, dict], changed: dict[str, dict],
         chosen = fetched | named
     chosen |= set(_sample(claimed - fetched - named, MAX_MOVER_CHECKS))
     return problems + check_official(entries, {v: movers[v] for v in sorted(chosen & movers.keys())},
-                                     {v: authors[v] for v in sorted(chosen & authors.keys())})
+                                     {v: authors[v] for v in sorted(chosen & authors.keys())}, motion_log)
 
 
 def correction_ids(corrections: list) -> list[str]:
@@ -1081,16 +1151,201 @@ def paired_motion_lines(lines: list) -> dict[str, dict]:
     the two the same): a result goes with the latest motion of its kind on the same measure in
     the same Congress that no earlier result decided. Lines are taken oldest first, in export's
     order (yan.export.movers._order: time, then the Clerk's number), whatever the file's order."""
+    return {vote_id: motion for vote_id, (motion, _) in paired_lines(lines).items()}
+
+
+def motion_key(entry: dict) -> tuple:
+    """What pairs a result with a motion: the Congress, the measure and the kind of motion."""
+    return entry["congress"], entry["measure"], entry["motion"]
+
+
+def paired_lines(lines: list) -> dict[str, tuple[dict, dict]]:
+    """vote_id -> (motion line, result line), paired as paired_motion_lines pairs them."""
     open_motions, pairs = {}, {}
     for entry in sorted(lines, key=lambda e: (e["time"], int(e["action_id"]), e["action_id"])):
-        key = (entry["congress"], entry["measure"], entry["motion"])
         if entry["line"] == "motion":
-            open_motions[key] = entry
+            open_motions[motion_key(entry)] = entry
             continue
-        motion = open_motions.pop(key, None)
+        motion = open_motions.pop(motion_key(entry), None)
         if motion and entry["vote_id"]:
-            pairs[entry["vote_id"]] = motion
+            pairs[entry["vote_id"]] = (motion, entry)
     return pairs
+
+
+# The Clerk's floor proceedings, read as yan.stage.floor.parse_house_motions reads them and
+# yan.ingest.house_motions_backfill.mart_rows and yan.export.movers.motion_entry make log lines
+# of them (this script doesn't import yan; a test keeps the two the same).
+CLERK_MOVER = re.compile(
+    r"\b(?:Mr|Mrs|Ms|Miss)\. ([^.;]{1,60}?) (?:moved|called up motion No\. \d+,) (.+)$", re.IGNORECASE)
+CLERK_MOTIONS = [
+    ("suspend", r"to suspend the rules", r"that the House suspend the rules"),
+    ("adjourn", r"that the House do now adjourn", r"to adjourn"),
+    ("recommit", r"to recommit"),
+    ("commit", r"to commit"),
+    ("rise", r"that the Committee rise", r"that the Committee do now rise"),
+    ("table", r"to (?:lay .+ on the )?table", r"to table"),
+    ("refer", r"to refer"),
+    ("reconsider", r"to reconsider"),
+    ("discharge", r"to discharge", r"that the Committee .+ be discharged"),
+    ("instruct", r"(?:that the House )?(?:to )?instruct"),
+    ("concur", r"(?:that the House )?(?:to )?(?:agree|concur) (?:to|in) the Senate amendment"),
+]
+CLERK_ROLL_NUMBER = re.compile(r"\(Roll no\. (\d{1,5})\)")
+# The Clerk's action code for "The House convened" (yan.stage.floor.HOUSE_CONVENED).
+HOUSE_CONVENED = "H20100"
+
+
+def clerk_motion_kind(words: str) -> str | None:
+    """The kind of motion `words` make, as yan.stage.floor.motion_kind gives it."""
+    for kind, *patterns in CLERK_MOTIONS:
+        if any(re.match(p, words, re.IGNORECASE) for p in patterns):
+            return kind
+    return None
+
+
+def _action_text(action) -> str:
+    description = action.find("action_description")
+    return " ".join("".join(description.itertext()).split()) if description is not None else ""
+
+
+def _action_time(action) -> str | None:
+    time = action.find("action_time")
+    return time.get("for-search") if time is not None else None
+
+
+def _day_starts(root) -> list[str | None]:
+    """When each legislative day in a floor file began (yan.stage.floor._day_starts)."""
+    actions = list(root.iterfind("floor_actions/floor_action"))
+    starts = sorted(_action_time(a) for a in actions
+                    if a.get("act-id") == HOUSE_CONVENED and _action_time(a)
+                    and "starting a new legislative day" in _action_text(a).lower())
+    if starts:
+        return starts
+    convened = sorted(_action_time(a) for a in actions if a.get("act-id") == HOUSE_CONVENED and _action_time(a))
+    return [convened[0] if convened else None]
+
+
+def _day_congresses(root, count: int) -> list[str | None]:
+    """The Congress of each of a floor file's legislative days (yan.stage.floor._day_congresses)."""
+    element = root.find("legislative_congress")
+    value = element.get("congress") if element is not None else None
+    if not value or ":" not in value:
+        return [value] * count
+    parts = value.split(":")
+    ordered = sorted(parts, key=int) if all(p.isdecimal() for p in parts) else parts[::-1]
+    return [ordered[0]] * (count - 1) + [ordered[-1]]
+
+
+def _decimal(value: str | None) -> int | None:
+    # isdecimal, not isdigit: "²" is a digit int() refuses.
+    return int(value) if value and value.isdecimal() else None
+
+
+def clerk_motion_lines(day: date, content: bytes) -> list[dict]:
+    """The House floor motions log lines that the Clerk's floor proceedings for `day` give, as
+    export logs them. Raises ValueError for a file parse_xml refuses or that isn't that day's."""
+    root = parse_xml(content)
+    # Ingest and staging date a file by its name; the Clerk's own date in it is the same, so a
+    # file that says otherwise isn't the day's, and is refused rather than read as it.
+    element = root.find("legislative_day")
+    if element is None or element.get("date") != f"{day:%Y%m%d}":
+        raise ValueError(f"isn't the floor proceedings for {day}")
+    starts = _day_starts(root)
+    congresses = _day_congresses(root, len(starts))
+    lines = []
+    for action in root.iterfind("floor_actions/floor_action"):
+        text, at = _action_text(action), _action_time(action)
+        mover = CLERK_MOVER.search(text)
+        result = re.match(r"(?:On motion (.+)|Table (motion .+))$", text, re.IGNORECASE) if not mover else None
+        if mover:
+            kind = clerk_motion_kind(mover.group(2))
+        elif result:
+            kind = clerk_motion_kind(result.group(1)) if result.group(1) else "table"
+        else:
+            kind = None
+        try:
+            time = datetime.strptime(at, "%Y%m%dT%H:%M:%S") if at else None
+        except ValueError:
+            time = None
+        # An ID that isn't the Clerk's number can't be in a log that passes motion_line_problems.
+        if (kind is None or not MOTION_ACTION_ID.fullmatch(action.get("unique-id") or "") or time is None
+                or (mover and not mover.group(1).strip())):
+            continue
+        congress = _decimal(congresses[max([0] + [n for n, s in enumerate(starts) if s and at >= s])])
+        roll = CLERK_ROLL_NUMBER.search(text) if result else None
+        vote_id = None
+        if roll and congress is not None:
+            session = min(day.year - (1787 + 2 * congress) + 1, 2)
+            vote_id = f"h{congress}-{session}-{int(roll.group(1)):04d}"
+        lines.append({
+            "action_id": action.get("unique-id"), "congress": congress, "day": day.isoformat(),
+            "time": time.isoformat(), "measure": _text(action, "action_item"),
+            "line": "motion" if mover else "result", "motion": kind,
+            "mover": mover.group(1).strip() if mover else None, "vote_id": vote_id,
+        })
+    return lines
+
+
+def motion_days_to_confirm(movers: dict[str, dict], lines: list, committed: list | None) -> set[str]:
+    """The days whose floor proceedings decide the pairing of each motion_by in `movers` (from
+    check_vote_movers) and aren't settled by main's committed log (`committed`; None if there's
+    none to read): those of its motion and result lines if either isn't in main's log as it is
+    there, and those of every line of its motion's kind on its measure, timed from the motion on,
+    that's new, changed or dropped since main's log, since a line added there or taken away could
+    change which motion the result is paired with. No line before the motion can (a later motion
+    of the kind replaces an open one), but any line after it can: the result line's time is the
+    artifact's, so it bounds nothing (a result moved before a dropped motion would hide the
+    drop, and a second result line for the vote pair it again). Lines unchanged from main's
+    log are trusted as committed: they were checked when they landed, if their vote's motion_by
+    was, and from MOTION_CORRECTION_WINDOW_DAYS on can't change (check_motion_lines)."""
+    old = {(e["day"], e["action_id"]): e for e in committed or []}
+    new = {(e["day"], e["action_id"]): e for e in lines}
+    days = set()
+    for claim in movers.values():
+        motion, result = claim["motion"], claim["result"]
+        for entry in (motion, result):
+            if old.get((entry["day"], entry["action_id"])) != entry:
+                days.add(entry["day"])
+        key, start = motion_key(motion), motion["time"]
+        for entries, other in ((new, old), (old, new)):
+            for at, entry in entries.items():
+                if motion_key(entry) == key and start <= entry["time"] and other.get(at) != entry:
+                    days.add(entry["day"])
+    return days
+
+
+def confirm_motion_lines(movers: dict[str, dict], lines: list, committed: list | None,
+                         deadline: float) -> list[str]:
+    """Each motion_by in `movers` (from check_vote_movers) is paired with the same motion line
+    when the log's lines of the days that decide it (motion_days_to_confirm) are replaced with
+    those the Clerk's floor proceedings for those days give now, as export replaces the days of
+    the files on hand (yan.export.movers.merge_motions): so the motion line's mover, the result
+    line's roll call, and the lines after the motion that decide the pairing are the Clerk's, not
+    only the artifact's. A line the Clerk added since the update job read the file comes after
+    the lines export logged, so it can't change the pairing of a vote that job saw."""
+    days = motion_days_to_confirm(movers, lines, committed)
+    if not days:
+        return []
+    problems, official = [], []
+    for day in sorted(days):
+        url = HOUSE_DAY_URL.format(day=date.fromisoformat(day))
+        try:
+            official += clerk_motion_lines(date.fromisoformat(day), fetch_official(url, deadline))
+        except (OSError, http.client.HTTPException, ValueError) as e:
+            problems.append(f"house_floor_motions.json: official floor proceedings {url} can't be read "
+                            f"({show(str(e) or type(e).__name__)})")
+    if problems:
+        return problems
+    pairs = paired_motion_lines([e for e in lines if e["day"] not in days] + official)
+    for vote_id, claim in sorted(movers.items()):
+        found, motion = pairs.get(vote_id), claim["motion"]
+        if found != motion:
+            clerk = (f"a {found['motion']} motion by {show(found['mover'])} on {found['day']}" if found
+                     else "no motion line")
+            problems.append(f"out/votes/{vote_id}.json: motion_by: the motions log pairs this vote with a "
+                            f"{motion['motion']} motion by {show(motion['mover'])} on {motion['day']}, the "
+                            f"Clerk's floor proceedings with {clerk}")
+    return problems
 
 
 def mover_problems(vote_id: str, doc, pairs: dict[str, dict] | None) -> list[str]:
@@ -1142,10 +1397,12 @@ def check_vote_movers(vote_files: list[Path], motions_path: Path | None
                       ) -> tuple[list[str], dict[str, dict], dict[str, dict]]:
     """Every vote file's motion_by and amendment_by are the shape export writes and agree with
     the House floor motions log (mover_problems); each motion_by that does, with the Clerk's
-    name on its motion line: vote_id -> {"motion_by", "bioguide_id", "mover"}; and each House
+    name on its motion line and the motion and result lines the log pairs with the vote:
+    vote_id -> {"motion_by", "bioguide_id", "mover", "motion", "result"}; and each House
     amendment_by in a file that does: vote_id -> {"amendment_by", "bioguide_id"}."""
     lines = read_motion_lines(motions_path)[0] if motions_path and motions_path.exists() else None
-    pairs = paired_motion_lines(lines) if lines is not None else None
+    both = paired_lines(lines) if lines is not None else None
+    pairs = {vote_id: motion for vote_id, (motion, _) in both.items()} if both is not None else None
     problems, claims, authors = [], {}, {}
     for path in sorted(vote_files):
         try:
@@ -1155,8 +1412,9 @@ def check_vote_movers(vote_files: list[Path], motions_path: Path | None
         found = mover_problems(path.stem, doc, pairs)
         problems += [f"{path.name}: {p}" for p in found]
         if not found and pairs is not None and isinstance(doc, dict) and "motion_by" in doc:
+            motion, result = both[path.stem]
             claims[path.stem] = {"motion_by": doc["motion_by"], "bioguide_id": doc["motion_by"]["bioguide_id"],
-                                 "mover": pairs[path.stem]["mover"]}
+                                 "mover": motion["mover"], "motion": motion, "result": result}
         if not found and path.stem.startswith("h") and isinstance(doc, dict) and "amendment_by" in doc:
             authors[path.stem] = {"amendment_by": doc["amendment_by"],
                                   "bioguide_id": doc["amendment_by"]["bioguide_id"]}
@@ -1897,9 +2155,14 @@ def check(root: Path, committed_state: Path | None = None, committed_corrections
         movers = changed_movers(mover_claims, committed_votes)
         authors = changed_movers(author_claims, committed_votes, "amendment_by")
         named = new_members(movers, committed_votes) | new_members(authors, committed_votes, "amendment_by")
+        # A motion_by claim exists only if the artifact's log was read. Main's log, if it can't
+        # be read (check_motion_lines reports it), settles none of its lines.
+        lines = read_motion_lines(motions)[0] if movers else None
+        committed_lines = read_motion_lines(committed_motions)[0] if movers and committed_motions.exists() else None
         problems += confirm_official(corrected, changed_tallies(by_id, vote_rows, committed_votes),
                                      new_tallies(by_id, vote_rows, committed_votes), last_posted,
-                                     movers, authors, named)
+                                     movers, authors, named,
+                                     (lines, committed_lines) if lines is not None else None)
     if votes_path in files and vote_rows is None and load_json_ok(votes_path):
         problems.append('votes.json: must be {"votes": [...]}, each row with its own vote ID')
     outcomes_path = root / "out" / "laws_and_vetoes.json"
