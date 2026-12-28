@@ -3,11 +3,11 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f58a0c0a-c4d1-44fd-aeb9-76fde8a8df69/print/","posted_date":"2025-10-13","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":1,"quarter":3,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AFL-CIO","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d8654c0c-717b-45ee-b847-5f3f58e15f49/print/","posted_date":"2025-10-20","registrant_name":"AFL-CIO"},{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f58a0c0a-c4d1-44fd-aeb9-76fde8a8df69/print/","posted_date":"2025-10-13","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":2,"quarter":3,"year":2025}
   ]
 }

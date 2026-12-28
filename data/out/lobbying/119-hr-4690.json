@@ -3,11 +3,11 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"AMERICAN CHEMISTRY COUNCIL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/690b6e98-07c0-4951-8c0a-5f9b43bc5f7c/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN CHEMISTRY COUNCIL"},{"client_name":"AMERICAN GAS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/96e204ec-706f-4810-8241-5c0a4345d2a4/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN GAS ASSOCIATION"},{"client_name":"BASF CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9fae9448-fbb8-48c5-8b0e-8dff9f6bd7a2/print/","posted_date":"2025-10-20","registrant_name":"BASF CORPORATION"},{"client_name":"CMS ENERGY CORP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/02f085fa-0208-4fae-bf66-841f64609eb4/print/","posted_date":"2025-10-17","registrant_name":"CMS ENERGY CORP"}],"organization_count":4,"quarter":3,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"AMERICAN CHEMISTRY COUNCIL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/690b6e98-07c0-4951-8c0a-5f9b43bc5f7c/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN CHEMISTRY COUNCIL"},{"client_name":"AMERICAN GAS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/96e204ec-706f-4810-8241-5c0a4345d2a4/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN GAS ASSOCIATION"},{"client_name":"BASF CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9fae9448-fbb8-48c5-8b0e-8dff9f6bd7a2/print/","posted_date":"2025-10-20","registrant_name":"BASF CORPORATION"},{"client_name":"BUSINESS COUNCIL FOR SUSTAINABLE ENERGY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8177befd-80e3-4310-9b82-947ae3b970ae/print/","posted_date":"2025-10-20","registrant_name":"CASCADE ASSOCIATES"},{"client_name":"CMS ENERGY CORP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/02f085fa-0208-4fae-bf66-841f64609eb4/print/","posted_date":"2025-10-17","registrant_name":"CMS ENERGY CORP"}],"organization_count":5,"quarter":3,"year":2025}
   ]
 }
