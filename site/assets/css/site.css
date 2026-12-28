@@ -666,6 +666,7 @@ table.roll { border-collapse: collapse; width: 100%; }
 .close-bar .tick { position: absolute; top: -5px; bottom: -5px; width: 3px; margin-left: -1.5px; background: var(--accent); }
 
 .against-item { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 12px; align-items: start; }
+.viewed-item { grid-template-columns: minmax(0, 1fr); }
 .against-n, .against-v { display: flex; flex-direction: column; gap: 4px; }
 .against-n { align-items: flex-end; }
 /* The members who broke from their party's majority: a small portrait beside each name. */
