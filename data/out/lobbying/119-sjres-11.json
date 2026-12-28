@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 6,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN CULTURAL RESOURCES ASSN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5b40cc17-6dc0-411b-a3bb-99933addb4a0/print/","posted_date":"2025-07-14","registrant_name":"AGORA CONSULTING, LLC"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/487bc001-13d0-4255-89ef-087d1acbd9c0/print/","posted_date":"2025-07-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/94aa0f30-7984-4a4e-bb3c-9f50b25355b3/print/","posted_date":"2025-04-21","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/31b6b11c-b148-4958-bcf8-64a207a8dd42/print/","posted_date":"2025-04-21","registrant_name":"EARTHJUSTICE ACTION"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a37d54d8-550a-42f9-af35-de2deace3510/print/","posted_date":"2025-04-18","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"SOCIETY FOR AMERICAN ARCHAEOLOGY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1ac81470-34ce-4fe8-aab9-4c304059e793/print/","posted_date":"2025-04-11","registrant_name":"SOCIETY FOR AMERICAN ARCHAEOLOGY"}],"organization_count":4,"quarter":1,"year":2025}
   ]

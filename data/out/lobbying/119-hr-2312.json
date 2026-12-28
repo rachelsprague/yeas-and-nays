@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL RESTAURANT ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6cdc539b-b632-47fd-acf2-171647940701/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL RESTAURANT ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL RESTAURANT ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5d1dd7d6-f598-4f4a-94e6-e1fde65cfd27/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL RESTAURANT ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL RESTAURANT ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/343fb9ff-9bb9-4bd3-964e-4e78921c91d1/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL RESTAURANT ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
   ]

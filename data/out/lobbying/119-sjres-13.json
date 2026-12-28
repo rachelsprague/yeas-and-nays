@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":2,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN BANKERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8013cd2f-ef53-47d1-840c-1c6f5583f13e/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN BANKERS ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN BANKERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/db808f52-562a-4265-9ed3-2e0396717ed2/print/","posted_date":"2025-07-21","registrant_name":"AMERICAN BANKERS ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2025}
   ]
 }

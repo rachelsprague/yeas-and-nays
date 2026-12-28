@@ -3,11 +3,11 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":2,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"GENERAL ATOMICS AERONAUTICAL SYSTEMS, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4593e05c-eb63-44e4-aafa-dae6be0395a0/print/","posted_date":"2025-07-19","registrant_name":"FIFESTRATEGIES, LLC"}],"organization_count":1,"quarter":2,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/0ca465f4-7af7-41f7-b8f9-ad397f635075/print/","posted_date":"2025-10-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"GENERAL ATOMICS AERONAUTICAL SYSTEMS, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4593e05c-eb63-44e4-aafa-dae6be0395a0/print/","posted_date":"2025-07-19","registrant_name":"FIFESTRATEGIES, LLC"}],"organization_count":2,"quarter":2,"year":2025}
   ]
 }

@@ -3,11 +3,11 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CENTER FOR BIOLOGICAL DIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/fe625c6e-4972-49e6-9d1b-3e1d22821c16/print/","posted_date":"2025-10-17","registrant_name":"CENTER FOR BIOLOGICAL DIVERSITY"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1f2863ff-12f3-4745-9396-75ca191337eb/print/","posted_date":"2025-10-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"PUBLIC CITIZEN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/de758689-5689-4c51-9727-a4c4429ba6b6/print/","posted_date":"2025-10-20","registrant_name":"PUBLIC CITIZEN"}],"organization_count":3,"quarter":3,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"ANIMAL WELLNESS ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2b91ea70-d23d-412c-a5a5-58d869788f3c/print/","posted_date":"2025-10-20","registrant_name":"RIDGELINE ADVOCACY GROUP LLC"},{"client_name":"CENTER FOR BIOLOGICAL DIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/fe625c6e-4972-49e6-9d1b-3e1d22821c16/print/","posted_date":"2025-10-17","registrant_name":"CENTER FOR BIOLOGICAL DIVERSITY"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1f2863ff-12f3-4745-9396-75ca191337eb/print/","posted_date":"2025-10-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"PUBLIC CITIZEN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/de758689-5689-4c51-9727-a4c4429ba6b6/print/","posted_date":"2025-10-20","registrant_name":"PUBLIC CITIZEN"}],"organization_count":4,"quarter":3,"year":2025}
   ]
 }

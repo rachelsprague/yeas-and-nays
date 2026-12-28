@@ -3,12 +3,12 @@
   "congress": 119,
   "congress_measure_count": 279,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 7,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 3,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CLEARVIEW AI","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/efc99855-de7c-4b7c-bacc-28a3e3fccc6f/print/","posted_date":"2025-10-17","registrant_name":"AXADVOCACY GOVERNMENT RELATIONS"},{"client_name":"FDD ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/77acb206-e3df-4e87-9d44-415d6bde9a0c/print/","posted_date":"2025-10-20","registrant_name":"FDD ACTION"},{"client_name":"RTX CORPORATION AND AFFILIATES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/43111893-2d65-49e0-8cde-49818d7cfcd1/print/","posted_date":"2025-10-20","registrant_name":"RTX CORPORATION AND AFFILIATES"}],"organization_count":3,"quarter":3,"year":2025},
+    {"filing_count":6,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CLEARVIEW AI","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/efc99855-de7c-4b7c-bacc-28a3e3fccc6f/print/","posted_date":"2025-10-17","registrant_name":"AXADVOCACY GOVERNMENT RELATIONS"},{"client_name":"FDD ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/77acb206-e3df-4e87-9d44-415d6bde9a0c/print/","posted_date":"2025-10-20","registrant_name":"FDD ACTION"},{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8d23d1c9-ca96-41c8-9e4a-6fa8877c7334/print/","posted_date":"2025-10-20","registrant_name":"J STREET"},{"client_name":"LOCKHEED MARTIN CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a3f459e4-dd52-4d4e-a57d-84f3e20e3922/print/","posted_date":"2025-10-20","registrant_name":"LOCKHEED MARTIN CORPORATION"},{"client_name":"RTX CORPORATION AND AFFILIATES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/43111893-2d65-49e0-8cde-49818d7cfcd1/print/","posted_date":"2025-10-20","registrant_name":"RTX CORPORATION AND AFFILIATES"}],"organization_count":6,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"FDD ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8f898c1a-ec1c-45e1-9ea1-a83c90321cb8/print/","posted_date":"2025-07-21","registrant_name":"FDD ACTION"}],"organization_count":1,"quarter":2,"year":2025}
   ]
 }
