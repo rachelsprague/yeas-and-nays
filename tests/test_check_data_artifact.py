@@ -826,7 +826,7 @@ def test_values_must_be_the_same_type_and_change(artifact, committed):
 
 
 def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="216", nays="214",
-              present="0", not_voting="3", legislators="", author=None):
+              present="0", not_voting="3", legislators="", author=None, action_date="14-Dec-2026"):
     """A House Clerk roll call file, cut to the elements the check reads and their neighbors;
     `legislators` is its recorded-vote elements (legislator()), `author` its amendment author."""
     amendment = f"<amendment-num>6</amendment-num><amendment-author>{author}</amendment-author>" if author else ""
@@ -836,6 +836,7 @@ def house_xml(congress="119", session="2nd", roll="324", result="Passed", yeas="
 <rollcall-vote><vote-metadata>
 <majority>R</majority><congress>{congress}</congress><session>{session}</session>
 <chamber>U.S. House of Representatives</chamber><rollcall-num>{roll}</rollcall-num>{amendment}
+<action-date>{action_date}</action-date>
 <vote-question>On Passage</vote-question><vote-result>{result}</vote-result>
 <vote-totals>
 <totals-by-party><party>Republican</party><yea-total>200</yea-total><nay-total>10</nay-total></totals-by-party>
@@ -2717,17 +2718,41 @@ def test_only_the_days_that_decide_a_new_pairing_are_read():
                      "measure": "H.R. 2"}
     between = {**MOTION_LINE, "action_id": "8", "day": "2026-12-12", "time": "2026-12-12T10:00:00"}
     after = {**MOTION_LINE, "action_id": "7", "day": "2026-12-15", "time": "2026-12-15T10:00:00"}
+    before = {**MOTION_LINE, "action_id": "6", "day": "2026-12-09", "time": "2026-12-09T10:00:00"}
     old = [motion, RESULT_LINE]
     # Unchanged from main's log: nothing to read.
     assert cda.motion_days_to_confirm({"v": claim}, old, old) == set()
-    # A new result line: its day. A new line of another measure, or after the result, changes nothing.
-    assert cda.motion_days_to_confirm({"v": claim}, old + [other_measure, after], [motion]) == {"2026-12-14"}
-    # A line of the motion's kind between the motion and result, added or dropped: its day too.
+    # A new result line: its day. A new line of another measure, or before the motion, changes nothing.
+    assert cda.motion_days_to_confirm({"v": claim}, old + [other_measure, before], [motion]) == {"2026-12-14"}
+    # A line of the motion's kind after the motion, added or dropped, is read, even after the
+    # result: the artifact sets the result line's time.
     assert cda.motion_days_to_confirm({"v": claim}, old + [between], old) == {"2026-12-12"}
     assert cda.motion_days_to_confirm({"v": claim}, old, old + [between]) == {"2026-12-12"}
-    # No main log to read: the motion's, the result's and every line between them.
-    assert cda.motion_days_to_confirm({"v": claim}, old + [between], None) == {"2026-12-10", "2026-12-12",
-                                                                             "2026-12-14"}
+    assert cda.motion_days_to_confirm({"v": claim}, old, old + [after]) == {"2026-12-15"}
+    # No main log to read: the motion's, the result's and every line after the motion.
+    assert cda.motion_days_to_confirm({"v": claim}, old + [between, after], None) == {
+        "2026-12-10", "2026-12-12", "2026-12-14", "2026-12-15"}
+
+
+def test_a_motion_dropped_after_a_moved_result_line_is_caught(artifact, committed, official_files):
+    # Main logged Carter's motion, then Guest's, which the roll call decided. The artifact drops
+    # Guest's and moves the vote's result before it, where it pairs with Carter's, with a second
+    # result line for the vote on a later day: the drop is outside the motion-to-result window.
+    files, fetched = official_files
+    carter = {**MOTION_LINE, "action_id": "22780", "day": "2026-12-10", "time": "2026-12-10T21:00:00"}
+    guest = {**MOTION_LINE, "mover": "Guest"}
+    moved = {**RESULT_LINE, "action_id": "22781", "day": "2026-12-11", "time": "2026-12-11T10:00:00"}
+    second = {**RESULT_LINE, "action_id": "22799", "day": "2026-12-15", "time": "2026-12-15T10:00:00"}
+    cda.COMMITTED_MOTIONS.write_text(json.dumps({"lines": [carter, guest, RESULT_LINE]}))
+    _new_motion_by(artifact, [carter, moved, second], {**MOTION_BY, "day": "2026-12-10"})
+    files[HOUSE_324] = house_xml(legislators=legislator("C001103", "Carter (GA)") + legislator("G000591", "Guest"))
+    for day, lines in (("20261210", [carter]), ("20261211", []), ("20261214", [guest, RESULT_LINE]),
+                       ("20261215", [])):
+        files[f"https://clerk.house.gov/floor/{day}.xml"] = floor_xml(lines, day=day)
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: the motions log pairs this vote with a suspend motion by "
+        "'Carter (GA)' on 2026-12-10, the Clerk's floor proceedings with a suspend motion by 'Guest' on 2026-12-14"]
+    assert {FLOOR_1214, "https://clerk.house.gov/floor/20261215.xml"} <= set(fetched)
 
 
 # Two Carters on the roll call: the motion line's bare "Carter" stood for one of them.
@@ -2759,15 +2784,33 @@ def test_a_bare_surname_two_members_share_is_the_member_an_earlier_roll_call_lis
         "as 'Carter', the motion line's mover"]
 
 
-def test_a_bare_surname_no_earlier_roll_call_settles_fails(artifact, committed, official_files, monkeypatch):
+def test_a_bare_surname_is_looked_up_through_the_days_earlier_roll_calls(artifact, committed, official_files):
+    # A series of votes after the swearing-in: the last plain "Carter" is several roll calls back.
     files, fetched = official_files
-    monkeypatch.setattr(cda, "MAX_NAME_LOOKBACK", 1)
+    _bare_carter(artifact, files)
+    for roll in range(318, 324):
+        files[f"https://clerk.house.gov/evs/2026/roll{roll}.xml"] = house_xml(roll=str(roll), legislators=TWO_CARTERS)
+    files["https://clerk.house.gov/evs/2026/roll317.xml"] = house_xml(
+        roll="317", legislators=legislator("C001103", "Carter"))
+    assert cda.check(artifact, committed) == []
+    assert len(fetched) == 9
+
+
+def test_a_bare_surname_no_roll_call_that_day_settles_fails(artifact, committed, official_files, monkeypatch):
+    # Export matches the name on the vote's date only: a plain "Carter" on an earlier day settles nothing.
+    files, fetched = official_files
     _bare_carter(artifact, files)
     files[ROLL_323] = house_xml(roll="323", legislators=TWO_CARTERS)
+    files[ROLL_322] = house_xml(roll="322", legislators=legislator("C001103", "Carter"), action_date="11-Dec-2026")
     assert cda.check(artifact, committed) == [
         "out/votes/h119-2-0324.json: motion_by: the official roll call lists more than one member as 'Carter' "
-        "with a state suffix, and no earlier roll call of the 1 read lists one by that name alone"]
-    assert ROLL_322 not in fetched
+        "with a state suffix, and no earlier roll call on '14-Dec-2026' lists one by that name alone"]
+    assert "https://clerk.house.gov/evs/2026/roll321.xml" not in fetched
+    # A day with more earlier roll calls than the check reads fails too.
+    monkeypatch.setattr(cda, "MAX_NAME_LOOKBACK", 1)
+    assert cda.check(artifact, committed) == [
+        "out/votes/h119-2-0324.json: motion_by: more than 1 roll calls on '14-Dec-2026' came before this one, "
+        "more than the check reads to find whom 'Carter' stood for"]
     files[ROLL_323] = OSError("down")
     assert cda.check(artifact, committed) == [
         "out/votes/h119-2-0324.json: motion_by: official file https://clerk.house.gov/evs/2026/roll323.xml "
