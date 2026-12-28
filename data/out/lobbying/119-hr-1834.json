@@ -3,11 +3,11 @@
   "congress": 119,
   "congress_measure_count": 305,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/69313fd9-d81f-4f95-8124-aba23fd1d084/print/","posted_date":"2026-01-19","registrant_name":"SOCIETY FOR HUMAN RESOURCE MANAGEMENT"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

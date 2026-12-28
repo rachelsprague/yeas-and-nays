@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 305,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9808e68c-871d-477f-af2b-c7f2681ba670/print/","posted_date":"2026-01-19","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/14748bdb-1d41-4db8-8b57-2fc15c40c9de/print/","posted_date":"2025-10-17","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ccb60b0c-228b-4294-b4e6-89a1194e8764/print/","posted_date":"2025-07-18","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":2,"year":2025}
   ]

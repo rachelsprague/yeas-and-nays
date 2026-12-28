@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 305,
   "congress_median_organizations": 4,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9808e68c-871d-477f-af2b-c7f2681ba670/print/","posted_date":"2026-01-19","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ebe7803c-974e-4401-984c-b1fd930610fa/print/","posted_date":"2025-10-20","registrant_name":"ASSOCIATED BUILDERS AND CONTRACTORS, INC."},{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ed0f3cfc-3028-45ea-b492-2d8a99d5923b/print/","posted_date":"2025-10-16","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/14748bdb-1d41-4db8-8b57-2fc15c40c9de/print/","posted_date":"2025-10-17","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/44165d79-b60f-4728-8edd-816932019f78/print/","posted_date":"2025-07-21","registrant_name":"ASSOCIATED BUILDERS AND CONTRACTORS, INC."},{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6e6742d2-9b27-4005-bfc2-23d80620eb71/print/","posted_date":"2025-07-14","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ccb60b0c-228b-4294-b4e6-89a1194e8764/print/","posted_date":"2025-07-18","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b70edbd4-3a58-44e6-8488-990063206d6b/print/","posted_date":"2025-04-21","registrant_name":"ASSOCIATED BUILDERS AND CONTRACTORS, INC."}],"organization_count":1,"quarter":1,"year":2025}

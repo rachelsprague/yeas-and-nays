@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 305,
   "congress_median_organizations": 4,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9808e68c-871d-477f-af2b-c7f2681ba670/print/","posted_date":"2026-01-19","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"BLINDED VETERANS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e93719aa-b5d0-4c26-aa3d-1e666f14e49b/print/","posted_date":"2025-11-06","registrant_name":"BLINDED VETERANS ASSOCIATION"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/14748bdb-1d41-4db8-8b57-2fc15c40c9de/print/","posted_date":"2025-10-17","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"BLINDED VETERANS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/69ad6c6a-979a-42fe-a4cb-f025c658059e/print/","posted_date":"2025-07-01","registrant_name":"BLINDED VETERANS ASSOCIATION"},{"client_name":"MILITARY OFFICERS ASSOCIATION OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/03bb7ccc-0ce5-4f1c-abd7-11f733b6b152/print/","posted_date":"2025-07-21","registrant_name":"MILITARY OFFICERS ASSOCIATION OF AMERICA"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ccb60b0c-228b-4294-b4e6-89a1194e8764/print/","posted_date":"2025-07-18","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"BLINDED VETERANS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fc1d76b5-b6d1-4b17-a0f7-361f449ecb9b/print/","posted_date":"2025-05-06","registrant_name":"BLINDED VETERANS ASSOCIATION"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7ff4eefb-7a88-4e4b-b900-e978f37e1845/print/","posted_date":"2025-04-16","registrant_name":"PARALYZED VETERANS OF AMERICA"},{"client_name":"WOUNDED WARRIOR PROJECT","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/418108c3-b126-41f1-b989-1bd073867908/print/","posted_date":"2025-04-21","registrant_name":"WOUNDED WARRIOR PROJECT"}],"organization_count":3,"quarter":1,"year":2025}
