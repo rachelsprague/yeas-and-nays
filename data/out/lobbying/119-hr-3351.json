@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-3351",
   "congress": 119,
-  "congress_measure_count": 321,
+  "congress_measure_count": 324,
   "congress_median_organizations": 4,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATURE CONSERVANCY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c69f0af7-9c24-47ff-b443-d9dc8de2fd4f/print/","posted_date":"2026-01-20","registrant_name":"THE NATURE CONSERVANCY"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATURE CONSERVANCY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4f7d7782-a3db-4d6c-bfc0-a924bff964ce/print/","posted_date":"2025-10-21","registrant_name":"THE NATURE CONSERVANCY"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/870dfb4f-9c29-42c5-ae15-52f6bd092263/print/","posted_date":"2025-11-07","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL INTERSCHOLASTIC ATHLETIC ADMINISTRATORS ASSOCIATION (NIAAA)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3bb5059a-43cf-44da-84a5-87c78e2c48cf/print/","posted_date":"2025-07-15","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1892e16f-b380-4a36-a54d-74482e614188/print/","posted_date":"2025-07-22","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":3,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL INTERSCHOLASTIC ATHLETIC ADMINISTRATORS ASSOCIATION (NIAAA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/766caeaa-6b4d-4683-988c-2ae398bd272d/print/","posted_date":"2025-04-07","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"}],"organization_count":1,"quarter":1,"year":2025}

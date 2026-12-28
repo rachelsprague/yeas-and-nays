@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-2096",
   "congress": 119,
-  "congress_measure_count": 321,
+  "congress_measure_count": 324,
   "congress_median_organizations": 4,
-  "filing_count": 9,
+  "filing_count": 10,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DC POLICE UNION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1bc8cc32-7531-495d-bd80-b4bfa3b288ed/print/","posted_date":"2026-01-21","registrant_name":"MODERN FORTIS LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"DC POLICE UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f9ba55db-123d-406d-9564-871e99edf8f3/print/","posted_date":"2025-10-20","registrant_name":"MODERN FORTIS LLC"},{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6066058b-0ba5-4085-bd92-4dbe1ac8f61a/print/","posted_date":"2025-10-24","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"DC POLICE UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d3c1bec6-ea2e-44f8-82b9-9a78ccd7c2e4/print/","posted_date":"2025-07-20","registrant_name":"MODERN FORTIS LLC"},{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d3ad49f9-ada2-452a-8a45-a94438863f35/print/","posted_date":"2025-08-11","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"},{"client_name":"SERGEANTS BENEVOLENT ASSOCIATION OF NEW YORK CITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5411937d-b1e0-4cee-9989-d1eb0353acec/print/","posted_date":"2025-07-20","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":4,"quarter":2,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"DC POLICE UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c61a930a-3808-433f-bcee-0f0db55977c7/print/","posted_date":"2025-04-15","registrant_name":"MODERN FORTIS LLC"},{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3ff97369-758e-47e6-a65c-30835da604ad/print/","posted_date":"2025-04-24","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"},{"client_name":"SERGEANTS BENEVOLENT ASSOCIATION OF NEW YORK CITY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b6bbbfc8-ebfb-42eb-9122-13103350a822/print/","posted_date":"2025-04-18","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":3,"quarter":1,"year":2025}

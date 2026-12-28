@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hconres-64",
   "congress": 119,
-  "congress_measure_count": 321,
+  "congress_measure_count": 324,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":3,"quarter":4,"year":2025}
+    {"filing_count":4,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/12771d0b-4846-476b-aff6-9142f9ccb84a/print/","posted_date":"2026-01-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":4,"quarter":4,"year":2025}
   ]
 }

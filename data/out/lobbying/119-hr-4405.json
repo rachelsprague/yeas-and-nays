@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-4405",
   "congress": 119,
-  "congress_measure_count": 321,
+  "congress_measure_count": 324,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"DEMAND PROGRESS ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0457cb17-daa3-4ce8-a5c2-a70a8387d913/print/","posted_date":"2025-12-31","registrant_name":"KATHERINE OH"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"DEMAND PROGRESS ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0457cb17-daa3-4ce8-a5c2-a70a8387d913/print/","posted_date":"2025-12-31","registrant_name":"KATHERINE OH"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/12771d0b-4846-476b-aff6-9142f9ccb84a/print/","posted_date":"2026-01-20","registrant_name":"DEMAND PROGRESS ACTION, INC"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/969fa4f8-9843-49f5-bcff-4cd7aa75caa7/print/","posted_date":"2025-10-17","registrant_name":"DEMAND PROGRESS ACTION, INC"}],"organization_count":1,"quarter":3,"year":2025}
   ]
 }

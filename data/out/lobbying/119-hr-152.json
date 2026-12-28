@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-152",
   "congress": 119,
-  "congress_measure_count": 321,
+  "congress_measure_count": 324,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e39ca6ef-23cb-4061-8e92-74a99e3e5320/print/","posted_date":"2026-01-20","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e9e38d35-865b-4fb1-b29d-a36af2182e84/print/","posted_date":"2025-10-20","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0b99cbf2-42b2-4493-b31a-e02576d8f8d4/print/","posted_date":"2025-07-21","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/284ea628-005f-4599-ae15-8304b5240b45/print/","posted_date":"2025-04-21","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"}],"organization_count":1,"quarter":1,"year":2025}

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-7148",
+  "congress": 119,
+  "congress_measure_count": 324,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"APPLIED INTUITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/eb7e8a19-4827-4483-8fcf-518750680214/print/","posted_date":"2026-01-20","registrant_name":"APPLIED INTUITION"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-2860",
+  "congress": 119,
+  "congress_measure_count": 324,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"WASHINGTON STATE DEPARTMENT OF FISH AND WILDLIFE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f23c9679-3bca-46f1-9513-9735da6169b8/print/","posted_date":"2026-01-20","registrant_name":"ELEVATE GOVERNMENT AFFAIRS, LLC"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

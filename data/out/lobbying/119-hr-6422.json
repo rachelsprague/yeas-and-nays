@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6422",
   "congress": 119,
-  "congress_measure_count": 321,
+  "congress_measure_count": 324,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d9d6be6c-1ab6-435e-9469-9f773d7cdf16/print/","posted_date":"2026-01-16","registrant_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM"},{"client_name":"NATIONAL ASSOCIATION OF CLEAN WATER AGENCIES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d214eb17-fed7-455e-9fc1-a38b0a4de480/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL ASSOCIATION OF CLEAN WATER AGENCIES"},{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f2bbcab6-0396-4c8f-b874-9c6b49b78d71/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"},{"client_name":"UNIVERSITY OF MICHIGAN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0e3ed4b7-9455-4c7c-9ce0-3c855dbf7aff/print/","posted_date":"2026-01-20","registrant_name":"UNIVERSITY OF MICHIGAN"}],"organization_count":4,"quarter":4,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d9d6be6c-1ab6-435e-9469-9f773d7cdf16/print/","posted_date":"2026-01-16","registrant_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM"},{"client_name":"NATIONAL ASSOCIATION OF CLEAN WATER AGENCIES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d214eb17-fed7-455e-9fc1-a38b0a4de480/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL ASSOCIATION OF CLEAN WATER AGENCIES"},{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f2bbcab6-0396-4c8f-b874-9c6b49b78d71/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"},{"client_name":"NATURE CONSERVANCY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c69f0af7-9c24-47ff-b443-d9dc8de2fd4f/print/","posted_date":"2026-01-20","registrant_name":"THE NATURE CONSERVANCY"},{"client_name":"UNIVERSITY OF MICHIGAN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0e3ed4b7-9455-4c7c-9ce0-3c855dbf7aff/print/","posted_date":"2026-01-20","registrant_name":"UNIVERSITY OF MICHIGAN"}],"organization_count":5,"quarter":4,"year":2025}
   ]
 }
