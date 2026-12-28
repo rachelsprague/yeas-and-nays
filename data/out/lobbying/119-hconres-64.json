@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hconres-64",
   "congress": 119,
-  "congress_measure_count": 293,
+  "congress_measure_count": 301,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fb2b0217-26b6-471a-b11a-9860f9e63d58/print/","posted_date":"2026-01-16","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

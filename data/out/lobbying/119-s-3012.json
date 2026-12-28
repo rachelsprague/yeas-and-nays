@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-3012",
   "congress": 119,
-  "congress_measure_count": 293,
+  "congress_measure_count": 301,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"FEDERAL LAW ENFORCEMENT OFFICERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3a075919-1204-4514-abe8-df684586c109/print/","posted_date":"2026-01-15","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6bb899a9-ec0f-402a-a8fd-49c36a34b2d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"},{"client_name":"FEDERAL LAW ENFORCEMENT OFFICERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3a075919-1204-4514-abe8-df684586c109/print/","posted_date":"2026-01-15","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

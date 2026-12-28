@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hres-432",
   "congress": 119,
-  "congress_measure_count": 293,
+  "congress_measure_count": 301,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"UNITED AUTOMOBILE AEROSPACE & AGRICULTURAL IMPLEMENT WORKERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/8cbcd268-3478-4c00-b85d-d629ca58ba29/print/","posted_date":"2026-01-16","registrant_name":"UNITED AUTOMOBILE, AEROSPACE & AGRICULTURAL IMPLEMENT WORKERS"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4fac9227-9708-4fc2-aac1-791fe8b197c3/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e678df38-bfb0-4df1-88ad-069569c78005/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":1,"quarter":2,"year":2025}
   ]

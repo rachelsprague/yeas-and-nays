@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-6504",
+  "congress": 119,
+  "congress_measure_count": 301,
+  "congress_median_organizations": 4,
+  "filing_count": 2,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/753033a2-2c6d-4ca9-8bbb-3f4a529982d2/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"},{"client_name":"TRAVEL GOODS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/47a761d0-176e-4323-91a3-f42bf19b74d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"}],"organization_count":2,"quarter":4,"year":2025}
+  ]
+}

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-s-2806",
   "congress": 119,
-  "congress_measure_count": 293,
+  "congress_measure_count": 301,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3fbf5aa4-eae1-481d-a460-1b932827ac61/print/","posted_date":"2026-01-16","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3fbf5aa4-eae1-481d-a460-1b932827ac61/print/","posted_date":"2026-01-16","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"AMERICAN FEDERATION OF GOVERNMENT EMPLOYEES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/21724651-d578-4d20-89ef-0374857694fa/print/","posted_date":"2026-01-16","registrant_name":"MCCARTHY ADVANCED CONSULTING LLC"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4fac9227-9708-4fc2-aac1-791fe8b197c3/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":1,"quarter":3,"year":2025}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hres-488",
   "congress": 119,
-  "congress_measure_count": 293,
+  "congress_measure_count": 301,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4b6131dd-bf2c-4457-bc36-a7a8871bc386/print/","posted_date":"2026-01-16","registrant_name":"J STREET"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8d23d1c9-ca96-41c8-9e4a-6fa8877c7334/print/","posted_date":"2025-10-20","registrant_name":"J STREET"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/da1c9c4d-7d29-42ad-9060-d9b4eb2a1bc9/print/","posted_date":"2025-07-18","registrant_name":"J STREET"}],"organization_count":1,"quarter":2,"year":2025}
   ]

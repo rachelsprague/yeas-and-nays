@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-5103",
   "congress": 119,
-  "congress_measure_count": 293,
+  "congress_measure_count": 301,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 2,
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CLARK CONSTRUCTION GROUP, LLC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1832b100-c45b-43a1-859c-9e3fa7d25a0d/print/","posted_date":"2026-01-16","registrant_name":"CORNERSTONE GOVERNMENT AFFAIRS, INC."}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"LEAGUE OF WOMEN VOTERS OF THE U.S.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/358249f7-4b33-45b5-a02d-156b2e429677/print/","posted_date":"2025-10-20","registrant_name":"LEAGUE OF WOMEN VOTERS OF THE U.S."},{"client_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/75681793-c422-450f-9a2a-1b0543f11ade/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bbaaf396-9146-4c74-aff6-0e8af5539a93/print/","posted_date":"2025-07-31","registrant_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/da120740-8900-4480-b5e5-833a7e8f834d/print/","posted_date":"2025-05-06","registrant_name":"NATIONAL SEAFOOD ASSOCIATION, F/K/A NATIONAL FISHERIES INSTITUTE"}],"organization_count":1,"quarter":1,"year":2025}
