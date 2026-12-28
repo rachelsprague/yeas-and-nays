@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 284,
   "congress_median_organizations": 4,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 5,
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 6,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"WIRELESS INFRASTRUCTURE ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/7c7abf16-2b81-4e3f-939a-2fc11d8221e2/print/","posted_date":"2026-01-08","registrant_name":"CARPENTER STRATEGIC CONSULTING LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":5,"filings":[{"client_name":"AT&T SERVICES INC AND ITS AFFILIATES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9b0f9c3d-d454-4e3f-93f4-461201a0c401/print/","posted_date":"2025-10-20","registrant_name":"AT&T SERVICES, INC. AND ITS AFFILIATES"},{"client_name":"AT&T SERVICES INC AND ITS AFFILIATES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4a2c89da-4598-4b07-9b55-187ebd7e6e85/print/","posted_date":"2025-10-28","registrant_name":"MERCURY STRATEGIES, LLC"},{"client_name":"CHARTER COMMUNICATIONS INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ec58df4e-5af5-4943-b904-5b2ed9c596ac/print/","posted_date":"2025-10-20","registrant_name":"CHARTER COMMUNICATIONS, INC."},{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/842f2a1c-d587-4d49-b9f6-29b5015b1be5/print/","posted_date":"2025-10-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"TELECOMMUNITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/05ccab45-ae42-4ef3-8f17-86f00e2fdfd9/print/","posted_date":"2025-10-19","registrant_name":"BEST BEST & KRIEGER LLP"}],"organization_count":5,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e00c04ec-b742-455c-acf0-a8b7bcc19fba/print/","posted_date":"2025-07-17","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d531bccc-1898-4d97-ae5f-d9a95c64951d/print/","posted_date":"2025-04-11","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}

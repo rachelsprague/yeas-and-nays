@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 284,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
-  "organization_count": 3,
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e3778c56-dc74-43c2-a367-270cccefacdc/print/","posted_date":"2026-01-09","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"DC POLICE UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f9ba55db-123d-406d-9564-871e99edf8f3/print/","posted_date":"2025-10-20","registrant_name":"MODERN FORTIS LLC"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/b3ce92c4-658b-4467-9d75-3c6221fb384b/print/","posted_date":"2025-10-20","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"LEAGUE OF WOMEN VOTERS OF THE U.S.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/358249f7-4b33-45b5-a02d-156b2e429677/print/","posted_date":"2025-10-20","registrant_name":"LEAGUE OF WOMEN VOTERS OF THE U.S."}],"organization_count":3,"quarter":3,"year":2025}
   ]
 }
