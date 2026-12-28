@@ -2861,5 +2861,4 @@ def test_a_vote_read_as_a_lookback_target_and_as_a_vote_to_check_is_fetched_once
     files[ROLL_323] = house_xml(roll="323", legislators=TWO_CARTERS)
     files[ROLL_322] = house_xml(roll="322", legislators=legislator("C001103", "Carter"))
     assert cda.check(artifact, committed) == []
-    assert sorted(fetched) == sorted(set(fetched))
-    assert fetched.count(ROLL_323) == 1
+    assert sorted(fetched) == sorted([HOUSE_324, ROLL_323, ROLL_322, FLOOR_1214])
