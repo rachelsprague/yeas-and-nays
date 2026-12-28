@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6422",
   "congress": 119,
-  "congress_measure_count": 315,
+  "congress_measure_count": 316,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d9d6be6c-1ab6-435e-9469-9f773d7cdf16/print/","posted_date":"2026-01-16","registrant_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":2,"filings":[{"client_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d9d6be6c-1ab6-435e-9469-9f773d7cdf16/print/","posted_date":"2026-01-16","registrant_name":"BOARD OF REGENTS OF UNIVERSITY OF WISCONSIN SYSTEM"},{"client_name":"UNIVERSITY OF MICHIGAN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0e3ed4b7-9455-4c7c-9ce0-3c855dbf7aff/print/","posted_date":"2026-01-20","registrant_name":"UNIVERSITY OF MICHIGAN"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }

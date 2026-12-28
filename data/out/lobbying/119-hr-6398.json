@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6398",
   "congress": 119,
-  "congress_measure_count": 315,
+  "congress_measure_count": 316,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/34b08450-8630-4593-8d17-813bbf884146/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN PETROLEUM INSTITUTE"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/456d693f-7b14-433a-8a01-bfa4f947bea3/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/34b08450-8630-4593-8d17-813bbf884146/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }

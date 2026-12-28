@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-4646",
   "congress": 119,
-  "congress_measure_count": 315,
+  "congress_measure_count": 316,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CITRUS COUNTY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/28787b54-7793-4b9e-ace8-8bc1b0125601/print/","posted_date":"2026-01-20","registrant_name":"ALCALDE & FAY"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CITRUS COUNTY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2e874a2c-3bfa-4e42-993f-c59f7ca49f0a/print/","posted_date":"2025-10-20","registrant_name":"ALCALDE & FAY"}],"organization_count":1,"quarter":3,"year":2025}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-261",
   "congress": 119,
-  "congress_measure_count": 315,
+  "congress_measure_count": 316,
   "congress_median_organizations": 4,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"MICROSOFT CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/38aab9ec-4c60-42a8-a44c-69f20c65b0b4/print/","posted_date":"2025-10-20","registrant_name":"MICROSOFT CORPORATION"},{"client_name":"PC LANDING CORP.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ea93b36a-92f6-4313-a5d2-2cf4bdfb21bf/print/","posted_date":"2025-10-20","registrant_name":"WOMBLE BOND DICKINSON US LLP"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"MICROSOFT CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/764c6eb7-7a39-4f4c-ab48-d78b83bea5ed/print/","posted_date":"2025-07-21","registrant_name":"MICROSOFT CORPORATION"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd77f510-f0d8-416b-a11c-b304e8653c7d/print/","posted_date":"2025-04-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":1,"year":2025}
