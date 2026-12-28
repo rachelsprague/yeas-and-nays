@@ -18,7 +18,7 @@ layout: default
 <main id="main" class="wrap">
   {%- comment -%}
     The name and portrait, unframed, then the page's groups (site.css, "Groups"):
-    contact and the map, the voting record, bills, background, and campaign
+    the voting record, contact and the map, bills, background, and campaign
     finance last, a group of its own (STYLE.md: never beside a vote).
   {%- endcomment %}
   <a class="back" href="/members/" data-pagefind-ignore>← All members</a>
@@ -55,10 +55,10 @@ layout: default
   {%- if has_contact or has_bills or has_background or page.campaign_finance %}
   <nav class="jumpnav small" aria-label="On this page" data-jumpnav data-pagefind-ignore>
     <ul>
+      <li><a href="#voting-record">Voting record</a></li>
       {%- if has_contact %}
       <li><a href="#contact">{{ contact_h }}</a></li>
       {%- endif %}
-      <li><a href="#voting-record">Voting record</a></li>
       {%- if has_bills %}
       <li><a href="#bills">Bills</a></li>
       {%- endif %}
@@ -71,75 +71,6 @@ layout: default
     </ul>
   </nav>
   <script src="/assets/js/jumpnav.js" defer></script>
-  {%- endif %}
-
-  {%- if has_contact %}
-  <div id="contact" class="group stack" role="group" aria-labelledby="part-contact-h">
-    <p id="part-contact-h" class="group-h">{{ contact_h }}</p>
-    {%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 %}
-    <section aria-labelledby="links-h" class="facts" data-pagefind-ignore>
-      <h2 id="links-h" class="kicker soft">Official links</h2>
-      {%- if m.website_url or m.accounts.size > 0 %}
-      <ul class="account-icons">
-        {%- if m.website_url %}
-        <li><a href="{{ m.website_url | escape }}" title="Website ({{ m.website_label | escape }})">{% include account_icon.html icon="website" %}<span class="visually-hidden">Website ({{ m.website_label | escape }})</span></a></li>
-        {%- endif %}
-        {%- for a in m.accounts %}
-        <li><a href="{{ a.url | escape }}" title="{{ a.label }}">{% include account_icon.html icon=a.icon %}<span class="visually-hidden">{{ a.label }}</span></a></li>
-        {%- endfor %}
-      </ul>
-      {%- endif %}
-      {%- if m.bioguide_id or m.fec_candidate_id or m.contact_form_url or m.phone or m.office %}
-      <dl>
-        {%- if m.contact_form_url %}
-        <div><dt>Contact form</dt><dd><a class="link" href="{{ m.contact_form_url | escape }}">Online form</a></dd></div>
-        {%- endif %}
-        {%- if m.phone %}
-        <div><dt>Phone</dt><dd class="nums">{% if m.phone_tel %}<a class="link" href="tel:{{ m.phone_tel | escape }}">{{ m.phone | escape }}</a>{% else %}{{ m.phone | escape }}{% endif %}</dd></div>
-        {%- endif %}
-        {%- if m.office %}
-        <div><dt>Washington office</dt><dd>{{ m.office | escape }}</dd></div>
-        {%- endif %}
-        {%- if m.bioguide_id %}
-        <div><dt>Biographical directory</dt><dd><a class="link" href="https://bioguide.congress.gov/search/bio/{{ m.bioguide_id | uri_escape }}">Bioguide entry</a></dd></div>
-        {%- endif %}
-        {%- if m.fec_candidate_id %}
-        <div><dt>Campaign finance</dt><dd><a class="link" href="https://www.fec.gov/data/candidate/{{ m.fec_candidate_id | uri_escape }}/">FEC candidate page</a></dd></div>
-        {%- endif %}
-      </dl>
-      {%- endif %}
-    </section>
-    {%- endif %}
-
-    {%- if page.map %}
-    {%- assign mm = page.map -%}
-    {%- comment -%} Yan.member_map: the member's state from the /find/ map, their district (or, for a senator,
-    the whole state) filled. A picture of the where line above, so hidden from screen readers; the places
-    list is its text. member-map.js keeps the labels one size as the map resizes. {%- endcomment %}
-    <section aria-labelledby="map-h" class="facts mmap" data-pagefind-ignore>
-      <h2 id="map-h" class="kicker soft">{% if m.chamber == "house" %}District{% else %}State{% endif %} map</h2>
-      <svg viewBox="{{ mm.view_box }}" style="--u: {{ mm.u }}" aria-hidden="true" focusable="false" data-mmap>
-        <g class="districts">
-          {%- for d in mm.districts %}
-          <path class="{{ d.class }}" d="{{ d.d | escape }}"><title>{{ d.where | escape }}</title></path>
-          {%- endfor %}
-        </g>
-        <g class="cities">
-          {%- for c in mm.cities %}
-          <g class="city{% if c.side == "left" %} left{% endif %}{% if c.in %} in{% endif %}" transform="translate({{ c.x | escape }} {{ c.y | escape }})"><circle/><text>{{ c.name | escape }}</text></g>
-          {%- endfor %}
-        </g>
-      </svg>
-      {%- if mm.places.size > 0 %}
-      <dl>
-        <div><dt>Cities and towns, all or part</dt><dd>{{ mm.places | join: ", " | escape }}{% if mm.more_places > 0 %}, and {{ mm.more_places }} more{% endif %}</dd></div>
-      </dl>
-      {%- endif %}
-      <p class="small soft">District lines for the {{ mm.congress | ordinal }} Congress, from Census Bureau boundary files. <a class="link" href="/find/">See every district on the map</a>.</p>
-    </section>
-    <script src="/assets/js/member-map.js" defer></script>
-    {%- endif %}
-  </div>
   {%- endif %}
 
   <div id="voting-record" class="group stack" role="group" aria-labelledby="part-record-h">
@@ -210,6 +141,75 @@ layout: default
 
     {% include member_activity.html weeks=page.activity shown=page.activity_shown %}
   </div>
+
+  {%- if has_contact %}
+  <div id="contact" class="group stack" role="group" aria-labelledby="part-contact-h">
+    <p id="part-contact-h" class="group-h">{{ contact_h }}</p>
+    {%- if m.bioguide_id or m.fec_candidate_id or m.website_url or m.contact_form_url or m.phone or m.office or m.accounts.size > 0 %}
+    <section aria-labelledby="links-h" class="facts" data-pagefind-ignore>
+      <h2 id="links-h" class="kicker soft">Official links</h2>
+      {%- if m.website_url or m.accounts.size > 0 %}
+      <ul class="account-icons">
+        {%- if m.website_url %}
+        <li><a href="{{ m.website_url | escape }}" title="Website ({{ m.website_label | escape }})">{% include account_icon.html icon="website" %}<span class="visually-hidden">Website ({{ m.website_label | escape }})</span></a></li>
+        {%- endif %}
+        {%- for a in m.accounts %}
+        <li><a href="{{ a.url | escape }}" title="{{ a.label }}">{% include account_icon.html icon=a.icon %}<span class="visually-hidden">{{ a.label }}</span></a></li>
+        {%- endfor %}
+      </ul>
+      {%- endif %}
+      {%- if m.bioguide_id or m.fec_candidate_id or m.contact_form_url or m.phone or m.office %}
+      <dl>
+        {%- if m.contact_form_url %}
+        <div><dt>Contact form</dt><dd><a class="link" href="{{ m.contact_form_url | escape }}">Online form</a></dd></div>
+        {%- endif %}
+        {%- if m.phone %}
+        <div><dt>Phone</dt><dd class="nums">{% if m.phone_tel %}<a class="link" href="tel:{{ m.phone_tel | escape }}">{{ m.phone | escape }}</a>{% else %}{{ m.phone | escape }}{% endif %}</dd></div>
+        {%- endif %}
+        {%- if m.office %}
+        <div><dt>Washington office</dt><dd>{{ m.office | escape }}</dd></div>
+        {%- endif %}
+        {%- if m.bioguide_id %}
+        <div><dt>Biographical directory</dt><dd><a class="link" href="https://bioguide.congress.gov/search/bio/{{ m.bioguide_id | uri_escape }}">Bioguide entry</a></dd></div>
+        {%- endif %}
+        {%- if m.fec_candidate_id %}
+        <div><dt>Campaign finance</dt><dd><a class="link" href="https://www.fec.gov/data/candidate/{{ m.fec_candidate_id | uri_escape }}/">FEC candidate page</a></dd></div>
+        {%- endif %}
+      </dl>
+      {%- endif %}
+    </section>
+    {%- endif %}
+
+    {%- if page.map %}
+    {%- assign mm = page.map -%}
+    {%- comment -%} Yan.member_map: the member's state from the /find/ map, their district (or, for a senator,
+    the whole state) filled. A picture of the where line above, so hidden from screen readers; the places
+    list is its text. member-map.js keeps the labels one size as the map resizes. {%- endcomment %}
+    <section aria-labelledby="map-h" class="facts mmap" data-pagefind-ignore>
+      <h2 id="map-h" class="kicker soft">{% if m.chamber == "house" %}District{% else %}State{% endif %} map</h2>
+      <svg viewBox="{{ mm.view_box }}" style="--u: {{ mm.u }}" aria-hidden="true" focusable="false" data-mmap>
+        <g class="districts">
+          {%- for d in mm.districts %}
+          <path class="{{ d.class }}" d="{{ d.d | escape }}"><title>{{ d.where | escape }}</title></path>
+          {%- endfor %}
+        </g>
+        <g class="cities">
+          {%- for c in mm.cities %}
+          <g class="city{% if c.side == "left" %} left{% endif %}{% if c.in %} in{% endif %}" transform="translate({{ c.x | escape }} {{ c.y | escape }})"><circle/><text>{{ c.name | escape }}</text></g>
+          {%- endfor %}
+        </g>
+      </svg>
+      {%- if mm.places.size > 0 %}
+      <dl>
+        <div><dt>Cities and towns, all or part</dt><dd>{{ mm.places | join: ", " | escape }}{% if mm.more_places > 0 %}, and {{ mm.more_places }} more{% endif %}</dd></div>
+      </dl>
+      {%- endif %}
+      <p class="small soft">District lines for the {{ mm.congress | ordinal }} Congress, from Census Bureau boundary files. <a class="link" href="/find/">See every district on the map</a>.</p>
+    </section>
+    <script src="/assets/js/member-map.js" defer></script>
+    {%- endif %}
+  </div>
+  {%- endif %}
 
   {%- if has_bills %}
   <div id="bills" class="group stack" role="group" aria-labelledby="part-bills-h">

@@ -197,13 +197,13 @@ class CampaignFinanceTest < Minitest::Test
     assert_includes section, "Total receipts"
     assert_includes section, "<td><a class=\"link\" href=\"https://www.fec.gov/data/candidate/H0KY00001/?cycle=2024&amp;election_full=true\">2024</a></td>"
     # STYLE.md: money never shares a section with votes or tallies. It's a group of
-    # its own, after the member's other groups (contact, voting record).
+    # its own, after the member's other groups (voting record, contact).
     refute_match(/roll calls?\b|\bYeas?\b|\bNays?\b/i, section)
     assert_includes section, %(<section id="campaign-finance" aria-labelledby="money-h" class="group facts money" data-pagefind-ignore>)
     # Each total says in a line what it counts.
     assert_equal 3, section.scan('<span class="def">').size
     assert_includes page, %(<li><a href="#campaign-finance">Campaign finance</a></li>)
-    order = ['class="who"', 'id="part-contact-h"', 'id="part-record-h"', 'id="money-h"'].map { |s| page.index(s) }
+    order = ['class="who"', 'id="part-record-h"', 'id="part-contact-h"', 'id="money-h"'].map { |s| page.index(s) }
     refute_includes order, nil
     assert_equal order.sort, order
     assert_equal page.rindex(/class="group[ "]/), page.index('class="group facts money"')

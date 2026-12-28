@@ -1053,15 +1053,18 @@ class MemberGroupsTest < Minitest::Test
   def test_the_jump_row_links_each_group_the_page_has
     pages = build
     {
-      "Z000001" => [%w[contact Contact\ and\ district], %w[voting-record Voting\ record], %w[background Background]],
-      "S000001" => [%w[contact Contact\ and\ state], %w[voting-record Voting\ record], %w[bills Bills]],
-      "N000001" => [%w[contact Contact\ and\ district], %w[voting-record Voting\ record]]
+      "Z000001" => [%w[voting-record Voting\ record], %w[contact Contact\ and\ district], %w[background Background]],
+      "S000001" => [%w[voting-record Voting\ record], %w[contact Contact\ and\ state], %w[bills Bills]],
+      "N000001" => [%w[voting-record Voting\ record], %w[contact Contact\ and\ district]]
     }.each do |id, groups|
       page = pages.fetch("/members/#{id}/index.html")
       nav = page[%r{<nav class="jumpnav small" aria-label="On this page" data-jumpnav data-pagefind-ignore>.*?</nav>}m]
       refute_nil nav, id
       assert_equal groups, nav.scan(%r{<a href="#([^"]+)">([^<]+)</a>}), id
       groups.each { |(gid, _)| assert_match(/<(?:div|section) id="#{gid}" class="group /, page, "#{id} ##{gid}") }
+      # The voting record comes first, ahead of contact details and the map.
+      at = groups.map { |(gid, _)| page.index(%(id="#{gid}" class="group )) }
+      assert_equal at.sort, at, "#{id} group order"
     end
   end
 end
