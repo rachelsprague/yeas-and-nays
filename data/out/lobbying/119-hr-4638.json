@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-4638",
   "congress": 119,
-  "congress_measure_count": 285,
+  "congress_measure_count": 288,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/26473842-e052-4caf-a4e7-819f109ac082/print/","posted_date":"2026-01-14","registrant_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSOCIATION OF SOCIAL WORKERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1959eef-5ac4-43d1-905c-a2c8592952fe/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL ASSOCIATION OF SOCIAL WORKERS"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }

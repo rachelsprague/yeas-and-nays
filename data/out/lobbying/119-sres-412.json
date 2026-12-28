@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sres-412",
   "congress": 119,
-  "congress_measure_count": 285,
+  "congress_measure_count": 288,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/10e144e1-6353-45ac-bb52-486ea96c60b1/print/","posted_date":"2026-01-15","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1883ef19-0f76-4040-a9f6-5b57ee353343/print/","posted_date":"2025-10-13","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":1,"quarter":3,"year":2025}
   ]
 }

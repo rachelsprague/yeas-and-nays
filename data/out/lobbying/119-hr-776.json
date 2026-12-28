@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-776",
   "congress": 119,
-  "congress_measure_count": 285,
+  "congress_measure_count": 288,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CALIFORNIA AGRICULTURAL COMMISSIONERS AND SEALERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d71dc083-a04d-4738-9a31-f076d7bcf540/print/","posted_date":"2026-01-14","registrant_name":"CANSLER CONSULTING, LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CALIFORNIA AGRICULTURAL COMMISSIONERS AND SEALERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/123d6fc5-17bb-4e5e-b524-178fd254a006/print/","posted_date":"2025-10-20","registrant_name":"CANSLER CONSULTING, LLC"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CALIFORNIA AGRICULTURAL COMMISSIONERS AND SEALERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/18e30862-f4f7-4b23-a65a-13226a52d865/print/","posted_date":"2025-07-20","registrant_name":"CANSLER CONSULTING, LLC"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CALIFORNIA AGRICULTURAL COMMISSIONERS AND SEALERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1b6617ab-3591-4b15-9750-8a043b20f765/print/","posted_date":"2025-04-21","registrant_name":"CANSLER CONSULTING, LLC"}],"organization_count":1,"quarter":1,"year":2025}
