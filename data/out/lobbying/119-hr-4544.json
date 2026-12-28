@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-4544",
   "congress": 119,
-  "congress_measure_count": 284,
+  "congress_measure_count": 285,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/43e75f1f-32fe-40a2-92ee-b70fe92b74b7/print/","posted_date":"2026-01-12","registrant_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICAS CREDIT UNIONS"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/aa11bc45-472a-4514-85c6-a2dfcfd9b8d0/print/","posted_date":"2025-10-14","registrant_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICAS CREDIT UNIONS"},{"client_name":"CENTER FOR RESPONSIBLE LENDING A SUPPORTING CORP OF CTR FOR COMMUNITY SELF-HELP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/de6e1940-e023-44f6-b2e4-8f643a7f8229/print/","posted_date":"2025-10-20","registrant_name":"CENTER FOR RESPONSIBLE LENDING, A SUPPORTING CORP OF CTR FOR COMMUNITY SELF-HELP"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CENTER FOR RESPONSIBLE LENDING A SUPPORTING CORP OF CTR FOR COMMUNITY SELF-HELP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/11477d45-fba1-4dc8-b94d-4a8de79d1c56/print/","posted_date":"2025-07-21","registrant_name":"CENTER FOR RESPONSIBLE LENDING, A SUPPORTING CORP OF CTR FOR COMMUNITY SELF-HELP"}],"organization_count":1,"quarter":2,"year":2025}
   ]

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-6644",
+  "congress": 119,
+  "congress_measure_count": 285,
+  "congress_median_organizations": 4,
+  "filing_count": 4,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 4,
+  "quarters": [
+    {"filing_count":4,"filings":[{"client_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/43e75f1f-32fe-40a2-92ee-b70fe92b74b7/print/","posted_date":"2026-01-12","registrant_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICAS CREDIT UNIONS"},{"client_name":"DARROW EVERETT LLP FKA SAXON, GILMORE & CARRAWAY, P.A. (OBO ENVISION ORLANDO)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/31d75702-3dfa-4be4-b328-e7adec6ba94e/print/","posted_date":"2026-01-11","registrant_name":"HOLLAND & KNIGHT LLP"},{"client_name":"DARROWEVERETT LLP FKA SAXON, GILMORE & CARRAWAY, PA OBO MERIDIAN RIVER DEV CORP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fd7cdf04-bf76-46fc-a1c8-b9ff6b16877a/print/","posted_date":"2026-01-11","registrant_name":"HOLLAND & KNIGHT LLP"},{"client_name":"THE AFFORDABLE HOUSING TAX CREDIT COALITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ccb7e5a1-6cda-4b1f-a856-c50d8d806fd7/print/","posted_date":"2026-01-13","registrant_name":"THE AFFORDABLE HOUSING TAX CREDIT COALITION"}],"organization_count":4,"quarter":4,"year":2025}
+  ]
+}
