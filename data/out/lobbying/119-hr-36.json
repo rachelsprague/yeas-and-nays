@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-36",
   "congress": 119,
-  "congress_measure_count": 324,
+  "congress_measure_count": 326,
   "congress_median_organizations": 4,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN CONCRETE PIPE ASSOCIATION","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/6c2df641-c89b-41b5-b3b8-79ec29398305/print/","posted_date":"2026-01-19","registrant_name":"SBL STRATEGIES, LLC"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN CONCRETE PIPE ASSOCIATION","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/6c2df641-c89b-41b5-b3b8-79ec29398305/print/","posted_date":"2026-01-19","registrant_name":"SBL STRATEGIES, LLC"},{"client_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/983bb99e-920e-43f7-8f78-9cb0dbe8b88d/print/","posted_date":"2026-01-30","registrant_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE, INC."}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN CONCRETE PIPE ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/55bc38b6-4b96-43f8-a134-3a7d6753d0ec/print/","posted_date":"2025-10-20","registrant_name":"SBL STRATEGIES, LLC"},{"client_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3997d345-6047-470d-a9c4-bfdf191f5375/print/","posted_date":"2025-10-22","registrant_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE, INC."}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN CONCRETE PIPE ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/29768a33-fc82-4d3b-ba08-edf38dcc0765/print/","posted_date":"2025-07-21","registrant_name":"SBL STRATEGIES, LLC"},{"client_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c103b566-5ea8-419d-b806-b3821db91dd2/print/","posted_date":"2025-08-06","registrant_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE, INC."}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN CONCRETE PIPE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3bf1807f-1305-4447-a04f-ceb5882b1580/print/","posted_date":"2025-04-01","registrant_name":"SBL STRATEGIES, LLC"},{"client_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f76fe5dd-ada1-473e-81e8-135852fbaca6/print/","posted_date":"2025-05-07","registrant_name":"JOINT BALTIC AMERICAN NATIONAL COMMITTEE, INC."}],"organization_count":2,"quarter":1,"year":2025}

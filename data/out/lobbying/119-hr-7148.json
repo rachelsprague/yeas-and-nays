@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7148",
   "congress": 119,
-  "congress_measure_count": 324,
+  "congress_measure_count": 326,
   "congress_median_organizations": 4,
-  "filing_count": 1,
+  "filing_count": 8,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "organization_count": 8,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"APPLIED INTUITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/eb7e8a19-4827-4483-8fcf-518750680214/print/","posted_date":"2026-01-20","registrant_name":"APPLIED INTUITION"}],"organization_count":1,"quarter":4,"year":2025}
+    {"filing_count":8,"filings":[{"client_name":"APPLIED INTUITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/eb7e8a19-4827-4483-8fcf-518750680214/print/","posted_date":"2026-01-20","registrant_name":"APPLIED INTUITION"},{"client_name":"CAPITAL CORE GROUP, INC., ON BEHALF OF PARADISE IRRIGATION DISTRICT","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4ce92bac-4603-48ed-9cf5-aa9cc095a749/print/","posted_date":"2026-01-30","registrant_name":"LAW OFFICES OF GEORGE HARRIS, LLC"},{"client_name":"CITY OF RIDGECREST","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3e26f99a-6d4a-44fd-a1ec-8d75ba4a146f/print/","posted_date":"2026-01-27","registrant_name":"CAPITOL CORE GROUP, INC."},{"client_name":"IOWA INTERSTATE RAILROAD, LTD","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f53a5ae8-bdc5-4670-b104-38f91483229f/print/","posted_date":"2026-01-23","registrant_name":"VIKING NAVIGATION LLC"},{"client_name":"OMNITRAX, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9b3be064-d0d6-4440-ae28-ab67be2bfaf1/print/","posted_date":"2026-01-23","registrant_name":"VIKING NAVIGATION LLC"},{"client_name":"P&L TRANSPORTATION, INC. (FKA APPALACHIAN & OHIO RAILROAD, INC.)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6336b71a-d46d-4671-ad3c-3815702a0c76/print/","posted_date":"2026-01-23","registrant_name":"VIKING NAVIGATION LLC"},{"client_name":"PATRIOT RAIL COMPANY (FKA PIONEER LINES (FKA PIONEER RAILCORP))","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/54757cbf-742c-4d8f-b9f1-55288374961c/print/","posted_date":"2026-01-23","registrant_name":"VIKING NAVIGATION LLC"},{"client_name":"RED RIVER VALLEY & WESTERN RAILROAD COMPANY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b1ae6bbd-f93a-4cae-998c-13856d3f0bfe/print/","posted_date":"2026-01-23","registrant_name":"VIKING NAVIGATION LLC"}],"organization_count":8,"quarter":4,"year":2025}
   ]
 }

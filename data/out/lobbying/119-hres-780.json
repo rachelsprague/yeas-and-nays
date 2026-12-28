@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hres-780",
   "congress": 119,
-  "congress_measure_count": 324,
+  "congress_measure_count": 326,
   "congress_median_organizations": 4,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AARP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1d87877b-79da-42ac-9cc3-dc5036fdcc57/print/","posted_date":"2026-01-20","registrant_name":"AARP"},{"client_name":"ECONOMIC SECURITY PROJECT ACTION, INC. AND ITS AFFILIATES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/eb546f33-aecc-4052-8ccd-4b88d6b9631f/print/","posted_date":"2026-01-20","registrant_name":"ECONOMIC SECURITY PROJECT ACTION, INC. AND ITS AFFILIATES"}],"organization_count":2,"quarter":4,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"AARP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1d87877b-79da-42ac-9cc3-dc5036fdcc57/print/","posted_date":"2026-01-20","registrant_name":"AARP"},{"client_name":"AMERICAN HEART ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dfebe284-a100-4a29-ad8e-cf714cbadda5/print/","posted_date":"2026-01-22","registrant_name":"AMERICAN HEART ASSOCIATION"},{"client_name":"ECONOMIC SECURITY PROJECT ACTION, INC. AND ITS AFFILIATES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/eb546f33-aecc-4052-8ccd-4b88d6b9631f/print/","posted_date":"2026-01-20","registrant_name":"ECONOMIC SECURITY PROJECT ACTION, INC. AND ITS AFFILIATES"}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }

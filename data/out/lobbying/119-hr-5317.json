@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-5317",
   "congress": 119,
-  "congress_measure_count": 324,
+  "congress_measure_count": 326,
   "congress_median_organizations": 4,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/80330064-a4b6-4549-9143-4d6b48e7c216/print/","posted_date":"2026-02-03","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN FINTECH COUNCIL","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/81a0beb9-b115-4d84-a7ac-9941b49553b6/print/","posted_date":"2026-01-21","registrant_name":"AMERICAN FINTECH COUNCIL"},{"client_name":"AMERICANS FOR FINANCIAL REFORM","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/56010dd7-cb37-4876-967b-57436c5aba33/print/","posted_date":"2025-10-31","registrant_name":"AMERICANS FOR FINANCIAL REFORM"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2628815b-87f0-49fb-945a-5fa2c84cec64/print/","posted_date":"2025-10-20","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":3,"quarter":3,"year":2025}
   ]
 }

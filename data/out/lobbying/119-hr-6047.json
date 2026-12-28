@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-6047",
   "congress": 119,
-  "congress_measure_count": 324,
+  "congress_measure_count": 326,
   "congress_median_organizations": 4,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 4,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"BROKER ACTION COALITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e999d9bf-6a1e-41af-9661-ae41ac74d84e/print/","posted_date":"2026-01-17","registrant_name":"FORBES-TATE"},{"client_name":"GOLD STAR WIVES OF AMERICA, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/65419c59-01b1-4754-8838-3f62d3155abd/print/","posted_date":"2026-01-16","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"},{"client_name":"MORTGAGE BANKERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9e41e2e3-9d31-4c0b-8295-63553a1fbdff/print/","posted_date":"2026-01-20","registrant_name":"MORTGAGE BANKERS ASSOCIATION"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9808e68c-871d-477f-af2b-c7f2681ba670/print/","posted_date":"2026-01-19","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":4,"quarter":4,"year":2025}
+    {"filing_count":6,"filings":[{"client_name":"BROKER ACTION COALITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e999d9bf-6a1e-41af-9661-ae41ac74d84e/print/","posted_date":"2026-01-17","registrant_name":"FORBES-TATE"},{"client_name":"FLEET RESERVE ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b3812fb3-1db7-481c-ab5d-45f7fad7d00f/print/","posted_date":"2026-01-22","registrant_name":"FLEET RESERVE ASSOCIATION"},{"client_name":"GOLD STAR WIVES OF AMERICA, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/65419c59-01b1-4754-8838-3f62d3155abd/print/","posted_date":"2026-01-16","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"},{"client_name":"MILITARY OFFICERS ASSOCIATION OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/201c2b58-a36d-4ad0-9d5b-6f4a4ec1c97d/print/","posted_date":"2026-01-27","registrant_name":"MILITARY OFFICERS ASSOCIATION OF AMERICA"},{"client_name":"MORTGAGE BANKERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9e41e2e3-9d31-4c0b-8295-63553a1fbdff/print/","posted_date":"2026-01-20","registrant_name":"MORTGAGE BANKERS ASSOCIATION"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9808e68c-871d-477f-af2b-c7f2681ba670/print/","posted_date":"2026-01-19","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":6,"quarter":4,"year":2025}
   ]
 }

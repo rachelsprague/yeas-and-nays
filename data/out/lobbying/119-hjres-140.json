@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-140",
+  "congress": 119,
+  "congress_measure_count": 326,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"BACKCOUNTRY HUNTERS & ANGLERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/776122f4-952d-499b-bda4-ef2537e68322/print/","posted_date":"2026-01-27","registrant_name":"BACKCOUNTRY HUNTERS & ANGLERS"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}
