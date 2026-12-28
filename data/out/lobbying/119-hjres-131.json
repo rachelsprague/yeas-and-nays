@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-131",
+  "congress": 119,
+  "congress_measure_count": 282,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2025},
+  "last_quarter": {"quarter":3,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ALASKA WILDERNESS LEAGUE ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/aa588362-e77b-48f3-b91d-892749aa4131/print/","posted_date":"2025-11-12","registrant_name":"ALASKA WILDERNESS LEAGUE ACTION"}],"organization_count":1,"quarter":3,"year":2025}
+  ]
+}

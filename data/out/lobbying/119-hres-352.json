@@ -1,7 +1,7 @@
 {
   "bill_id": "119-hres-352",
   "congress": 119,
-  "congress_measure_count": 280,
+  "congress_measure_count": 282,
   "congress_median_organizations": 4,
   "filing_count": 5,
   "first_quarter": {"quarter":2,"year":2025},
@@ -9,6 +9,6 @@
   "organization_count": 3,
   "quarters": [
     {"filing_count":2,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ccb625dc-a816-4d10-84e0-27a33add5040/print/","posted_date":"2025-10-20","registrant_name":"ANTI-DEFAMATION LEAGUE"},{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8d23d1c9-ca96-41c8-9e4a-6fa8877c7334/print/","posted_date":"2025-10-20","registrant_name":"J STREET"}],"organization_count":2,"quarter":3,"year":2025},
-    {"filing_count":3,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/425c9b11-92dc-4350-8232-a5e8abba5679/print/","posted_date":"2025-07-20","registrant_name":"ANTI-DEFAMATION LEAGUE"},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/dc51bee1-4512-4301-a0b1-90bc3bcd888d/print/","posted_date":"2025-07-16","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."},{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/da1c9c4d-7d29-42ad-9060-d9b4eb2a1bc9/print/","posted_date":"2025-07-18","registrant_name":"J STREET"}],"organization_count":3,"quarter":2,"year":2025}
+    {"filing_count":3,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/548ae77b-b2a4-45d2-a581-9aba727387c6/print/","posted_date":"2025-11-19","registrant_name":"ANTI-DEFAMATION LEAGUE"},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/dc51bee1-4512-4301-a0b1-90bc3bcd888d/print/","posted_date":"2025-07-16","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."},{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/da1c9c4d-7d29-42ad-9060-d9b4eb2a1bc9/print/","posted_date":"2025-07-18","registrant_name":"J STREET"}],"organization_count":3,"quarter":2,"year":2025}
   ]
 }
