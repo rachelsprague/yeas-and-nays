@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-7147",
+  "congress": 119,
+  "congress_measure_count": 327,
+  "congress_median_organizations": 5,
+  "filing_count": 1,
+  "first_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":4,"year":2025},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/7977525f-0566-4983-9503-cd12b87afd1e/print/","posted_date":"2026-02-11","registrant_name":"COMMON CAUSE"}],"organization_count":1,"quarter":4,"year":2025}
+  ]
+}

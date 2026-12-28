@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hconres-64",
   "congress": 119,
-  "congress_measure_count": 326,
-  "congress_median_organizations": 4,
-  "filing_count": 4,
+  "congress_measure_count": 327,
+  "congress_median_organizations": 5,
+  "filing_count": 5,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/12771d0b-4846-476b-aff6-9142f9ccb84a/print/","posted_date":"2026-01-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/978de9cc-ac18-4987-8a62-1ee83d4288a6/print/","posted_date":"2026-01-30","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":4,"quarter":4,"year":2025}
+    {"filing_count":5,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/7977525f-0566-4983-9503-cd12b87afd1e/print/","posted_date":"2026-02-11","registrant_name":"COMMON CAUSE"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/12771d0b-4846-476b-aff6-9142f9ccb84a/print/","posted_date":"2026-01-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/978de9cc-ac18-4987-8a62-1ee83d4288a6/print/","posted_date":"2026-01-30","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":5,"quarter":4,"year":2025}
   ]
 }

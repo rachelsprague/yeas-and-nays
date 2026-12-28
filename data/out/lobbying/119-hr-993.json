@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-993",
   "congress": 119,
-  "congress_measure_count": 326,
-  "congress_median_organizations": 4,
-  "filing_count": 6,
+  "congress_measure_count": 327,
+  "congress_median_organizations": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"UCB, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9fc5ac7f-cfe9-4300-9350-7b23b211098a/print/","posted_date":"2026-01-20","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":1,"quarter":4,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4d6dce4c-c87d-40f1-aaa6-635be07622aa/print/","posted_date":"2026-02-09","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"},{"client_name":"UCB, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9fc5ac7f-cfe9-4300-9350-7b23b211098a/print/","posted_date":"2026-01-20","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6066058b-0ba5-4085-bd92-4dbe1ac8f61a/print/","posted_date":"2025-10-24","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"},{"client_name":"UCB, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7edbad7a-644f-407f-9af9-a0006a07ebc2/print/","posted_date":"2025-10-16","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d3ad49f9-ada2-452a-8a45-a94438863f35/print/","posted_date":"2025-08-11","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/c8bf61b6-7c17-4dfa-88f2-44d81762bec1/print/","posted_date":"2025-07-17","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3ff97369-758e-47e6-a65c-30835da604ad/print/","posted_date":"2025-04-24","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"}],"organization_count":2,"quarter":1,"year":2025}
