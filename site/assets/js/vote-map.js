@@ -109,11 +109,10 @@
       if (seat) {
         seat.classList.add("on");
         outline = el("g", { "class": "sel" }, svg);
-        ["halo", "line"].forEach(function (kind) {
-          seat.querySelectorAll("path").forEach(function (p) {
-            el("path", { d: p.getAttribute("d"), "class": kind, "clip-path": p.getAttribute("clip-path") || "" }, outline);
-          });
-        });
+        // A Senate state's slices share one shape: outline the whole state once,
+        // unclipped, so its outer edges get the full stroke.
+        var d = seat.querySelector("path").getAttribute("d");
+        ["halo", "line"].forEach(function (kind) { el("path", { d: d, "class": kind }, outline); });
       }
       caption.textContent = seat ? seat.getAttribute("data-title") || "No member recorded" : " ";
     }

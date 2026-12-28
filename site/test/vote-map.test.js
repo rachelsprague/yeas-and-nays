@@ -150,17 +150,16 @@ test("the named seat is outlined on top, halo under line, and only one at a time
   assert.equal(outlines().length, 0);
 });
 
-test("a Senate state's outline keeps each half's clip, both halos under both lines", async () => {
+test("a Senate state's outline is the whole state, unclipped: one halo under one line", async () => {
   const m = await load({ chamber: "senate", seats: { KY: { title: "Sen One; Sen Two", marks: ["yea", "nay"] } } });
   const halves = [...m.svg.querySelectorAll(".seat path")];
   assert.equal(halves.length, 2);
   m.click(halves[1]);
   assert.equal(m.caption(), "Sen One; Sen Two");
   const drawn = [...m.svg.querySelector(".sel").children];
-  assert.deepEqual(drawn.map((p) => p.getAttribute("class")), ["halo", "halo", "line", "line"]);
-  const clips = halves.map((p) => p.getAttribute("clip-path"));
-  assert.deepEqual(drawn.map((p) => p.getAttribute("clip-path")), [...clips, ...clips]);
-  assert.ok(clips.every((c) => /^url\(#vmap-KY-\d\)$/.test(c)));
+  assert.deepEqual(drawn.map((p) => p.getAttribute("class")), ["halo", "line"]);
+  assert.equal(halves[1].getAttribute("d"), halves[0].getAttribute("d"));
+  assert.ok(drawn.every((p) => !p.hasAttribute("clip-path") && p.getAttribute("d") === halves[0].getAttribute("d")));
 });
 
 // The status board's maps: static, each with its own pattern ids.
