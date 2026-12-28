@@ -2837,10 +2837,9 @@ def test_an_official_file_is_fetched_once_per_run_and_a_failure_is_tried_again(m
             raise answer
         return answer
     monkeypatch.setattr(cda, "fetch_official", fetch)
-    cda._official_roots.clear()
+    monkeypatch.setattr(cda, "_official_roots", {})
     with pytest.raises(OSError):
         cda.official_root("h119-2-0324", 0)
     first = cda.official_root("h119-2-0324", 0)
     assert cda.official_root("h119-2-0324", 0) is first
     assert fetched == [HOUSE_324, HOUSE_324]
-    cda._official_roots.clear()
