@@ -99,6 +99,30 @@ def test_run_writes_the_floor_schedule_in_numeric_order(tmp_path):
     }
 
 
+def test_run_drops_the_pro_forma_flag_when_the_senate_holds_a_roll_call_that_day(tmp_path):
+    import duckdb
+
+    from yan.export.json_export import run
+
+    warehouse = tmp_path / "warehouse.duckdb"
+    _warehouse(warehouse, [])
+    con = duckdb.connect(str(warehouse))
+    con.execute("insert into senate_sessions values ('2026-11-13 10:00', '2026-11-13 10:01', '2026-11-16 15:00', true)")
+    con.close()
+
+    def senate_status():
+        run(warehouse, tmp_path / "out")
+        return json.loads((tmp_path / "out" / "floor_schedule.json").read_text())["floor_status"]["senate"]
+
+    assert senate_status()["next_convene_pro_forma"] is True
+    con = duckdb.connect(str(warehouse))
+    con.execute("""insert into votes (vote_id, chamber, session, roll_number, vote_date, vote_time_et, congress)
+                   values ('s119-2-0400', 'senate', 2, 400, date '2026-11-16', timestamp '2026-11-16 17:30', 119)""")
+    con.close()
+    assert senate_status() == {"convened_at": None, "next_convene_at": "2026-11-16T15:00:00-05:00",
+                               "next_convene_pro_forma": False}
+
+
 def test_floor_schedule_labels_items_and_takes_the_latest_next_convene():
     items = [
         {"measure_number": "H. Res. 1650", "bill_type": "hres", "bill_number": "1650", "amends": None},
@@ -167,6 +191,42 @@ def test_floor_status_is_in_session_until_adjourned_then_the_next_convening():
     # Before any data.
     empty = {"convened_at": None, "next_convene_at": None, "next_convene_pro_forma": None}
     assert floor_schedule_document([], [], [])["floor_status"] == {"house": empty, "senate": empty}
+
+
+def test_floor_status_lists_a_scheduled_pro_forma_session_that_holds_a_roll_call():
+    flagged = {"convene_time_et": dt.datetime(2026, 11, 13, 10), "adjourn_time_et": dt.datetime(2026, 11, 13, 10, 1),
+               "next_convene_time_et": dt.datetime(2026, 11, 16, 15), "next_convene_pro_forma": True}
+    under_way = {"convene_time_et": dt.datetime(2026, 11, 16, 15), "adjourn_time_et": None,
+                 "next_convene_time_et": None, "next_convene_pro_forma": None}
+
+    def senate(roll_call):
+        return floor_schedule_document([], [flagged, under_way], [], roll_call)["floor_status"]["senate"]
+
+    # A roll call since it convened: business, so a real session.
+    assert senate(dt.datetime(2026, 11, 16, 17, 30))["convened_at"] == dt.datetime(2026, 11, 16, 15, tzinfo=EASTERN)
+    # One from before it convened, or none at all, isn't evidence.
+    assert senate(dt.datetime(2026, 11, 12, 14))["convened_at"] is None
+    assert senate(None)["convened_at"] is None
+
+
+def test_floor_status_drops_the_pro_forma_flag_once_the_flagged_sitting_holds_a_roll_call():
+    # The usual case: senate.gov hasn't listed the sitting under way, so the latest
+    # row is the one before, flagging it as pro forma.
+    flagged = {"convene_time_et": dt.datetime(2026, 11, 13, 10), "adjourn_time_et": dt.datetime(2026, 11, 13, 10, 1),
+               "next_convene_time_et": dt.datetime(2026, 11, 16, 15), "next_convene_pro_forma": True}
+
+    def senate(roll_call, row=flagged):
+        return floor_schedule_document([], [row], [], roll_call)["floor_status"]["senate"]
+
+    assert senate(dt.datetime(2026, 11, 16, 15)) == {
+        "convened_at": None, "next_convene_at": dt.datetime(2026, 11, 16, 15, tzinfo=EASTERN),
+        "next_convene_pro_forma": False}
+    # A roll call before the sitting, or none, leaves the flag as recorded.
+    assert senate(dt.datetime(2026, 11, 12, 14))["next_convene_pro_forma"] is True
+    assert senate(None)["next_convene_pro_forma"] is True
+    # A blank flag stays blank.
+    assert senate(dt.datetime(2026, 11, 16, 17), {**flagged, "next_convene_pro_forma": None})[
+        "next_convene_pro_forma"] is None
 
 
 def test_floor_status_times_carry_the_eastern_offset_in_summer_too():
