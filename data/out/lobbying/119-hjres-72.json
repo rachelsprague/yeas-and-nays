@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-72",
   "congress": 119,
-  "congress_measure_count": 346,
+  "congress_measure_count": 347,
   "congress_median_organizations": 5,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":1,"year":2026},
+  "organization_count": 3,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"BALL CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ee145903-10fd-4bd8-b47b-6f6a0b358f0e/print/","posted_date":"2026-04-17","registrant_name":"BALL CORPORATION"},{"client_name":"LG ELECTRONICS USA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/61a99a7f-ae74-40ab-a840-bbd807b2b1e3/print/","posted_date":"2026-04-19","registrant_name":"LAW OFFICES OF KEVIN G. CURTIN"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/57d5295e-2cb4-4ea9-9236-f06298d81dd4/print/","posted_date":"2026-01-20","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5ba6dccb-6748-44a7-bb32-633f93b8b1ca/print/","posted_date":"2025-10-20","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bce58ee5-305f-4261-8d10-e1ad464f4cf5/print/","posted_date":"2025-07-21","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2025},
