@@ -412,6 +412,7 @@ def _read_floor(con) -> SimpleNamespace:
         order by convene_time_et
     """)
     # Evidence that a session senate.gov scheduled as pro forma is doing business.
+    # Across every Congress: only a roll call at or after the sitting's time counts.
     (latest_senate_roll_call,) = con.execute(
         "select max(vote_time_et) from votes where chamber = 'senate'").fetchone()
     house_days = _rows(con, """
