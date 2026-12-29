@@ -411,6 +411,10 @@ def _read_floor(con) -> SimpleNamespace:
         from senate_sessions
         order by convene_time_et
     """)
+    # Evidence that a session senate.gov scheduled as pro forma is doing business.
+    # Across every Congress: only a roll call at or after the sitting's time counts.
+    (latest_senate_roll_call,) = con.execute(
+        "select max(vote_time_et) from votes where chamber = 'senate'").fetchone()
     house_days = _rows(con, """
         select convene_time_et, adjourned, next_convene_time_et
         from house_floor_days
@@ -437,7 +441,8 @@ def _read_floor(con) -> SimpleNamespace:
         from senate_amendment_sponsors s
         where exists (select 1 from positions p where p.vote_id = s.vote_id and p.bioguide_id = s.bioguide_id)
     """).fetchall())
-    return SimpleNamespace(items=items, senate_sessions=senate_sessions, house_days=house_days,
+    return SimpleNamespace(items=items, senate_sessions=senate_sessions,
+                           latest_senate_roll_call=latest_senate_roll_call, house_days=house_days,
                            session_days=session_days, motions=motions, clerk_names=clerk_names,
                            senate_sponsors=senate_sponsors)
 
@@ -734,7 +739,8 @@ def _write_lobbying(out: _Writer, w: SimpleNamespace) -> None:
 def _write_floor(out: _Writer, w: SimpleNamespace, logged: SimpleNamespace) -> None:
     """The floor schedule and the days each chamber convened."""
     f = w.floor
-    out.write("floor_schedule.json", floor_schedule_document(f.items, f.senate_sessions, f.house_days))
+    out.write("floor_schedule.json", floor_schedule_document(f.items, f.senate_sessions, f.house_days,
+                                                                f.latest_senate_roll_call))
     out.write("session_days.json", merge_session_days(logged.session_days, session_days_document(f.session_days)))
 
 

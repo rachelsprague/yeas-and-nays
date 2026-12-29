@@ -38,9 +38,11 @@ def schedule_names(items: list[dict], votes: dict[str, dict]) -> dict[str, dict]
     return names
 
 
-def floor_schedule_document(items: list[dict], senate_sessions: list[dict], house_days: list[dict]) -> dict:
+def floor_schedule_document(items: list[dict], senate_sessions: list[dict], house_days: list[dict],
+                            latest_senate_roll_call: dt.datetime | None = None) -> dict:
     """Floor schedule items with a display label, when the Senate is next set to convene,
-    and each chamber's floor status.
+    and each chamber's floor status. `latest_senate_roll_call` is the Eastern time of
+    the latest Senate roll call, if any.
 
     The label is the citation form for bills and resolutions ("H.Res. 1650"), else
     the number as listed ("PN1272-3", "H. Res. ___"); amendments name what they amend
@@ -55,10 +57,23 @@ def floor_schedule_document(items: list[dict], senate_sessions: list[dict], hous
         )
         item["measure_label"] = f"{label or 'Amendment'} to {item['amends']}" if item["amends"] else label or None
     latest = senate_sessions[-1] if senate_sessions else {}
-    # senate.gov flags a pro forma session on the session before it, so one
-    # under way (no adjournment yet) is pro forma if the previous row says so.
+    # senate.gov flags a pro forma session on the session before it. A pro forma
+    # session conducts no business, so a Senate roll call at or after a sitting's
+    # (scheduled) time means the Senate turned it into a real session: it isn't
+    # pro forma, whatever the flag says. senate.gov's file usually changes only
+    # when the Senate adjourns, so while that sitting is under way its row is
+    # missing and the latest row is the one before, flagging it.
+    # (A sitting's length isn't evidence: the file can lag, so a one-minute pro
+    # forma session can look long until its adjournment shows up.)
+    def held_roll_call(since: dt.datetime | None) -> bool:
+        return bool(since and latest_senate_roll_call and latest_senate_roll_call >= since)
+
     previous = senate_sessions[-2] if len(senate_sessions) > 1 else {}
-    senate_open = latest and not latest.get("adjourn_time_et") and previous.get("next_convene_pro_forma") is not True
+    senate_open = latest and not latest.get("adjourn_time_et") and (
+        previous.get("next_convene_pro_forma") is not True or held_roll_call(latest["convene_time_et"]))
+    next_pro_forma = latest.get("next_convene_pro_forma")
+    if next_pro_forma and held_roll_call(latest.get("next_convene_time_et")):
+        next_pro_forma = False
     house = house_days[-1] if house_days else {}
     return {
         "items": items,
@@ -68,7 +83,7 @@ def floor_schedule_document(items: list[dict], senate_sessions: list[dict], hous
             "senate": floor_status(
                 convened=latest.get("convene_time_et") if senate_open else None,
                 next_convene=latest.get("next_convene_time_et"),
-                pro_forma=latest.get("next_convene_pro_forma"),
+                pro_forma=next_pro_forma,
             ),
             "house": floor_status(
                 convened=house.get("convene_time_et") if house and not house.get("adjourned") else None,
