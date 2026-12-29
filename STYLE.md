@@ -151,10 +151,10 @@ yeasandnaysdata.com/notes/
 
 ### Pinned post
 
-The account has one pinned post, written by hand, that says what the account posts and where the data comes from. The same voice rules apply: facts only, no adjectives, no emoji or hashtags, no call to action. For example:
+The account has one pinned post, written by hand, that says what the account posts and where to find every vote. The same voice rules apply: facts only, no adjectives, no emoji or hashtags, no call to action. The posted text:
 
 ```
-Yeas & Nays posts recorded votes in the U.S. House and Senate as the House Clerk and the Senate record them: result, tally, party breakdown and a link to the vote. Every roll call, member and bill is on yeasandnaysdata.com.
+The House and Senate each take hundreds of recorded votes a year, and every member's yea or nay is on the record. This account posts the ones that decide something: bills, nominations, cloture, vetoes. The tally, the party split, and who broke from their party. Every vote is on yeasandnaysdata.com.
 ```
 
 - It describes only what the bot does, as this guide sets out; keep it up to date when the post rules change.
