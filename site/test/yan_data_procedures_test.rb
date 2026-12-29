@@ -147,6 +147,51 @@ class ProcedureTest < Minitest::Test
     assert_equal [], entries.find { |e| e["key"] == "bill" }["see"]
   end
 
+  WAR_POWERS = { "key" => "war_powers", "url" => "/how/war-powers/", "label" => "How war powers resolutions work" }.freeze
+
+  # A war powers measure links its explainer whatever the question, and the
+  # question keeps its own definition.
+  def test_war_powers_measures_link_the_explainer_on_every_question
+    [["On the Motion to Discharge S.J.Res. 98", "discharge",
+      "A joint resolution to direct the removal of United States Armed Forces from hostilities within or against Venezuela that have not been authorized by Congress."],
+     ["On the Point of Order S.J.Res. 124", "point_of_order",
+      "A joint resolution to direct the removal of United States Armed Forces from hostilities within or against the Republic of Cuba that have not been authorized by Congress."],
+     ["On Agreeing to the Resolution", "passage",
+      "Directing the President, pursuant to section 5(c) of the War Powers Resolution, to remove United States Armed Forces from hostilities"],
+     ["On Agreeing to the Resolution", "passage",
+      "Directing the President pursuant to section 5(c) of the War Powers Resolution to remove the United States Armed Forces from Lebanon"]].each do |question, kind, title|
+      v = { "question" => question, "measure_title" => title }
+      assert_equal [WAR_POWERS], Yan.topics(v, PROCEDURES), title
+      assert_equal kind, Yan.procedure(v, PROCEDURES)["key"], title
+    end
+  end
+
+  def test_other_armed_forces_measures_have_no_topic
+    ["To limit the provision of support by the Armed Forces to civilian law enforcement activities.",
+     "National Defense Authorization Act for Fiscal Year 2026", nil].each do |title|
+      assert_empty Yan.topics({ "question" => "On Passage", "measure_title" => title }, PROCEDURES), title.inspect
+    end
+    assert_empty Yan.topics({ "measure_title" => "War Powers Resolution" }, {})
+  end
+
+  def test_topic_measures_group_by_measure_newest_first
+    vote = lambda do |id, date, url, topics: [WAR_POWERS]|
+      { "vote_id" => id, "vote_date" => date, "bill_url" => url, "measure_label" => url.to_s.upcase,
+        "measure_title" => "Title of #{url}", "topics" => topics }
+    end
+    votes = [vote.call("s3", "2026-03-01", "/bills/119/sjres-2/"),
+             vote.call("s2", "2026-02-01", "/bills/119/sjres-1/"),
+             vote.call("s1", "2026-01-01", "/bills/119/sjres-2/"),
+             vote.call("s4", "2026-04-01", "/bills/119/hr-1/", topics: []),
+             vote.call("s5", "2026-05-01", nil)]
+    got = Yan.topic_measures(votes, PROCEDURES)["war_powers"]
+    assert_equal %w[/bills/119/sjres-2/ /bills/119/sjres-1/], got.map { |m| m["url"] }
+    assert_equal %w[s3 s1], got.first["votes"].map { |v| v["vote_id"] }
+    assert_equal "/BILLS/119/SJRES-2/", got.first["label"]
+    assert_equal({ "war_powers" => [] }, Yan.topic_measures([], PROCEDURES))
+    assert_equal({}, Yan.topic_measures(votes, {}))
+  end
+
   def test_dictionary_stops_on_an_unknown_see_also_key
     procedures = { "terms" => [{ "key" => "a", "term" => "A", "definition" => "x", "see" => ["nope"] }] }
     assert_raises(KeyError) { Yan.dictionary(procedures) }

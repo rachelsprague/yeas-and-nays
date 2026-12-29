@@ -16,6 +16,32 @@ module Yan
       "measure_term" => (%w[passage suspend].include?(q["key"]) && note) ? note["term"] : nil }
   end
 
+  # The explainers about the vote's kind of measure, from procedures.yml's
+  # `topics`: each whose `title` pattern matches the measure title, as
+  # { "key", "url", "label" }. They go with any question, so a motion to
+  # discharge a war powers resolution keeps its own definition and links both.
+  def self.topics(v, procedures)
+    (procedures["topics"] || [])
+      .select { |t| Regexp.new(t["title"], Regexp::IGNORECASE).match?(v["measure_title"].to_s) }
+      .map { |t| { "key" => t["key"], "url" => t.dig("more", "url"), "label" => t.dig("more", "label") } }
+  end
+
+  # Each topic's measures with a page on this site, for its explainer:
+  # { key => [{ "label", "title", "url", "votes" }] }, the measure with the
+  # newest roll call first and each measure's roll calls newest first. Reads
+  # each vote's "topics" and "bill_url", so it runs after the vote pages are
+  # built. Every topic has a list, empty when no vote matches.
+  def self.topic_measures(votes, procedures)
+    (procedures["topics"] || []).to_h do |t|
+      matched = votes.select { |v| v["bill_url"] && (v["topics"] || []).any? { |x| x["key"] == t["key"] } }
+      measures = matched.group_by { |v| v["bill_url"] }.map do |url, list|
+        list = list.sort_by { |v| vote_order(v) }.reverse
+        { "label" => list.first["measure_label"], "title" => list.first["measure_title"], "url" => url, "votes" => list }
+      end
+      [t["key"], measures.sort_by { |m| vote_order(m["votes"].first) }.reverse]
+    end
+  end
+
   # The dictionary page's entries: every question, kind of measure and other
   # floor term in procedures.yml, in A-Z order by term, each with its own
   # page's url (/how/dictionary/{key}/, DictionaryTermPage) and its `see`

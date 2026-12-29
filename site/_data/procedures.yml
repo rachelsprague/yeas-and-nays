@@ -395,3 +395,32 @@ terms:
     more:
       url: /how/missed-votes/
       label: How missed votes work
+
+  - key: war_powers_resolution
+    term: War Powers Resolution
+    definition: >-
+      A 1973 law that sets out when the President is to consult and report to
+      Congress on sending the armed forces into hostilities. After a report of
+      hostilities, it requires their use to end within 60 days, with up to 30
+      more to withdraw them, unless Congress authorizes it.
+      Measures introduced under it, or under a related 1983 law, would direct
+      the President to remove forces from hostilities. In the Senate, a joint
+      resolution of this kind can be brought to a vote under expedited
+      procedures set by law.
+    see: [discharge, joint_resolution, concurrent_resolution]
+    more:
+      url: /how/war-powers/
+      label: How war powers resolutions work
+
+# Explainers about a kind of measure rather than a kind of question, matched
+# against the measure title (`title`, ignoring case) of every roll call on it,
+# whatever its question: a war powers resolution reaches the floor as a motion
+# to discharge, a motion to proceed, a point of order or passage, and each of
+# those keeps its own definition above. A vote page links `more` beside its
+# kind of vote, and the explainer lists the measures (Yan.topic_measures).
+topics:
+  - key: war_powers
+    title: 'War Powers Resolution|remov(e|al of) (the )?United States Armed Forces'
+    more:
+      url: /how/war-powers/
+      label: How war powers resolutions work
