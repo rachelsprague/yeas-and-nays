@@ -222,3 +222,53 @@ class AmendmentsBetweenChambersPageTest < Minitest::Test
     assert_includes pages.fetch("/how/bills/index.html"), 'id="differences"'
   end
 end
+
+# War powers resolutions: listed on the /how/ hub, linked from every vote on a
+# war powers measure (procedures.yml topics) whatever its question, and listing
+# those measures and their roll calls.
+class WarPowersPageTest < Minitest::Test
+  include SiteBuild
+
+  PATH = "/how/war-powers/index.html"
+  VOTE = EscapingTest::VOTE.merge(
+    "vote_id" => "s119-2-0005", "chamber" => "senate", "session" => 2, "roll_number" => 5,
+    "vote_date" => "2026-01-08", "question" => "On the Motion to Discharge S.J.Res. 98",
+    "result" => "Motion to Discharge Agreed to", "bill_type" => "sjres", "bill_number" => 98,
+    "measure_label" => "S.J.Res. 98",
+    "measure_title" => "A joint resolution to direct the removal of United States Armed Forces from hostilities"
+  ).freeze
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC], [VOTE, EscapingTest::DOC]])
+  end
+
+  def test_page_builds_and_hub_links_it
+    assert_includes pages.fetch(PATH), %(<h1 class="vote-h">How war powers resolutions work</h1>)
+    assert_includes without_footer(pages.fetch("/how/index.html")),
+                    %(<a href="/how/war-powers/">How war powers resolutions work</a>)
+  end
+
+  def test_vote_page_links_it_beside_its_own_kind_of_vote
+    page = pages.fetch("/votes/119/senate/2/5/index.html")
+    assert_includes page, %(<span class="procedure-term">Motion to discharge</span>)
+    assert_includes page, %(<a class="link small" href="/how/war-powers/" data-pagefind-ignore>How war powers resolutions work</a>)
+    refute_includes pages.fetch("/votes/119/house/1/1/index.html"), %(href="/how/war-powers/")
+  end
+
+  def test_lists_the_measure_and_its_roll_call
+    page = pages.fetch(PATH)
+    assert_includes page, "1 measure with 1 roll call, newest first:"
+    assert_includes page, %(<a href="/bills/119/sjres-98/">S.J.Res. 98</a>)
+    assert_includes page, %(<a href="/votes/119/senate/2/5/">On the Motion to Discharge S.J.Res. 98</a>: Motion to Discharge Agreed to)
+  end
+
+  def test_dictionary_entry_links_it
+    assert_includes pages.fetch("/how/dictionary/war_powers_resolution/index.html"), %(href="/how/war-powers/")
+  end
+
+  def test_internal_links_resolve
+    pages.fetch(PATH).scan(%r{href="(/(?:how|bills|votes)/[^"#]*)"}).flatten.uniq.each do |url|
+      assert_includes pages.keys, "#{url}index.html"
+    end
+  end
+end

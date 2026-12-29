@@ -4,6 +4,8 @@
 #
 #   site.data["meta"]      data/out/meta.json
 #   site.data["votes"]     data/out/votes.json, newest first, each with a url
+#   site.data["topic_measures"]  each procedures.yml topic's measures and their roll calls, for its
+#                          explainer (Yan.topic_measures)
 #   site.data["members"]   data/out/members.json, sorted by name, each with a url
 #   site.data["leads"]     the newest vote overall and per chamber, prepared for display
 #   site.data["vote_volume"]  roll calls per week by chamber and kind of vote (Yan.vote_volume)
@@ -153,6 +155,7 @@ module Yan
         v["chamber_name"] = CHAMBER_NAMES[v["chamber"]]
         v["bill_url"] = Yan.bill_url(v)
         v["procedure"] = Yan.procedure(v, site.data["procedures"] || {})
+        v["topics"] = Yan.topics(v, site.data["procedures"] || {})
         # What /votes/ filters by (the groupings of the /activity/ charts).
         v["kind"] = Yan.vote_kind(v.dig("procedure", "key"))
         v["area_row"] = Yan.policy_row(v)
@@ -357,6 +360,7 @@ module Yan
         data["contacts"] = "/assets/data/contacts.json"
       end
       data["votes"] = votes
+      data["topic_measures"] = Yan.topic_measures(votes, data["procedures"] || {})
       data["vote_kinds"] = Yan::VOTE_KINDS.map { |k| k.slice("key", "label") }
       data["vote_volume"] = Yan.vote_volume(votes)
       data["policy_volume"] = Yan.policy_volume(votes)
