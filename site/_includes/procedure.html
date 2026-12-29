@@ -23,4 +23,11 @@
   <a class="link small" href="/how/bills/" data-pagefind-ignore>How a bill becomes law</a>
   {%- endif %}
 </div>
+{%- elsif include.vote.topics.size > 0 %}
+{%- comment %} A topic explainer lists this vote's measure, so its page links back even when the question matches no kind of vote. {% endcomment %}
+<div class="procedure">
+  {%- for t in include.vote.topics %}
+  <a class="link small" href="{{ t.url | escape }}" data-pagefind-ignore>{{ t.label | escape }}</a>
+  {%- endfor %}
+</div>
 {%- endif %}
