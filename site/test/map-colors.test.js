@@ -1,6 +1,6 @@
 // Tests for the Yea mark and vote map colors in assets/css/tokens.css: run
-// with `make jstest`. Yea must stand out against the page and weigh about
-// the same as the Nay stripes, and the selected-seat outline must stand out
+// with `make jstest`. Yea is ink in light mode and a dimmed ink in dark mode
+// that still stands out, and the selected-seat outline must stand out
 // against the halo it's drawn on, in both themes.
 "use strict";
 
@@ -33,26 +33,22 @@ function contrast(a, b) {
 
 const THEMES = [["light", LIGHT], ["dark", DARK]];
 
-test("the Yea mark stands out (3:1 or more) against the page in both themes", () => {
-  for (const [name, block] of THEMES) {
-    assert.ok(contrast(token(block, "--yea"), token(block, "--surface")) >= 3, name);
-  }
+test("light mode marks Yea with the ink color", () => {
+  assert.equal(token(LIGHT, "--yea"), "var(--ink)");
 });
 
-// Perceived lightness, CIE L* (0 black, 100 white).
-function lightness(hex) {
-  const y = luminance(hex);
-  return y > 216 / 24389 ? 116 * Math.cbrt(y) - 16 : (24389 / 27) * y;
-}
+test("dark mode dims Yea below the ink color", () => {
+  const yea = token(DARK, "--yea");
+  assert.match(yea, /^#[0-9A-Fa-f]{6}$/);
+  assert.ok(luminance(yea) < luminance(token(DARK, "--ink")));
+});
 
-// The Nay stripes are half ink and half page, and stay visible as stripes,
-// so they read about halfway between the two in perceived lightness. Yea
-// should land near that, so neither position looks heavier: within 10.
-test("the Yea mark is about as dark as the Nay stripes in both themes", () => {
-  for (const [name, block] of THEMES) {
-    const stripes = (lightness(token(block, "--ink")) + lightness(token(block, "--surface"))) / 2;
-    assert.ok(Math.abs(lightness(token(block, "--yea")) - stripes) <= 10, name);
-  }
+// Dimmed, it must still stand out from the page and from a seat with no
+// senator recorded.
+test("dark Yea stands out (3:1 or more) against the page and the no-record fill", () => {
+  const yea = token(DARK, "--yea");
+  assert.ok(contrast(yea, token(DARK, "--surface")) >= 3);
+  assert.ok(contrast(yea, token(DARK, "--no-record")) >= 3);
 });
 
 // The outline is drawn over a halo in the page color (site.css .vmap .sel),

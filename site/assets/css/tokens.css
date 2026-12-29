@@ -35,11 +35,11 @@
      against the page only. */
   --no-record: #E6E3DC;
   --map-select: #9B5FB0;
-  /* The Yea (or Aye, Guilty) mark: a solid mid-gray, about as dark on
-     average as the Nay stripes (half ink), so neither position outweighs
-     the other on a map, tally bar or party grid. 3:1 or more against the
-     page in both themes. */
-  --yea: #6E6C66;
+  /* The Yea (or Aye, Guilty) mark on maps, tally bars, party grids and
+     legends: solid ink in light mode. Dark mode dims it so a lopsided vote
+     isn't a glaring block. (#427 tried a mid-gray Yea with wide Nay stripes,
+     of equal weight; it read as busy and gray, so this went back.) */
+  --yea: var(--ink);
   --font-display: "Newsreader", Georgia, "Times New Roman", serif;
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -78,7 +78,7 @@
     --bezel: #050505;
     /* Lighter than --surface-alt, which is too close to the page to show. */
     --no-record: #55534D;
-    --yea: #8E8B83;
+    --yea: #D8D5CC;
     color-scheme: dark;
   }
 }
