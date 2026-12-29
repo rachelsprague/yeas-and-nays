@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-103",
   "congress": 119,
-  "congress_measure_count": 339,
+  "congress_measure_count": 343,
   "congress_median_organizations": 5,
-  "filing_count": 2,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 2,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8d1b9d81-1452-4cb9-943a-a99fb6b7ff82/print/","posted_date":"2026-04-06","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/69675fd3-e36f-42d1-8988-f68c21ca47e1/print/","posted_date":"2026-04-15","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"}],"organization_count":2,"quarter":1,"year":2026}
+    {"filing_count":5,"filings":[{"client_name":"AMERICAN SOCIETY FOR REPRODUCTIVE MEDICINE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/344d42cb-9f9a-4070-a9b3-c1b523a9ebb4/print/","posted_date":"2026-04-16","registrant_name":"PLURUS STRATEGIES, LLC"},{"client_name":"CONCERNED WOMEN FOR AMERICA LEGISLATIVE ACTION COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/73128e1e-317a-4d23-b63b-23efd5eb0116/print/","posted_date":"2026-04-17","registrant_name":"CONCERNED WOMEN FOR AMERICA LEGISLATIVE ACTION COMMITTEE"},{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8d1b9d81-1452-4cb9-943a-a99fb6b7ff82/print/","posted_date":"2026-04-06","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/69675fd3-e36f-42d1-8988-f68c21ca47e1/print/","posted_date":"2026-04-15","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a4a07275-b984-4ee1-bbdb-c74b83630568/print/","posted_date":"2026-04-16","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":5,"quarter":1,"year":2026}
   ]
 }

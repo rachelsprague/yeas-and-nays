@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-993",
   "congress": 119,
-  "congress_measure_count": 339,
+  "congress_measure_count": 343,
   "congress_median_organizations": 5,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"UCB, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2d79e53b-e87e-413c-a5bf-2bf2f62e4583/print/","posted_date":"2026-04-16","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/b5921663-03e8-4fd8-86a8-ced1cb0b292b/print/","posted_date":"2026-03-05","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"},{"client_name":"UCB, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9fc5ac7f-cfe9-4300-9350-7b23b211098a/print/","posted_date":"2026-01-20","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/f4b3ae84-6bf8-4677-b556-5905ec9e55e9/print/","posted_date":"2026-03-05","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"},{"client_name":"UCB, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7edbad7a-644f-407f-9af9-a0006a07ebc2/print/","posted_date":"2025-10-16","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL FRATERNAL ORDER OF POLICE","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/840c3d0c-f665-4846-8d1a-10a1e342b7c4/print/","posted_date":"2026-03-05","registrant_name":"NATIONAL FRATERNAL ORDER OF POLICE"}],"organization_count":1,"quarter":2,"year":2025},
