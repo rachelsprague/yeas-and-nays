@@ -176,6 +176,7 @@ models:
         description: >
           The Senate's own flag for a pro forma session, recorded on the session before. Null
           when senate.gov leaves it blank or the session before isn't on hand, and for the House.
+          False when flagged but a Senate roll call took place during the sitting.
 
   - name: house_floor_days
     description: >
