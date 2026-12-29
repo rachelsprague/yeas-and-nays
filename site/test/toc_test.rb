@@ -14,7 +14,7 @@ class TocTest < Minitest::Test
   TOC = %r{<nav class="toc small" aria-label="On this page"[^>]*>(.*?)</nav>}m
   INCLUDE = /\{%-?\s*include toc\.html(?:\s[^%]*)?-?%\}/
   # Pages that use the list today; one dropping out of the search fails.
-  EXPECTED = %w[about privacy how/bills how/voting how/missed-votes how/house-and-senate
+  EXPECTED = %w[about about/methodology privacy how/bills how/voting how/missed-votes how/house-and-senate
                 how/opening-prayers how/expulsion how/when-congress-meets how/new-congress
                 how/amendments-between-chambers how/caucuses how/independents how/leaders how/vetoes how/censure how/war-powers data bills].freeze
   LINK = %r{<li><a href="#([^"]+)">([^<]+)</a></li>}
