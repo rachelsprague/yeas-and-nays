@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 347,
   "congress_median_organizations": 5,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/608640e1-14ce-40c8-a43a-6b93a1a2ac9e/print/","posted_date":"2026-04-19","registrant_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/86ae6c45-8c11-4895-b62a-44d489712b12/print/","posted_date":"2026-01-15","registrant_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS"}],"organization_count":1,"quarter":4,"year":2025}
   ]
 }

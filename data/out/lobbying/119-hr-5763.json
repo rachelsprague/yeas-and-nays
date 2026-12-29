@@ -3,12 +3,12 @@
   "congress": 119,
   "congress_measure_count": 347,
   "congress_median_organizations": 5,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSOCIATION OF DEVELOPMENT COMPANIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2806682a-383f-44b1-b96d-8e7ce6081a36/print/","posted_date":"2026-04-17","registrant_name":"NATIONAL ASSOCIATION OF DEVELOPMENT COMPANIES"}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"NATIONAL ASSOCIATION OF DEVELOPMENT COMPANIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2806682a-383f-44b1-b96d-8e7ce6081a36/print/","posted_date":"2026-04-17","registrant_name":"NATIONAL ASSOCIATION OF DEVELOPMENT COMPANIES"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/72728b6d-a836-461b-b4ce-bdc30ce23cd2/print/","posted_date":"2026-04-19","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL ASSOCIATION OF DEVELOPMENT COMPANIES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6a2d9a0e-eba5-49a7-9beb-1ed237394ea9/print/","posted_date":"2026-01-21","registrant_name":"NATIONAL ASSOCIATION OF DEVELOPMENT COMPANIES"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/bac8c9aa-3f3a-43fb-a303-39e3c1e712c1/print/","posted_date":"2026-01-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":2,"quarter":4,"year":2025}
   ]
 }
