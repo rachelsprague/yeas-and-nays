@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7613",
   "congress": 119,
-  "congress_measure_count": 335,
+  "congress_measure_count": 338,
   "congress_median_organizations": 5,
-  "filing_count": 3,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 3,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CAPITAL REGION AIRPORT COMMISSION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd52daad-d86f-43da-967c-3e5cb5c6abe2/print/","posted_date":"2026-04-06","registrant_name":"RICHARD J. LEIDL, P.C."},{"client_name":"EXPERIMENTAL AIRCRAFT ASSOCIATION INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bd2f082d-1eda-43e4-a0c2-0b704278af6f/print/","posted_date":"2026-04-08","registrant_name":"EXPERIMENTAL AIRCRAFT ASSOCIATION, INC."},{"client_name":"VERTICAL AVIATION INTERNATIONAL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0a100050-f4c4-4c93-adb3-e3cc0e018305/print/","posted_date":"2026-04-13","registrant_name":"VERTICAL AVIATION INTERNATIONAL"}],"organization_count":3,"quarter":1,"year":2026}
+    {"filing_count":6,"filings":[{"client_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5cb8cda9-b018-494d-9802-3b6203a33a62/print/","posted_date":"2026-04-15","registrant_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA, INC."},{"client_name":"CAPITAL REGION AIRPORT COMMISSION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd52daad-d86f-43da-967c-3e5cb5c6abe2/print/","posted_date":"2026-04-06","registrant_name":"RICHARD J. LEIDL, P.C."},{"client_name":"EXPERIMENTAL AIRCRAFT ASSOCIATION INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bd2f082d-1eda-43e4-a0c2-0b704278af6f/print/","posted_date":"2026-04-08","registrant_name":"EXPERIMENTAL AIRCRAFT ASSOCIATION, INC."},{"client_name":"KREINDLER & KREINDLER (FOR CERTAIN AMERICAN 5342 CLIENTS)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d38d4006-b04c-419c-9166-5583e4c81a7d/print/","posted_date":"2026-04-14","registrant_name":"MCCARTHY ADVANCED CONSULTING LLC"},{"client_name":"SOUTHWEST AIRLINES PILOTS' ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9bd3dccc-9b22-4a88-9a6a-77444712376d/print/","posted_date":"2026-04-13","registrant_name":"SOUTHWEST AIRLINES PILOTS' ASSOCIATION"},{"client_name":"VERTICAL AVIATION INTERNATIONAL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0a100050-f4c4-4c93-adb3-e3cc0e018305/print/","posted_date":"2026-04-13","registrant_name":"VERTICAL AVIATION INTERNATIONAL"}],"organization_count":6,"quarter":1,"year":2026}
   ]
 }

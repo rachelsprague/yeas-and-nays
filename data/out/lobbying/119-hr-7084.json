@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-7084",
+  "congress": 119,
+  "congress_measure_count": 338,
+  "congress_median_organizations": 5,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":1,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b7541a80-6fba-41e7-a36c-ebefab91ae5b/print/","posted_date":"2026-04-14","registrant_name":"MCCARTHY ADVANCED CONSULTING LLC"}],"organization_count":1,"quarter":1,"year":2026}
+  ]
+}
