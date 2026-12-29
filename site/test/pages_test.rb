@@ -587,6 +587,20 @@ class PagesTest < Minitest::Test
     end
   end
 
+  # A member page's own portrait is its one search image (portrait.html,
+  # search_image); a vote page tags none, though it may show a sponsor's portrait.
+  def test_only_a_member_page_tags_its_own_portrait_as_its_search_image
+    member = Dir.glob(File.join(self.class.built, "members", "*", "index.html")).first
+    refute_nil member
+    id = File.basename(File.dirname(member))
+    tags = File.read(member).scan(/<img [^>]*data-pagefind-meta="image\[src\], image_alt\[alt\]"[^>]*>/)
+    assert_equal 1, tags.size, id
+    assert_includes tags.first, "/225x275/#{id}.jpg", id
+    vote = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first
+    html = built_page("votes/#{vote["congress"]}/#{vote["chamber"]}/#{vote["session"]}/#{vote["roll_number"]}")
+    refute_includes html, "image[src]"
+  end
+
   # A Senate vote's search title is the question, then the official title (the
   # measure title, else the Senate's vote title, as vote_title.html chooses),
   # escaped once.
