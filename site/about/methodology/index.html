@@ -1,0 +1,110 @@
+---
+search_type: About this site
+layout: default
+title: Methodology
+description: Where each kind of data on Yeas & Nays comes from, how corrections are found, and how the site defines its terms and kinds of votes.
+---
+<main id="main" class="wrap">
+  <section class="vote-head">
+    <a class="back" href="/about/" data-pagefind-ignore>← About this site</a>
+    <span class="kicker muted">About</span>
+    <h1 class="vote-h">Methodology</h1>
+    <p class="soft intro">Where each kind of data on this site comes from, how changes to the official record are found, and what the terms used on vote and member pages mean.</p>
+  </section>
+
+  {% include toc.html %}
+
+  <div class="prose">
+    <section id="sources">
+      <h2>Data sources</h2>
+      <p>Every vote and member record comes from a public, official or widely used source. Each vote page links to its original record. The data behind every page can be downloaded: see <a href="/data/">Download the data</a>.</p>
+      <dl>
+        <dt>House roll call votes</dt>
+        <dd>Office of the Clerk, U.S. House of Representatives, <a href="https://clerk.house.gov">clerk.house.gov</a></dd>
+        <dt>Senate roll call votes</dt>
+        <dd>United States Senate, <a href="https://www.senate.gov">senate.gov</a></dd>
+        <dt>Members: names, parties, states, districts and terms</dt>
+        <dd>congress-legislators, an open dataset maintained by the @unitedstates project, <a href="https://github.com/unitedstates/congress-legislators">github.com/unitedstates/congress-legislators</a></dd>
+        <dt>Members: official links</dt>
+        <dd>Each current member's official website, contact form, Washington office and phone, and official social media accounts, from the same congress-legislators dataset. Profiles show the X, Facebook, Instagram, YouTube, Mastodon and Bluesky accounts it lists; it also lists accounts on other services, such as Threads, which profiles do not show.</dd>
+        <dt>Bills: sponsors, summaries and text</dt>
+        <dd>Each bill's sponsor (the member who introduced it), introduced date, number of cosponsors and latest action, and the lists of bills each member introduced and cosponsored, come from <a href="https://www.congress.gov">congress.gov</a>. Summaries are written by the Congressional Research Service, Library of Congress, and shown exactly as published, labeled with the version of the bill they describe. Not every measure has one. Each vote page links to the measure's full text on Congress.gov. When the House and Senate passed different versions of a measure, its page lists each official text version from Congress.gov and each summary the Congressional Research Service wrote of a version. A measure's path, from introduction to law, comes from its actions on Congress.gov, which the Library of Congress records days after they happen, and from the recorded votes on this site. The lists of bills each member introduced and cosponsored are kept for each Congress on this site: a profile shows the member's latest Congress first, with each earlier one collapsed below it. Cosponsored lists are fetched over several hourly updates, so a member's profile shows its Bills cosponsored section once that member's list is first fetched. Likewise, a profile shows its Bills introduced section once that member's list of bills introduced has been fetched.</dd>
+        <dt>Bills: dates members cosponsored them</dt>
+        <dd>The date each member signed on as a cosponsor, shown in a profile's Activity section, comes from the bill status data the Government Publishing Office publishes for the Library of Congress on <a href="https://www.govinfo.gov/bulkdata/BILLSTATUS">govinfo.gov</a>. It is updated weekly, so a bill cosponsored since the last update shows in the Bills cosponsored list before it shows in Activity.</dd>
+        <dt>Committee hearings and closed meetings</dt>
+        <dd>House and Senate committee meetings, from the Congress.gov API, <a href="https://api.congress.gov">api.congress.gov</a>. Hearings open to the public are House meetings of type "Hearing", House meetings of type "Meeting" that list witnesses, and Senate "Open Hearing" meetings; the API lists witnesses for House hearings only. Markups and business meetings open to the public are House meetings of type "Markup", House meetings of type "Meeting" that list no witnesses, and Senate "Open Business Meeting" meetings. The House type "Meeting" covers more than business meetings: Congress.gov also lists some House hearings under it, which list witnesses, and Rules Committee meetings on bills, which don't. A hearing listed as type "Meeting" with no witnesses yet is labeled "Meeting" here until they are posted. A Senate meeting is listed as closed when its type says so. The House records no such type, so a House meeting is listed as closed when its official title says it is closed; a closed House meeting whose title doesn't say so isn't listed. See the <a href="/schedule/#committees">Schedule</a>.</dd>
+        <dt>Floor schedule ("Coming up")</dt>
+        <dd>House: the Majority Leader's weekly floor schedule, <a href="https://docs.house.gov/floor/">docs.house.gov</a>, which lists measures that may be considered that week. Senate: cloture motions filed and not yet voted on, from the Senate's daily floor activity, and the time the Senate next convenes, from <a href="https://www.senate.gov/legislative/LIS/floor_activity/floor_activity.htm">senate.gov</a>. Neither is a promise: items are often moved or dropped. See the <a href="/schedule/">floor schedule</a>.</dd>
+        <dt>Floor band (home page)</dt>
+        <dd>While a chamber is in session, the home page links its official live video and floor log. When the House convened, and when each chamber next convenes, come from the House Clerk's <a href="https://clerk.house.gov/FloorSummary">floor proceedings</a> and the Senate's session days on <a href="https://www.senate.gov/legislative/floor_activity_pail.htm">senate.gov</a>. The site is updated hourly, so the band can show up to an hour after a chamber adjourns. The Senate's line shows from the time it is scheduled to convene until senate.gov records its adjournment. Either chamber's line also drops 14 hours after the time it shows, in case the data stops updating. A line reads "In session" once the data shows the chamber convened, and "Scheduled session" when it shows only the scheduled time, as the Senate's line does, since senate.gov records a convening only after the Senate adjourns. The Senate's pro forma sessions are left out.</dd>
+        <dt>Members: biographies</dt>
+        <dd>The "Before Congress" section of a member's profile comes from the newest edition of the Congressional Directory, published by the Joint Committee on Printing on <a href="https://www.govinfo.gov/app/collection/cdir">govinfo.gov</a>. Each biography is shown as printed; the directory notes that biographies are furnished or authorized by each member's office. The directory comes out a few times each Congress, so members who took office after the newest edition have no biography until the next one.</dd>
+        <dt>Members: campaign finance</dt>
+        <dd>A profile's "Campaign finance" section shows what the member's campaign reported to the Federal Election Commission, from the FEC's <a href="https://api.open.fec.gov/developers/">OpenFEC API</a>: totals for each election the campaign reported for, receipts by the FEC's source categories, and itemized individual contributions by the contributor's state, from the FEC's processed records. Figures are refreshed about once a week. Campaign finance appears only on member pages, never beside a vote. See <a href="/how/campaign-finance/">What campaign finance reports show</a>.</dd>
+        <dt>Bills: lobbying reports</dt>
+        <dd>A bill's page lists the quarterly lobbying reports (LD-2) that name it, from <a href="https://lda.gov/">LDA.gov</a>, the Lobbying Disclosure Act database: each report's client, registrant, type and posting date, with a link to the report. Reports are matched to a bill by bill number, as the filer wrote it, and the newest version of an amended report counts. New reports are read as LDA.gov posts them. No amounts are shown, because a report's income or expenses cover every issue in it. Lobbying reports appear only on bill pages, never beside a vote. See <a href="/how/lobbying/">What lobbying reports show</a>.</dd>
+        <dt>Members: resolutions about them</dt>
+        <dd>A profile's "Resolutions about this member" section lists each censure, reprimand or expulsion resolution about the member that had a recorded vote, whatever its outcome, with every roll call on it. The list is kept by hand: the official record names the member only in the resolution's title, so each one is matched to its member's record by reading that title. Nothing else is listed there: no news reports, ethics committee findings or court records. See <a href="/how/censure/">How censure works</a>.</dd>
+        <dt>Supreme Court oral arguments</dt>
+        <dd>The Supreme Court's monthly argument calendars, case dockets, and lists of argument transcripts and audio, from <a href="https://www.supremecourt.gov/oral_arguments/calendarsandlists.aspx">supremecourt.gov</a>. A case is named by its parties as titled on its docket until it is argued, then as on the Court's transcript list. See <a href="/supreme-court/">Supreme Court oral arguments</a>.</dd>
+        <dt>Portraits</dt>
+        <dd>Official congressional portraits collected by the @unitedstates project, <a href="https://github.com/unitedstates/images">github.com/unitedstates/images</a>. Members without a portrait show their initials.</dd>
+        <dt>Updates</dt>
+        <dd>The site checks for new votes every hour.</dd>
+        <dt id="corrections">Corrections</dt>
+        <dd>Each hour the site also downloads again the 20 most recent votes of each session, in case the House Clerk or the Senate has revised one. If a vote's result, counts or any member's recorded position changed, its page is updated to the official record as it stands now, says it was corrected, and lists each change, old and new, with the date this site first saw it. The official files don't say when they were revised. If more than five votes change in the same hour, the change is taken to come from this site's own processing rather than the official record, and the pages are updated without listing it. Older votes aren't normally downloaded again, so a later revision to one may not show here. Posts already made on Bluesky aren't changed; when a correction changes a posted vote's result or counts, a reply under the post gives the new tally. Every change, and every error fixed on this site's own pages, is listed on <a href="/corrections/">Corrections</a>.</dd>
+      </dl>
+    </section>
+
+    <section id="definitions">
+      <h2>Definitions</h2>
+      <dl>
+        <dt>Recorded vote</dt>
+        <dd>A vote in which each member's position is recorded by name. Voice votes and unanimous consent are not included, because no individual positions are recorded. The ways each chamber votes are described in <a href="/how/voting/">How the House and Senate vote</a>.</dd>
+        <dt>Yea, Nay, Not Voting</dt>
+        <dd>Positions as recorded. The House records some votes as Aye and No; they appear here as recorded and count the same as Yea and Nay. Present is shown as Present and counts toward neither side.</dd>
+        <dt id="no-votes-against">No votes against</dt>
+        <dd>A recorded vote in which at least one member voted Yea and none voted Nay. Members who voted Present or did not vote may still appear in its tally. This is different from <a href="/how/dictionary/#unanimous_consent">unanimous consent</a>, which settles a question with no recorded vote.</dd>
+        <dt id="party-majority">Party majority</dt>
+        <dd>The position, Yea or Nay, taken by more than half of a party's members who voted Yea or Nay on that roll call. If a party splits evenly, it has no majority on that vote.</dd>
+        <dt>Voted against party majority</dt>
+        <dd>A member who voted Yea or Nay opposite their party's majority. Not Voting and Present never count as voting against.</dd>
+        <dt>Independents</dt>
+        <dd>Independents are grouped with the party they caucus with when party majorities are calculated. They are still labeled I everywhere on the site. <a href="/how/independents/">How independents are counted</a> explains more.</dd>
+        <dt id="missed-votes">Missed votes</dt>
+        <dd>Roll calls marked Not Voting, as a share of all roll calls held in the member's chamber while they were in office. Each Congress is counted on its own: a profile shows the member's latest Congress, with earlier ones in a table below, and never combines figures across Congresses. The rules on voting are described in <a href="/how/missed-votes/">How missed votes work</a>.</dd>
+        <dt>Voted with party majority</dt>
+        <dd>The share of a member's Yea and Nay votes that matched their party's majority. Votes where the party had no majority are left out.</dd>
+        <dt id="same-state-senators">Compared with the other senator</dt>
+        <dd>On a senator's profile, the roll calls in their latest Congress where both they and another senator from their state voted Yea or Nay, and how many of those the two voted the same way. If either voted Present or did not vote, the roll call is left out. The share voted the same way is shown only when both voted Yea or Nay on at least 20 of the same roll calls. When a seat changes hands during a Congress, each senator who held it is listed, counting only the roll calls they served together.</dd>
+        <dt>Terms</dt>
+        <dd>A profile counts a member's terms in their chamber across every Congress, from congress-legislators, including the current one. A partial term, after a special election or an appointment, counts as one term. "First term began" gives the year the earliest of them began.</dd>
+        <dt>Chamber median</dt>
+        <dd>The middle value among all members of the House, or of the Senate, who had at least a tenth as many roll calls in the current Congress as the member of that chamber with the most: half had a higher rate and half a lower one. The minimum leaves out members who were in office for only a small share of the chamber's roll calls. It appears under a member's missed votes and party majority figures for comparison.</dd>
+        <dt>Policy area</dt>
+        <dd>The single subject the Congressional Research Service assigns to each bill, such as Health or Taxation. A member's profile counts the bills they introduced and cosponsored in their latest Congress by policy area. New bills may not have one yet.</dd>
+      </dl>
+    </section>
+
+    <section id="procedural-votes">
+      <h2>How votes work</h2>
+      <p>Many recorded votes are not on whether to pass a measure. They decide how the chamber handles it: whether to take it up, end debate, change it, or send it to a committee. Each vote page states the official question and, under the result, what that kind of vote decides. The result always refers to that question. For example, "Motion to Refer: Passed" means the motion to send the measure to a committee was agreed to, not that the measure itself passed.</p>
+      <p>Some motions, such as motions to refer or table, are offered while a measure is pending on the floor. If one is agreed to, the measure is set aside or sent to committee without a vote on the measure itself.</p>
+      <dl>
+        {%- for q in site.data.procedures.questions %}
+        <dt>{{ q.term }}</dt>
+        <dd>{{ q.definition }}{% if q.more %} <a href="{{ q.more.url | escape }}">{{ q.more.label | escape }}</a>.{% endif %}</dd>
+        {%- endfor %}
+      </dl>
+      <h3 class="kicker soft" style="margin-top: 8px">Kinds of measures</h3>
+      <dl>
+        {%- for m in site.data.procedures.measures %}
+        <dt>{{ m.term }}</dt>
+        <dd>{{ m.definition }}</dd>
+        {%- endfor %}
+      </dl>
+      <p>Each kind's path, from introduction to law, is described in <a href="/how/bills/">How a bill becomes law</a>, and the two chambers' rules are compared in <a href="/how/house-and-senate/">How the House and Senate differ</a>. The prayer that opens each day's sitting is described in <a href="/how/opening-prayers/">Opening prayers and the chaplains</a>. These definitions, and other floor terms such as filibuster and unanimous consent, are also in the <a href="/how/dictionary/">dictionary of floor terms</a>.</p>
+      <p class="small soft">Definitions follow the House and Senate's own glossaries and rules. For more, see the <a href="https://www.congress.gov/help/legislative-glossary">Congress.gov legislative glossary</a>.</p>
+    </section>
+  </div>
+</main>
