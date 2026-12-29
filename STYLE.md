@@ -154,11 +154,10 @@ yeasandnaysdata.com/notes/
 The account has one pinned post, written by hand, that says what the account posts and where to find every vote. The same voice rules apply: facts only, no adjectives, no emoji or hashtags, no call to action. The posted text:
 
 ```
-The House and Senate each take hundreds of recorded votes a year, and every member's yea or nay is on the record. This account posts the ones that decide something: bills, nominations, cloture, vetoes. The tally, the party split, and who broke from their party. Every vote is on yeasandnaysdata.com.
+The House and Senate each take hundreds of recorded votes a year. This account posts the votes on bills, nominations, cloture and vetoes: the tally, the party split, and, when a few do, the members who voted against their party's majority. Every vote is on yeasandnaysdata.com.
 ```
 
-- It describes only what the bot does, as this guide sets out; keep it up to date when the post rules change.
-- The example is the pin as written and posted by hand. It summarizes where posts state counts and results, so its wording is looser than the post rules. Don't copy its phrasing into post templates or page copy.
+- It describes only what the bot does, as this guide sets out; keep it up to date when the post rules change. Bluesky posts can't be edited: to change the pin, post the new text, pin it, then delete the old post.
 - Any other post written by hand goes through the site's notes page (see Notes), not straight to Bluesky.
 
 ### Pacing
