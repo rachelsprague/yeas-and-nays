@@ -3,12 +3,12 @@
   "congress": 119,
   "congress_measure_count": 349,
   "congress_median_organizations": 5,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"FAMILY RESEARCH COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c75db128-2833-4809-93ce-1d10a78b9a34/print/","posted_date":"2026-04-16","registrant_name":"FAMILY RESEARCH COUNCIL"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/69675fd3-e36f-42d1-8988-f68c21ca47e1/print/","posted_date":"2026-04-15","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"},{"client_name":"NATIONAL RIGHT LIFE COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/00d89700-df2d-4c81-bbec-58e150aa8a20/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL RIGHT TO LIFE COMMITTEE"}],"organization_count":3,"quarter":1,"year":2026},
+    {"filing_count":4,"filings":[{"client_name":"FAMILY RESEARCH COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c75db128-2833-4809-93ce-1d10a78b9a34/print/","posted_date":"2026-04-16","registrant_name":"FAMILY RESEARCH COUNCIL"},{"client_name":"NATIONAL COUNCIL OF JEWISH WOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/69675fd3-e36f-42d1-8988-f68c21ca47e1/print/","posted_date":"2026-04-15","registrant_name":"NATIONAL COUNCIL OF JEWISH WOMEN"},{"client_name":"NATIONAL RIGHT LIFE COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/00d89700-df2d-4c81-bbec-58e150aa8a20/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL RIGHT TO LIFE COMMITTEE"},{"client_name":"REPRODUCTIVE FREEDOM FOR ALL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d41f331d-e6eb-447a-8abc-827f1114aa18/print/","posted_date":"2026-04-20","registrant_name":"REPRODUCTIVE FREEDOM FOR ALL"}],"organization_count":4,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"POWER TO DECIDE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6e97382b-d634-4402-a76c-ba93a065d49e/print/","posted_date":"2026-01-20","registrant_name":"POWER TO DECIDE"}],"organization_count":1,"quarter":4,"year":2025}
   ]
 }

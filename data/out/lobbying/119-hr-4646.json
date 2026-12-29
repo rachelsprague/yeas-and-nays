@@ -3,11 +3,12 @@
   "congress": 119,
   "congress_measure_count": 349,
   "congress_median_organizations": 5,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CITRUS COUNTY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/31fa22f1-4111-4c41-94e7-b691851ce2ff/print/","posted_date":"2026-04-20","registrant_name":"ALCALDE & FAY"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"CITRUS COUNTY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/28787b54-7793-4b9e-ace8-8bc1b0125601/print/","posted_date":"2026-01-20","registrant_name":"ALCALDE & FAY"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CITRUS COUNTY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2e874a2c-3bfa-4e42-993f-c59f7ca49f0a/print/","posted_date":"2025-10-20","registrant_name":"ALCALDE & FAY"}],"organization_count":1,"quarter":3,"year":2025}
   ]

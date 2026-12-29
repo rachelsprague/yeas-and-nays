@@ -3,12 +3,12 @@
   "congress": 119,
   "congress_measure_count": 349,
   "congress_median_organizations": 5,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6afbfc4-40e2-40dc-813f-cd5a843ad488/print/","posted_date":"2026-04-08","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN EXPLORATION & MINING ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d6afbfc4-40e2-40dc-813f-cd5a843ad488/print/","posted_date":"2026-04-08","registrant_name":"AMERICAN EXPLORATION & MINING ASSOCIATION"},{"client_name":"EARTHWORKS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/41091baa-6b76-436c-abbf-ad68a161c726/print/","posted_date":"2026-04-20","registrant_name":"EARTHWORKS"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"TOYOTA MOTOR NORTH AMERICA INC (TMA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/bdd62ac1-2e52-4f19-b5a6-fbfc0248ff6c/print/","posted_date":"2025-10-20","registrant_name":"TOYOTA MOTOR NORTH AMERICA, INC. (TMA)"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/88ca9cb6-f6d6-440b-bc25-da1db5732aa1/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL MINING ASSOCIATION"},{"client_name":"TOYOTA MOTOR NORTH AMERICA INC (TMA)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/425fc107-2d5c-4827-a6d6-fb03386a0c5d/print/","posted_date":"2025-07-17","registrant_name":"TOYOTA MOTOR NORTH AMERICA, INC. (TMA)"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"ASSOCIATION FOR UNCREWED VEHICLE SYSTEMS INTERNATIONAL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/dc8f67ac-e564-4743-8369-dff092208986/print/","posted_date":"2025-04-21","registrant_name":"ASSOCIATION FOR UNCREWED VEHICLE SYSTEMS INTERNATIONAL"},{"client_name":"NATIONAL MINING ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e1ff21b9-5c5f-488b-a086-62d404d6635a/print/","posted_date":"2025-04-21","registrant_name":"NATIONAL MINING ASSOCIATION"}],"organization_count":2,"quarter":1,"year":2025}
