@@ -346,7 +346,8 @@ class LayoutTest < Minitest::Test
     assert_equal "A bill to name the &quot;KK&quot; &lt;kk&gt; O&#39;Kay &amp; Co Post Office", meta.(vote, "og:title")
     assert_equal "House roll call 1, Jan. 3, 2025. Passage: Passed, 0 Yea · 1 Nay.", meta.(vote, "og:description")
     assert_equal "https://yeasandnaysdata.com/votes/119/house/1/1/", meta.(vote, "og:url")
-    assert_equal "About &amp; methodology", meta.(pages.fetch("/about/index.html"), "og:title")
+    assert_equal "About", meta.(pages.fetch("/about/index.html"), "og:title")
+    assert_equal "Methodology", meta.(pages.fetch("/about/methodology/index.html"), "og:title")
     assert_equal "Every recorded vote in the U.S. House and Senate, from the official record.",
                  meta.(pages.fetch("/index.html"), "og:description")
   end

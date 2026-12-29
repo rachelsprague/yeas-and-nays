@@ -205,7 +205,7 @@ class VotePageTest < Minitest::Test
     link = '<a class="link small" href="/how/expulsion/" data-pagefind-ignore>How expulsion works</a>'
     assert_includes built.fetch("/votes/119/house/1/1/index.html"), link
     refute_includes without_footer(built.fetch("/votes/119/house/1/2/index.html")), "/how/expulsion/"
-    assert_includes built.fetch("/about/index.html"), '<a href="/how/expulsion/">How expulsion works</a>.'
+    assert_includes built.fetch("/about/methodology/index.html"), '<a href="/how/expulsion/">How expulsion works</a>.'
     assert_includes built.fetch("/how/expulsion/index.html"), "<h1 class=\"vote-h\">How expulsion works</h1>"
   end
 
@@ -217,7 +217,7 @@ class VotePageTest < Minitest::Test
     link = '<a class="link small" href="/how/bills/" data-pagefind-ignore>How a bill becomes law</a>'
     assert_includes built.fetch("/votes/119/house/1/1/index.html"), link
     refute_includes without_footer(built.fetch("/votes/119/house/1/2/index.html")), "/how/bills/"
-    assert_includes without_footer(built.fetch("/about/index.html")), '<a href="/how/bills/">How a bill becomes law</a>'
+    assert_includes without_footer(built.fetch("/about/methodology/index.html")), '<a href="/how/bills/">How a bill becomes law</a>'
     assert_includes built.fetch("/how/bills/index.html"), "<h1 class=\"vote-h\">How a bill becomes law</h1>"
   end
 
@@ -261,7 +261,7 @@ class VotePageTest < Minitest::Test
     assert_includes page, 'See also: <a href="#cloture">Cloture (Senate)</a>.</dd>'
     assert_includes page, '<a href="/how/expulsion/">How expulsion works</a>.'
     page[%r{<dl>.*</dl>}m].scan(/href="#([^"]*)"/).flatten.each { |id| assert_includes ids, id }
-    assert_includes built.fetch("/about/index.html"), '<a href="/how/dictionary/">dictionary of floor terms</a>'
+    assert_includes built.fetch("/about/methodology/index.html"), '<a href="/how/dictionary/">dictionary of floor terms</a>'
     assert_includes without_footer(built.fetch("/404.html")), 'href="/how/dictionary/"'
     # The 404 page lists the explainers, not the /how/ hub itself.
     refute_includes built.fetch("/404.html")[%r{<h2>How things work</h2>.*?</ul>}m], 'href="/how/"'
@@ -706,7 +706,7 @@ class CorrectionsTest < Minitest::Test
     # _data/corrections.yml starts empty.
     assert_includes page, "No errors have been corrected so far."
     refute_includes page, "No changes to the official record"
-    assert_includes built.fetch("/about/index.html"), %(<a href="/corrections/">Corrections</a>)
+    assert_includes without_footer(built.fetch("/about/methodology/index.html")), %(<a href="/corrections/">Corrections</a>)
     assert_includes built.fetch("/index.html")[%r{<footer.*</footer>}m], %(<a href="/corrections/">Corrections</a>)
 
     empty = without_footer(build_site([MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]]).fetch("/corrections/index.html"))

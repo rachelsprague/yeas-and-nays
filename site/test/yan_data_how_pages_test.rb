@@ -46,7 +46,7 @@ class MissedVotesPageTest < Minitest::Test
   def test_member_tile_and_about_link_here
     pages = build_site([member("Z000001", "house", 2.0)], [[EscapingTest::VOTE, EscapingTest::DOC]])
     assert_includes pages.fetch("/members/Z000001/index.html"), %(<a class="link" href="/how/missed-votes/">Missed votes</a>)
-    assert_includes without_footer(pages.fetch("/about/index.html")), %(<a href="/how/missed-votes/">How missed votes work</a>)
+    assert_includes without_footer(pages.fetch("/about/methodology/index.html")), %(<a href="/how/missed-votes/">How missed votes work</a>)
   end
 end
 
@@ -62,7 +62,7 @@ class VotingPageTest < Minitest::Test
   def test_page_builds_and_about_and_bills_link_it
     assert_includes pages.fetch("/how/voting/index.html"), %(<h1 class="vote-h">How the House and Senate vote</h1>)
     link = %(<a href="/how/voting/">How the House and Senate vote</a>)
-    assert_includes without_footer(pages.fetch("/about/index.html")), link
+    assert_includes without_footer(pages.fetch("/about/methodology/index.html")), link
     assert_includes without_footer(pages.fetch("/how/bills/index.html")), link
   end
 
@@ -73,9 +73,9 @@ class VotingPageTest < Minitest::Test
     anchors.each { |id| assert_includes ids, id }
   end
 
-  def test_definitions_link_lands_on_about
-    assert_includes without_footer(pages.fetch("/how/voting/index.html")), %(href="/about/#definitions")
-    assert_includes pages.fetch("/about/index.html"), %(<section id="definitions">)
+  def test_definitions_link_lands_on_methodology
+    assert_includes without_footer(pages.fetch("/how/voting/index.html")), %(href="/about/methodology/#definitions")
+    assert_includes pages.fetch("/about/methodology/index.html"), %(<section id="definitions">)
   end
 end
 
@@ -91,7 +91,7 @@ class HouseAndSenatePageTest < Minitest::Test
   def test_page_builds_and_about_bills_and_voting_link_it
     assert_includes pages.fetch("/how/house-and-senate/index.html"), %(<h1 class="vote-h">How the House and Senate differ</h1>)
     link = %(<a href="/how/house-and-senate/">How the House and Senate differ</a>)
-    %w[/about/ /how/bills/ /how/voting/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
+    %w[/about/methodology/ /how/bills/ /how/voting/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
   end
 
   def test_dictionary_links_name_existing_entries
@@ -116,7 +116,7 @@ class OpeningPrayersPageTest < Minitest::Test
     assert_includes page, %(<h1 class="vote-h">Opening prayers and the chaplains</h1>)
     assert_includes page, %(<a href="/how/house-and-senate/">How the House and Senate differ</a>)
     link = %(<a href="/how/opening-prayers/">Opening prayers and the chaplains</a>)
-    %w[/about/ /how/house-and-senate/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
+    %w[/about/methodology/ /how/house-and-senate/].each { |url| assert_includes without_footer(pages.fetch("#{url}index.html")), link }
   end
 end
 
@@ -278,6 +278,42 @@ class WarPowersPageTest < Minitest::Test
   def test_internal_links_resolve
     pages.fetch(PATH).scan(%r{href="(/(?:how|bills|votes)/[^"#]*)"}).flatten.uniq.each do |url|
       assert_includes pages.keys, "#{url}index.html"
+    end
+  end
+end
+
+# About is short; the full sources, definitions and How votes work are on
+# /about/methodology/. About sends links to a moved section id on.
+class AboutPageTest < Minitest::Test
+  include SiteBuild
+
+  def pages
+    @@pages ||= build_site([EscapingTest::MEMBER], [[EscapingTest::VOTE, EscapingTest::DOC]])
+  end
+
+  def test_about_links_methodology_and_methodology_links_back
+    about = without_footer(pages.fetch("/about/index.html"))
+    method = without_footer(pages.fetch("/about/methodology/index.html"))
+    assert_includes about, %(<a href="/about/methodology/">Methodology</a>)
+    assert_includes method, %(<a class="back" href="/about/" data-pagefind-ignore>)
+    assert_includes method, %(<h1 class="vote-h">Methodology</h1>)
+  end
+
+  def test_moved_ids_are_forwarded_and_no_page_links_the_old_anchor
+    about = pages.fetch("/about/index.html")
+    method = pages.fetch("/about/methodology/index.html")
+    moved = about[/var moved = \[([^\]]*)\]/, 1].scan(/"([^"]+)"/).flatten
+    refute_empty moved
+    about_ids = about.scan(/ id="([^"]+)"/).flatten
+    method_ids = method.scan(/ id="([^"]+)"/).flatten
+    moved.each do |id|
+      assert_includes method_ids, id
+      refute_includes about_ids, id
+    end
+    # Every id that left About is in the list.
+    %w[definitions procedural-votes party-majority corrections].each { |id| assert_includes moved, id }
+    pages.each do |path, html|
+      html.scan(%r{href="/about/#([^"]+)"}).flatten.each { |id| refute_includes moved, id, path }
     end
   end
 end

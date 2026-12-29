@@ -625,7 +625,8 @@ class PagesTest < Minitest::Test
       "votes/#{vote["congress"]}/#{vote["chamber"]}/#{vote["session"]}/#{vote["roll_number"]}" => ["Votes", false],
       "how/vetoes" => ["How it works", true],
       "how/dictionary/cloture" => ["How it works", true],
-      "about" => ["About this site", true]
+      "about" => ["About this site", true],
+      "about/methodology" => ["About this site", true]
     }.each do |rel, (label, weighted)|
       html = built_page(rel)
       assert_equal [label], html.scan(/data-pagefind-filter="Show:([^"]*)"/).flatten, rel
@@ -658,8 +659,8 @@ class PagesTest < Minitest::Test
   end
 
   # How independents are counted: listed on the /how/ hub and linked from the
-  # About page's "Independents" entry and the caucuses page (not the footer),
-  # and every link to another page of this site leads to a built page.
+  # Methodology page's "Independents" entry and the caucuses page (not the
+  # footer), and every link to another page of this site leads to a built page.
   def test_independents_page_is_linked_and_its_links_resolve
     html = built_page("how/independents")
     assert_includes html, %(<h1 class="vote-h">How independents are counted</h1>)
@@ -668,7 +669,7 @@ class PagesTest < Minitest::Test
       assert File.exist?(File.join(self.class.built, url, "index.html")), url
     end
     link = %(<a href="/how/independents/">How independents are counted</a>)
-    %w[how about how/caucuses].each do |rel|
+    %w[how about/methodology how/caucuses].each do |rel|
       assert_includes built_page(rel).sub(%r{<footer.*</footer>}m, ""), link, rel
     end
   end
