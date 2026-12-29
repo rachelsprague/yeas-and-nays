@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-2616",
   "congress": 119,
-  "congress_measure_count": 347,
+  "congress_measure_count": 349,
   "congress_median_organizations": 5,
-  "filing_count": 11,
+  "filing_count": 12,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 5,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/90bb520c-938b-4e21-8f78-58ffc2d9125d/print/","posted_date":"2026-04-14","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/29f7ee4d-02bd-47af-b7e6-5ed316143e74/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/90bb520c-938b-4e21-8f78-58ffc2d9125d/print/","posted_date":"2026-04-14","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6d9065cd-a0cf-4e8a-9fa1-daee10c7c350/print/","posted_date":"2026-01-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"EXPERIAN NORTH AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f7032db8-07aa-421a-973c-18c012096bb9/print/","posted_date":"2025-10-20","registrant_name":"EXPERIAN NORTH AMERICA"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/624f2257-8b86-4e1d-bbca-c08f195fdc69/print/","posted_date":"2025-10-20","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a7c56461-e746-4fc8-ac7b-4ea9a42b9162/print/","posted_date":"2025-07-18","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"EXPERIAN NORTH AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b4a82bf2-0cb3-42c3-a05e-4c20e49a3dbb/print/","posted_date":"2025-07-16","registrant_name":"EXPERIAN NORTH AMERICA"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f01e38b4-9536-458a-9c7f-de1d38cbf913/print/","posted_date":"2025-07-16","registrant_name":"HUMAN RIGHTS CAMPAIGN"},{"client_name":"NATIONAL EDUCATION ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f7808e22-a767-4f2e-8312-e756fd83e675/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL EDUCATION ASSOCIATION"}],"organization_count":4,"quarter":2,"year":2025},
