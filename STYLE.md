@@ -158,6 +158,7 @@ The House and Senate each take hundreds of recorded votes a year, and every memb
 ```
 
 - It describes only what the bot does, as this guide sets out; keep it up to date when the post rules change.
+- The example is the pin as written and posted by hand. It summarizes where posts state counts and results, so its wording is looser than the post rules. Don't copy its phrasing into post templates or page copy.
 - Any other post written by hand goes through the site's notes page (see Notes), not straight to Bluesky.
 
 ### Pacing
