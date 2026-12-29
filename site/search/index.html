@@ -26,9 +26,18 @@ search: false
   (function () {
     "use strict";
     if (typeof PagefindUI === "undefined") return;
+    var root = document.querySelector("#search");
+    // Only a member's own page keeps an image: its portrait (portrait.html,
+    // search_image). Pagefind would otherwise give a vote or bill result the
+    // first portrait on its page, such as its sponsor's.
+    var MEMBER_PAGE = /^\/members\/[^/]+\/$/;
     var ui = new PagefindUI({
       element: "#search",
-      showImages: false,
+      showImages: true,
+      processResult: function (result) {
+        if (result.meta && !MEMBER_PAGE.test(new URL(result.url, location.href).pathname)) delete result.meta.image;
+        return result;
+      },
       showSubResults: false,
       resetStyles: false,
       showEmptyFilters: false,
@@ -38,6 +47,11 @@ search: false
         zero_results: "Nothing matches [SEARCH_TERM]. Try a bill number, a name or a state."
       }
     });
+    // A member with no portrait yet: drop the broken image, and the empty box
+    // hides (site.css). Error events don't bubble, so listen in the capture phase.
+    root.addEventListener("error", function (e) {
+      if (e.target.tagName === "IMG") e.target.remove();
+    }, true);
     // Only once the UI is in place: if the constructor throws, the fallback stays.
     document.querySelector("[data-search-fallback]").remove();
     var q = new URLSearchParams(location.search).get("q");
