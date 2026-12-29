@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-3109",
   "congress": 119,
-  "congress_measure_count": 327,
+  "congress_measure_count": 326,
   "congress_median_organizations": 5,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":2,"year":2025},
   "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"COUNTY OF KERN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b3900cf6-1cbb-4396-ad74-0c549a3ceae0/print/","posted_date":"2026-01-20","registrant_name":"TOWNSEND PUBLIC AFFAIRS, INC"},{"client_name":"PHILLIPS 66","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4d78cf24-1a12-4497-936e-12aaa04b6b62/print/","posted_date":"2026-01-20","registrant_name":"PHILLIPS 66"}],"organization_count":3,"quarter":4,"year":2025},
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN FUEL & PETROCHEMICAL MANUFACTURERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cb29ad0d-36f3-4f77-b57d-aa5fc26ae466/print/","posted_date":"2026-03-02","registrant_name":"AMERICAN FUEL & PETROCHEMICAL MANUFACTURERS"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"COUNTY OF KERN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b3900cf6-1cbb-4396-ad74-0c549a3ceae0/print/","posted_date":"2026-01-20","registrant_name":"TOWNSEND PUBLIC AFFAIRS, INC"},{"client_name":"PHILLIPS 66","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4d78cf24-1a12-4497-936e-12aaa04b6b62/print/","posted_date":"2026-01-20","registrant_name":"PHILLIPS 66"}],"organization_count":4,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/29536d1f-c585-4715-b4c3-0854dfff9102/print/","posted_date":"2025-07-21","registrant_name":"EARTHJUSTICE ACTION"}],"organization_count":2,"quarter":2,"year":2025}
   ]
