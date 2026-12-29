@@ -9,10 +9,12 @@
   positions mart fails, rather than the row being silently dropped.
 
   Party, caucus, seat, and label come from the member's period covering the vote
-  date. The official record occasionally lists a member outside the dates in
-  congress-legislators (a member-elect who never took the seat on the opening
-  quorum call; a departure dated a day early). Those positions are kept as
-  recorded and matched to the member's nearest period in that chamber, with
+  date. When two periods cover it (one term ends the day the next begins), the
+  one overlapping the vote's own Congress wins. The official record
+  occasionally lists a member outside the dates in congress-legislators (a
+  member-elect who never took the seat on the opening quorum call; a
+  departure dated a day early). Those positions are kept as recorded and
+  matched to the member's nearest period in that chamber, with
   term_covers_vote_date = false.
 -#}
 
@@ -48,6 +50,10 @@ positions as (
 
 periods as (
     select * from {{ ref('int_member_periods') }}
+),
+
+congresses as (
+    select * from {{ ref('congresses') }}
 )
 
 select
@@ -73,16 +79,21 @@ select
     votes.vote_date between periods.period_start and periods.period_end as term_covers_vote_date
 from positions
 inner join votes on votes.vote_id = positions.vote_id
+left join congresses
+    on congresses.congress = votes.congress
 left join periods
     on periods.bioguide_id = positions.bioguide_id
     and periods.chamber = votes.chamber
 -- Prefer a period covering the vote date; period boundaries can share a day
--- (one term ends the day the next begins), so among those take the latest
--- start. Otherwise take the period nearest the vote date.
+-- (one term ends the day the next begins). Among those, prefer the period
+-- overlapping the vote's own Congress, so a roll call on the last day of a
+-- Congress keeps that Congress's term; then take the latest start. Otherwise
+-- take the period nearest the vote date.
 qualify row_number() over (
     partition by positions.vote_id, coalesce(positions.bioguide_id, positions.lis_id)
     order by
         (votes.vote_date between periods.period_start and periods.period_end) desc nulls last,
+        (periods.period_end > congresses.start_date and periods.period_start < congresses.end_date) desc nulls last,
         least(abs(datediff('day', periods.period_start, votes.vote_date)),
               abs(datediff('day', periods.period_end, votes.vote_date))) asc nulls last,
         periods.period_start desc

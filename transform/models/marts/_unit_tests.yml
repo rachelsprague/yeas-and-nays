@@ -118,6 +118,9 @@ unit_tests:
           - {vote_id: h3, bioguide_id: A1}
           - {vote_id: h1, bioguide_id: B1}
           - {vote_id: h3, bioguide_id: B1}
+      - input: ref('congresses')
+        rows:
+          - {congress: 119, start_date: 2025-01-03, end_date: 2027-01-03}
       - input: ref('stg_senate__positions')
         rows:
           - {vote_id: s1, lis_id: S001}
@@ -139,6 +142,38 @@ unit_tests:
         - {vote_id: h1, bioguide_id: B1, state: KY, district: 4, party: R, caucus_party: R, term_covers_vote_date: true}
         - {vote_id: h3, bioguide_id: B1, state: KY, district: 4, party: R, caucus_party: R, term_covers_vote_date: false}
         - {vote_id: s1, bioguide_id: B1, state: KY, district: null, party: R, caucus_party: R, term_covers_vote_date: true}
+
+  - name: positions_on_the_day_one_congress_ends_keep_that_congress_term
+    description: >
+      A term ends the day the next begins, so a vote on that day is covered by
+      both periods. A roll call in the ending Congress takes that Congress's
+      period, and one in the new Congress takes the new period, even when the
+      new Congress isn't in the congresses seed yet.
+    model: int_positions_resolved
+    given:
+      - input: ref('int_votes_unioned')
+        rows:
+          - {vote_id: h119, chamber: house, congress: 119, vote_date: 2027-01-03}
+          - {vote_id: h120, chamber: house, congress: 120, vote_date: 2027-01-03}
+      - input: ref('congresses')
+        rows:
+          - {congress: 119, start_date: 2025-01-03, end_date: 2027-01-03}
+      - input: ref('stg_house__positions')
+        rows:
+          - {vote_id: h119, bioguide_id: A1}
+          - {vote_id: h120, bioguide_id: A1}
+      - input: ref('stg_senate__positions')
+        rows: []
+      - input: ref('stg_legislators__people')
+        rows: []
+      - input: ref('int_member_periods')
+        rows:
+          - {bioguide_id: A1, chamber: house, state: CA, district: 9, party: R, caucus_party: R, period_start: 2025-01-03, period_end: 2027-01-03}
+          - {bioguide_id: A1, chamber: house, state: CA, district: 11, party: I, caucus_party: D, period_start: 2027-01-03, period_end: 2029-01-03}
+    expect:
+      rows:
+        - {vote_id: h119, bioguide_id: A1, state: CA, district: 9, party: R, caucus_party: R, term_covers_vote_date: true}
+        - {vote_id: h120, bioguide_id: A1, state: CA, district: 11, party: I, caucus_party: D, term_covers_vote_date: true}
 
   - name: member_periods_resolve_independent_caucus_and_mid_term_switch
     description: >
