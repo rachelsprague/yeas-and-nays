@@ -73,6 +73,33 @@ unit_tests:
         - {vote_id: s119-2-0249, measure_title: null, amendment_purpose: To establish certain standards., bill_type: s, bill_number: "4668"}
         - {vote_id: s119-2-0250, measure_title: "Jane Doe, of Ohio, to be a Judge", amendment_purpose: null, bill_type: null, bill_number: null}
 
+  - name: house_vote_links_use_the_session_year
+    description: >
+      The Clerk files a vote under its session's year. A second-session vote cast
+      in the first days of January, before the next Congress convenes, links to
+      the previous year's files.
+    model: stg_house__votes
+    given:
+      - input: source('staged', 'house_votes')
+        format: sql
+        rows: |
+          select * from (values
+              ('2025/roll005.xml', '119', '1st', '5', '7-Jan-2025', '12:30'),
+              ('2026/roll360.xml', '119', '2nd', '360', '2-Jan-2027', '11:15'),
+              ('2027/roll001.xml', '120', '1st', '1', '3-Jan-2027', '13:05')
+          ) as t (source_file, congress, session, rollcall_num, action_date, action_time_etz),
+          (select
+              null::varchar as legis_num, null::varchar as vote_question, null::varchar as vote_type,
+              null::varchar as vote_result, null::varchar as vote_desc, null::varchar as amendment_num,
+              null::varchar as amendment_author, '1' as yea_total, '1' as nay_total,
+              '0' as present_total, '0' as not_voting_total, null::varchar as bill_type,
+              null::varchar as bill_number)
+    expect:
+      rows:
+        - {vote_id: h119-1-0005, source_url: "https://clerk.house.gov/Votes/20255", xml_url: "https://clerk.house.gov/evs/2025/roll005.xml"}
+        - {vote_id: h119-2-0360, source_url: "https://clerk.house.gov/Votes/2026360", xml_url: "https://clerk.house.gov/evs/2026/roll360.xml"}
+        - {vote_id: h120-1-0001, source_url: "https://clerk.house.gov/Votes/20271", xml_url: "https://clerk.house.gov/evs/2027/roll001.xml"}
+
   - name: house_actions_split_out_decisions_without_a_roll_call
     description: >
       The question and outcome are read from lines that record a final decision by voice

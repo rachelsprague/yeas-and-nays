@@ -5,8 +5,9 @@ from pathlib import Path
 
 # The Congress in session: the bot posts its votes and ingest refreshes its recent files.
 CONGRESS = 119
-# Every Congress on the site, each session -> its calendar year. House Clerk files are
-# organized by calendar year; Senate files by session number. Past Congresses stay on
+# Every Congress on the site, each session -> its year. House Clerk files are organized
+# by the session's year (a second-session vote cast in early January of the next year is
+# under the session's year); Senate files by session number. Past Congresses stay on
 # the site; once REFRESH_AFTER_END has passed since one ended, ingest re-fetches its
 # files only when they're missing (a lost cache). Keep transform/seeds/congresses.csv
 # (and dbt's `congress` var, for CONGRESS) in step; tests/test_congresses_seed.py checks.

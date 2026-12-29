@@ -15,7 +15,7 @@ Yeas & Nays reports recorded votes in the U.S. House and Senate. It states what 
 - **Names as officially listed,** with party and state: `Murkowski (R-AK)`. House members include district: `Lawler (R-NY-17)`.
 - **Use the chamber's own terms.** House: "Yea / Nay" or "Aye / No" as recorded. Senate: "Yea / Nay." Always include "Present" and "Not Voting" counts on the site; in posts, include them only when nonzero.
 - **No emoji, hashtags, or calls to action** ("contact your rep," "share this"). One exception, on the site only: every vote page has the same "Write to your members" tool. It fills a letter with only facts from the record (the roll call, the question, the member's recorded vote, the result, the source link) and leaves the message to the reader. It suggests no position or wording, appears identically on every vote, sends nothing and stores nothing. Bot posts and page copy never ask readers to act.
-- **No commentary from the account.** It does not reply, quote-post, or repost others. Its one kind of reply is a correction under its own post (see Corrections below).
+- **No commentary from the account.** It does not reply, quote-post, or repost others. Its one kind of reply is a correction under its own post (see Corrections below). Its only post written by hand outside the notes page is one pinned post that says what the account posts (see Pinned post below).
 
 ## Campaign finance and lobbying (site only)
 
@@ -148,6 +148,17 @@ yeasandnaysdata.com/notes/
 - The note's text as written for the site, which follows this guide: facts only, from an official source, which the notes page links.
 - Notes the site writes from the floor schedule (a pro forma session, no more sittings this week) are not posted.
 - A note first seen more than 2 days after its date isn't posted, and none goes out before the notes page shows it.
+
+### Pinned post
+
+The account has one pinned post, written by hand, that says what the account posts and where the data comes from. The same voice rules apply: facts only, no adjectives, no emoji or hashtags, no call to action. For example:
+
+```
+Yeas & Nays posts recorded votes in the U.S. House and Senate as the House Clerk and the Senate record them: result, tally, party breakdown and a link to the vote. Every roll call, member and bill is on yeasandnaysdata.com.
+```
+
+- It describes only what the bot does, as this guide sets out; keep it up to date when the post rules change.
+- Any other post written by hand goes through the site's notes page (see Notes), not straight to Bluesky.
 
 ### Pacing
 
