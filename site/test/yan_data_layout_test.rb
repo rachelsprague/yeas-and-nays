@@ -22,7 +22,7 @@ class LayoutTest < Minitest::Test
     "/committees/index.html" => "/members/", "/members/report-cards/index.html" => "/members/",
     "/schedule/index.html" => "/schedule/", "/watch/index.html" => "/schedule/",
     "/notes/index.html" => "/schedule/", "/about/index.html" => nil, "/privacy/index.html" => nil,
-    "/activity/index.html" => "/explore/", "/keep-up/index.html" => "/board/",
+    "/activity/index.html" => "/explore/", "/keep-up/index.html" => nil,
     "/votes/senate-no-roll-call/index.html" => "/votes/", "/votes/laws/index.html" => "/votes/",
     "/votes/parties/index.html" => "/votes/", "/trends/index.html" => "/explore/",
     "/policy-areas/index.html" => "/explore/", "/explore/index.html" => "/explore/", "/bills/index.html" => "/explore/",
@@ -36,14 +36,34 @@ class LayoutTest < Minitest::Test
     CURRENT.fetch(path) { SECTIONS.find { |prefix, _| path.start_with?(prefix) }&.last }
   end
 
+  # The top bar's links, then the More menu's, in order.
+  TOP_LINKS = %w[/votes/ /members/ /schedule/ /how/ /explore/].freeze
+  MORE_LINKS = %w[/find/ /committees/ /watch/ /board/ /keep-up/ /data/ /whats-new/ /about/].freeze
+
+  # The More link a page marks current: the one its path starts with.
+  def current_more(path)
+    MORE_LINKS.find { |href| path.start_with?(href) }
+  end
+
+  # More itself is underlined on a page under one of its links that no
+  # top-bar section claims (Find your members stays under Members).
+  def more_underlined?(path)
+    !current_more(path).nil? && current_nav(path).nil?
+  end
+
   def test_masthead_and_footer_link_to_the_schedule_and_explore_and_mark_the_current_page
     pages = build
     assert_empty CURRENT.keys - pages.keys
     pages.except(*BARE).each do |path, html|
       nav = html[%r{<nav class="mainnav" aria-label="Main">(.*?)</nav>}m, 1]
       refute_nil nav, "#{path}: no main nav"
-      assert_equal %w[/votes/ /members/ /schedule/ /how/ /explore/ /board/], nav.scan(/<a href="([^"]+)"/).flatten, path
-      assert_equal [current_nav(path)].compact, nav.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
+      top, more = nav.split(/<details class="moremenu"/, 2)
+      refute_nil more, "#{path}: no More menu"
+      assert_equal TOP_LINKS, top.scan(/<a href="([^"]+)"/).flatten, path
+      assert_equal MORE_LINKS, more.scan(/<a href="([^"]+)"/).flatten, path
+      assert_equal [current_nav(path)].compact, top.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
+      assert_equal [current_more(path)].compact, more.scan(/<a href="([^"]+)" aria-current="page">/).flatten, path
+      assert_equal more_underlined?(path), more.include?('<summary class="current">'), "#{path}: More underlined"
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/schedule/">Schedule</a>', path
       assert_includes html[%r{<footer.*</footer>}m].to_s, '<a href="/explore/">All Explore pages</a>', path
     end
