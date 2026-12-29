@@ -24,14 +24,16 @@ with senate_flagged as (
         congress,
         convene_time_et,
         adjourn_time_et,
+        lead(convene_time_et) over (order by convene_time_et) as next_sitting_time_et,
         lag(next_convene_pro_forma) over (order by convene_time_et) as flagged
     from {{ ref('stg_floor__senate_session_days') }}
     where convene_time_et is not null
 ),
 
 -- A pro forma session conducts no business, so a Senate roll call during a sitting
--- (from when it convened until it adjourned, or at any later time while it's still
--- open) means the Senate made it a real session: the flag is overridden to false.
+-- (from when it convened until it adjourned) means the Senate made it a real session:
+-- the flag is overridden to false. With no adjournment on file, the sitting runs until
+-- the next one convened, or without end if it's the latest.
 senate as (
     select
         'senate' as chamber,
@@ -44,8 +46,8 @@ senate as (
                 from {{ ref('votes') }} as votes
                 where votes.chamber = 'senate'
                     and votes.vote_time_et >= senate_flagged.convene_time_et
-                    and (senate_flagged.adjourn_time_et is null
-                        or votes.vote_time_et <= senate_flagged.adjourn_time_et)
+                    and (coalesce(senate_flagged.adjourn_time_et, senate_flagged.next_sitting_time_et) is null
+                        or votes.vote_time_et <= coalesce(senate_flagged.adjourn_time_et, senate_flagged.next_sitting_time_et))
             ) then false
             else flagged
         end as pro_forma
