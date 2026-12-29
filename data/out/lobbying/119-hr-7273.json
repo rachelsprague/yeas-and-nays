@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7273",
   "congress": 119,
-  "congress_measure_count": 343,
+  "congress_measure_count": 344,
   "congress_median_organizations": 5,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5cb8cda9-b018-494d-9802-3b6203a33a62/print/","posted_date":"2026-04-15","registrant_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA, INC."},{"client_name":"REDWIRE SPACE, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6c377a4d-85ec-4d96-b399-f74506b27ff9/print/","posted_date":"2026-04-15","registrant_name":"REDWIRE SPACE, INC."}],"organization_count":2,"quarter":1,"year":2026}
+    {"filing_count":4,"filings":[{"client_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5cb8cda9-b018-494d-9802-3b6203a33a62/print/","posted_date":"2026-04-15","registrant_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA, INC."},{"client_name":"CALIFORNIA INSTITUTE OF TECHNOLOGY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/24f7df0c-6c21-47ba-b400-d24a735843b0/print/","posted_date":"2026-04-17","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"},{"client_name":"REDWIRE SPACE, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6c377a4d-85ec-4d96-b399-f74506b27ff9/print/","posted_date":"2026-04-15","registrant_name":"REDWIRE SPACE, INC."},{"client_name":"THE REGENTS OF THE UNIVERSITY OF COLORADO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fe22fcc5-fff3-4838-a629-eccd302bcf91/print/","posted_date":"2026-04-17","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"}],"organization_count":4,"quarter":1,"year":2026}
   ]
 }

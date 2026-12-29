@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7757",
   "congress": 119,
-  "congress_measure_count": 343,
+  "congress_measure_count": 344,
   "congress_median_organizations": 5,
-  "filing_count": 3,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 3,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9b9b9884-3081-45a8-8d69-45e238424817/print/","posted_date":"2026-04-13","registrant_name":"KELSAY STRATEGIES LLC"},{"client_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6cd115d4-7a45-4b19-ad28-848767bc0b33/print/","posted_date":"2026-04-16","registrant_name":"MINTZ LEVIN COHN FERRIS GLOVSKY AND POPEO, P.C."},{"client_name":"YAHOO INC. AND VAR. SUBS/AFFILIATES","filing_type":"1T","filing_url":"https://lda.gov/filings/public/filing/11efcbdf-14d1-4147-9cdf-2e4b8035be44/print/","posted_date":"2026-03-31","registrant_name":"YAHOO INC. AND VAR. SUBS/AFFILIATES"}],"organization_count":3,"quarter":1,"year":2026}
+    {"filing_count":5,"filings":[{"client_name":"COMPUTER & COMMUNICATIONS INDUSTRY ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9b9b9884-3081-45a8-8d69-45e238424817/print/","posted_date":"2026-04-13","registrant_name":"KELSAY STRATEGIES LLC"},{"client_name":"EATING DISORDERS COALITION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ba1edc2e-4ac7-4bcf-a582-557a844db4fa/print/","posted_date":"2026-04-17","registrant_name":"CENTER ROAD SOLUTIONS"},{"client_name":"NCTA - THE INTERNET & TELEVISION ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6cd115d4-7a45-4b19-ad28-848767bc0b33/print/","posted_date":"2026-04-16","registrant_name":"MINTZ LEVIN COHN FERRIS GLOVSKY AND POPEO, P.C."},{"client_name":"SANDY HOOK PROMISE ACTION FUND (FKA SANDY HOOK PROMISE (SHP))","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/19014b7c-ef92-4bf8-be8e-bb80c5797823/print/","posted_date":"2026-04-17","registrant_name":"CENTER ROAD SOLUTIONS"},{"client_name":"YAHOO INC. AND VAR. SUBS/AFFILIATES","filing_type":"1T","filing_url":"https://lda.gov/filings/public/filing/11efcbdf-14d1-4147-9cdf-2e4b8035be44/print/","posted_date":"2026-03-31","registrant_name":"YAHOO INC. AND VAR. SUBS/AFFILIATES"}],"organization_count":5,"quarter":1,"year":2026}
   ]
 }
