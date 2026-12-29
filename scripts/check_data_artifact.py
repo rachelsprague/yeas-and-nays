@@ -340,7 +340,8 @@ def official_url(vote_id: str) -> str:
     chamber, congress, session, roll = VOTE_ID.fullmatch(vote_id).groups()
     congress, session, roll = int(congress), int(session), int(roll)
     if chamber == "h":
-        # The Clerk files votes by calendar year: a Congress's first session is the odd year.
+        # The Clerk files votes by their session's year (a second-session vote cast in early
+        # January is under the year before): a Congress's first session is the odd year.
         return HOUSE_URL.format(year=1787 + 2 * congress + session - 1, roll=roll)
     return SENATE_URL.format(congress=congress, session=session, roll=roll)
 
