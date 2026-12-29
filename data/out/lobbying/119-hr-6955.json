@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-6955",
   "congress": 119,
-  "congress_measure_count": 344,
+  "congress_measure_count": 346,
   "congress_median_organizations": 5,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/93c9dba6-1595-4335-aecb-7d63567571c4/print/","posted_date":"2026-04-14","registrant_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICAS CREDIT UNIONS"},{"client_name":"COMMUNITY BANKERS ASSOCIATION OF ILLINOIS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8c041376-c992-457a-94a7-eb83e0dd4f41/print/","posted_date":"2026-04-10","registrant_name":"COMMUNITY BANKERS ASSOCIATION OF ILLINOIS"},{"client_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/14be8d97-14ba-41fe-aace-807ef92d1101/print/","posted_date":"2026-04-09","registrant_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS"}],"organization_count":3,"quarter":1,"year":2026},
+    {"filing_count":4,"filings":[{"client_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/93c9dba6-1595-4335-aecb-7d63567571c4/print/","posted_date":"2026-04-14","registrant_name":"AMERICAS CREDIT UNIONS, FKA CREDIT UNION NATIONAL ASSOCIATION, INC. DBA AMERICAS CREDIT UNIONS"},{"client_name":"COMMUNITY BANKERS ASSOCIATION OF ILLINOIS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8c041376-c992-457a-94a7-eb83e0dd4f41/print/","posted_date":"2026-04-10","registrant_name":"COMMUNITY BANKERS ASSOCIATION OF ILLINOIS"},{"client_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/14be8d97-14ba-41fe-aace-807ef92d1101/print/","posted_date":"2026-04-09","registrant_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d156cb15-629c-40e2-81b9-442c10cf62b3/print/","posted_date":"2026-04-17","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":4,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"COMMUNITY BANK ADVISORY SERVICES, LLC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cba1228e-dddf-4f71-ac34-6855d858fe37/print/","posted_date":"2026-01-20","registrant_name":"COMMUNITY BANK ADVISORY SERVICES, LLC"}],"organization_count":1,"quarter":4,"year":2025}
   ]
 }
