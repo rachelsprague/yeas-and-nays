@@ -398,12 +398,11 @@ main.home { gap: 20px; padding-top: 20px; }
 .fig { font-family: var(--font-display); font-weight: 500; font-size: 40px; line-height: 40px; }
 .fig-label { display: flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 600; }
 
-/* Legend marks: Yea solid mid-gray, Nay diagonal stripes (half ink, so the
-   two weigh about the same), Not Voting open box, Present a dashed box.
-   Same in grayscale; never party or position colors. */
+/* Legend marks: Yea solid (--yea), Nay diagonal stripes, Not Voting open
+   box, Present a dashed box. Same in grayscale; never party or position colors. */
 .mark { display: inline-block; flex: none; width: 11px; height: 11px; border: 1px solid var(--ink); background: var(--surface); }
 .mark.yea { background: var(--yea); }
-.mark.nay, .hatch { background: repeating-linear-gradient(135deg, var(--ink) 0 3px, var(--surface) 3px 6px); }
+.mark.nay, .hatch { background: repeating-linear-gradient(135deg, var(--ink) 0 2px, var(--surface) 2px 5px); }
 .mark.present { border-style: dashed; }
 .pos { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
 
