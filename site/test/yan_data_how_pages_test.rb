@@ -255,6 +255,15 @@ class WarPowersPageTest < Minitest::Test
     refute_includes pages.fetch("/votes/119/house/1/1/index.html"), %(href="/how/war-powers/")
   end
 
+  # A question that matches no kind of vote still links the explainer, since
+  # the explainer lists that vote.
+  def test_vote_page_links_it_when_the_question_matches_no_kind_of_vote
+    odd = VOTE.merge("vote_id" => "s119-2-0006", "roll_number" => 6, "question" => "On an unlisted question")
+    page = build_site([EscapingTest::MEMBER], [[odd, EscapingTest::DOC]]).fetch("/votes/119/senate/2/6/index.html")
+    refute_includes page, "procedure-term"
+    assert_includes page, %(<a class="link small" href="/how/war-powers/" data-pagefind-ignore>How war powers resolutions work</a>)
+  end
+
   def test_lists_the_measure_and_its_roll_call
     page = pages.fetch(PATH)
     assert_includes page, "1 measure with 1 roll call, newest first:"
