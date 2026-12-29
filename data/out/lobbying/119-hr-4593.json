@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-4593",
   "congress": 119,
-  "congress_measure_count": 333,
+  "congress_measure_count": 335,
   "congress_median_organizations": 5,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 4,
+  "last_quarter": {"quarter":1,"year":2026},
+  "organization_count": 5,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c65affe-253c-4cfe-9276-fec85ad2cd42/print/","posted_date":"2026-04-10","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN CHEMISTRY COUNCIL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a4353edf-e6e8-409a-9ee3-a435deee1a22/print/","posted_date":"2026-01-20","registrant_name":"CASCADE ASSOCIATES"},{"client_name":"AMERICAN COUNCIL FOR AN ENERGY-EFFICIENT ECONOMY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a94c8644-ceb2-4a2c-8a2a-a846e6044996/print/","posted_date":"2026-01-20","registrant_name":"BOUNDARY STONE PARTNERS"},{"client_name":"PLUMBING MANUFACTURERS INTERNATIONAL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/92c2fb1f-18b7-49de-b4e7-e8f5f0901c2a/print/","posted_date":"2026-02-10","registrant_name":"POTOMAC GOVERNMENT RELATIONS, LLC"},{"client_name":"SIERRA CLUB","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6afce81a-0f61-47e5-972f-71e8f97b693f/print/","posted_date":"2026-01-20","registrant_name":"SIERRA CLUB"}],"organization_count":4,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"PLUMBING MANUFACTURERS INTERNATIONAL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/87ecb377-de73-4ccf-a456-d6e98325926c/print/","posted_date":"2025-11-20","registrant_name":"POTOMAC GOVERNMENT RELATIONS, LLC"}],"organization_count":1,"quarter":3,"year":2025}
   ]

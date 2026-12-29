@@ -1,13 +1,13 @@
 {
   "bill_id": "119-s-3971",
   "congress": 119,
-  "congress_measure_count": 333,
+  "congress_measure_count": 335,
   "congress_median_organizations": 5,
-  "filing_count": 1,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 1,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"UNIVERSITY OF OREGON","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e3255ab9-a99a-445c-8edc-adfbdd1fb625/print/","posted_date":"2026-04-01","registrant_name":"UNIVERSITY OF OREGON"}],"organization_count":1,"quarter":1,"year":2026}
+    {"filing_count":4,"filings":[{"client_name":"AUTM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/611ce726-afce-43ee-8243-58df36e12c66/print/","posted_date":"2026-04-10","registrant_name":"WARING FEDERAL STRATEGIES"},{"client_name":"BOSTON UNIVERSITY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8fce4904-2273-473a-95b5-4b8c5299b516/print/","posted_date":"2026-04-10","registrant_name":"BOSTON UNIVERSITY"},{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c65affe-253c-4cfe-9276-fec85ad2cd42/print/","posted_date":"2026-04-10","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"},{"client_name":"UNIVERSITY OF OREGON","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e3255ab9-a99a-445c-8edc-adfbdd1fb625/print/","posted_date":"2026-04-01","registrant_name":"UNIVERSITY OF OREGON"}],"organization_count":4,"quarter":1,"year":2026}
   ]
 }

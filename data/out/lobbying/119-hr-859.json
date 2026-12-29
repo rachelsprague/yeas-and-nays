@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-859",
   "congress": 119,
-  "congress_measure_count": 333,
+  "congress_measure_count": 335,
   "congress_median_organizations": 5,
-  "filing_count": 9,
+  "filing_count": 10,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9a39b4a0-142e-46e3-9e3a-24bb8b9698d8/print/","posted_date":"2026-04-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/487dfed6-69ed-4f62-8202-fac8080840f5/print/","posted_date":"2026-01-20","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"GOOGLE CLIENT SERVICES LLC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/25432e67-591b-4e9f-85ae-4437532f7e7e/print/","posted_date":"2026-01-20","registrant_name":"GOOGLE CLIENT SERVICES LLC"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/842f2a1c-d587-4d49-b9f6-29b5015b1be5/print/","posted_date":"2025-10-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"GOOGLE CLIENT SERVICES LLC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/289972fc-977b-4357-a330-f3589a1cb786/print/","posted_date":"2025-10-20","registrant_name":"GOOGLE CLIENT SERVICES LLC"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e00c04ec-b742-455c-acf0-a8b7bcc19fba/print/","posted_date":"2025-07-17","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"GOOGLE CLIENT SERVICES LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6e9426dd-f07f-4504-9c0c-369f90ab9f52/print/","posted_date":"2025-07-21","registrant_name":"GOOGLE CLIENT SERVICES LLC"},{"client_name":"LG ELECTRONICS USA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/136b4649-9931-421a-b70c-08b34ca5e52a/print/","posted_date":"2025-07-21","registrant_name":"LAW OFFICES OF KEVIN G. CURTIN"}],"organization_count":3,"quarter":2,"year":2025},

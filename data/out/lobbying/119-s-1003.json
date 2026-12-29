@@ -1,13 +1,14 @@
 {
   "bill_id": "119-s-1003",
   "congress": 119,
-  "congress_measure_count": 333,
+  "congress_measure_count": 335,
   "congress_median_organizations": 5,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9a39b4a0-142e-46e3-9e3a-24bb8b9698d8/print/","posted_date":"2026-04-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/487dfed6-69ed-4f62-8202-fac8080840f5/print/","posted_date":"2026-01-20","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/842f2a1c-d587-4d49-b9f6-29b5015b1be5/print/","posted_date":"2025-10-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e00c04ec-b742-455c-acf0-a8b7bcc19fba/print/","posted_date":"2025-07-17","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"CTIA-THE WIRELESS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/545f8ed5-60c8-48af-a106-003cb1e18f75/print/","posted_date":"2025-07-21","registrant_name":"CTIA-THE WIRELESS ASSOCIATION"},{"client_name":"CTIA: THE WIRELESS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5e9d117c-69b9-480b-8d33-d12c34e11bd2/print/","posted_date":"2025-07-25","registrant_name":"MERCURY STRATEGIES, LLC"}],"organization_count":3,"quarter":2,"year":2025},

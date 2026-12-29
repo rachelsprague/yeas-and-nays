@@ -1,13 +1,14 @@
 {
   "bill_id": "119-s-1318",
   "congress": 119,
-  "congress_measure_count": 333,
+  "congress_measure_count": 335,
   "congress_median_organizations": 5,
-  "filing_count": 9,
+  "filing_count": 10,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"OPERATION BENJAMIN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/957bfae9-5a6f-433d-a8ee-7cd87114d1ce/print/","posted_date":"2026-04-13","registrant_name":"PAUL MARCONE & ASSOCIATES, LLC"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"JEWISH FEDERATIONS OF NORTH AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/05b2fdb7-54aa-4962-9bba-8339f09ea021/print/","posted_date":"2026-01-28","registrant_name":"THE JEWISH FEDERATIONS OF NORTH AMERICA"},{"client_name":"OPERATION BENJAMIN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/510d4c08-21a7-4c15-b6d2-760901bc01e4/print/","posted_date":"2026-01-15","registrant_name":"PAUL MARCONE & ASSOCIATES, LLC"},{"client_name":"REPUBLICAN JEWISH COALITION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cdcfd8b1-0173-4e4b-ae1d-2ead6338dfc6/print/","posted_date":"2026-01-28","registrant_name":"REPUBLICAN JEWISH COALITION"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"JEWISH FEDERATIONS OF NORTH AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/25b473aa-5ac6-4b36-a84c-2527a224854f/print/","posted_date":"2026-01-22","registrant_name":"THE JEWISH FEDERATIONS OF NORTH AMERICA"},{"client_name":"OPERATION BENJAMIN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/35f10dfe-58b5-4323-8bb6-8676fb711c2a/print/","posted_date":"2025-10-13","registrant_name":"PAUL MARCONE & ASSOCIATES, LLC"},{"client_name":"REPUBLICAN JEWISH COALITION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ddefee7b-59d6-40bd-8f1e-630372a7d8b7/print/","posted_date":"2025-11-06","registrant_name":"REPUBLICAN JEWISH COALITION"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"OPERATION BENJAMIN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/eb019f30-763e-4467-b452-461484314e55/print/","posted_date":"2025-07-07","registrant_name":"PAUL MARCONE & ASSOCIATES, LLC"},{"client_name":"REPUBLICAN JEWISH COALITION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/50df94d0-60b4-4420-9863-79458c3538a5/print/","posted_date":"2025-07-22","registrant_name":"REPUBLICAN JEWISH COALITION"}],"organization_count":2,"quarter":2,"year":2025},
