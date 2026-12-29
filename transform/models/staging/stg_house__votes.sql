@@ -30,6 +30,10 @@ select
     'h' || congress || '-' || session || '-' || lpad(roll_number::varchar, 4, '0') as vote_id,
     'house' as chamber,
     *,
-    'https://clerk.house.gov/Votes/' || year(vote_date) || roll_number as source_url,
-    'https://clerk.house.gov/evs/' || year(vote_date) || '/roll' || lpad(roll_number::varchar, 3, '0') || '.xml' as xml_url
+    -- The Clerk files a vote under its session's year, not the year it was cast: a
+    -- second-session vote on Jan. 1-2 (e.g. 112th Congress roll 659, Jan. 1, 2013)
+    -- is in evs/2012/. Session 1 of Congress c is year 1787 + 2c.
+    'https://clerk.house.gov/Votes/' || (1786 + 2 * congress + session) || roll_number as source_url,
+    'https://clerk.house.gov/evs/' || (1786 + 2 * congress + session) || '/roll'
+        || lpad(roll_number::varchar, 3, '0') || '.xml' as xml_url
 from typed
