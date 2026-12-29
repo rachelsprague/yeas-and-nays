@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-7757",
+  "congress": 119,
+  "congress_measure_count": 333,
+  "congress_median_organizations": 4,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":1,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"YAHOO INC. AND VAR. SUBS/AFFILIATES","filing_type":"1T","filing_url":"https://lda.gov/filings/public/filing/11efcbdf-14d1-4147-9cdf-2e4b8035be44/print/","posted_date":"2026-03-31","registrant_name":"YAHOO INC. AND VAR. SUBS/AFFILIATES"}],"organization_count":1,"quarter":1,"year":2026}
+  ]
+}

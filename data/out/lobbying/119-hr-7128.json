@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-7128",
   "congress": 119,
-  "congress_measure_count": 326,
-  "congress_median_organizations": 5,
-  "filing_count": 1,
+  "congress_measure_count": 333,
+  "congress_median_organizations": 4,
+  "filing_count": 2,
   "first_quarter": {"quarter":4,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":1,"year":2026},
+  "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"EXHIBITIONS & CONFERENCES ALLIANCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0a142433-f202-422f-955c-5b1fec1c5e5b/print/","posted_date":"2026-04-02","registrant_name":"EXHIBITIONS & CONFERENCES ALLIANCE"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"BUILDING OWNERS AND MANAGERS ASSOCIATION INTERNATIONAL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/30a04c04-fc0a-41e3-a439-77eb8fede7af/print/","posted_date":"2026-01-17","registrant_name":"BUILDING OWNERS AND MANAGERS ASSOCIATION INTERNATIONAL"}],"organization_count":1,"quarter":4,"year":2025}
   ]
 }

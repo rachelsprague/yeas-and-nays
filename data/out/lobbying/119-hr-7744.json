@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-7744",
+  "congress": 119,
+  "congress_measure_count": 333,
+  "congress_median_organizations": 4,
+  "filing_count": 5,
+  "first_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":1,"year":2026},
+  "organization_count": 5,
+  "quarters": [
+    {"filing_count":5,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c476b38-ce02-41d7-ac1b-0883140ce753/print/","posted_date":"2026-04-02","registrant_name":"COMMON CAUSE"},{"client_name":"ELECTRA AERO, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/05e778b9-cee4-4963-90fb-735ec6512fe4/print/","posted_date":"2026-04-02","registrant_name":"WESTMORELAND160, LLC"},{"client_name":"SECURE COMMUNICATION SYSTEMS DBA BENCHMARK SECURE TECHNOLOGY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/058c7605-369b-4b31-9a67-d3e0e0658393/print/","posted_date":"2026-04-02","registrant_name":"WESTMORELAND160, LLC"},{"client_name":"SKYSHIP SERVICES INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f4e8a927-8e4f-44da-9185-462203c9d7b6/print/","posted_date":"2026-04-02","registrant_name":"WESTMORELAND160, LLC"},{"client_name":"SRC INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9869b377-f8e5-42ff-a610-3b5f541fb830/print/","posted_date":"2026-04-02","registrant_name":"WESTMORELAND160, LLC"}],"organization_count":5,"quarter":1,"year":2026}
+  ]
+}
