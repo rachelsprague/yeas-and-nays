@@ -2,12 +2,12 @@
   "bill_id": "119-hr-7613",
   "congress": 119,
   "congress_measure_count": 333,
-  "congress_median_organizations": 4,
-  "filing_count": 1,
+  "congress_median_organizations": 5,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CAPITAL REGION AIRPORT COMMISSION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd52daad-d86f-43da-967c-3e5cb5c6abe2/print/","posted_date":"2026-04-06","registrant_name":"RICHARD J. LEIDL, P.C."}],"organization_count":1,"quarter":1,"year":2026}
+    {"filing_count":2,"filings":[{"client_name":"CAPITAL REGION AIRPORT COMMISSION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cd52daad-d86f-43da-967c-3e5cb5c6abe2/print/","posted_date":"2026-04-06","registrant_name":"RICHARD J. LEIDL, P.C."},{"client_name":"EXPERIMENTAL AIRCRAFT ASSOCIATION INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bd2f082d-1eda-43e4-a0c2-0b704278af6f/print/","posted_date":"2026-04-08","registrant_name":"EXPERIMENTAL AIRCRAFT ASSOCIATION, INC."}],"organization_count":2,"quarter":1,"year":2026}
   ]
 }
