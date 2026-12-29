@@ -9,10 +9,12 @@
   positions mart fails, rather than the row being silently dropped.
 
   Party, caucus, seat, and label come from the member's period covering the vote
-  date. The official record occasionally lists a member outside the dates in
-  congress-legislators (a member-elect who never took the seat on the opening
-  quorum call; a departure dated a day early). Those positions are kept as
-  recorded and matched to the member's nearest period in that chamber, with
+  date. When two periods cover it (one term ends the day the next begins), the
+  one overlapping the vote's own Congress wins. The official record
+  occasionally lists a member outside the dates in congress-legislators (a
+  member-elect who never took the seat on the opening quorum call; a
+  departure dated a day early). Those positions are kept as recorded and
+  matched to the member's nearest period in that chamber, with
   term_covers_vote_date = false.
 -#}
 
