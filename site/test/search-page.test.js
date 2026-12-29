@@ -10,8 +10,9 @@ const path = require("node:path");
 const { JSDOM } = require("jsdom");
 
 const PAGE = fs.readFileSync(path.join(__dirname, "..", "search", "index.html"), "utf8");
-// The page's own script: the last <script> with no src.
-const SCRIPT = [...PAGE.matchAll(/<script>([\s\S]*?)<\/script>/g)].pop()[1];
+// The page's own script: the last <script> with no src, found by parsing the
+// page (its Liquid front matter and comments are inert text to the parser).
+const SCRIPT = [...new JSDOM(PAGE).window.document.querySelectorAll("script:not([src])")].pop().textContent;
 
 function load() {
   const dom = new JSDOM(
