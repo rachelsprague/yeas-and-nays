@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-7147",
   "congress": 119,
-  "congress_measure_count": 338,
+  "congress_measure_count": 339,
   "congress_median_organizations": 5,
-  "filing_count": 4,
+  "filing_count": 7,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 3,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c476b38-ce02-41d7-ac1b-0883140ce753/print/","posted_date":"2026-04-02","registrant_name":"COMMON CAUSE"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/90bb520c-938b-4e21-8f78-58ffc2d9125d/print/","posted_date":"2026-04-14","registrant_name":"HUMAN RIGHTS CAMPAIGN"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e00c4483-52f0-44d5-abb7-5c8ace4762a2/print/","posted_date":"2026-04-13","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":3,"quarter":1,"year":2026},
+    {"filing_count":6,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c476b38-ce02-41d7-ac1b-0883140ce753/print/","posted_date":"2026-04-02","registrant_name":"COMMON CAUSE"},{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/43972086-8107-4711-923a-0e698dd8de21/print/","posted_date":"2026-04-15","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/90bb520c-938b-4e21-8f78-58ffc2d9125d/print/","posted_date":"2026-04-14","registrant_name":"HUMAN RIGHTS CAMPAIGN"},{"client_name":"LAKE CARRIERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0f5aa4ba-8b5c-4a3b-a18c-a4eb0ebc0ee0/print/","posted_date":"2026-04-15","registrant_name":"K&L GATES, LLP"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e00c4483-52f0-44d5-abb7-5c8ace4762a2/print/","posted_date":"2026-04-13","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"},{"client_name":"PROFESSIONAL SERVICES COUNCIL (PSC)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/933346d2-27a6-4583-991a-1fcd8b437c60/print/","posted_date":"2026-04-15","registrant_name":"THE NICKLES GROUP, LLC"}],"organization_count":6,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/7977525f-0566-4983-9503-cd12b87afd1e/print/","posted_date":"2026-02-11","registrant_name":"COMMON CAUSE"}],"organization_count":1,"quarter":4,"year":2025}
   ]
 }

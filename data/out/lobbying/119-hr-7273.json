@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7273",
   "congress": 119,
-  "congress_measure_count": 338,
+  "congress_measure_count": 339,
   "congress_median_organizations": 5,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5cb8cda9-b018-494d-9802-3b6203a33a62/print/","posted_date":"2026-04-15","registrant_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA, INC."}],"organization_count":1,"quarter":1,"year":2026}
+    {"filing_count":2,"filings":[{"client_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5cb8cda9-b018-494d-9802-3b6203a33a62/print/","posted_date":"2026-04-15","registrant_name":"AEROSPACE INDUSTRIES ASSOCIATION OF AMERICA, INC."},{"client_name":"REDWIRE SPACE, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6c377a4d-85ec-4d96-b399-f74506b27ff9/print/","posted_date":"2026-04-15","registrant_name":"REDWIRE SPACE, INC."}],"organization_count":2,"quarter":1,"year":2026}
   ]
 }
