@@ -319,6 +319,8 @@ unit_tests:
           - {congress: 119, convene_time_et: "2026-11-24 11:00:00", adjourn_time_et: "2026-11-24 11:00:30", next_convene_pro_forma: null}
           - {congress: 119, convene_time_et: "2026-11-25 12:00:00", adjourn_time_et: null, next_convene_pro_forma: null}
           - {congress: 119, convene_time_et: null, adjourn_time_et: null, next_convene_pro_forma: false}
+      - input: ref('votes')
+        rows: []
       - input: ref('stg_floor__house_floor_days')
         rows:
           - {congress: 119, convene_time_et: "2026-11-17 12:00:00", adjourn_time_et: "2026-11-17 19:30:00"}
@@ -340,6 +342,8 @@ unit_tests:
     given:
       - input: ref('stg_floor__senate_session_days')
         rows: []
+      - input: ref('votes')
+        rows: []
       - input: ref('stg_floor__house_floor_days')
         rows:
           - {congress: 118, convene_time_et: "2025-01-03 11:00:00", adjourn_time_et: "2025-01-03 11:57:08"}
@@ -348,6 +352,46 @@ unit_tests:
       rows:
         - {chamber: house, congress: 118, session_date: 2025-01-03, convene_time_et: "2025-01-03 11:00:00", adjourn_time_et: "2025-01-03 11:57:08", pro_forma: null}
         - {chamber: house, congress: 119, session_date: 2025-01-03, convene_time_et: "2025-01-03 12:00:00", adjourn_time_et: "2025-01-03 18:26:05", pro_forma: null}
+
+  - name: session_days_senate_roll_call_overrides_pro_forma_flag
+    description: >
+      A Senate roll call during a sitting the Senate flagged as pro forma (on the session
+      before) means it did business: the flag becomes false. The window runs from convene
+      to adjournment, both ends included; with no adjournment on file, to the next
+      sitting's convening, or without end for the latest. A roll call outside the window,
+      a House roll call, a roll call with no time, or no flag leaves the flag as recorded.
+    model: session_days
+    given:
+      - input: ref('stg_floor__senate_session_days')
+        rows:
+          - {congress: 119, convene_time_et: "2026-12-01 10:00:00", adjourn_time_et: "2026-12-01 16:00:00", next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-12-04 11:00:00", adjourn_time_et: "2026-12-04 17:00:00", next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-12-08 11:00:00", adjourn_time_et: "2026-12-08 11:00:30", next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-12-11 11:00:00", adjourn_time_et: "2026-12-11 11:00:30", next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-12-15 11:00:00", adjourn_time_et: null, next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-12-18 11:00:00", adjourn_time_et: null, next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-12-22 11:00:00", adjourn_time_et: null, next_convene_pro_forma: true}
+          - {congress: 119, convene_time_et: "2026-12-29 11:00:00", adjourn_time_et: null, next_convene_pro_forma: null}
+      - input: ref('stg_floor__house_floor_days')
+        rows: []
+      - input: ref('votes')
+        rows:
+          - {chamber: senate, vote_time_et: "2026-12-04 13:30:00"}
+          - {chamber: house, vote_time_et: "2026-12-08 11:00:10"}
+          - {chamber: senate, vote_time_et: "2026-12-11 11:00:30"}
+          - {chamber: senate, vote_time_et: "2026-12-18 14:00:00"}
+          - {chamber: senate, vote_time_et: null}
+          - {chamber: senate, vote_time_et: "2026-12-29 12:00:00"}
+    expect:
+      rows:
+        - {chamber: senate, congress: 119, session_date: 2026-12-01, convene_time_et: "2026-12-01 10:00:00", adjourn_time_et: "2026-12-01 16:00:00", pro_forma: null}
+        - {chamber: senate, congress: 119, session_date: 2026-12-04, convene_time_et: "2026-12-04 11:00:00", adjourn_time_et: "2026-12-04 17:00:00", pro_forma: false}
+        - {chamber: senate, congress: 119, session_date: 2026-12-08, convene_time_et: "2026-12-08 11:00:00", adjourn_time_et: "2026-12-08 11:00:30", pro_forma: true}
+        - {chamber: senate, congress: 119, session_date: 2026-12-11, convene_time_et: "2026-12-11 11:00:00", adjourn_time_et: "2026-12-11 11:00:30", pro_forma: false}
+        - {chamber: senate, congress: 119, session_date: 2026-12-15, convene_time_et: "2026-12-15 11:00:00", adjourn_time_et: null, pro_forma: true}
+        - {chamber: senate, congress: 119, session_date: 2026-12-18, convene_time_et: "2026-12-18 11:00:00", adjourn_time_et: null, pro_forma: false}
+        - {chamber: senate, congress: 119, session_date: 2026-12-22, convene_time_et: "2026-12-22 11:00:00", adjourn_time_et: null, pro_forma: true}
+        - {chamber: senate, congress: 119, session_date: 2026-12-29, convene_time_et: "2026-12-29 11:00:00", adjourn_time_et: null, pro_forma: false}
 
   - name: house_floor_days_malformed_latest_gives_no_row
     model: house_floor_days
