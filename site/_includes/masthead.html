@@ -9,8 +9,30 @@
       <a href="/schedule/"{% if page.nav == "schedule" %} aria-current="page"{% endif %}>Schedule</a>
       <a href="/how/"{% if page.nav == "how" %} aria-current="page"{% endif %}>How it works</a>
       <a href="/explore/"{% if page.nav == "explore" %} aria-current="page"{% endif %}>Explore</a>
-      {%- comment -%} /board/ is bare (no masthead), so Keep up, which explains it, marks Board as current. {%- endcomment %}
-      <a href="/board/"{% if page.nav == "keep-up" %} aria-current="page"{% endif %}>Board</a>
+      {%- comment -%}
+        More: pages that stay a click away without taking a top-bar slot. A
+        <details> menu opens with no JavaScript; more-menu.js adds Escape and
+        click-outside closing. A link in it is current on its page and the
+        pages under it; More itself is underlined only when no top-bar
+        section claims the page (Find your members stays under Members).
+        /board/ has no masthead, so the menu never shows there.
+      {%- endcomment %}
+      {%- assign more_links = "/find/|Find your members,/committees/|Committees,/watch/|Watch live,/board/|Status board,/keep-up/|Keep up with votes,/data/|Download the data,/whats-new/|What's new,/about/|About" | split: "," %}
+      {%- assign top_sections = "votes,members,schedule,how,explore" | split: "," %}
+      {%- assign in_more = false %}
+      <details class="moremenu" data-moremenu>
+        {%- capture more_items %}
+          {%- for link in more_links %}
+          {%- assign parts = link | split: "|" %}
+          {%- assign prefix = page.url | slice: 0, parts[0].size %}
+          {%- if prefix == parts[0] %}{% assign here = true %}{% unless top_sections contains page.nav %}{% assign in_more = true %}{% endunless %}{% else %}{% assign here = false %}{% endif %}
+          <li><a href="{{ parts[0] }}"{% if here %} aria-current="page"{% endif %}>{{ parts[1] }}</a></li>
+          {%- endfor %}
+        {%- endcapture %}
+        <summary{% if in_more %} class="current"{% endif %}>More</summary>
+        <ul>{{ more_items }}
+        </ul>
+      </details>
     </nav>
     {%- comment -%} /search/ and the 404 page have their own search box. {%- endcomment %}
     {%- unless page.url == "/search/" or page.url == "/404.html" %}

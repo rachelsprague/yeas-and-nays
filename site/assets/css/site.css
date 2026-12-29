@@ -80,7 +80,31 @@ h1, h2, h3, p, ul, ol { margin: 0; }
   text-decoration: none; border-bottom: 2px solid transparent;
 }
 .mainnav a[aria-current="page"] { border-bottom-color: var(--accent); }
-/* Up to 559px, where the six links don't fit on one row: two rows of
+/* More: a <details> dropdown at the end of the nav. Its summary looks like
+   the links beside it; the panel drops below, right-aligned so it stays on
+   screen when More ends a row. */
+.moremenu { position: relative; }
+.moremenu > summary {
+  display: inline-flex; align-items: center; gap: 4px; min-height: 44px;
+  cursor: pointer; list-style: none; border-bottom: 2px solid transparent;
+}
+.moremenu > summary::-webkit-details-marker { display: none; }
+.moremenu > summary::after {
+  content: ""; width: 6px; height: 6px; margin-top: -3px;
+  border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor;
+  transform: rotate(45deg);
+}
+.moremenu[open] > summary::after { margin-top: 3px; transform: rotate(-135deg); }
+.moremenu > summary.current { border-bottom-color: var(--accent); }
+.moremenu > ul {
+  position: absolute; right: 0; top: 100%; z-index: 10; margin: 0; padding: 6px 0;
+  min-width: 200px; list-style: none; background: var(--surface);
+  border: 1px solid var(--ink);
+}
+.moremenu > ul a { display: flex; min-height: 44px; padding: 0 16px; white-space: nowrap; border-bottom: 0; border-left: 3px solid transparent; }
+.moremenu > ul a:hover { text-decoration: underline; }
+.moremenu > ul a[aria-current="page"] { border-bottom: 0; border-left-color: var(--accent); }
+/* Up to 559px, where the six items (five links and More) don't fit on one row: two rows of
    three, so none is left alone on a second line. */
 @media (max-width: 559.98px) { .mainnav { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; justify-items: start; } }
 @media (max-width: 420px) { .mainnav { gap: 0 12px; font-size: 13px; } }
