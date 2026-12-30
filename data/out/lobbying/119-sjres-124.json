@@ -1,14 +1,14 @@
 {
   "bill_id": "119-sjres-124",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"NATIONAL SECURITY ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83631e3f-53cc-4e06-87dd-fc2b6e172eed/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL SECURITY ACTION"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5442a166-7d7b-429f-b13b-81afca918992/print/","posted_date":"2026-07-14","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":2,"quarter":2,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0969ea25-b8d9-4b38-a5ad-14ca1bfe33b2/print/","posted_date":"2026-07-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"NATIONAL SECURITY ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83631e3f-53cc-4e06-87dd-fc2b6e172eed/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL SECURITY ACTION"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5442a166-7d7b-429f-b13b-81afca918992/print/","posted_date":"2026-07-14","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2d3eaa94-6dd8-48aa-a304-abc71e2f7bd6/print/","posted_date":"2026-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":2,"quarter":1,"year":2026}
   ]
 }

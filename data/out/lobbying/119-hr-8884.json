@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-8884",
+  "congress": 119,
+  "congress_measure_count": 403,
+  "congress_median_organizations": 6,
+  "filing_count": 3,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 3,
+  "quarters": [
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f87b3a79-e43d-4eca-93a5-fcd50d994e18/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"ARC OF THE UNITED STATES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d5961727-8870-480b-801d-155092138a62/print/","posted_date":"2026-07-20","registrant_name":"THE ARC OF THE UNITED STATES"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a4209fa1-860f-4f72-a82e-5af5d59b2d5b/print/","posted_date":"2026-07-18","registrant_name":"MARIA FREESE"}],"organization_count":3,"quarter":2,"year":2026}
+  ]
+}

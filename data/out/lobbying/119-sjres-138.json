@@ -1,14 +1,14 @@
 {
   "bill_id": "119-sjres-138",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 5,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/af43001f-9acf-4ea4-a5c2-4caf2b85814a/print/","posted_date":"2026-07-14","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/40c149f6-c159-469f-8514-488317cf8486/print/","posted_date":"2026-07-17","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":2,"quarter":2,"year":2026},
+    {"filing_count":5,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/af43001f-9acf-4ea4-a5c2-4caf2b85814a/print/","posted_date":"2026-07-14","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0969ea25-b8d9-4b38-a5ad-14ca1bfe33b2/print/","posted_date":"2026-07-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/469f381c-dacc-4e3d-a8dc-423aea445190/print/","posted_date":"2026-07-20","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/40c149f6-c159-469f-8514-488317cf8486/print/","posted_date":"2026-07-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"NATIONAL NURSES UNITED","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4acffd74-8864-4f70-9fd7-234d8ed22f9a/print/","posted_date":"2026-07-19","registrant_name":"NATIONAL NURSES UNITED"}],"organization_count":5,"quarter":2,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ad4e8e54-def8-4563-97c5-0ac5a0ca16a3/print/","posted_date":"2026-04-16","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2d3eaa94-6dd8-48aa-a304-abc71e2f7bd6/print/","posted_date":"2026-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/62be78da-baaa-4544-aef9-54d70fb49e89/print/","posted_date":"2026-04-21","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."},{"client_name":"J STREET","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2b16883f-04a1-49fa-b83f-e19f92ce8bfc/print/","posted_date":"2026-04-20","registrant_name":"J STREET"}],"organization_count":4,"quarter":1,"year":2026}
   ]
 }

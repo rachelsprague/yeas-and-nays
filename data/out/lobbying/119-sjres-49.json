@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-49",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 10,
+  "filing_count": 11,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7a4905c3-c68b-4a28-9a9b-c43a7d5f873d/print/","posted_date":"2026-07-20","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/57d5295e-2cb4-4ea9-9236-f06298d81dd4/print/","posted_date":"2026-01-20","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5ba6dccb-6748-44a7-bb32-633f93b8b1ca/print/","posted_date":"2025-10-20","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"},{"client_name":"INTERNATIONAL BROTHERHOOD OF TEAMSTERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/29c56666-8fdc-4cc8-8077-38cbf0fe9b92/print/","posted_date":"2025-10-20","registrant_name":"INTERNATIONAL BROTHERHOOD OF TEAMSTERS"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bce58ee5-305f-4261-8d10-e1ad464f4cf5/print/","posted_date":"2025-07-21","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"},{"client_name":"INTERNATIONAL BROTHERHOOD OF TEAMSTERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d84979fa-01a2-4cdc-a54e-f563bb6e83d8/print/","posted_date":"2025-07-21","registrant_name":"INTERNATIONAL BROTHERHOOD OF TEAMSTERS"}],"organization_count":3,"quarter":2,"year":2025},

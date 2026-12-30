@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hconres-93",
+  "congress": 119,
+  "congress_measure_count": 403,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0969ea25-b8d9-4b38-a5ad-14ca1bfe33b2/print/","posted_date":"2026-07-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"}],"organization_count":1,"quarter":2,"year":2026}
+  ]
+}

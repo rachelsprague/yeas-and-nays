@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-1689",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 5,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 5,
+  "organization_count": 8,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b5c4901c-2249-45b3-86f3-2f5cfa930f99/print/","posted_date":"2026-07-16","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30a86617-3732-4339-883d-3db33400cda6/print/","posted_date":"2026-07-16","registrant_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)"}],"organization_count":3,"quarter":2,"year":2026},
+    {"filing_count":7,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f87b3a79-e43d-4eca-93a5-fcd50d994e18/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"AMERICAN NETWORK OF COMMUNITY OPTIONS AND RESOURCES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2767d51b-b2e1-4d77-adac-026343639c9d/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN NETWORK OF COMMUNITY OPTIONS AND RESOURCES"},{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b5c4901c-2249-45b3-86f3-2f5cfa930f99/print/","posted_date":"2026-07-16","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0969ea25-b8d9-4b38-a5ad-14ca1bfe33b2/print/","posted_date":"2026-07-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30a86617-3732-4339-883d-3db33400cda6/print/","posted_date":"2026-07-16","registrant_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)"},{"client_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24ba8cd0-b72a-4814-b503-fc90d7fb611e/print/","posted_date":"2026-07-20","registrant_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC"}],"organization_count":7,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fbcc38e6-a62b-4dbb-8581-2445c004d5a0/print/","posted_date":"2026-04-20","registrant_name":"AFL-CIO"},{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/29f7ee4d-02bd-47af-b7e6-5ed316143e74/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"}],"organization_count":2,"quarter":1,"year":2026}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-s-5",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 38,
+  "filing_count": 40,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 25,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN CONSERVATION COALITION ACTION, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ce24b3e0-cce7-4155-83ff-33f97b015ab4/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN CONSERVATION COALITION ACTION, INC."},{"client_name":"YWCA USA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ee72ccea-05fb-4109-8ec4-e770be9f083a/print/","posted_date":"2026-07-19","registrant_name":"YWCA USA"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN CONSERVATION COALITION ACTION, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/19dc8fc1-7215-4f7d-ac46-803776075b43/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN CONSERVATION COALITION ACTION, INC."},{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/30e7e6ec-4619-4dde-954a-3741e1a385c4/print/","posted_date":"2026-04-27","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"YWCA USA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d7198cef-4c6a-4085-aaf8-29668c55f6c0/print/","posted_date":"2026-06-24","registrant_name":"YWCA USA"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN CONSERVATION COALITION ACTION, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4bdaa354-6747-497e-ad61-b159c1e2f14c/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN CONSERVATION COALITION ACTION, INC."},{"client_name":"NETWORK","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9f8447f7-8bd4-4500-a848-e2b09ada88e8/print/","posted_date":"2026-01-30","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"YWCA USA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/eafa4f71-b52a-4b35-a500-6430b13ebccc/print/","posted_date":"2026-02-09","registrant_name":"YWCA USA"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN CONSERVATION COALITION ACTION, INC.","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/30daddd0-cb41-455c-a3a4-8cd3cab03d62/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN CONSERVATION COALITION ACTION, INC."},{"client_name":"NETWORK","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/64d61ea7-02b7-4b1a-89de-7926284e523c/print/","posted_date":"2025-11-04","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"NUMBERSUSA ACTION, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/514372cf-ce45-4037-bb42-7487e93b6fe2/print/","posted_date":"2025-12-22","registrant_name":"NUMBERSUSA ACTION, INC."},{"client_name":"YWCA USA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d9411115-0840-4573-a153-3da7f876fafb/print/","posted_date":"2025-12-16","registrant_name":"YWCA USA"}],"organization_count":4,"quarter":3,"year":2025},

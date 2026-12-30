@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-185",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/40c149f6-c159-469f-8514-488317cf8486/print/","posted_date":"2026-07-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"NATIONAL SECURITY ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83631e3f-53cc-4e06-87dd-fc2b6e172eed/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL SECURITY ACTION"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5442a166-7d7b-429f-b13b-81afca918992/print/","posted_date":"2026-07-14","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":3,"quarter":2,"year":2026}
+    {"filing_count":4,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0969ea25-b8d9-4b38-a5ad-14ca1bfe33b2/print/","posted_date":"2026-07-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/40c149f6-c159-469f-8514-488317cf8486/print/","posted_date":"2026-07-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"NATIONAL SECURITY ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83631e3f-53cc-4e06-87dd-fc2b6e172eed/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL SECURITY ACTION"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5442a166-7d7b-429f-b13b-81afca918992/print/","posted_date":"2026-07-14","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":4,"quarter":2,"year":2026}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-3100",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"HOPSKIPDRIVE, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/452723c7-3746-4a0e-806d-8c855673348b/print/","posted_date":"2026-07-20","registrant_name":"FRANKLIN SQUARE GROUP, LLC"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"HOPSKIPDRIVE, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/85d16ecf-fcaa-448a-8658-3e439b2a2f4c/print/","posted_date":"2026-04-20","registrant_name":"FRANKLIN SQUARE GROUP, LLC"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"HOPSKIPDRIVE, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6f8e5705-6b0a-49bd-bdc0-037df95775fd/print/","posted_date":"2026-01-20","registrant_name":"FRANKLIN SQUARE GROUP, LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"HOPSKIPDRIVE, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a71ed6ee-a9bd-43e2-bc5e-6182d21df73c/print/","posted_date":"2025-10-20","registrant_name":"FRANKLIN SQUARE GROUP, LLC"}],"organization_count":1,"quarter":3,"year":2025},

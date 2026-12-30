@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-7726",
   "congress": 119,
-  "congress_measure_count": 397,
+  "congress_measure_count": 403,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"CENTER FOR LAW AND SOCIAL POLICY (CLASP)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3bbcd568-d6c4-4d24-b8df-d6aea68eb52b/print/","posted_date":"2026-07-17","registrant_name":"CENTER FOR LAW AND SOCIAL POLICY (CLASP)"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"}],"organization_count":2,"quarter":2,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"CENTER FOR LAW AND SOCIAL POLICY (CLASP)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3bbcd568-d6c4-4d24-b8df-d6aea68eb52b/print/","posted_date":"2026-07-17","registrant_name":"CENTER FOR LAW AND SOCIAL POLICY (CLASP)"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24ba8cd0-b72a-4814-b503-fc90d7fb611e/print/","posted_date":"2026-07-20","registrant_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC"}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL WOMEN'S LAW CENTER ACTION FUND","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/248a9ffd-97a6-4832-bbc6-44786230ef4c/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL WOMEN'S LAW CENTER ACTION FUND"}],"organization_count":1,"quarter":1,"year":2026}
   ]
 }
