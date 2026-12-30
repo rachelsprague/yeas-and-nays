@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-2860",
   "congress": 119,
-  "congress_measure_count": 412,
+  "congress_measure_count": 414,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"WASHINGTON STATE DEPARTMENT OF FISH AND WILDLIFE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f136728c-3a08-462c-95a5-d02547c517f2/print/","posted_date":"2026-07-20","registrant_name":"ELEVATE GOVERNMENT AFFAIRS, LLC"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"WASHINGTON STATE DEPARTMENT OF FISH AND WILDLIFE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b219ed61-691c-44e7-a64a-fdb258f68812/print/","posted_date":"2026-04-21","registrant_name":"ELEVATE GOVERNMENT AFFAIRS, LLC"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"WASHINGTON STATE DEPARTMENT OF FISH AND WILDLIFE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f23c9679-3bca-46f1-9513-9735da6169b8/print/","posted_date":"2026-01-20","registrant_name":"ELEVATE GOVERNMENT AFFAIRS, LLC"}],"organization_count":1,"quarter":4,"year":2025}
   ]

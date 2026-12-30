@@ -1,7 +1,7 @@
 {
   "bill_id": "119-hr-227",
   "congress": 119,
-  "congress_measure_count": 412,
+  "congress_measure_count": 414,
   "congress_median_organizations": 6,
   "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
@@ -9,10 +9,10 @@
   "organization_count": 3,
   "quarters": [
     {"filing_count":2,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6126f90f-df16-4a14-a3fe-48fcc9511af4/print/","posted_date":"2026-07-19","registrant_name":"K&L GATES, LLP"},{"client_name":"THE FIRST CHURCH OF CHRIST, SCIENTIST","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5a9b14c6-fb23-4a68-bb1d-ad3b7c550f94/print/","posted_date":"2026-07-19","registrant_name":"K&L GATES, LLP"}],"organization_count":2,"quarter":2,"year":2026},
-    {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/aae60923-b793-476e-b42d-f69abbcbe9a3/print/","posted_date":"2026-06-26","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":1,"year":2026},
-    {"filing_count":2,"filings":[{"client_name":"AARP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1d87877b-79da-42ac-9cc3-dc5036fdcc57/print/","posted_date":"2026-01-20","registrant_name":"AARP"},{"client_name":"CHURCH ALLIANCE","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/57615f81-010e-4a24-9a64-e73b251e132f/print/","posted_date":"2026-06-26","registrant_name":"K&L GATES, LLP"}],"organization_count":2,"quarter":4,"year":2025},
-    {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/e7812861-4ad3-44ef-9793-7c8963bf055c/print/","posted_date":"2026-06-26","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":3,"year":2025},
-    {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/7a333197-1190-4c08-ad10-7fe0f31f95fe/print/","posted_date":"2026-06-26","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":2,"year":2025},
-    {"filing_count":2,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/bd75f450-7f65-4bac-8d7a-a202a2d515fe/print/","posted_date":"2026-06-26","registrant_name":"K&L GATES, LLP"},{"client_name":"THE FIRST CHURCH OF CHRIST, SCIENTIST","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/647914df-3588-4caa-88e6-3b2b1a680e24/print/","posted_date":"2025-04-21","registrant_name":"K&L GATES, LLP"}],"organization_count":2,"quarter":1,"year":2025}
+    {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/a811c5e4-666a-4c92-8b30-c0943d64643d/print/","posted_date":"2026-07-31","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"AARP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1d87877b-79da-42ac-9cc3-dc5036fdcc57/print/","posted_date":"2026-01-20","registrant_name":"AARP"},{"client_name":"CHURCH ALLIANCE","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/e1d0bbf8-1b11-4bb0-b653-ac2b5ce4ebb5/print/","posted_date":"2026-07-31","registrant_name":"K&L GATES, LLP"}],"organization_count":2,"quarter":4,"year":2025},
+    {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/cf6e699d-b021-4b66-a2e7-29d131a46fda/print/","posted_date":"2026-07-31","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":3,"year":2025},
+    {"filing_count":1,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/36a72e24-9858-4a8c-ac5c-2a5f3b6e8b30/print/","posted_date":"2026-07-31","registrant_name":"K&L GATES, LLP"}],"organization_count":1,"quarter":2,"year":2025},
+    {"filing_count":2,"filings":[{"client_name":"CHURCH ALLIANCE","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/8de8f908-2d52-4c19-8f48-32330db89441/print/","posted_date":"2026-07-31","registrant_name":"K&L GATES, LLP"},{"client_name":"THE FIRST CHURCH OF CHRIST, SCIENTIST","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/6bf55939-4e12-47cd-919f-c4a59ddd6a8e/print/","posted_date":"2026-07-31","registrant_name":"K&L GATES, LLP"}],"organization_count":2,"quarter":1,"year":2025}
   ]
 }

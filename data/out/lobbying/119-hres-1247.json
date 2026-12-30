@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-1247",
+  "congress": 119,
+  "congress_measure_count": 414,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4b5cc03b-a344-44e6-a6fc-d8599125c800/print/","posted_date":"2026-07-21","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":2,"year":2026}
+  ]
+}

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-s-2393",
   "congress": 119,
-  "congress_measure_count": 412,
+  "congress_measure_count": 414,
   "congress_median_organizations": 6,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"LOS ANGELES DEPARTMENT OF WATER AND POWER","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cfce89d7-0226-451b-a049-54b1e297d636/print/","posted_date":"2026-07-16","registrant_name":"VAN NESS FELDMAN, LLP"},{"client_name":"SIGNATORY WALL AND CEILING CONTRACTORS ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/dc6ce848-c2dc-43bd-98b4-9e5a8fe34625/print/","posted_date":"2026-07-10","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":2,"quarter":2,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4b5cc03b-a344-44e6-a6fc-d8599125c800/print/","posted_date":"2026-07-21","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"LOS ANGELES DEPARTMENT OF WATER AND POWER","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cfce89d7-0226-451b-a049-54b1e297d636/print/","posted_date":"2026-07-16","registrant_name":"VAN NESS FELDMAN, LLP"},{"client_name":"SIGNATORY WALL AND CEILING CONTRACTORS ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/dc6ce848-c2dc-43bd-98b4-9e5a8fe34625/print/","posted_date":"2026-07-10","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8d1b9d81-1452-4cb9-943a-a99fb6b7ff82/print/","posted_date":"2026-04-06","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"LOS ANGELES DEPARTMENT OF WATER AND POWER","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/14f49db6-abac-4601-8f94-e4dd8dcb2689/print/","posted_date":"2026-04-15","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ffe9f2b8-c498-4ea8-b899-15f65ed5efef/print/","posted_date":"2026-01-20","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"LOS ANGELES DEPARTMENT OF WATER AND POWER","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/34e3681d-9bb7-459a-9d9a-65f6ecba583f/print/","posted_date":"2026-01-15","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ed0f3cfc-3028-45ea-b492-2d8a99d5923b/print/","posted_date":"2025-10-16","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":3,"year":2025}
