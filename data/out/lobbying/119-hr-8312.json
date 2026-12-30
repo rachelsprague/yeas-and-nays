@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-8312",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 6,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1ab054cb-b2d5-4ddd-b677-5d926e6b99fc/print/","posted_date":"2026-10-19","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":6,"filings":[{"client_name":"NATIONAL ASSOCIATION OF PEDIATRIC NURSE PRACTITIONERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f36bbd9d-70f7-405b-aeed-2c90099d3e38/print/","posted_date":"2026-07-22","registrant_name":"MASON CONSULTING, LLC"},{"client_name":"NATIONAL COUNCIL OF NONPROFITS (FORMERLY KNOWN AS THE NATIONAL COUNCIL OF NONPRO","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6265c0c8-1c6c-45f7-81c0-7de3b57a1eaf/print/","posted_date":"2026-07-17","registrant_name":"NATIONAL COUNCIL OF NONPROFITS (FORMERLY KNOWN AS THE NATIONAL COUNCIL OF NONPRO"},{"client_name":"NATIONAL LEAGUE FOR NURSING","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f96cc6fc-317a-40c6-a2c3-34ed8d44ec9f/print/","posted_date":"2026-07-22","registrant_name":"MASON CONSULTING, LLC"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e96722f1-6d28-49ab-ad04-160376d554ec/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"},{"client_name":"RSM US LLP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0340db7f-03fb-461c-b408-7782971aebcd/print/","posted_date":"2026-07-19","registrant_name":"RSM US LLP (FORMERLY KNOWN AS MCGLADREY LLP)"},{"client_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24ba8cd0-b72a-4814-b503-fc90d7fb611e/print/","posted_date":"2026-07-20","registrant_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC"}],"organization_count":6,"quarter":2,"year":2026}
   ]
 }

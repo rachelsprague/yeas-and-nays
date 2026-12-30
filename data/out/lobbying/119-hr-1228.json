@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1228",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 10,
+  "filing_count": 11,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/443f761b-3cc2-40f0-8e23-f7e2f97f2b28/print/","posted_date":"2026-10-19","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/490e6b30-13f3-4884-b6e8-031842e22c9e/print/","posted_date":"2026-07-17","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/734a1e67-53b4-4594-a2d6-73923a374958/print/","posted_date":"2026-04-13","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL FUNERAL DIRECTORS ASSN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3427ca60-4718-4dd9-a392-f3ef94c19f56/print/","posted_date":"2026-01-12","registrant_name":"NATIONAL FUNERAL DIRECTORS ASSN"},{"client_name":"PARALYZED VETERANS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9808e68c-871d-477f-af2b-c7f2681ba670/print/","posted_date":"2026-01-19","registrant_name":"PARALYZED VETERANS OF AMERICA"}],"organization_count":2,"quarter":4,"year":2025},

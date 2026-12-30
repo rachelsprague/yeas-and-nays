@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-504",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"MICCOSUKEE TRIBE OF INDIANS OF FLORIDA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d45df805-9cc2-45c0-80f7-b3a7162825eb/print/","posted_date":"2026-10-19","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"MICCOSUKEE TRIBE OF INDIANS OF FLORIDA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/387ee776-bb21-466e-998e-977bbdc40974/print/","posted_date":"2026-07-16","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"MICCOSUKEE TRIBE OF INDIANS OF FLORIDA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2682d86c-e8e4-4842-b4f7-d88b68db0fee/print/","posted_date":"2026-04-18","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"MICCOSUKEE TRIBE OF INDIANS OF FLORIDA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e23582d1-1a08-432f-8c4e-a8291d27e9d1/print/","posted_date":"2026-01-16","registrant_name":"BROWNSTEIN HYATT FARBER SCHRECK, LLP"}],"organization_count":1,"quarter":4,"year":2025},

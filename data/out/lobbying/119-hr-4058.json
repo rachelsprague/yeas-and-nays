@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-4058",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":4,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/63e5eeb0-a04f-42fd-a75a-4072620fc299/print/","posted_date":"2026-10-19","registrant_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/463e58ec-1c71-431c-a959-f1a36b519d5b/print/","posted_date":"2026-07-17","registrant_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/608640e1-14ce-40c8-a43a-6b93a1a2ac9e/print/","posted_date":"2026-04-19","registrant_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/86ae6c45-8c11-4895-b62a-44d489712b12/print/","posted_date":"2026-01-15","registrant_name":"INTERNATIONAL ASSOCIATION OF FIRE CHIEFS"}],"organization_count":1,"quarter":4,"year":2025}

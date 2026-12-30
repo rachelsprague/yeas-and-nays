@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-9612",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 9,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 6,
+  "organization_count": 8,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"BWX TECHNOLOGIES INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/95fce933-5638-49d7-8daa-16db97b33206/print/","posted_date":"2026-10-14","registrant_name":"BWX TECHNOLOGIES, INC."},{"client_name":"FRAMATOME, INC. (FORMELY KNOWN AS AREVA, INC.)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/de596632-c73e-4196-8a96-1d2c7c492f7e/print/","posted_date":"2026-10-16","registrant_name":"FRAMATOME, INC. (FORMELY KNOWN AS AREVA, INC.)"}],"organization_count":2,"quarter":3,"year":2026},
+    {"filing_count":5,"filings":[{"client_name":"BWX TECHNOLOGIES INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/95fce933-5638-49d7-8daa-16db97b33206/print/","posted_date":"2026-10-14","registrant_name":"BWX TECHNOLOGIES, INC."},{"client_name":"ENTERGY SERVICES LLC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/06dffd02-156c-4644-ab94-d663f3f728de/print/","posted_date":"2026-10-20","registrant_name":"ENTERGY SERVICES, LLC"},{"client_name":"FRAMATOME, INC. (FORMELY KNOWN AS AREVA, INC.)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/de596632-c73e-4196-8a96-1d2c7c492f7e/print/","posted_date":"2026-10-16","registrant_name":"FRAMATOME, INC. (FORMELY KNOWN AS AREVA, INC.)"},{"client_name":"SIFF & ASSOCIATES, PLLC (OBO THE MECHANICAL CONTRACTORS ASSOCIATION OF AMERICA)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/52d0e90e-782b-4056-bbb1-11e6f96f30d4/print/","posted_date":"2026-10-19","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"},{"client_name":"URENCO USA INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1b54423c-f8f6-4e44-9e58-c6e9a03115ee/print/","posted_date":"2026-10-20","registrant_name":"URENCO USA INC."}],"organization_count":5,"quarter":3,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/43ec0d1a-11ba-40cf-b00f-51ecec0c68a2/print/","posted_date":"2026-07-16","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"ENTERGY SERVICES LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ce320739-8624-4a5d-821d-2b710249ad96/print/","posted_date":"2026-07-20","registrant_name":"ENTERGY SERVICES, LLC"},{"client_name":"ORANO USA LLC (FORMERLY KNOWN AS AREVA NUCLEAR MATERIALS LLC)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9e54622d-2898-4c31-9e90-65bcf5369f38/print/","posted_date":"2026-07-20","registrant_name":"ORANO USA LLC (FORMERLY KNOWN AS AREVA NUCLEAR MATERIALS LLC)"},{"client_name":"PINNACLE WEST CAPITAL CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30707fd0-19c9-4363-be1f-1efc46c827a7/print/","posted_date":"2026-07-20","registrant_name":"PINNACLE WEST CAPITAL CORPORATION"}],"organization_count":4,"quarter":2,"year":2026}
   ]
 }

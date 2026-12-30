@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-186",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 12,
+  "filing_count": 14,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/bbc49974-6f74-4379-aa71-845664482f14/print/","posted_date":"2026-10-19","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3f69bd00-385f-4c40-a4a2-9beb16d2aea4/print/","posted_date":"2026-10-19","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0a6fb18b-270a-4a15-a6dc-3e0e0bb5a14b/print/","posted_date":"2026-07-15","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2981954d-0a71-48ca-894f-c88829523b1e/print/","posted_date":"2026-07-19","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/69b0aaed-5a93-45c3-88b9-73c0c3214314/print/","posted_date":"2026-04-17","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/28b59861-c88a-4490-8ec7-a93bc328844c/print/","posted_date":"2026-04-19","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CITY OF ARLINGTON","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fafa3064-32a9-41b0-b2ff-bf617a5b9c5f/print/","posted_date":"2026-01-19","registrant_name":"CAPITALEDGE STRATEGIES, LLC"},{"client_name":"NATIONAL MEDAL OF HONOR MUSEUM","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cf79f3d1-8965-4f7a-8910-9d14f215b14a/print/","posted_date":"2026-01-18","registrant_name":"CROSSROADS STRATEGIES, LLC"}],"organization_count":2,"quarter":4,"year":2025},

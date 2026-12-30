@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hres-1299",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ARGENTUM","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a28ec93d-9fa9-4f02-befa-7757c636f469/print/","posted_date":"2026-10-19","registrant_name":"ARGENTUM"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"ARGENTUM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cfb97f22-51aa-49d6-ad12-b35536ad7fbd/print/","posted_date":"2026-07-20","registrant_name":"ARGENTUM"},{"client_name":"NATIONAL MULTIFAMILY HOUSING COUNCIL INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/00f47b8f-3478-4127-bd61-1cb7c0df522d/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL MULTIFAMILY HOUSING COUNCIL, INC."}],"organization_count":2,"quarter":2,"year":2026}
   ]
 }

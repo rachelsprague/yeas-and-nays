@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-9770",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 7,
   "first_quarter": {"quarter":3,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 4,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/d864b0ff-413e-4a20-8368-907cbaeef379/print/","posted_date":"2026-10-17","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/83c0c048-7b06-4f36-815c-ff0d8ff56681/print/","posted_date":"2026-10-16","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"REINSURANCE ASSN OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/61606784-07b2-4e39-bda8-58b67e9a6a49/print/","posted_date":"2026-10-16","registrant_name":"REINSURANCE ASSN OF AMERICA"},{"client_name":"UNITED MINE WORKERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0469ecaa-65e1-4297-8305-3cb4fdb34850/print/","posted_date":"2026-10-19","registrant_name":"UNITED MINE WORKERS OF AMERICA"}],"organization_count":4,"quarter":3,"year":2026}
+    {"filing_count":7,"filings":[{"client_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/d864b0ff-413e-4a20-8368-907cbaeef379/print/","posted_date":"2026-10-17","registrant_name":"AIR TRANSPORT ASSOCIATION OF AMERICA, INC. (D/B/A AIRLINES FOR AMERICA)"},{"client_name":"ASSOCIATION OF AMERICAN MEDICAL COLLEGES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/824ab428-edd7-4d53-97fe-75ea11156183/print/","posted_date":"2026-10-19","registrant_name":"ASSOCIATION OF AMERICAN MEDICAL COLLEGES"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/83c0c048-7b06-4f36-815c-ff0d8ff56681/print/","posted_date":"2026-10-16","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1ab054cb-b2d5-4ddd-b677-5d926e6b99fc/print/","posted_date":"2026-10-19","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"},{"client_name":"REINSURANCE ASSN OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/61606784-07b2-4e39-bda8-58b67e9a6a49/print/","posted_date":"2026-10-16","registrant_name":"REINSURANCE ASSN OF AMERICA"},{"client_name":"UNITED MINE WORKERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0469ecaa-65e1-4297-8305-3cb4fdb34850/print/","posted_date":"2026-10-19","registrant_name":"UNITED MINE WORKERS OF AMERICA"},{"client_name":"USAGAINSTALZHEIMERS ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/b5a75ed5-d3a8-4170-ab03-6a3b6dba9a2d/print/","posted_date":"2026-10-20","registrant_name":"USAGAINSTALZHEIMERS ACTION"}],"organization_count":7,"quarter":3,"year":2026}
   ]
 }

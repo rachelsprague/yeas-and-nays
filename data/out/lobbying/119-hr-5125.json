@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-5125",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 14,
+  "filing_count": 16,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 6,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/b8cfec52-b31f-4584-a935-fb4d023c65aa/print/","posted_date":"2026-10-19","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/032856e5-dcc2-401a-919a-e071465ddd47/print/","posted_date":"2026-10-19","registrant_name":"LEAGUE OF CONSERVATION VOTERS"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6414f427-5285-4970-99c1-74880693f5cd/print/","posted_date":"2026-07-17","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/969ab3f3-e91d-4aa6-ad79-fa233d7a0bef/print/","posted_date":"2026-07-20","registrant_name":"LEAGUE OF CONSERVATION VOTERS"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4ab1f31e-f7c9-490a-81bb-ffaa88c62ead/print/","posted_date":"2026-04-17","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b3e709ea-e3ef-4c52-a246-d65c3460af38/print/","posted_date":"2026-04-20","registrant_name":"LEAGUE OF CONSERVATION VOTERS"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c791eddf-23c9-494e-a02d-be3c8db6c2cb/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/8f0c9255-07b9-4267-9021-38dccf820a55/print/","posted_date":"2026-01-19","registrant_name":"BRADY CAMPAIGN TO PREVENT GUN VIOLENCE"},{"client_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/de1c095c-68c5-4fc9-ab3b-c50ab6c8c86e/print/","posted_date":"2026-01-20","registrant_name":"LEADERSHIP CONFERENCE ON CIVIL AND HUMAN RIGHTS"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c4e548c4-7036-4263-8061-bb32644123cf/print/","posted_date":"2026-01-20","registrant_name":"LEAGUE OF CONSERVATION VOTERS"}],"organization_count":4,"quarter":4,"year":2025},

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-213",
   "congress": 119,
-  "congress_measure_count": 422,
+  "congress_measure_count": 428,
   "congress_median_organizations": 6,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":3,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"STANFORD UNIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6aaded7d-5c7c-44f1-83fc-d75c0812179f/print/","posted_date":"2026-10-14","registrant_name":"STANFORD UNIVERSITY"}],"organization_count":1,"quarter":3,"year":2026}
+    {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF AMERICAN MEDICAL COLLEGES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/824ab428-edd7-4d53-97fe-75ea11156183/print/","posted_date":"2026-10-19","registrant_name":"ASSOCIATION OF AMERICAN MEDICAL COLLEGES"},{"client_name":"HARVARD UNIVERSITY--PRESIDENT AND FELLOWS OF HARVARD COLLEGE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/bba98c91-07c0-42fd-9520-a49f083ecdef/print/","posted_date":"2026-10-19","registrant_name":"HARVARD UNIVERSITY--PRESIDENT AND FELLOWS OF HARVARD COLLEGE"},{"client_name":"STANFORD UNIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6aaded7d-5c7c-44f1-83fc-d75c0812179f/print/","posted_date":"2026-10-14","registrant_name":"STANFORD UNIVERSITY"}],"organization_count":3,"quarter":3,"year":2026}
   ]
 }
