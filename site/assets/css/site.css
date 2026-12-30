@@ -805,8 +805,8 @@ table.roll { border-collapse: collapse; width: 100%; }
    groups that stays at the top of the screen, under the pinned filter bar's
    z-index (a vote page's roll call). On a phone the row scrolls sideways;
    jumpnav.js marks the group being read (aria-current) and keeps its link
-   in view. A group jumped to lands below
-   the row with its name, which sits on the frame's top edge, in full. */
+   in view. A group jumped to lands below the row with its name, which sits
+   on the frame's top edge, in full. */
 .jumpnav {
   position: sticky; z-index: 5; top: 0; margin-bottom: -20px;
   background: var(--surface); border-bottom: 1px solid var(--ink);

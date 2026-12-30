@@ -26,6 +26,7 @@ class EscapingTest < Minitest::Test
     assert_includes pages["/index.html"], 'id="close-h"'
     assert_includes pages["/index.html"], 'id="against-h"'
     assert_includes pages["/votes/119/house/1/1/index.html"], '<g class="dot nay" fill="url(#hatch-R)">'
+    assert_includes pages["/votes/119/house/1/1/index.html"], 'id="against-h"'
     assert_includes assert_vote_toc_resolves(pages["/votes/119/house/1/1/index.html"]), "who-voted"
     # The vote page's map keeps the default pattern ids, its zoom and its scripts.
     assert_includes pages["/votes/119/house/1/1/index.html"], '<pattern id="vmap-nay"'
