@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7618",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
-  "filing_count": 1,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AARP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e947cad-7bb7-4291-bb48-85856b0c8c27/print/","posted_date":"2026-04-20","registrant_name":"AARP"}],"organization_count":1,"quarter":1,"year":2026}
+    {"filing_count":3,"filings":[{"client_name":"AARP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e947cad-7bb7-4291-bb48-85856b0c8c27/print/","posted_date":"2026-04-20","registrant_name":"AARP"},{"client_name":"AMERICAN BATTLEFIELD TRUST","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4ade962a-1d21-4a3f-bead-2b5e777a09d2/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN BATTLEFIELD TRUST"},{"client_name":"OPEN SPACE INSTITUTE, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/01a39a71-7213-4dcd-b549-61e6db930ceb/print/","posted_date":"2026-04-22","registrant_name":"OPEN SPACE INSTITUTE, INC."}],"organization_count":3,"quarter":1,"year":2026}
   ]
 }

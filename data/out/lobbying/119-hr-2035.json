@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-2035",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
-  "filing_count": 10,
+  "filing_count": 11,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF SHIPPING OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/096691cc-4349-4cb8-9b2f-db9b38cc51d2/print/","posted_date":"2026-04-02","registrant_name":"CHAMBER OF SHIPPING OF AMERICA"}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF SHIPPING OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/096691cc-4349-4cb8-9b2f-db9b38cc51d2/print/","posted_date":"2026-04-02","registrant_name":"CHAMBER OF SHIPPING OF AMERICA"},{"client_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a07d383e-0810-49d1-9527-38c7aba74e5d/print/","posted_date":"2026-04-21","registrant_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF SHIPPING OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1dc136b3-f461-4e3d-aaa3-80404c41ab81/print/","posted_date":"2026-01-01","registrant_name":"CHAMBER OF SHIPPING OF AMERICA"},{"client_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/84ee9998-6b1e-4c78-8826-04972b858a97/print/","posted_date":"2026-01-20","registrant_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF SHIPPING OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e3bbab0d-44d4-4f8e-bc0c-712f80b03039/print/","posted_date":"2025-10-04","registrant_name":"CHAMBER OF SHIPPING OF AMERICA"},{"client_name":"PORT OF PORTLAND","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/77d34efa-8814-47f2-9c81-1df4825ddfe7/print/","posted_date":"2025-10-20","registrant_name":"PORT OF PORTLAND"},{"client_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/339d5531-ffe8-4733-8f43-bfd0a03c607d/print/","posted_date":"2025-10-20","registrant_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF SHIPPING OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/dd10c9bd-6ff2-483a-842d-d88d7cbbdcd6/print/","posted_date":"2025-07-03","registrant_name":"CHAMBER OF SHIPPING OF AMERICA"},{"client_name":"PORT OF PORTLAND","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1bc0be9f-cd81-417e-9d43-d6a7a399c14d/print/","posted_date":"2025-07-08","registrant_name":"PORT OF PORTLAND"},{"client_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cac9b0c1-78e4-480c-b3e4-9ec7928755b6/print/","posted_date":"2025-07-18","registrant_name":"SEAFARERS INTERNATIONAL UNION OF N.A. - AGLIW"}],"organization_count":3,"quarter":2,"year":2025},

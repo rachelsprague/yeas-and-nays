@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-124",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6d821fb2-fab3-4ea8-861f-65cea31391ac/print/","posted_date":"2026-04-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":2,"quarter":1,"year":2026}
+    {"filing_count":3,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2d3eaa94-6dd8-48aa-a304-abc71e2f7bd6/print/","posted_date":"2026-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6d821fb2-fab3-4ea8-861f-65cea31391ac/print/","posted_date":"2026-04-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":3,"quarter":1,"year":2026}
   ]
 }

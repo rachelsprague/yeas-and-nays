@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7959",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"BLACK MOUNTAIN LAND COMPANY LP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7bae5801-e7a8-49aa-bdac-c251ca7f374f/print/","posted_date":"2026-04-15","registrant_name":"RIDGELINE ADVOCACY GROUP LLC"},{"client_name":"THE CENTER FOR A FREE ECONOMY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a8c4e1e7-dc5c-4aca-a9ec-599af5c59741/print/","posted_date":"2026-04-20","registrant_name":"AKIN GUMP STRAUSS HAUER & FELD"}],"organization_count":2,"quarter":1,"year":2026}
+    {"filing_count":3,"filings":[{"client_name":"BLACK MOUNTAIN LAND COMPANY LP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7bae5801-e7a8-49aa-bdac-c251ca7f374f/print/","posted_date":"2026-04-15","registrant_name":"RIDGELINE ADVOCACY GROUP LLC"},{"client_name":"NATIONAL TAXPAYERS UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/224f6f79-0520-4774-9fe1-6d73910493f5/print/","posted_date":"2026-04-21","registrant_name":"NATIONAL TAXPAYERS UNION"},{"client_name":"THE CENTER FOR A FREE ECONOMY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a8c4e1e7-dc5c-4aca-a9ec-599af5c59741/print/","posted_date":"2026-04-20","registrant_name":"AKIN GUMP STRAUSS HAUER & FELD"}],"organization_count":3,"quarter":1,"year":2026}
   ]
 }

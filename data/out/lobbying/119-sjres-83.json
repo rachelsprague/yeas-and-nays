@@ -1,7 +1,7 @@
 {
   "bill_id": "119-sjres-83",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
   "filing_count": 8,
   "first_quarter": {"quarter":3,"year":2025},
@@ -9,7 +9,7 @@
   "organization_count": 5,
   "quarters": [
     {"filing_count":1,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6d821fb2-fab3-4ea8-861f-65cea31391ac/print/","posted_date":"2026-04-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"}],"organization_count":1,"quarter":1,"year":2026},
-    {"filing_count":3,"filings":[{"client_name":"FDD ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/91a3508e-1363-4878-b3fe-34b0f2b9d4af/print/","posted_date":"2026-01-20","registrant_name":"FDD ACTION"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/efc78a3f-0e8a-4a3d-a543-9390c9467cfe/print/","posted_date":"2026-03-04","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":3,"quarter":4,"year":2025},
+    {"filing_count":3,"filings":[{"client_name":"FDD ACTION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/e3c014ee-2e76-4411-9cfc-f730573b9daa/print/","posted_date":"2026-04-24","registrant_name":"FDD ACTION"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/efc78a3f-0e8a-4a3d-a543-9390c9467cfe/print/","posted_date":"2026-03-04","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":4,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/969fa4f8-9843-49f5-bcff-4cd7aa75caa7/print/","posted_date":"2025-10-17","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/39995164-63bd-4de0-a614-8d725804abc8/print/","posted_date":"2025-10-22","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8ef1620c-fd3d-493c-8994-baf27295782a/print/","posted_date":"2025-10-08","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0bf58ecf-f835-4bc1-8347-0114ee638ad9/print/","posted_date":"2025-10-16","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":4,"quarter":3,"year":2025}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hres-780",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/61c2126b-5088-4bb9-9741-ca9af53e3da8/print/","posted_date":"2026-04-20","registrant_name":"HERITAGE ACTION FOR AMERICA"}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN HEART ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4e38dd1e-be73-485a-a0f4-7a6e41ddaf28/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN HEART ASSOCIATION"},{"client_name":"COMMUNICATIONS WORKERS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c2133e22-833c-4f16-95f9-17ab8b0e864e/print/","posted_date":"2026-04-21","registrant_name":"COMMUNICATIONS WORKERS OF AMERICA"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/61c2126b-5088-4bb9-9741-ca9af53e3da8/print/","posted_date":"2026-04-20","registrant_name":"HERITAGE ACTION FOR AMERICA"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AARP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1d87877b-79da-42ac-9cc3-dc5036fdcc57/print/","posted_date":"2026-01-20","registrant_name":"AARP"},{"client_name":"AMERICAN HEART ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dfebe284-a100-4a29-ad8e-cf714cbadda5/print/","posted_date":"2026-01-22","registrant_name":"AMERICAN HEART ASSOCIATION"},{"client_name":"ECONOMIC SECURITY PROJECT ACTION, INC. AND ITS AFFILIATES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/eb546f33-aecc-4052-8ccd-4b88d6b9631f/print/","posted_date":"2026-01-20","registrant_name":"ECONOMIC SECURITY PROJECT ACTION, INC. AND ITS AFFILIATES"}],"organization_count":3,"quarter":4,"year":2025}
   ]
 }

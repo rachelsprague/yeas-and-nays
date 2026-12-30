@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-5200",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 4,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AT&T SERVICES INC AND ITS AFFILIATES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7e1df2a1-d212-41a4-b0c7-d91eae86e5a7/print/","posted_date":"2026-04-20","registrant_name":"AT&T SERVICES, INC. AND ITS AFFILIATES"},{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9a39b4a0-142e-46e3-9e3a-24bb8b9698d8/print/","posted_date":"2026-04-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"PEACE OFFICERS RESEARCH ASSOCIATION OF CALIFORNIA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6b6a90d2-29fc-4e3d-b8e2-3824dfb370fe/print/","posted_date":"2026-04-19","registrant_name":"STEPTOE LLP"}],"organization_count":3,"quarter":1,"year":2026},
+    {"filing_count":4,"filings":[{"client_name":"AT&T SERVICES INC AND ITS AFFILIATES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7e1df2a1-d212-41a4-b0c7-d91eae86e5a7/print/","posted_date":"2026-04-20","registrant_name":"AT&T SERVICES, INC. AND ITS AFFILIATES"},{"client_name":"AT&T SERVICES INC AND ITS AFFILIATES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/99999689-0938-4a31-9117-775789203503/print/","posted_date":"2026-04-21","registrant_name":"MERCURY STRATEGIES, LLC"},{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9a39b4a0-142e-46e3-9e3a-24bb8b9698d8/print/","posted_date":"2026-04-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"PEACE OFFICERS RESEARCH ASSOCIATION OF CALIFORNIA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6b6a90d2-29fc-4e3d-b8e2-3824dfb370fe/print/","posted_date":"2026-04-19","registrant_name":"STEPTOE LLP"}],"organization_count":4,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/487dfed6-69ed-4f62-8202-fac8080840f5/print/","posted_date":"2026-01-20","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"},{"client_name":"CTIA-THE WIRELESS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a3dbdfe4-7e15-4296-bcf6-128e10efd82f/print/","posted_date":"2026-01-20","registrant_name":"CTIA-THE WIRELESS ASSOCIATION"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"COMPETITIVE CARRIERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/842f2a1c-d587-4d49-b9f6-29b5015b1be5/print/","posted_date":"2025-10-10","registrant_name":"COMPETITIVE CARRIERS ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025}
   ]

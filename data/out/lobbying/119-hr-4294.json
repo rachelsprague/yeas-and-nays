@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-4294",
   "congress": 119,
-  "congress_measure_count": 351,
+  "congress_measure_count": 355,
   "congress_median_organizations": 6,
-  "filing_count": 5,
+  "filing_count": 7,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1bf8fc5c-d198-4ff7-b8b3-873bd0fd1061/print/","posted_date":"2026-04-17","registrant_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN SPORTFISHING ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/cab72009-e101-4cc1-baf4-c74827616a90/print/","posted_date":"2026-04-23","registrant_name":"AMERICAN SPORTFISHING ASSOCIATION"},{"client_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1bf8fc5c-d198-4ff7-b8b3-873bd0fd1061/print/","posted_date":"2026-04-17","registrant_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION"},{"client_name":"PET FOOD INSTITUTE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/20e5bea6-3a48-43af-90dc-cfd31459945e/print/","posted_date":"2026-04-20","registrant_name":"PET FOOD INSTITUTE"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a8ecee06-29d2-4f16-8e2e-7e401e2bc1e7/print/","posted_date":"2026-01-13","registrant_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION"},{"client_name":"PET FOOD INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/3027696e-3196-41f8-8232-80281bd1e964/print/","posted_date":"2026-01-20","registrant_name":"PET FOOD INSTITUTE"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/05ba1cc7-462e-4be2-987a-57b9bc4c3cfd/print/","posted_date":"2025-10-14","registrant_name":"AMERICAN ZOO AND AQUARIUM ASSOCIATION"},{"client_name":"PET FOOD INSTITUTE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0963f2e0-d25d-438d-b522-0b24458dd7f7/print/","posted_date":"2025-10-20","registrant_name":"PET FOOD INSTITUTE"}],"organization_count":2,"quarter":3,"year":2025}
   ]
