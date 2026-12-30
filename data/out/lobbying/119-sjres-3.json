@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-3",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 20,
+  "filing_count": 21,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 11,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/005d51ae-23e4-4e11-846f-70f56eb24c67/print/","posted_date":"2026-10-20","registrant_name":"DIGITAL CURRENCY GROUP"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/74afe73d-820d-4248-9b17-b7c149904c26/print/","posted_date":"2026-07-20","registrant_name":"DIGITAL CURRENCY GROUP"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d4687345-1f63-4a38-9c36-9142082e810a/print/","posted_date":"2026-04-20","registrant_name":"DIGITAL CURRENCY GROUP"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"BLOCKCHAIN ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ad46ca40-0bcb-4896-9f53-7001c173076d/print/","posted_date":"2026-01-20","registrant_name":"BLOCKCHAIN ASSOCIATION"},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/8e1b7626-dfb1-41d3-9672-062076266347/print/","posted_date":"2026-01-20","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"SOLANA POLICY INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cd5210a8-12b7-49c8-9628-f076ebbb3f63/print/","posted_date":"2026-01-20","registrant_name":"SOLANA POLICY INSTITUTE"}],"organization_count":3,"quarter":4,"year":2025},

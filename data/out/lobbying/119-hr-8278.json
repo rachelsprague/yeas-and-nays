@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-8278",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 5,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN FINTECH COUNCIL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7547e6f3-4731-4c66-ac8a-79ce2b144314/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN FINTECH COUNCIL"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":5,"filings":[{"client_name":"AMERICAN BANKERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/df162c7a-6e02-4a81-ab5d-5aaa4d22a60f/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN BANKERS ASSOCIATION"},{"client_name":"AMERICAN FINTECH COUNCIL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bd9527e7-f8ce-4264-b41f-5676004e8450/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN FINTECH COUNCIL"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a352a3d2-889c-4afd-bdf3-57e6af70c77f/print/","posted_date":"2026-07-16","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"},{"client_name":"JPMORGAN CHASE HOLDINGS LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/431f3062-e50d-4ca6-8699-27668e99d721/print/","posted_date":"2026-07-20","registrant_name":"JPMORGAN CHASE HOLDINGS LLC"},{"client_name":"NATIONAL MULTIFAMILY HOUSING COUNCIL INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/00f47b8f-3478-4127-bd61-1cb7c0df522d/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL MULTIFAMILY HOUSING COUNCIL, INC."}],"organization_count":5,"quarter":2,"year":2026}
   ]
 }

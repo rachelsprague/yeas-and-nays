@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hjres-213",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 8,
   "first_quarter": {"quarter":3,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 3,
+  "organization_count": 8,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/032856e5-dcc2-401a-919a-e071465ddd47/print/","posted_date":"2026-10-19","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"OCEAN CONSERVANCY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a0f0f335-54e7-41dc-85b2-090332cc3f20/print/","posted_date":"2026-10-19","registrant_name":"OCEAN CONSERVANCY"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cc6aefbe-0224-4438-857c-70548d850740/print/","posted_date":"2026-10-14","registrant_name":"SIERRA CLUB"}],"organization_count":3,"quarter":3,"year":2026}
+    {"filing_count":8,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8aa76a1c-844e-4c06-ae85-982473e899d8/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/35c1e8ac-d665-4da5-a200-7f3f47f206e1/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6b2a8238-a12d-4cce-bc5f-27d434297b98/print/","posted_date":"2026-10-20","registrant_name":"EARTHJUSTICE ACTION"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/032856e5-dcc2-401a-919a-e071465ddd47/print/","posted_date":"2026-10-19","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7abb3f90-ad0e-4e56-887c-1ef2814fe5b5/print/","posted_date":"2026-10-20","registrant_name":"NFIB (NATIONAL FEDERATION OF INDEPENDENT BUSINESS)"},{"client_name":"OCEAN CONSERVANCY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a0f0f335-54e7-41dc-85b2-090332cc3f20/print/","posted_date":"2026-10-19","registrant_name":"OCEAN CONSERVANCY"},{"client_name":"PHILLIPS 66","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a1803eba-c8f5-4cb8-b438-129bfa1302ab/print/","posted_date":"2026-10-20","registrant_name":"PHILLIPS 66"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cc6aefbe-0224-4438-857c-70548d850740/print/","posted_date":"2026-10-14","registrant_name":"SIERRA CLUB"}],"organization_count":8,"quarter":3,"year":2026}
   ]
 }

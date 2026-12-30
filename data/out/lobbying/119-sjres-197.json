@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-197",
+  "congress": 119,
+  "congress_measure_count": 429,
+  "congress_median_organizations": 6,
+  "filing_count": 2,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AFL-CIO","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/81e8f17a-e7cc-456f-9c97-fd1429a14646/print/","posted_date":"2026-10-20","registrant_name":"AFL-CIO"},{"client_name":"BLOOD CANCER UNITED (FKA THE LEUKEMIA & LYMPHOMA SOCIETY)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/485fbeb7-221b-4799-bfe5-a2592c7e22d1/print/","posted_date":"2026-10-20","registrant_name":"BLOOD CANCER UNITED (FKA THE LEUKEMIA & LYMPHOMA SOCIETY)"}],"organization_count":2,"quarter":3,"year":2026}
+  ]
+}

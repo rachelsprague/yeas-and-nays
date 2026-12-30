@@ -1,13 +1,14 @@
 {
   "bill_id": "119-s-629",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"FOREST LANDOWNERS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ddbe55f7-bd65-4503-a452-4d776bf51983/print/","posted_date":"2026-10-20","registrant_name":"SCHOENING STRATEGIES, LLC"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"FOREST LANDOWNERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ef840167-bce3-4028-abb8-4ffd2eb3f76e/print/","posted_date":"2026-07-17","registrant_name":"SCHOENING STRATEGIES, LLC"}],"organization_count":1,"quarter":2,"year":2026}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-9500",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CERTIFIED FINANCIAL PLANNER BOARD OF STANDARDS, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9754784d-2b35-4eaa-8f2a-3472693a43ae/print/","posted_date":"2026-10-20","registrant_name":"MINDSET ADVOCACY, LLC"}],"organization_count":1,"quarter":3,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"CERTIFIED FINANCIAL PLANNER BOARD OF STANDARDS, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9754784d-2b35-4eaa-8f2a-3472693a43ae/print/","posted_date":"2026-10-20","registrant_name":"MINDSET ADVOCACY, LLC"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/96a5d78f-3989-4e18-818a-6fe0ab809603/print/","posted_date":"2026-10-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d7c45bae-3ef1-4a39-b77b-6192d65049d9/print/","posted_date":"2026-07-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":1,"quarter":2,"year":2026}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-25",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 36,
+  "filing_count": 37,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 18,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/005d51ae-23e4-4e11-846f-70f56eb24c67/print/","posted_date":"2026-10-20","registrant_name":"DIGITAL CURRENCY GROUP"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/74afe73d-820d-4248-9b17-b7c149904c26/print/","posted_date":"2026-07-20","registrant_name":"DIGITAL CURRENCY GROUP"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d4687345-1f63-4a38-9c36-9142082e810a/print/","posted_date":"2026-04-20","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"OZONE NETWORKS, INC. D/B/A OPENSEA","filing_type":"1T","filing_url":"https://lda.gov/filings/public/filing/5bfc9467-0a9e-4cdc-9535-07170ecbd8be/print/","posted_date":"2026-04-20","registrant_name":"FRANKLIN SQUARE GROUP, LLC"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":6,"filings":[{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/d876edba-3a43-4a13-96b4-9909be85bce0/print/","posted_date":"2026-01-27","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"},{"client_name":"AMERICANS FOR TAX REFORM","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/bde96f74-9184-4e73-9171-b3709d8223e9/print/","posted_date":"2026-02-04","registrant_name":"AMERICANS FOR TAX REFORM"},{"client_name":"BLOCKCHAIN ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ad46ca40-0bcb-4896-9f53-7001c173076d/print/","posted_date":"2026-01-20","registrant_name":"BLOCKCHAIN ASSOCIATION"},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/8e1b7626-dfb1-41d3-9672-062076266347/print/","posted_date":"2026-01-20","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"OZONE NETWORKS, INC. D/B/A OPENSEA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0a241011-93ac-4887-905a-de2eed6e88a4/print/","posted_date":"2026-01-20","registrant_name":"FRANKLIN SQUARE GROUP, LLC"},{"client_name":"SOLANA POLICY INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cd5210a8-12b7-49c8-9628-f076ebbb3f63/print/","posted_date":"2026-01-20","registrant_name":"SOLANA POLICY INSTITUTE"}],"organization_count":6,"quarter":4,"year":2025},

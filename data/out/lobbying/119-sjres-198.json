@@ -1,14 +1,14 @@
 {
   "bill_id": "119-sjres-198",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"CENTER FOR HEALTH AND DEMOCRACY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2ac4798f-d757-4ef4-a941-e8e6e9244d39/print/","posted_date":"2026-10-19","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"SOCIAL SECURITY WORKS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c3b508d0-5de5-4027-9002-bf614ce883ed/print/","posted_date":"2026-10-19","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":2,"quarter":3,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"AFL-CIO","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/81e8f17a-e7cc-456f-9c97-fd1429a14646/print/","posted_date":"2026-10-20","registrant_name":"AFL-CIO"},{"client_name":"CENTER FOR HEALTH AND DEMOCRACY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2ac4798f-d757-4ef4-a941-e8e6e9244d39/print/","posted_date":"2026-10-19","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"SOCIAL SECURITY WORKS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c3b508d0-5de5-4027-9002-bf614ce883ed/print/","posted_date":"2026-10-19","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":3,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2671c81b-6bd7-45be-ab6b-0e91e943e629/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN FEDERATION OF TEACHERS"}],"organization_count":1,"quarter":2,"year":2026}
   ]
 }

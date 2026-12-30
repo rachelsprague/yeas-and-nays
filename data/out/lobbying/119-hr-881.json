@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-881",
   "congress": 119,
-  "congress_measure_count": 428,
+  "congress_measure_count": 429,
   "congress_median_organizations": 6,
-  "filing_count": 17,
+  "filing_count": 18,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 8,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"UNIVERSITY OF MICHIGAN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/22c0f398-f0d6-44a4-a0d0-59ed70871d4f/print/","posted_date":"2026-10-20","registrant_name":"UNIVERSITY OF MICHIGAN"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"FDD ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7f892462-d586-4f79-a9fa-8025deea583d/print/","posted_date":"2026-07-20","registrant_name":"FDD ACTION"},{"client_name":"UNIVERSITY OF MICHIGAN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e2edf68e-890c-44c2-9400-172b597a459b/print/","posted_date":"2026-07-20","registrant_name":"UNIVERSITY OF MICHIGAN"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"FDD ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/eeeb76a7-d363-4481-84a9-ca14cf8f6996/print/","posted_date":"2026-04-20","registrant_name":"FDD ACTION"},{"client_name":"UNIVERSITY OF MICHIGAN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0b61d030-75bc-4def-b707-69fea06874fc/print/","posted_date":"2026-04-20","registrant_name":"UNIVERSITY OF MICHIGAN"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"FDD ACTION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/e3c014ee-2e76-4411-9cfc-f730573b9daa/print/","posted_date":"2026-04-24","registrant_name":"FDD ACTION"},{"client_name":"UNIVERSITY OF MICHIGAN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/0e3ed4b7-9455-4c7c-9ce0-3c855dbf7aff/print/","posted_date":"2026-01-20","registrant_name":"UNIVERSITY OF MICHIGAN"}],"organization_count":2,"quarter":4,"year":2025},
