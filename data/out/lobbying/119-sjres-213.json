@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-213",
+  "congress": 119,
+  "congress_measure_count": 418,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"STANFORD UNIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6aaded7d-5c7c-44f1-83fc-d75c0812179f/print/","posted_date":"2026-10-14","registrant_name":"STANFORD UNIVERSITY"}],"organization_count":1,"quarter":3,"year":2026}
+  ]
+}

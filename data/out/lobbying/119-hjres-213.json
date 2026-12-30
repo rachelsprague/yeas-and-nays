@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hjres-213",
+  "congress": 119,
+  "congress_measure_count": 418,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cc6aefbe-0224-4438-857c-70548d850740/print/","posted_date":"2026-10-14","registrant_name":"SIERRA CLUB"}],"organization_count":1,"quarter":3,"year":2026}
+  ]
+}

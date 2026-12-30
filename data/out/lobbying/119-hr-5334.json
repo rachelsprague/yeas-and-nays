@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-5334",
+  "congress": 119,
+  "congress_measure_count": 418,
+  "congress_median_organizations": 6,
+  "filing_count": 3,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 3,
+  "quarters": [
+    {"filing_count":3,"filings":[{"client_name":"BWX TECHNOLOGIES INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/95fce933-5638-49d7-8daa-16db97b33206/print/","posted_date":"2026-10-14","registrant_name":"BWX TECHNOLOGIES, INC."},{"client_name":"LOUISIANA ENERGY SERVICES, LLC DBA URENCO USA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4213cdbe-a08e-4794-a065-0e55be27d4bb/print/","posted_date":"2026-10-10","registrant_name":"CORNERSTONE GOVERNMENT AFFAIRS, INC."},{"client_name":"LOUISIANA ENERGY SERVICES, LLC DBA URENCO USA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d5b65f12-4c4e-4d11-8551-9b07f7977698/print/","posted_date":"2026-10-08","registrant_name":"HARO SOLUTIONS LLC"}],"organization_count":3,"quarter":3,"year":2026}
+  ]
+}

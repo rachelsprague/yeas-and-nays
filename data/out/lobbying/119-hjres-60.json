@@ -1,7 +1,7 @@
 {
   "bill_id": "119-hjres-60",
   "congress": 119,
-  "congress_measure_count": 414,
+  "congress_measure_count": 418,
   "congress_median_organizations": 6,
   "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
@@ -10,7 +10,7 @@
   "quarters": [
     {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/821e596a-3c87-49da-8d2b-990a32aaae70/print/","posted_date":"2026-04-20","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/79ee43f8-1023-4a37-8fc1-fb5ba5c78406/print/","posted_date":"2026-03-05","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
-    {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"3T","filing_url":"https://lda.gov/filings/public/filing/0f4c3a6a-f04f-4a6d-b2c9-f413c3f5bed4/print/","posted_date":"2026-05-20","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
+    {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"3@","filing_url":"https://lda.gov/filings/public/filing/ed75bb6e-243f-45bf-b025-85541faf7944/print/","posted_date":"2026-10-08","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6ea48d6f-fdb3-49dc-8937-fc90faae7099/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"},{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/257d36b0-c1b9-44ec-9e5f-e31d8c9540c9/print/","posted_date":"2025-07-18","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e502b512-1992-43d0-a0fa-8399895742e7/print/","posted_date":"2025-04-18","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2025}
   ]

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-2140",
   "congress": 119,
-  "congress_measure_count": 414,
+  "congress_measure_count": 418,
   "congress_median_organizations": 6,
-  "filing_count": 18,
+  "filing_count": 19,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 6,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cc6aefbe-0224-4438-857c-70548d850740/print/","posted_date":"2026-10-14","registrant_name":"SIERRA CLUB"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1abdef3a-602b-4a5b-99cf-dcc7e733436d/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a0548917-972d-4863-82d4-0dd2e58ce626/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"},{"client_name":"CATERPILLAR INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d84bc951-f815-49e2-99f8-3fb420789937/print/","posted_date":"2026-07-20","registrant_name":"CATERPILLAR INC."},{"client_name":"SIERRA CLUB","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6214bedd-28a4-4d85-9170-e74aa34312e2/print/","posted_date":"2026-07-14","registrant_name":"SIERRA CLUB"}],"organization_count":4,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a6e62edd-dc28-4d2f-8d0d-a44c10015a10/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9da96883-7b48-4eaa-a71f-7108a892de5a/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/456d693f-7b14-433a-8a01-bfa4f947bea3/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"AMERICAN TRUCKING ASSOCIATIONS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b15c7667-ab20-49ab-b9fc-1d4a10bd996e/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN TRUCKING ASSOCIATIONS"}],"organization_count":2,"quarter":4,"year":2025},

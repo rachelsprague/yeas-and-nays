@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-61",
   "congress": 119,
-  "congress_measure_count": 414,
+  "congress_measure_count": 418,
   "congress_median_organizations": 6,
-  "filing_count": 25,
+  "filing_count": 26,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 9,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NETWORK","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9ab99972-5369-4c0d-b6bc-10a760663bdf/print/","posted_date":"2026-09-29","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/764a12ac-4f82-4114-94aa-393afac18268/print/","posted_date":"2026-07-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NETWORK","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fdd854e3-be40-4df9-9063-a24c0b56d7b5/print/","posted_date":"2026-07-20","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ccb8f0b2-7803-4e16-b48a-399d4429f7a1/print/","posted_date":"2026-07-14","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/30e7e6ec-4619-4dde-954a-3741e1a385c4/print/","posted_date":"2026-04-27","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NETWORK","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9f8447f7-8bd4-4500-a848-e2b09ada88e8/print/","posted_date":"2026-01-30","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"U.S. TIRE MANUFACTURERS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/969411d1-467b-47a5-a518-0cc0b6845ed6/print/","posted_date":"2026-01-20","registrant_name":"U.S. TIRE MANUFACTURERS ASSOCIATION"}],"organization_count":3,"quarter":4,"year":2025},

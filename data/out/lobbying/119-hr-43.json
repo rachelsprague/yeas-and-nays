@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-43",
   "congress": 119,
-  "congress_measure_count": 414,
+  "congress_measure_count": 418,
   "congress_median_organizations": 6,
-  "filing_count": 14,
+  "filing_count": 16,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/746ce9a1-b2d8-437f-aab1-27592d5d9bac/print/","posted_date":"2026-10-07","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d9f3f753-817f-48b2-9360-0cdca5c8cee9/print/","posted_date":"2026-10-14","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/510d75ef-3ea9-4b77-a63c-e14fa4fbc1b0/print/","posted_date":"2026-07-14","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/55ab878c-297f-4485-86bd-2258fbf8927d/print/","posted_date":"2026-07-15","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/24558f0a-bc40-43e6-864e-8bfcfcbd6465/print/","posted_date":"2026-04-15","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b1994fc0-b58a-4203-98cc-ca5910fbc7b9/print/","posted_date":"2026-04-15","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CALISTA CORPORATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/261b9a9a-39ce-4bef-86ee-d39d5a6bfd46/print/","posted_date":"2026-01-19","registrant_name":"CAPITOL HILL POLICY GROUP LLC"},{"client_name":"CHENEGA CORPORATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ceb7b58c-8e9f-43fa-a050-94b116958c36/print/","posted_date":"2026-01-16","registrant_name":"VAN NESS FELDMAN, LLP"}],"organization_count":2,"quarter":4,"year":2025},

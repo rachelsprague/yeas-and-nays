@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-42",
   "congress": 119,
-  "congress_measure_count": 414,
+  "congress_measure_count": 418,
   "congress_median_organizations": 6,
-  "filing_count": 34,
+  "filing_count": 35,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 13,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NETWORK","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9ab99972-5369-4c0d-b6bc-10a760663bdf/print/","posted_date":"2026-09-29","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ef950351-c428-4355-8cb3-f9c9f4cf25fe/print/","posted_date":"2026-07-20","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"NETWORK","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fdd854e3-be40-4df9-9063-a24c0b56d7b5/print/","posted_date":"2026-07-20","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/945abba0-6229-4638-8a12-b3e4c318b401/print/","posted_date":"2026-04-17","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"NETWORK","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/30e7e6ec-4619-4dde-954a-3741e1a385c4/print/","posted_date":"2026-04-27","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/af96ab57-6e90-49d8-93c6-d4d0a6c410f8/print/","posted_date":"2026-01-16","registrant_name":"ASSOCIATION OF HOME APPLIANCE MANUFACTURERS"},{"client_name":"NETWORK","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/9f8447f7-8bd4-4500-a848-e2b09ada88e8/print/","posted_date":"2026-01-30","registrant_name":"NETWORK LOBBY FOR CATHOLIC SOCIAL JUSTICE"},{"client_name":"SIERRA CLUB","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6afce81a-0f61-47e5-972f-71e8f97b693f/print/","posted_date":"2026-01-20","registrant_name":"SIERRA CLUB"}],"organization_count":3,"quarter":4,"year":2025},
