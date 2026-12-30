@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1503",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 17,
+  "filing_count": 18,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 6,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7c681b09-4b93-4045-8ed8-77c586d18d4b/print/","posted_date":"2026-10-20","registrant_name":"ANTI-DEFAMATION LEAGUE"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/810db7fc-e860-4acf-8d0f-505a5cdc6b5d/print/","posted_date":"2026-07-30","registrant_name":"ANTI-DEFAMATION LEAGUE"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5dc3ab47-a3ff-468b-9195-2284df67726f/print/","posted_date":"2026-04-20","registrant_name":"ANTI-DEFAMATION LEAGUE"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/09380318-3857-4a0c-a73d-e09422fe9272/print/","posted_date":"2026-01-20","registrant_name":"ANTI-DEFAMATION LEAGUE"},{"client_name":"HEALTHCARE INSTITUTE OF NEW JERSEY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/91b9fef2-0319-4b01-b176-17d8b54c0b22/print/","posted_date":"2026-01-12","registrant_name":"HEALTHCARE INSTITUTE OF NEW JERSEY"}],"organization_count":2,"quarter":4,"year":2025},

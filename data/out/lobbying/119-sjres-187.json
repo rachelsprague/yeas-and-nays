@@ -1,14 +1,14 @@
 {
   "bill_id": "119-sjres-187",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3754d07c-7ecc-4531-85c0-e4c3de7642a6/print/","posted_date":"2026-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/87c748c2-e5c6-4bd1-8710-8c814049d4ce/print/","posted_date":"2026-10-20","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":2,"quarter":3,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CHEMISTRY COUNCIL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8541accc-0939-43bc-8069-664c8703e5c7/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN CHEMISTRY COUNCIL"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3754d07c-7ecc-4531-85c0-e4c3de7642a6/print/","posted_date":"2026-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"CONSUMER TECHNOLOGY ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/87c748c2-e5c6-4bd1-8710-8c814049d4ce/print/","posted_date":"2026-10-20","registrant_name":"CONSUMER TECHNOLOGY ASSOCIATION"}],"organization_count":3,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d86ecb7c-dcac-4b9a-876a-f3546cda0fe0/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"}],"organization_count":1,"quarter":2,"year":2026}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hres-1251",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7c681b09-4b93-4045-8ed8-77c586d18d4b/print/","posted_date":"2026-10-20","registrant_name":"ANTI-DEFAMATION LEAGUE"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"ANTI-DEFAMATION LEAGUE","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/810db7fc-e860-4acf-8d0f-505a5cdc6b5d/print/","posted_date":"2026-07-30","registrant_name":"ANTI-DEFAMATION LEAGUE"},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/469f381c-dacc-4e3d-a8dc-423aea445190/print/","posted_date":"2026-07-20","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."}],"organization_count":2,"quarter":2,"year":2026}
   ]
 }

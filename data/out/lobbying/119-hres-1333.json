@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hres-1333",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SIEMENS MEDICAL SOLUTIONS USA, INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/cc13e5b6-b8c1-4187-a830-d1977f4fde8e/print/","posted_date":"2026-10-20","registrant_name":"SIEMENS MEDICAL SOLUTIONS USA, INC"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"SIEMENS MEDICAL SOLUTIONS USA, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/799e5a99-25ab-4e63-ab62-1b4c5261b642/print/","posted_date":"2026-07-20","registrant_name":"SIEMENS MEDICAL SOLUTIONS USA, INC"}],"organization_count":1,"quarter":2,"year":2026}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-7084",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 9,
+  "filing_count": 11,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 5,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e74fcb42-e645-48a7-99c8-182b580737f2/print/","posted_date":"2026-10-19","registrant_name":"VULCAN MATERIALS COMPANY"}],"organization_count":1,"quarter":3,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ce42f3a0-b720-47e5-a50e-d6a7ca1805d0/print/","posted_date":"2026-10-20","registrant_name":"ELEVATE GOVERNMENT AFFAIRS, LLC"},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f91972a7-f473-4748-83b8-3dccf33f18f3/print/","posted_date":"2026-10-20","registrant_name":"MCCARTHY ADVANCED CONSULTING LLC"},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e74fcb42-e645-48a7-99c8-182b580737f2/print/","posted_date":"2026-10-19","registrant_name":"VULCAN MATERIALS COMPANY"}],"organization_count":3,"quarter":3,"year":2026},
     {"filing_count":5,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/764a12ac-4f82-4114-94aa-393afac18268/print/","posted_date":"2026-07-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/094b1f27-305f-45e1-a9f1-487075dc799d/print/","posted_date":"2026-08-07","registrant_name":"AQUIA GROUP INC."},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/eba0f3c4-154a-410f-9b06-86dddcdfba98/print/","posted_date":"2026-08-07","registrant_name":"ELEVATE GOVERNMENT AFFAIRS, LLC"},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/549a4c19-cda3-47f7-b9d5-25c67a3953d8/print/","posted_date":"2026-07-20","registrant_name":"MCCARTHY ADVANCED CONSULTING LLC"},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ef2f88da-737e-4d3d-a770-cd97dc3ad3fb/print/","posted_date":"2026-07-20","registrant_name":"VULCAN MATERIALS COMPANY"}],"organization_count":5,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0976e2e8-4298-4cc7-8a42-d677d9c63759/print/","posted_date":"2026-04-19","registrant_name":"AQUIA GROUP INC."},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b7541a80-6fba-41e7-a36c-ebefab91ae5b/print/","posted_date":"2026-04-14","registrant_name":"MCCARTHY ADVANCED CONSULTING LLC"},{"client_name":"VULCAN MATERIALS COMPANY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9ca14880-5811-4873-8b0a-da6baefb54a9/print/","posted_date":"2026-04-20","registrant_name":"VULCAN MATERIALS COMPANY"}],"organization_count":3,"quarter":1,"year":2026}
   ]

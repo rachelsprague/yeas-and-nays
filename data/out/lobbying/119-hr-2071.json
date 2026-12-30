@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-2071",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 5,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"SOUTHERN SHRIMP ALLIANCE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/177e455b-44b8-4b79-8a63-bf48342595ce/print/","posted_date":"2026-09-23","registrant_name":"PICARD KENTZ & ROWE LLP"}],"organization_count":1,"quarter":3,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"NATIONAL RESTAURANT ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5e682d1f-43ae-4676-b5ee-5f1006381eba/print/","posted_date":"2026-10-20","registrant_name":"NATIONAL RESTAURANT ASSOCIATION"},{"client_name":"SOUTHERN SHRIMP ALLIANCE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/177e455b-44b8-4b79-8a63-bf48342595ce/print/","posted_date":"2026-09-23","registrant_name":"PICARD KENTZ & ROWE LLP"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL RESTAURANT ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/399b233f-6eff-4587-9c20-15fe59ea2c53/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL RESTAURANT ASSOCIATION"},{"client_name":"SOUTHERN SHRIMP ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/30e736cb-797c-4f79-9f3b-d42bfa6c90a4/print/","posted_date":"2026-07-17","registrant_name":"PICARD KENTZ & ROWE LLP"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL RESTAURANT ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ce31e38d-e745-4144-911b-fff1ce564e7d/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL RESTAURANT ASSOCIATION"},{"client_name":"SOUTHERN SHRIMP ALLIANCE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8e574028-ae41-4b92-b012-b8849539f113/print/","posted_date":"2026-04-18","registrant_name":"PICARD KENTZ & ROWE LLP"}],"organization_count":2,"quarter":1,"year":2026}
   ]

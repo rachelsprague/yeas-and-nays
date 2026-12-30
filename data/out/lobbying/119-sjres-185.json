@@ -1,14 +1,14 @@
 {
   "bill_id": "119-sjres-185",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 6,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5f4a0e55-ad2b-469e-ad7d-0a5a8adafaad/print/","posted_date":"2026-10-16","registrant_name":"J STREET"}],"organization_count":1,"quarter":3,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6f41c689-cee8-4cef-8b0f-114a76564b1b/print/","posted_date":"2026-10-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5f4a0e55-ad2b-469e-ad7d-0a5a8adafaad/print/","posted_date":"2026-10-16","registrant_name":"J STREET"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":6,"filings":[{"client_name":"FDD ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7f892462-d586-4f79-a9fa-8025deea583d/print/","posted_date":"2026-07-20","registrant_name":"FDD ACTION"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/3fab6cea-8d98-4d11-889c-5c6b9dc18500/print/","posted_date":"2026-08-28","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a888f8b8-f319-4885-a41b-1270a718b84b/print/","posted_date":"2026-07-20","registrant_name":"J STREET"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/40c149f6-c159-469f-8514-488317cf8486/print/","posted_date":"2026-07-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"NATIONAL SECURITY ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83631e3f-53cc-4e06-87dd-fc2b6e172eed/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL SECURITY ACTION"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5442a166-7d7b-429f-b13b-81afca918992/print/","posted_date":"2026-07-14","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":6,"quarter":2,"year":2026}
   ]
 }

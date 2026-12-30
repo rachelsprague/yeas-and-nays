@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-1423",
+  "congress": 119,
+  "congress_measure_count": 434,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/674cf7b6-cb38-4e50-ae06-80712df6a10e/print/","posted_date":"2026-10-20","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":1,"quarter":3,"year":2026}
+  ]
+}

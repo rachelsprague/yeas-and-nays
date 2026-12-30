@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sres-852",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":3,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 4,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9c850b97-ad90-4709-bc6e-f48c3227723c/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"DEMOCRATIC MAJORITY FOR ISRAEL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/52e5edc1-02f0-40bc-ae9b-43fcfc7386c9/print/","posted_date":"2026-10-19","registrant_name":"TIBER CREEK GROUP"},{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5f4a0e55-ad2b-469e-ad7d-0a5a8adafaad/print/","posted_date":"2026-10-16","registrant_name":"J STREET"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e1781928-09a3-45a7-8482-4ea7ce467464/print/","posted_date":"2026-10-19","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":4,"quarter":3,"year":2026}
+    {"filing_count":6,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/9c850b97-ad90-4709-bc6e-f48c3227723c/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/10b81524-adfa-4399-8a98-7c514879d8dd/print/","posted_date":"2026-10-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"DEMOCRATIC MAJORITY FOR ISRAEL","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/52e5edc1-02f0-40bc-ae9b-43fcfc7386c9/print/","posted_date":"2026-10-19","registrant_name":"TIBER CREEK GROUP"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6f41c689-cee8-4cef-8b0f-114a76564b1b/print/","posted_date":"2026-10-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5f4a0e55-ad2b-469e-ad7d-0a5a8adafaad/print/","posted_date":"2026-10-16","registrant_name":"J STREET"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e1781928-09a3-45a7-8482-4ea7ce467464/print/","posted_date":"2026-10-19","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":6,"quarter":3,"year":2026}
   ]
 }

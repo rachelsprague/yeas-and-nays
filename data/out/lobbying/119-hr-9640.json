@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-9640",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"AMERICAN GEOPHYSICAL UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/67fe4b7c-6b6a-4ae1-b70b-47f448a138c8/print/","posted_date":"2026-10-19","registrant_name":"AMERICAN GEOPHYSICAL UNION"},{"client_name":"MANAGEMENT ASSOCIATION OF PRIVATE PHOTOGRAMMETRIST SURVEYORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ba80a191-3665-467b-9dc2-d281a4d513a0/print/","posted_date":"2026-10-19","registrant_name":"INVARIANT LLC"},{"client_name":"SANBORN MAP COMPANY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/44bbc99e-b117-4370-bc33-50eaa4858608/print/","posted_date":"2026-10-15","registrant_name":"ERA GOVERNMENT AFFAIRS, LLC"}],"organization_count":3,"quarter":3,"year":2026},
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN GEOPHYSICAL UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/67fe4b7c-6b6a-4ae1-b70b-47f448a138c8/print/","posted_date":"2026-10-19","registrant_name":"AMERICAN GEOPHYSICAL UNION"},{"client_name":"MANAGEMENT ASSOCIATION OF PRIVATE PHOTOGRAMMETRIST SURVEYORS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ba80a191-3665-467b-9dc2-d281a4d513a0/print/","posted_date":"2026-10-19","registrant_name":"INVARIANT LLC"},{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/bdf1249b-a8ec-4b2a-b17a-bb866f1e4af9/print/","posted_date":"2026-10-20","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"},{"client_name":"SANBORN MAP COMPANY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/44bbc99e-b117-4370-bc33-50eaa4858608/print/","posted_date":"2026-10-15","registrant_name":"ERA GOVERNMENT AFFAIRS, LLC"}],"organization_count":4,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"SANBORN MAP COMPANY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f8b2b71b-eab9-4d78-aad2-e51120a15bea/print/","posted_date":"2026-07-15","registrant_name":"ERA GOVERNMENT AFFAIRS, LLC"}],"organization_count":1,"quarter":2,"year":2026}
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-221",
+  "congress": 119,
+  "congress_measure_count": 434,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/10b81524-adfa-4399-8a98-7c514879d8dd/print/","posted_date":"2026-10-20","registrant_name":"DEMAND PROGRESS ACTION, INC"}],"organization_count":1,"quarter":3,"year":2026}
+  ]
+}

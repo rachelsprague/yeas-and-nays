@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-75",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 29,
+  "filing_count": 30,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 11,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d25bd8bb-6d28-4276-a788-4f439608c188/print/","posted_date":"2026-10-20","registrant_name":"FOOD MARKETPLACE INC."}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9cd1e3f3-c815-40c0-9fca-2828503fc9f1/print/","posted_date":"2026-07-20","registrant_name":"FOOD MARKETPLACE INC."}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1a032ae7-975d-4340-b279-ee86aeac62b0/print/","posted_date":"2026-04-20","registrant_name":"FOOD MARKETPLACE INC."}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/65ff2212-9a9a-44bf-b6cd-f74fc1bbe0af/print/","posted_date":"2026-01-20","registrant_name":"FOOD MARKETPLACE INC."},{"client_name":"SIERRA CLUB","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6afce81a-0f61-47e5-972f-71e8f97b693f/print/","posted_date":"2026-01-20","registrant_name":"SIERRA CLUB"}],"organization_count":3,"quarter":4,"year":2025},

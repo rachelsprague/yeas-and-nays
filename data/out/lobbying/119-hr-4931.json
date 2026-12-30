@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-4931",
   "congress": 119,
-  "congress_measure_count": 429,
+  "congress_measure_count": 434,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/bdf1249b-a8ec-4b2a-b17a-bb866f1e4af9/print/","posted_date":"2026-10-20","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/f2bbcab6-0396-4c8f-b874-9c6b49b78d71/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ASSOCIATION ON HIGHER EDUCATION AND DISABILITY (AHEAD)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2b0c9a0d-af50-4e43-8111-657ee4f2b42c/print/","posted_date":"2025-07-15","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"ASSOCIATION ON HIGHER EDUCATION AND DISABILITY (AHEAD)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/51649c6c-c0ea-4572-a614-8dfd3f458def/print/","posted_date":"2025-04-07","registrant_name":"ACTIVE POLICY SOLUTIONS, LLC"}],"organization_count":1,"quarter":1,"year":2025}

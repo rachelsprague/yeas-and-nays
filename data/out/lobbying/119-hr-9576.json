@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-9576",
+  "congress": 119,
+  "congress_measure_count": 434,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CENTER ON BUDGET AND POLICY PRIORITIES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0e6820a9-1ada-4e53-989e-0a26b846c07d/print/","posted_date":"2026-10-20","registrant_name":"CENTER ON BUDGET AND POLICY PRIORITIES"}],"organization_count":1,"quarter":3,"year":2026}
+  ]
+}
