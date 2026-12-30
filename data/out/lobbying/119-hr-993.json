@@ -1,8 +1,8 @@
 {
   "bill_id": "119-hr-993",
   "congress": 119,
-  "congress_measure_count": 355,
-  "congress_median_organizations": 6,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
   "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-4668",
+  "congress": 119,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
+  "filing_count": 3,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 3,
+  "quarters": [
+    {"filing_count":3,"filings":[{"client_name":"UNIVERSITY OF CINCINNATI","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0aab5e0d-f965-4645-8e83-fa1b6ede2510/print/","posted_date":"2026-07-10","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"},{"client_name":"UNIVERSITY OF KANSAS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/39ea8e70-93ef-47a9-ae7e-3179575499e4/print/","posted_date":"2026-06-25","registrant_name":"UNIVERSITY OF KANSAS"},{"client_name":"UNIVERSITY OF MARYLAND","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1a756f4e-f2fe-4ecb-8d77-3fb3c82a3f3b/print/","posted_date":"2026-07-01","registrant_name":"UNIVERSITY OF MARYLAND"}],"organization_count":3,"quarter":2,"year":2026}
+  ]
+}

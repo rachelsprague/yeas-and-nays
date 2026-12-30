@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-495",
+  "congress": 119,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ALLISON TRANSMISSION INCORPORATED","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/01271a06-f326-4a9a-b92a-c0f12bf67ec7/print/","posted_date":"2026-07-08","registrant_name":"C. BAKER CONSULTING, INC."}],"organization_count":1,"quarter":2,"year":2026}
+  ]
+}

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-5625",
   "congress": 119,
-  "congress_measure_count": 355,
-  "congress_median_organizations": 6,
-  "filing_count": 3,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"THE BAIL PROJECT, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5ead1ad9-739d-4a87-b0a7-49a31862f60c/print/","posted_date":"2026-05-26","registrant_name":"COLLIER COLLECTIVE, LLC"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"THE BAIL PROJECT, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a6fd7361-6e68-4a74-8c7f-c2d2fa826979/print/","posted_date":"2026-05-11","registrant_name":"COLLIER COLLECTIVE, LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"MINNESOTA SOCIETY OF ANESTHESIOLOGISTS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/727af6ab-93be-4a74-89cf-6dfb07fa1e22/print/","posted_date":"2025-07-20","registrant_name":"PRIMACY STRATEGY GROUP"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"MINNESOTA SOCIETY OF ANESTHESIOLOGISTS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/64c4d384-028e-4493-bc4d-74c1477be9ad/print/","posted_date":"2025-04-20","registrant_name":"PRIMACY STRATEGY GROUP"}],"organization_count":1,"quarter":1,"year":2025}

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-875",
   "congress": 119,
-  "congress_measure_count": 355,
-  "congress_median_organizations": 6,
-  "filing_count": 8,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bff94c93-86e9-40db-9d62-82e53484a719/print/","posted_date":"2026-07-06","registrant_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/02e9d4a4-dfc2-4567-83ac-8fc3b0e88ae6/print/","posted_date":"2026-04-02","registrant_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/4ba7ea9a-7c85-4de4-b0d0-558c79c2cf04/print/","posted_date":"2026-01-06","registrant_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/149622b3-9d9b-4f7b-b697-6804ee060260/print/","posted_date":"2025-10-28","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3d16801e-9a9f-49b9-81c9-a4c62665f475/print/","posted_date":"2025-10-09","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"},{"client_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e4dcc066-2d2e-4b42-8c7e-7c5041088937/print/","posted_date":"2025-11-06","registrant_name":"NATIONAL ORGANIZATION FOR THE REFORM OF MARIJUANA LAWS"}],"organization_count":3,"quarter":3,"year":2025},

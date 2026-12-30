@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-9237",
+  "congress": 119,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
+  "filing_count": 4,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 4,
+  "quarters": [
+    {"filing_count":4,"filings":[{"client_name":"BOSTON SCIENTIFIC CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cb9ea585-c5ab-44cb-8784-b04b3292523d/print/","posted_date":"2026-07-10","registrant_name":"BRICK STREET STRATEGY"},{"client_name":"JOHNSON & JOHNSON","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9cc4f8a3-f035-4205-89ba-2d9a9b1ccf1e/print/","posted_date":"2026-07-10","registrant_name":"BRICK STREET STRATEGY"},{"client_name":"LEIDOS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/10807c59-a8bb-4859-bcea-b85548abce55/print/","posted_date":"2026-07-06","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/64939ece-5f8d-48d6-9d66-f4542edeb566/print/","posted_date":"2026-07-09","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":4,"quarter":2,"year":2026}
+  ]
+}

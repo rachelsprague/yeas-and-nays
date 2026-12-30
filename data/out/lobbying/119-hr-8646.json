@@ -1,0 +1,14 @@
+{
+  "bill_id": "119-hr-8646",
+  "congress": 119,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
+  "filing_count": 8,
+  "first_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 8,
+  "quarters": [
+    {"filing_count":7,"filings":[{"client_name":"AMERICAN SUGARBEET GROWERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/66e27813-13d9-443c-aff9-86eb069371e8/print/","posted_date":"2026-07-09","registrant_name":"AMERICAN SUGARBEET GROWERS ASSOCIATION"},{"client_name":"FLORIDA SUGAR CANE LEAGUE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/94c97732-8abe-43a4-8414-e71d4f9b21d8/print/","posted_date":"2026-07-10","registrant_name":"CORNERSTONE GOVERNMENT AFFAIRS, INC."},{"client_name":"KELLOGG, BROWN AND ROOT (KBR)","filing_type":"2T","filing_url":"https://lda.gov/filings/public/filing/d09a56c7-7a8e-490b-9b38-d56fb5ef861e/print/","posted_date":"2026-06-30","registrant_name":"KELLOGG, BROWN AND ROOT (KBR)"},{"client_name":"LIVE OAK BANK","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c351fd01-07fd-44b1-826e-845978f4943f/print/","posted_date":"2026-07-08","registrant_name":"LIVE OAK BANKING COMPANY (FORMERLY KNOWN AS LIVE OAK BANK)"},{"client_name":"PET INDUSTRY JOINT ADVISORY COUNCIL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ce97aaae-da2c-4203-b675-f32ec1ee8046/print/","posted_date":"2026-07-07","registrant_name":"PET INDUSTRY JOINT ADVISORY COUNCIL"},{"client_name":"THE UNIVERSITY OF FLORIDA BOARD OF TRUSTEES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9c4e8ef3-9df7-4e68-99af-410a9f7a3d74/print/","posted_date":"2026-07-06","registrant_name":"THE UNIVERSITY OF FLORIDA BOARD OF TRUSTEES"},{"client_name":"TULANE UNIVERSITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/eb408902-b989-4734-8f50-c193b2944ac1/print/","posted_date":"2026-07-08","registrant_name":"THE LIVINGSTON GROUP, LLC"}],"organization_count":7,"quarter":2,"year":2026},
+    {"filing_count":1,"filings":[{"client_name":"CCAN ACTION FUND (FKA CHESAPEAKE CLIMATE ACTION NETWORK)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c33488b6-55e3-4c32-9911-2557e5a2edec/print/","posted_date":"2026-06-01","registrant_name":"CCAN ACTION FUND (FKA CHESAPEAKE CLIMATE ACTION NETWORK)"}],"organization_count":1,"quarter":1,"year":2026}
+  ]
+}

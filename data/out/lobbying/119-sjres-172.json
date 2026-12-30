@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-172",
+  "congress": 119,
+  "congress_measure_count": 377,
+  "congress_median_organizations": 5,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/64939ece-5f8d-48d6-9d66-f4542edeb566/print/","posted_date":"2026-07-09","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":1,"quarter":2,"year":2026}
+  ]
+}
