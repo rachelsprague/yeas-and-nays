@@ -59,6 +59,46 @@ def test_a_timeout_or_network_error_is_retried_with_backoff(monkeypatch, error):
     assert sleeps == http.RETRY_BACKOFF_SECONDS[:http.TRANSIENT_RETRIES]
 
 
+def _status_transport(status):
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        return httpx.Response(status)
+
+    return httpx.MockTransport(handler), seen
+
+
+def test_a_status_in_no_retry_statuses_is_returned_without_backing_off(monkeypatch):
+    monkeypatch.setattr(http.time, "sleep", lambda s: pytest.fail("must not back off"))
+    transport, seen = _status_transport(500)
+    with Client(delay=0, transport=transport) as client:
+        resp = client.get("https://clerk.house.gov/evs/2025/roll999.xml", no_retry_statuses=frozenset({500}))
+    assert resp.status_code == 500
+    assert len(seen) == 1
+
+
+@pytest.mark.parametrize("status", [429, 403, 503])
+def test_other_retryable_statuses_still_back_off_when_only_500_is_exempt(monkeypatch, status):
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
+    transport, seen = _status_transport(status)
+    with Client(delay=0, transport=transport) as client:
+        resp = client.get("https://clerk.house.gov/evs/2025/roll999.xml", no_retry_statuses=frozenset({500}))
+    assert resp.status_code == status
+    assert sleeps == http.RETRY_BACKOFF_SECONDS
+    assert len(seen) == len(http.RETRY_BACKOFF_SECONDS) + 1
+
+
+def test_a_server_error_backs_off_by_default(monkeypatch):
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
+    transport, _ = _status_transport(500)
+    with Client(delay=0, transport=transport) as client:
+        assert client.get("https://clerk.house.gov/evs/2025/roll999.xml").status_code == 500
+    assert sleeps == http.RETRY_BACKOFF_SECONDS
+
+
 def test_a_timeout_that_outlasts_its_retries_raises(monkeypatch):
     monkeypatch.setattr(http.time, "sleep", lambda s: None)
     transport, seen = flaky_transport(http.TRANSIENT_RETRIES + 1)
