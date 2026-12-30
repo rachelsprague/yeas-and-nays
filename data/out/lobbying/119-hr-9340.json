@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-9340",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 1,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2025},
-  "organization_count": 1,
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 4,
   "quarters": [
+    {"filing_count":3,"filings":[{"client_name":"AMEREN SERVICES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7ef5fa84-65b0-4506-9969-c0270c1868bb/print/","posted_date":"2026-07-16","registrant_name":"AMEREN SERVICES"},{"client_name":"BASF CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d1926324-5acc-4317-b291-7067db662030/print/","posted_date":"2026-07-16","registrant_name":"BASF CORPORATION"},{"client_name":"HILL EAST GROUP ON BEHALF OF AIRPORTS COUNCIL INTERNATIONAL - NORTH AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6b7d0a5e-46eb-465d-8d6f-a55c00f29563/print/","posted_date":"2026-07-16","registrant_name":"CHARTWELL STRATEGY GROUP LLC"}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"DISH NETWORK CORPORATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/898bcbeb-208c-4769-9c78-b15506231d5b/print/","posted_date":"2025-04-15","registrant_name":"THE PETRIZZO GROUP, INC."}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-sjres-88",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
   "filing_count": 6,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c68f37ff-d80d-4b53-8835-08bdbf54a5b2/print/","posted_date":"2026-04-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL RETAIL FEDERATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9f46cb81-5254-4491-9e64-27841c6d0b04/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL RETAIL FEDERATION"}],"organization_count":2,"quarter":1,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ccb8f0b2-7803-4e16-b48a-399d4429f7a1/print/","posted_date":"2026-07-14","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL RETAIL FEDERATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9f46cb81-5254-4491-9e64-27841c6d0b04/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL RETAIL FEDERATION"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/753033a2-2c6d-4ca9-8bbb-3f4a529982d2/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL RETAIL FEDERATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/56100c67-5b1b-418d-ab19-097e4db418c7/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL RETAIL FEDERATION"},{"client_name":"TRAVEL GOODS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/47a761d0-176e-4323-91a3-f42bf19b74d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"}],"organization_count":4,"quarter":4,"year":2025}
   ]
 }

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-8730",
+  "congress": 119,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 3,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 3,
+  "quarters": [
+    {"filing_count":3,"filings":[{"client_name":"NORTH AMERICAN SUBARU, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/084c27d1-761f-4411-a2c2-0cb2e791e764/print/","posted_date":"2026-07-14","registrant_name":"NORTH AMERICAN SUBARU, INC."},{"client_name":"SECURING AMERICA'S FUTURE ENERGY ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/08fefae3-f782-4886-8351-c0ec598e9077/print/","posted_date":"2026-07-15","registrant_name":"SECURING AMERICA'S FUTURE ENERGY ALLIANCE"},{"client_name":"VOLKSWAGEN GROUP OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8e44c10b-6fc3-4347-93ef-d3210411a871/print/","posted_date":"2026-07-15","registrant_name":"VOLKSWAGEN GROUP OF AMERICA, INC."}],"organization_count":3,"quarter":2,"year":2026}
+  ]
+}

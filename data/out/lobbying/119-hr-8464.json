@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-8464",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 1,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 1,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL COUNCIL OF NONPROFITS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9ee414a9-c34d-460f-ba32-1a5681047128/print/","posted_date":"2026-07-08","registrant_name":"CAPITOL COUNSEL LLC"}],"organization_count":1,"quarter":2,"year":2026}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN SPEECH-LANGUAGE-HEARING ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b6f8d275-90d4-4acc-864d-7a0c0ce88249/print/","posted_date":"2026-07-15","registrant_name":"AMERICAN SPEECH-LANGUAGE-HEARING ASSOCIATION"},{"client_name":"GRANT PROFESSIONALS ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/4688eda3-7a7c-43e8-b117-473f10fda7c7/print/","posted_date":"2026-07-13","registrant_name":"UNCORKED ADVOCATES"},{"client_name":"NATIONAL COUNCIL OF NONPROFITS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9ee414a9-c34d-460f-ba32-1a5681047128/print/","posted_date":"2026-07-08","registrant_name":"CAPITOL COUNSEL LLC"}],"organization_count":3,"quarter":2,"year":2026}
   ]
 }

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-196",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 1,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 5,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 1,
+  "organization_count": 5,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"EMERGENCY NURSES ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f5b5faa1-8cd4-4075-9314-df7164eaef39/print/","posted_date":"2026-07-09","registrant_name":"EMERGENCY NURSES ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2026}
+    {"filing_count":5,"filings":[{"client_name":"AMERICAN ASSOCIATION OF NURSE ANESTHETISTS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4bc7672f-cd0c-4d46-bbbe-c7f90a619def/print/","posted_date":"2026-07-15","registrant_name":"AMERICAN ASSOCIATION OF NURSE ANESTHETISTS"},{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/43ec0d1a-11ba-40cf-b00f-51ecec0c68a2/print/","posted_date":"2026-07-16","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"EMERGENCY NURSES ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f5b5faa1-8cd4-4075-9314-df7164eaef39/print/","posted_date":"2026-07-09","registrant_name":"EMERGENCY NURSES ASSOCIATION"},{"client_name":"NATIONAL ASSOCIATION FOR MUSIC EDUCATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0a8773f0-4a10-4fc7-8f16-64183b2f9472/print/","posted_date":"2026-07-16","registrant_name":"NATIONAL ASSOCIATION FOR MUSIC EDUCATION"},{"client_name":"NATIONAL ASSOCIATION OF SOCIAL WORKERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fa4e28af-3f9f-40be-b972-d4197e5bba00/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL ASSOCIATION OF SOCIAL WORKERS"}],"organization_count":5,"quarter":2,"year":2026}
   ]
 }

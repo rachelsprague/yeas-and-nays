@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-8469",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 2,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 2,
+  "organization_count": 7,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"ALKERMES, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fd439223-8364-4b35-adc7-1c38463dca7b/print/","posted_date":"2026-07-07","registrant_name":"PENN AVENUE PARTNERS"},{"client_name":"T-MOBILE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e6c683cb-9f21-4e00-bce1-f64a06b0770d/print/","posted_date":"2026-07-09","registrant_name":"OWEN EVANS INGOLS"}],"organization_count":2,"quarter":2,"year":2026}
+    {"filing_count":7,"filings":[{"client_name":"ALKERMES, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/fd439223-8364-4b35-adc7-1c38463dca7b/print/","posted_date":"2026-07-07","registrant_name":"PENN AVENUE PARTNERS"},{"client_name":"AMERICAN ASSOCIATION OF NURSE ANESTHETISTS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4bc7672f-cd0c-4d46-bbbe-c7f90a619def/print/","posted_date":"2026-07-15","registrant_name":"AMERICAN ASSOCIATION OF NURSE ANESTHETISTS"},{"client_name":"NAVAL POSTGRADUATE SCHOOL FOUNDATION (NPSF)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bfb54b94-3bee-4e2e-9af5-d351691ca573/print/","posted_date":"2026-07-13","registrant_name":"FORZA DC, LLC"},{"client_name":"PMI US CORPORATE SERVICES INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/830304fc-fbdc-4988-8bf2-a74bea1448b3/print/","posted_date":"2026-07-14","registrant_name":"THE INGRAM GROUP LLC"},{"client_name":"SOUND PHARMACEUTICALS, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e3ebeda4-b47b-4fe9-98a8-b0d9d8c45b6d/print/","posted_date":"2026-07-15","registrant_name":"HOLLAND & KNIGHT LLP"},{"client_name":"T-MOBILE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e6c683cb-9f21-4e00-bce1-f64a06b0770d/print/","posted_date":"2026-07-09","registrant_name":"OWEN EVANS INGOLS"},{"client_name":"UNIVERSITY OF NEW HAMPSHIRE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3ced2d98-1d8e-4e7f-a11f-953c85fe12e9/print/","posted_date":"2026-07-15","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"}],"organization_count":7,"quarter":2,"year":2026}
   ]
 }

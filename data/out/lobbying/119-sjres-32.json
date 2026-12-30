@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-32",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 14,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 15,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 8,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/af43001f-9acf-4ea4-a5c2-4caf2b85814a/print/","posted_date":"2026-07-14","registrant_name":"AMERICAN ISRAEL PUBLIC AFFAIRS COMMITTEE"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2d3eaa94-6dd8-48aa-a304-abc71e2f7bd6/print/","posted_date":"2026-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"J STREET","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2b16883f-04a1-49fa-b83f-e19f92ce8bfc/print/","posted_date":"2026-04-20","registrant_name":"J STREET"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/d9ccb914-9d28-4480-ac4a-0391b6891003/print/","posted_date":"2026-01-20","registrant_name":"J STREET"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8d23d1c9-ca96-41c8-9e4a-6fa8877c7334/print/","posted_date":"2025-10-20","registrant_name":"J STREET"}],"organization_count":1,"quarter":3,"year":2025},

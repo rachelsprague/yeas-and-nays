@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-9237",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 4,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 10,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 4,
+  "organization_count": 10,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"BOSTON SCIENTIFIC CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cb9ea585-c5ab-44cb-8784-b04b3292523d/print/","posted_date":"2026-07-10","registrant_name":"BRICK STREET STRATEGY"},{"client_name":"JOHNSON & JOHNSON","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9cc4f8a3-f035-4205-89ba-2d9a9b1ccf1e/print/","posted_date":"2026-07-10","registrant_name":"BRICK STREET STRATEGY"},{"client_name":"LEIDOS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/10807c59-a8bb-4859-bcea-b85548abce55/print/","posted_date":"2026-07-06","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/64939ece-5f8d-48d6-9d66-f4542edeb566/print/","posted_date":"2026-07-09","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":4,"quarter":2,"year":2026}
+    {"filing_count":10,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/43ec0d1a-11ba-40cf-b00f-51ecec0c68a2/print/","posted_date":"2026-07-16","registrant_name":"AMERICANS FOR PROSPERITY"},{"client_name":"BOSTON SCIENTIFIC CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cb9ea585-c5ab-44cb-8784-b04b3292523d/print/","posted_date":"2026-07-10","registrant_name":"BRICK STREET STRATEGY"},{"client_name":"CENTER FOR PROCUREMENT ADVOCACY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/397a4472-60d8-4ac6-8492-fe538d77a9f8/print/","posted_date":"2026-07-14","registrant_name":"CENTER FOR PROCUREMENT ADVOCACY"},{"client_name":"HOUSING POLICY COUNCIL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/128e411f-174d-4676-9457-3a5b6c3534e4/print/","posted_date":"2026-07-13","registrant_name":"HOUSING POLICY COUNCIL"},{"client_name":"I AM ALS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b0e8fd3b-d5f6-43ab-ae64-ad8819c50806/print/","posted_date":"2026-07-13","registrant_name":"I AM ALS"},{"client_name":"JOHNSON & JOHNSON","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9cc4f8a3-f035-4205-89ba-2d9a9b1ccf1e/print/","posted_date":"2026-07-10","registrant_name":"BRICK STREET STRATEGY"},{"client_name":"LEIDOS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/10807c59-a8bb-4859-bcea-b85548abce55/print/","posted_date":"2026-07-06","registrant_name":"PARK GOVERNMENT RELATIONS, LLC"},{"client_name":"MISSION ROLL CALL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/be1cd351-5234-493a-bea6-c649143b77d6/print/","posted_date":"2026-07-15","registrant_name":"MISSION ROLL CALL"},{"client_name":"NATIONAL FUNERAL DIRECTORS ASSN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/07e4f3e0-84ef-4066-ae02-df8d885aab9c/print/","posted_date":"2026-07-13","registrant_name":"NATIONAL FUNERAL DIRECTORS ASSN"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/5442a166-7d7b-429f-b13b-81afca918992/print/","posted_date":"2026-07-14","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":10,"quarter":2,"year":2026}
   ]
 }

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-7892",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 5,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2026},
-  "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 5,
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 6,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"ROCHESTER INSTITUTE OF TECHNOLOGY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f6faa998-a5fd-4245-bc6e-9182a84805b6/print/","posted_date":"2026-07-14","registrant_name":"ROCHESTER INSTITUTE OF TECHNOLOGY"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":5,"filings":[{"client_name":"AMERICAN ASSOCIATION OF COMMUNITY COLLEGES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/21685309-4136-4a72-a8b1-933726654176/print/","posted_date":"2026-04-27","registrant_name":"AMERICAN ASSOCIATION OF COMMUNITY COLLEGES"},{"client_name":"AMERICAN COUNCIL ON EDUCATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f220e333-6f3d-49ab-b763-f33cc781377f/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN COUNCIL ON EDUCATION"},{"client_name":"BM TECHNOLOGIES, INC.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ada24ea9-d48f-454c-9dec-5c4de4f92d9b/print/","posted_date":"2026-04-17","registrant_name":"THE CORMAC GROUP, LLC"},{"client_name":"UNIVERSITY OF NEW HAMPSHIRE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0b7090a7-1c08-4aae-8df0-5e29dc4bdbe3/print/","posted_date":"2026-04-17","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"},{"client_name":"UNIVERSITY OF PHOENIX INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fb61394d-d2aa-46c9-8633-4e86e63384df/print/","posted_date":"2026-04-20","registrant_name":"UNIVERSITY OF PHOENIX, INC."}],"organization_count":5,"quarter":1,"year":2026}
   ]
 }

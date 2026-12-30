@@ -1,13 +1,14 @@
 {
   "bill_id": "119-s-2403",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 8,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 9,
   "first_quarter": {"quarter":3,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1d885c3b-2f31-44a2-8c8f-0ff1b715be2e/print/","posted_date":"2026-07-14","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN BENEFITS COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ff6da62d-0908-482c-b5cd-8a7750c2a052/print/","posted_date":"2026-04-16","registrant_name":"AMERICAN BENEFITS COUNCIL"},{"client_name":"AMERICAN BENEFITS COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4893288c-1871-40b6-a266-f59bbc5e7c3c/print/","posted_date":"2026-04-16","registrant_name":"DAVIS & HARMAN LLP"},{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/90f9cc2a-4743-4168-8e1f-1f5641e58cc2/print/","posted_date":"2026-04-17","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN BENEFITS COUNCIL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/1a93e0b2-d131-4fe3-a2c0-2a7611d03e3e/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN BENEFITS COUNCIL"},{"client_name":"AMERICAN BENEFITS COUNCIL","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/2ef7d697-2fa6-4a3f-9fa0-237c1af7c0ba/print/","posted_date":"2026-01-16","registrant_name":"DAVIS & HARMAN LLP"},{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/2ac97d51-a1ad-4015-9013-dbe4141c6b5d/print/","posted_date":"2026-01-14","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AFL-CIO","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d8654c0c-717b-45ee-b847-5f3f58e15f49/print/","posted_date":"2025-10-20","registrant_name":"AFL-CIO"},{"client_name":"PRINCIPAL FINANCIAL GROUP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/f58a0c0a-c4d1-44fd-aeb9-76fde8a8df69/print/","posted_date":"2025-10-13","registrant_name":"PRINCIPAL FINANCIAL GROUP"}],"organization_count":2,"quarter":3,"year":2025}

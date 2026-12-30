@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1263",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 13,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 15,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"ASSOCIATION OF PEOPLE SUPPORTING EMPLOYMENT FIRST (APSE)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d0f7620e-183a-4e30-89d1-81394e9c6590/print/","posted_date":"2026-07-16","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/efb18b8d-3f30-4f5a-ab31-2a4ae7402d92/print/","posted_date":"2026-07-16","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"ASSOCIATION OF PEOPLE SUPPORTING EMPLOYMENT FIRST (APSE)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f055f67f-8d2b-482f-b3c5-c3591036ec37/print/","posted_date":"2026-04-16","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/452af8e6-c445-461d-b0d7-1641ffd7298f/print/","posted_date":"2026-04-16","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"ASSOCIATION OF PEOPLE SUPPORTING EMPLOYMENT FIRST (APSE)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e10a16fe-9941-4398-832e-5a2a644122b9/print/","posted_date":"2026-01-20","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/38ead639-d23a-44c5-a58e-7fbb3665d936/print/","posted_date":"2026-01-20","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"ASSOCIATION OF PEOPLE SUPPORTING EMPLOYMENT FIRST (APSE)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/54ea27e1-349a-458b-adcb-9aa00c1b937b/print/","posted_date":"2025-10-19","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"COUNCIL OF STATE ADMINISTRATORS OF VOCATIONAL REHABILITATION (CSAVR)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0a1a43e5-7592-48fe-8d0c-5a357ac6afa1/print/","posted_date":"2025-10-19","registrant_name":"RIDGE POLICY GROUP"},{"client_name":"NATIONAL ORGANIZATION ON DISABILITIES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/08ab46f5-7c29-4bad-9982-7f0e376c3206/print/","posted_date":"2025-10-19","registrant_name":"RIDGE POLICY GROUP"}],"organization_count":3,"quarter":3,"year":2025},

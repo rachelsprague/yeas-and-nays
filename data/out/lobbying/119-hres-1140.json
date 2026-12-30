@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hres-1140",
   "congress": 119,
-  "congress_measure_count": 377,
-  "congress_median_organizations": 5,
-  "filing_count": 3,
+  "congress_measure_count": 382,
+  "congress_median_organizations": 6,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2026},
-  "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 3,
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICANS FOR PROSPERITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/43ec0d1a-11ba-40cf-b00f-51ecec0c68a2/print/","posted_date":"2026-07-16","registrant_name":"AMERICANS FOR PROSPERITY"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN HOTEL & LODGING ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d2911a5f-787f-475d-a604-8cda45860e19/print/","posted_date":"2026-04-20","registrant_name":"ULMAN PUBLIC POLICY & FEDERAL RELATIONS"},{"client_name":"ASSOCIATED BUILDERS AND CONTRACTORS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/419c2402-f49f-463b-bc82-b724b19a2078/print/","posted_date":"2026-04-20","registrant_name":"ULMAN PUBLIC POLICY & FEDERAL RELATIONS"},{"client_name":"NATIONAL RETAIL FEDERATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/79fdfdd8-3acc-4218-ab80-0c08254042c9/print/","posted_date":"2026-04-20","registrant_name":"ULMAN PUBLIC POLICY & FEDERAL RELATIONS"}],"organization_count":3,"quarter":1,"year":2026}
   ]
 }
