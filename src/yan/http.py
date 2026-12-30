@@ -47,11 +47,12 @@ class Client:
         self._last_request = 0.0
 
     def get(self, url: str, headers: dict | None = None, body_seconds: float | None = None,
-            retry_statuses: bool = True) -> httpx.Response:
+            no_retry_statuses: frozenset[int] = frozenset()) -> httpx.Response:
         """GET with pacing and retries.
 
-        retry_statuses=False returns a throttling or server-error response at
-        once instead of backing off, for a probe whose caller handles it.
+        A status in no_retry_statuses is returned at once instead of backed
+        off, for a probe whose caller handles it. Timeouts and network errors
+        are still retried.
 
         Requests with extra headers (an API key) never follow redirects: httpx
         forwards custom headers to the redirect target, even on another host.
@@ -81,7 +82,7 @@ class Client:
                     f"HTTP {resp.status_code} redirect for {url}; not following a request with credentials",
                     request=resp.request, response=resp,
                 )
-            if resp.status_code not in RETRY_STATUSES or backoff is None or not retry_statuses:
+            if resp.status_code not in RETRY_STATUSES or backoff is None or resp.status_code in no_retry_statuses:
                 return resp
             log.warning("HTTP %d for %s; retrying in %ds", resp.status_code, url, backoff)
             time.sleep(backoff)

@@ -81,6 +81,34 @@ def test_house_a_500_past_the_last_vote_ends_the_walk(monkeypatch, tmp_path):
     assert (tmp_path / "house" / "2025" / "roll031.xml").exists()
 
 
+def test_house_a_500_before_a_roll_that_exists_raises_instead_of_leaving_a_gap(monkeypatch, tmp_path):
+    from yan import http
+
+    house, _ = _house_setup(monkeypatch, tmp_path, current=120, last_roll=31)
+    monkeypatch.setattr(http.time, "sleep", lambda s: pytest.fail("a probe must not back off"))
+
+    def handler(request):
+        roll = int(request.url.path.rsplit("roll", 1)[1].removesuffix(".xml"))
+        return httpx.Response(500) if roll == 31 else httpx.Response(200, content=HOUSE_VOTE)
+
+    with pytest.raises(RuntimeError, match="roll 31 answered HTTP 500 but roll 32 exists"):
+        house.ingest(_client(handler, []), {119: {1: 2025}}, LONG_ENDED)
+    assert not (tmp_path / "house" / "2025" / "roll031.xml").exists()
+    assert not (tmp_path / "house" / "2025" / "roll032.xml").exists()
+
+
+@pytest.mark.parametrize("status", [429, 503])
+def test_house_other_errors_past_the_last_vote_back_off_and_raise(monkeypatch, tmp_path, status):
+    from yan import http
+
+    house, _ = _house_setup(monkeypatch, tmp_path, current=120, last_roll=30)
+    sleeps = []
+    monkeypatch.setattr(http.time, "sleep", sleeps.append)
+    with pytest.raises(httpx.HTTPStatusError):
+        house.ingest(_client(lambda request: httpx.Response(status), []), {119: {1: 2025}}, LONG_ENDED)
+    assert sleeps == http.RETRY_BACKOFF_SECONDS
+
+
 def test_house_a_500_on_a_roll_we_have_still_raises(monkeypatch, tmp_path):
     from yan import http
 
