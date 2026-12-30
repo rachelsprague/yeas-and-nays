@@ -26,10 +26,10 @@ end
 module SiteBuild
   SOURCE = File.expand_path("..", __dir__)
 
-  # Every link in a vote page's "On this page" goes to an id on that page; returns
-  # the linked ids, so a test can check which sections are listed.
+  # Every link in a vote page's "On this page" row goes to an id on that page;
+  # returns the linked ids, so a test can check which groups are listed.
   def assert_vote_toc_resolves(html)
-    toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
+    toc = html[%r{<nav class="jumpnav small" aria-label="On this page" data-jumpnav[^>]*>(.*?)</nav>}m, 1]
     refute_nil toc
     links = toc.scan(/href="#([^"]+)"/).flatten
     links.each { |id| assert_includes html, %(id="#{id}"), "On this page links ##{id}, not on the page" }

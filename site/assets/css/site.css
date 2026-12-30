@@ -397,15 +397,12 @@ main.home { gap: 20px; padding-top: 20px; }
   .bill-path .step.done:not(:last-child)::before { left: 18px; top: 8.75px; width: auto; height: 2.5px; }
 }
 
-/* Vote page: the heading, then "The vote" group (tally, then By party, whose
-   squares and table sit side by side from 960px); below it "On this page" and
-   the other groups (Groups). */
+/* Vote page: the heading, the "On this page" row (Jump to), then "The vote"
+   group (tally, then By party, whose squares and table sit side by side from
+   960px) and the other groups (Groups). */
 .vote-top { display: grid; grid-template-columns: minmax(0, 1fr); gap: 36px; }
 .vote-head { display: flex; flex-direction: column; gap: 12px; max-width: 860px; }
 .vote-head .back { margin-bottom: -8px; }
-.vote-body, .vote-parts { display: flex; flex-direction: column; gap: 36px; }
-.vote-toc .toc-part { color: var(--ink-soft); }
-.vote-toc .toc-part ul { display: inline-flex; margin-left: 6px; }
 .question { font-size: 16px; line-height: 22px; color: var(--ink-soft); }
 .vote-h, .lead-h {
   font-family: var(--font-display); font-weight: 600;
@@ -804,10 +801,11 @@ table.roll { border-collapse: collapse; width: 100%; }
 .name-h { font-family: var(--font-display); font-weight: 600; letter-spacing: -0.02em; font-size: 34px; line-height: 38px; }
 .who .meta { font-size: 17px; line-height: 24px; font-weight: 500; color: var(--ink-soft); }
 .who .term { font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 22px; color: var(--ink-soft); }
-/* Jump to (member pages): "On this page" as a row of the page's groups that
-   stays at the top of the screen, under the pinned filter bar's z-index. On a
-   phone the row scrolls sideways; jumpnav.js marks the group being read
-   (aria-current) and keeps its link in view. A group jumped to lands below
+/* Jump to (member and vote pages): "On this page" as a row of the page's
+   groups that stays at the top of the screen, under the pinned filter bar's
+   z-index (a vote page's roll call). On a phone the row scrolls sideways;
+   jumpnav.js marks the group being read (aria-current) and keeps its link
+   in view. A group jumped to lands below
    the row with its name, which sits on the frame's top edge, in full. */
 .jumpnav {
   position: sticky; z-index: 5; top: 0; margin-bottom: -20px;
@@ -1270,19 +1268,6 @@ footer.wrap { padding-bottom: 76px; }
   .vote-top > .by-party > :not(h2, .grid-chart) { grid-column: 2; }
   /* No squares (party_grid.html draws none): the table across the page. */
   .vote-top > .by-party:not(:has(.grid-chart)) { display: flex; }
-}
-
-/* Vote page: "On this page" as a sticky column on the right, as on text pages. */
-@media (min-width: 1024px) {
-  .vote-body { display: grid; grid-template-columns: minmax(0, 1fr) 200px; column-gap: 48px; align-items: start; }
-  .vote-parts { grid-column: 1; grid-row: 1; }
-  .vote-toc {
-    grid-column: 2; grid-row: 1; position: sticky; top: calc(var(--pinbar-h, 0px) + 16px);
-    max-height: calc(100vh - var(--pinbar-h, 0px) - 32px); overflow-y: auto;
-    border-top: 1.5px solid var(--ink); padding-top: 12px;
-  }
-  .vote-toc a:focus-visible { outline-offset: -2px; }
-  .vote-toc .toc-part ul { display: flex; margin: 8px 0 0 12px; }
 }
 
 /* Pinned filter bar: every control in one row. From 960px, since /members/

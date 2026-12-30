@@ -83,7 +83,7 @@ class ContactsTest < Minitest::Test
     assert_includes html, %(data-contacts="/assets/data/contacts.json")
     assert_includes html, %(data-zip="/assets/maps/zip-119.json")
     assert_includes html, %(<tr data-row data-id="Z000001")
-    assert_includes assert_vote_toc_resolves(html), "write-h"
+    assert_includes assert_vote_toc_resolves(html), "contact"
     # The title's "<kk>" can't close the facts' script tag.
     facts = html[%r{<script type="application/json" data-letter>(.*?)</script>}m, 1]
     refute_includes facts, "<"

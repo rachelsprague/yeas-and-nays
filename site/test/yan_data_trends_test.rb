@@ -695,7 +695,7 @@ class PolicyAreasTest < Minitest::Test
     assert_includes page, %(<a class="more" href="/policy-areas/health/">All measures in Health →</a>)
     refute_includes page, "<c>"
     refute_includes page, "setting how a measure is debated"
-    assert_includes assert_vote_toc_resolves(page), "related-h"
+    assert_includes assert_vote_toc_resolves(page), "measure"
     assert_includes built.fetch("/votes/119/house/1/2/index.html"), %(<a class="link" href="/bills/119/hr-1/">)
     # Alone in its area: no section.
     alone = build_site([EscapingTest::MEMBER], [[one, EscapingTest::DOC]]).fetch("/votes/119/house/1/1/index.html")

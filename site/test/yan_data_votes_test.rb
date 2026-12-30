@@ -120,7 +120,7 @@ class VotePageTest < Minitest::Test
     # vote-map.js calls the zoom map-zoom.js defines, so it has to load second.
     assert_operator html.index("/assets/js/map-zoom.js"), :<, html.index("/assets/js/vote-map.js")
     assert_includes html, '<h2 id="state-h" class="section-h sm">By district</h2>'
-    assert_includes assert_vote_toc_resolves(html), "state-h"
+    assert_includes assert_vote_toc_resolves(html), "the-vote"
     seats = JSON.parse(html[%r{<script type="application/json" data-seats>(.*?)</script>}m, 1])
     assert_equal({ "AL-1" => ["yea"], "AL-2" => ["present"], "AL-3" => ["nv"], "AL-4" => ["nay"] },
                  seats.transform_values { |s| s["marks"] })
@@ -296,37 +296,39 @@ class VotePageTest < Minitest::Test
     refute_includes built.fetch("/votes/119/house/1/2/index.html"), 'id="path-h"'
   end
 
-  # Under the heading, groups: the vote (tally, By party, the map), then beside
-  # "On this page" who voted how, the measure (its path first) and contact and
-  # sources, each section linked under its group's name; a vote on no measure has
-  # no path and no measure group.
+  # Under the heading, the "On this page" row (as on member pages), then groups:
+  # the vote (tally, By party, the map), who voted how, the measure (its path
+  # first) and contact and sources, each group linked from the row; a vote on no
+  # measure has no path and no measure group.
   def test_a_vote_page_groups_its_sections_and_lists_them
     v = vote(1, "On Passage").merge("bill_type" => "hr", "measure_number" => "H R 1", "measure_label" => "H.R. 1",
                                     "source_url" => "https://clerk.house.gov/evs/2025/roll001.xml")
     built = build_site([member("A000001", "AL", 1)],
                        [[v, path_doc], [vote(2, "On Passage"), doc({ "A000001" => "Yea" }, { "yes" => 1 })]])
     html = built.fetch("/votes/119/house/1/1/index.html")
-    order = ['class="vote-head"', 'id="part-vote-h"', 'id="tally-h"', 'id="party-h"', 'id="state-h"',
-             'class="vote-parts"', 'id="part-members-h"', 'id="roll-h"', 'id="part-measure-h"', 'id="path-h"',
+    order = ['class="vote-head"', 'class="jumpnav small"', 'id="part-vote-h"', 'id="tally-h"', 'id="party-h"',
+             'id="state-h"', 'id="part-members-h"', 'id="roll-h"', 'id="part-measure-h"', 'id="path-h"',
              'id="summary-h"', 'id="part-contact-h"', 'id="write-h"', 'id="sources-h"']
     positions = order.map { |s| html.index(s) }
     refute_includes positions, nil
     assert_equal positions.sort, positions
-    assert_equal %w[state-h roll-h path-h summary-h write-h sources-h], assert_vote_toc_resolves(html)
-    toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
-    refute_includes toc, "#measure-votes-h"
-    assert_includes toc, %(<li><a href="#path-h">Path</a></li>)
-    assert_includes toc, %(<li class="toc-part">H.R. 1)
+    assert_equal %w[the-vote who-voted measure contact], assert_vote_toc_resolves(html)
+    toc = html[%r{<nav class="jumpnav small"[^>]*>(.*?)</nav>}m, 1]
+    assert_includes toc, %(<li><a href="#measure">H.R. 1</a></li>)
+    assert_includes toc, %(<li><a href="#contact">Contact and sources</a></li>)
+    assert_includes html, %(<script src="/assets/js/jumpnav.js" defer></script>)
+    # The row is the page's one "On this page"; the side column is gone.
+    assert_equal 1, html.scan(%(aria-label="On this page")).size
 
-    assert_includes html, %(<div class="group stack" role="group" aria-labelledby="part-contact-h">)
+    assert_includes html, %(<div id="contact" class="group stack" role="group" aria-labelledby="part-contact-h">)
 
     other = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes other, "part-measure-h"
-    assert_equal %w[state-h roll-h write-h], assert_vote_toc_resolves(other)
+    assert_equal %w[the-vote who-voted contact], assert_vote_toc_resolves(other)
     assert_includes other, 'id="part-members-h"'
-    # No sources: the group holds only the letter, which needs JS, so it does too.
-    assert_includes other, %(<div class="group stack js-only" role="group" aria-labelledby="part-contact-h">)
-    assert_includes other, %(<li class="toc-part js-only">Contact and sources)
+    # No sources: the group holds only the letter, which needs JS, so it and its link do too.
+    assert_includes other, %(<div id="contact" class="group stack js-only" role="group" aria-labelledby="part-contact-h">)
+    assert_includes other, %(<li class="js-only"><a href="#contact">Contact and sources</a></li>)
   end
 
   # A vote whose measure has a path but no summary, other roll calls or policy area
@@ -334,13 +336,11 @@ class VotePageTest < Minitest::Test
   def test_a_path_alone_makes_a_measure_group
     v = vote(1, "On Passage").merge("measure_number" => "H R 1", "measure_label" => "H.R. 1")
     html = build_site([member("A000001", "AL", 1)], [[v, path_doc]]).fetch("/votes/119/house/1/1/index.html")
-    group = html[%r{<p id="part-measure-h" class="group-h">The measure: H.R. 1</p>(.*?)\n      </div>}m, 1]
+    group = html[%r{<p id="part-measure-h" class="group-h">The measure: H.R. 1</p>(.*?)\n  </div>}m, 1]
     refute_nil group
     assert_includes group, 'id="path-h"'
     refute_includes group, 'id="summary-h"'
-    toc = html[%r{<nav class="toc small vote-toc" aria-label="On this page"[^>]*>(.*?)</nav>}m, 1]
-    assert_includes toc, %(<li class="toc-part">H.R. 1\n          <ul><li><a href="#path-h">Path</a></li>)
-    assert_equal %w[state-h roll-h path-h write-h], assert_vote_toc_resolves(html)
+    assert_equal %w[the-vote who-voted measure contact], assert_vote_toc_resolves(html)
   end
 
   # A House vote on a renamed bill shows the floor schedule's name under the heading.
@@ -414,7 +414,7 @@ class VotePageTest < Minitest::Test
                        [[on_hr[1], yea], [on_hr[2, { "amendment_number" => "7" }.merge(tied)], yea], [vote(3, "On Passage"), yea]])
     html = built.fetch("/votes/119/house/1/1/index.html")
     assert_includes html, '<h2 id="measure-votes-h" class="section-h sm">Roll calls on H.R. 1</h2>'
-    assert_includes assert_vote_toc_resolves(html), "measure-votes-h"
+    assert_includes assert_vote_toc_resolves(html), "measure"
     assert_includes html, "2 roll calls, procedural votes included: 2 in the House."
     assert_match %r{<tr class="current" aria-current="page">\s*<td class="nums date">Jan\. 3, 2025 <span class="small soft">House</span></td>\s*<td class="question"><span class="kicker">This vote</span> On Question 1</td>}, html
     assert_includes html, '<a class="headline-link" href="/votes/119/house/1/2/">On Question 2</a> <span class="soft">(Amendment 7)</span>'
@@ -672,7 +672,7 @@ class CorrectionsTest < Minitest::Test
     assert_includes page, %(<li><span class="what">Z000009</span><span class="small soft nums">Not listed → <strong>No</strong></span></li>)
     # The corrections section comes before the official sources it points readers to.
     assert_operator page.index('id="corrections"'), :<, page.index('id="sources-h"')
-    assert_includes assert_vote_toc_resolves(page), "corrections"
+    assert_includes assert_vote_toc_resolves(page), "the-vote"
     plain_page = built.fetch("/votes/119/house/1/2/index.html")
     refute_includes plain_page, 'id="corrections"'
     refute_includes plain_page, 'href="#corrections"'
