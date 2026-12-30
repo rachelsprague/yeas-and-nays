@@ -65,6 +65,32 @@ def test_house_past_congress_walks_on_from_its_last_file(monkeypatch, tmp_path):
     assert (tmp_path / "house" / "2025" / "roll031.xml").exists()
 
 
+def test_house_a_500_past_the_last_vote_ends_the_walk(monkeypatch, tmp_path):
+    from yan import http
+
+    house, _ = _house_setup(monkeypatch, tmp_path, current=120, last_roll=31)
+    monkeypatch.setattr(http.time, "sleep", lambda s: pytest.fail("a probe past the last vote must not back off"))
+
+    def handler(request):
+        roll = int(request.url.path.rsplit("roll", 1)[1].removesuffix(".xml"))
+        return httpx.Response(200, content=HOUSE_VOTE) if roll <= 31 else httpx.Response(500)
+
+    fetched = []
+    house.ingest(_client(handler, fetched), {119: {1: 2025}}, LONG_ENDED)
+    assert fetched == [house.URL.format(year=2025, roll=r) for r in (31, 32, 33)]
+    assert (tmp_path / "house" / "2025" / "roll031.xml").exists()
+
+
+def test_house_a_500_on_a_roll_we_have_still_raises(monkeypatch, tmp_path):
+    from yan import http
+
+    house, _ = _house_setup(monkeypatch, tmp_path, current=119, last_roll=30)
+    monkeypatch.setattr(http.time, "sleep", lambda s: None)
+    client = _client(lambda request: httpx.Response(500), [])
+    with pytest.raises(httpx.HTTPStatusError):
+        house.ingest(client, {119: {1: 2025}}, LONG_ENDED)
+
+
 @pytest.mark.parametrize("current, today", [(119, LONG_ENDED), (120, JUST_ENDED)])
 def test_house_current_or_just_ended_congress_refreshes_its_recent_votes(monkeypatch, tmp_path, current, today):
     house, handler = _house_setup(monkeypatch, tmp_path, current=current, last_roll=30)

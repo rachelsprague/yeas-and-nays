@@ -1,9 +1,11 @@
 """Download House roll call XML from the Office of the Clerk.
 
 The Clerk publishes one file per vote at clerk.house.gov/evs/{year}/rollNNN.xml
-and has no machine-readable index. Requests past the last vote return HTTP 200
-with a short error body rather than a 404, so we walk roll numbers upward and
-stop when a response doesn't contain a vote.
+and has no machine-readable index. Requests past the last vote have returned
+HTTP 200 with a short error body, a 404 and (from 2026-12-29) a 500, so we walk
+roll numbers upward and stop when a response doesn't contain a vote. A 500 past
+the last saved roll counts as the end; one on a roll we already have is retried
+and then raises.
 
 For the Congress in session (and one that ended less than REFRESH_AFTER_END
 ago), the most recent votes are re-fetched each run to pick up corrections.
@@ -61,9 +63,14 @@ def ingest(client: Client, congresses: dict[int, dict[int, int]] | None = None,
 def ingest_year(client: Client, congress: int, year: int, refresh: int) -> None:
     have = existing_rolls(year)
     roll = max(1, (have[-1] - refresh + 1) if have else 1)
+    last_saved = have[-1] if have else 0
     misses, saved = 0, 0
     while misses < MAX_CONSECUTIVE_MISSES:
-        resp = client.get(URL.format(year=year, roll=roll))
+        # Past the last saved vote the file may not exist yet, and the Clerk
+        # answers that with a 500 as well as a 404 or 200. Probe such a roll
+        # once; a roll we already have is retried with backoff and must succeed.
+        probe = roll > last_saved
+        resp = client.get(URL.format(year=year, roll=roll), retry_statuses=not probe)
         if resp.status_code == 200 and is_vote(resp.content):
             if f"<congress>{congress}</congress>".encode() not in resp.content:
                 raise ValueError(f"House {year} roll {roll} is not from the {ordinal(congress)} Congress")
@@ -71,6 +78,10 @@ def ingest_year(client: Client, congress: int, year: int, refresh: int) -> None:
             saved += 1
             misses = 0
         elif resp.status_code in (200, 404):
+            misses += 1
+        elif probe and resp.status_code >= 500:
+            log.warning("house %d roll %d: HTTP %d; treating it as the end of the votes",
+                        year, roll, resp.status_code)
             misses += 1
         else:
             resp.raise_for_status()
