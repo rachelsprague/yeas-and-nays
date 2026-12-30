@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-818",
   "congress": 119,
-  "congress_measure_count": 418,
+  "congress_measure_count": 422,
   "congress_median_organizations": 6,
-  "filing_count": 12,
+  "filing_count": 13,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/79a357d0-30b8-4918-8305-e63f86f6c9d1/print/","posted_date":"2026-10-16","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4b5cc03b-a344-44e6-a6fc-d8599125c800/print/","posted_date":"2026-07-21","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ed18cc30-7094-4d57-9f4c-e1d18428e088/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8d1b9d81-1452-4cb9-943a-a99fb6b7ff82/print/","posted_date":"2026-04-06","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/90c486de-3734-4e0d-b415-56a8f3794107/print/","posted_date":"2026-04-21","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ffe9f2b8-c498-4ea8-b899-15f65ed5efef/print/","posted_date":"2026-01-20","registrant_name":"DISABLED AMERICAN VETERANS"},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fdd7c9ef-6184-4f67-92b1-03e7becf92f8/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"}],"organization_count":2,"quarter":4,"year":2025},

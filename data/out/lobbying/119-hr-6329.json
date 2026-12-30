@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-6329",
   "congress": 119,
-  "congress_measure_count": 418,
+  "congress_measure_count": 422,
   "congress_median_organizations": 6,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/39d84f1f-47bc-4b7d-adb8-8ef16602a8e2/print/","posted_date":"2026-10-19","registrant_name":"60 PLUS ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ef31160a-5c14-4fe4-b569-2942f6d262da/print/","posted_date":"2026-07-19","registrant_name":"60 PLUS ASSOCIATION"},{"client_name":"CENTER FOR INDIVIDUAL FREEDOM","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9b851095-a618-4a32-a806-01e19bccbb48/print/","posted_date":"2026-07-16","registrant_name":"CENTER FOR INDIVIDUAL FREEDOM"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d7c45bae-3ef1-4a39-b77b-6192d65049d9/print/","posted_date":"2026-07-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/bbe63088-f606-41d7-9223-1b91e91cab0f/print/","posted_date":"2026-04-19","registrant_name":"60 PLUS ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"60 PLUS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/b76b04d0-06e2-4466-b473-d65e85a564f7/print/","posted_date":"2026-01-15","registrant_name":"60 PLUS ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sres-852",
+  "congress": 119,
+  "congress_measure_count": 422,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5f4a0e55-ad2b-469e-ad7d-0a5a8adafaad/print/","posted_date":"2026-10-16","registrant_name":"J STREET"}],"organization_count":1,"quarter":3,"year":2026}
+  ]
+}

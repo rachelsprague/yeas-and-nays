@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-26",
   "congress": 119,
-  "congress_measure_count": 418,
+  "congress_measure_count": 422,
   "congress_median_organizations": 6,
-  "filing_count": 13,
+  "filing_count": 14,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8de1abfb-503b-4a79-9100-7d81536ce050/print/","posted_date":"2026-10-16","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/79ace8ff-049c-4eaf-9e85-eb31b6ad5316/print/","posted_date":"2026-07-17","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"},{"client_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e5b71907-84d6-4963-a20e-2fdedb9f3635/print/","posted_date":"2026-07-18","registrant_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/db8deece-a577-44d0-b990-e125e4c58bab/print/","posted_date":"2026-04-17","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"},{"client_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f41bfa49-7c27-4777-9550-1b2880ed1b69/print/","posted_date":"2026-04-20","registrant_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/bbc0d7e1-e7ff-4bf7-80c2-629bb1f57c79/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"},{"client_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/750b7d00-4c55-4cee-bb29-8f0828b97cac/print/","posted_date":"2026-01-20","registrant_name":"INDEPENDENT PETROLEUM ASSOCIATION OF AMERICA"}],"organization_count":2,"quarter":4,"year":2025},

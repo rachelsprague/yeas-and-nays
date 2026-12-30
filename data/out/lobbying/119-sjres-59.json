@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-59",
   "congress": 119,
-  "congress_measure_count": 418,
+  "congress_measure_count": 422,
   "congress_median_organizations": 6,
-  "filing_count": 13,
+  "filing_count": 14,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 7,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5f4a0e55-ad2b-469e-ad7d-0a5a8adafaad/print/","posted_date":"2026-10-16","registrant_name":"J STREET"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"J STREET","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a888f8b8-f319-4885-a41b-1270a718b84b/print/","posted_date":"2026-07-20","registrant_name":"J STREET"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/a77ed87d-5c62-4211-894d-c9cf9eb51a18/print/","posted_date":"2026-09-28","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2b16883f-04a1-49fa-b83f-e19f92ce8bfc/print/","posted_date":"2026-04-20","registrant_name":"J STREET"},{"client_name":"NATIONAL NURSES UNITED","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0f390d19-2a47-46c0-b54f-ac3ba6043bce/print/","posted_date":"2026-04-17","registrant_name":"NATIONAL NURSES UNITED"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/efc78a3f-0e8a-4a3d-a543-9390c9467cfe/print/","posted_date":"2026-03-04","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/d9ccb914-9d28-4480-ac4a-0391b6891003/print/","posted_date":"2026-01-20","registrant_name":"J STREET"}],"organization_count":2,"quarter":4,"year":2025},

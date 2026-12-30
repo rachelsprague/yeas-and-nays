@@ -1,13 +1,14 @@
 {
   "bill_id": "119-s-4394",
   "congress": 119,
-  "congress_measure_count": 418,
+  "congress_measure_count": 422,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"THE UNIVERSITY OF CHICAGO","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/1d5a74be-7baa-4510-87cc-e18e6f364418/print/","posted_date":"2026-10-17","registrant_name":"BROOKS BAWDEN MOORE, LLC"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"SERGEANTS BENEVOLENT ASSOCIATION OF NEW YORK CITY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/43fd70b6-2c27-4bb6-9780-ea1391bb042d/print/","posted_date":"2026-07-10","registrant_name":"LONGBOW PUBLIC POLICY GROUP, LLC"},{"client_name":"THE UNIVERSITY OF CHICAGO","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/85e2b02b-a067-4066-8833-4bbe3ff35bb9/print/","posted_date":"2026-07-19","registrant_name":"BROOKS BAWDEN MOORE, LLC"}],"organization_count":2,"quarter":2,"year":2026}
   ]
 }

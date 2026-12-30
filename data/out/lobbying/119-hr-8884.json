@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-8884",
   "congress": 119,
-  "congress_measure_count": 418,
+  "congress_measure_count": 422,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":2,"year":2026},
-  "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 4,
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 5,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5bec3453-f4a3-41b3-b7c9-4023dcf3aecd/print/","posted_date":"2026-10-18","registrant_name":"MARIA FREESE"},{"client_name":"NATIONAL FEDERATION OF THE BLIND","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/87addcd3-c856-4c7e-821c-73ea7767ffca/print/","posted_date":"2026-10-16","registrant_name":"NATIONAL FEDERATION OF THE BLIND"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f87b3a79-e43d-4eca-93a5-fcd50d994e18/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"ARC OF THE UNITED STATES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d5961727-8870-480b-801d-155092138a62/print/","posted_date":"2026-07-20","registrant_name":"THE ARC OF THE UNITED STATES"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a4209fa1-860f-4f72-a82e-5af5d59b2d5b/print/","posted_date":"2026-07-18","registrant_name":"MARIA FREESE"},{"client_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83d82565-271d-400b-92e2-bd1bcaa4568b/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL COMMITTEE TO PRESERVE SOCIAL SECURITY AND MEDICARE"}],"organization_count":4,"quarter":2,"year":2026}
   ]
 }

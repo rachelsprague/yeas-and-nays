@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-204",
+  "congress": 119,
+  "congress_measure_count": 422,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":3,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CENTER FOR BIOLOGICAL DIVERSITY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5c37ec00-ad6c-4eb2-816f-932eaf2c955e/print/","posted_date":"2026-10-15","registrant_name":"CENTER FOR BIOLOGICAL DIVERSITY"}],"organization_count":1,"quarter":3,"year":2026}
+  ]
+}

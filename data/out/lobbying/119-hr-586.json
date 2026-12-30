@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-586",
   "congress": 119,
-  "congress_measure_count": 418,
+  "congress_measure_count": 422,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/79a357d0-30b8-4918-8305-e63f86f6c9d1/print/","posted_date":"2026-10-16","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":3,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4b5cc03b-a344-44e6-a6fc-d8599125c800/print/","posted_date":"2026-07-21","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8d1b9d81-1452-4cb9-943a-a99fb6b7ff82/print/","posted_date":"2026-04-06","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"DISABLED AMERICAN VETERANS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ffe9f2b8-c498-4ea8-b899-15f65ed5efef/print/","posted_date":"2026-01-20","registrant_name":"DISABLED AMERICAN VETERANS"}],"organization_count":1,"quarter":4,"year":2025},
