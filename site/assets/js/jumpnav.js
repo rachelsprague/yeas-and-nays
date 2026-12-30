@@ -1,4 +1,4 @@
-// "On this page" row (member pages, [data-jumpnav]): marks the link to the
+// "On this page" row (member and vote pages, [data-jumpnav]): marks the link to the
 // group being read with aria-current, and keeps that link in view when the
 // row is wider than the screen and scrolls sideways (a phone). The links are
 // plain #id anchors that work without this; it only marks them.
