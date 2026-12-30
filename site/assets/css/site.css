@@ -133,6 +133,11 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .sitesearch-results .pagefind-ui__result-link { font-family: var(--font-display); }
 .sitesearch-results .pagefind-ui__result-excerpt { color: var(--ink-soft); }
 .sitesearch-results mark { background: none; color: inherit; font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
+/* A member result's portrait, as .portrait.sm; other results have no image, so
+   their empty box goes. The id outranks Pagefind's own three-class rules. */
+#search .pagefind-ui__result-thumb { width: 56px; max-width: 56px; flex-shrink: 0; aspect-ratio: 4 / 5; margin-top: 4px; overflow: hidden; background: var(--surface-alt); border: 1px solid var(--ink); }
+#search .pagefind-ui__result-thumb:not(:has(img)) { display: none; }
+#search .pagefind-ui__result-image { left: 0; top: 0; transform: none; width: 100%; height: 100%; max-width: none; max-height: none; object-fit: cover; border-radius: 0; }
 
 .mast { display: flex; flex-direction: column; align-items: center; gap: 10px; padding-top: 16px; padding-bottom: 12px; text-align: center; }
 .mast a { display: block; max-width: 100%; }
@@ -1013,7 +1018,7 @@ table.roll { border-collapse: collapse; width: 100%; }
 .dmap-card { flex-direction: column; gap: 12px; padding: 14px 0; border-top: 1.5px solid var(--ink); border-bottom: 1px solid var(--line); }
 .dmap-card h2 { font-size: 13px; }
 .dmap-row { display: flex; flex-direction: column; gap: 4px; }
-.dmap-member { font-family: var(--font-display); font-size: 19px; font-weight: 600; }
+.dmap-member { display: flex; align-items: center; gap: 10px; font-family: var(--font-display); font-size: 19px; font-weight: 600; }
 
 /* ---- About ------------------------------------------------------------- */
 

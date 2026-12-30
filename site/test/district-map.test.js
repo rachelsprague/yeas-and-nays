@@ -14,7 +14,7 @@ const JS = path.join(__dirname, "..", "assets", "js");
 const SCRIPT = ["map-zoom.js", "district-map.js"].map((f) => fs.readFileSync(path.join(JS, f), "utf8")).join("\n");
 
 const PEOPLE = {
-  "KY-1": { where: "Kentucky, 1st District", places: [], more_places: 0, rep: { name: "Rep One", id: "A000001", party: "R" }, senators: [] },
+  "KY-1": { where: "Kentucky, 1st District", places: [], more_places: 0, rep: { name: "Rep One", id: "A000001", party: "R", initials: "RO" }, senators: [] },
   "KY-2": { where: "Kentucky, 2nd District", places: [], more_places: 0, rep: { name: "Rep Two", id: "A000002", party: "D" }, senators: [] },
   "WY": { where: "Wyoming, At Large", places: [], more_places: 0, rep: null, senators: [] },
 };
@@ -72,6 +72,22 @@ test("a ZIP code in one district chooses it and shows its card", async () => {
   assert.equal(note.textContent, "ZIP code 40001 is in Kentucky, 1st District.");
   assert.ok(seat(window, "KY-1").classList.contains("on"));
   assert.match(window.document.querySelector("[data-card]").textContent, /Rep One/);
+});
+
+test("the card shows each member's portrait over their initials, and the initials alone when it fails", async () => {
+  const window = await load();
+  await search(window, "40001");
+  const link = window.document.querySelector("[data-card] a.dmap-member");
+  assert.equal(link.getAttribute("href"), "/members/A000001/");
+  const box = link.querySelector(".portrait.xs");
+  assert.equal(box.querySelector(".initials").textContent, "RO");
+  assert.equal(box.querySelector(".initials").getAttribute("aria-hidden"), "true");
+  const img = box.querySelector("img");
+  assert.equal(img.getAttribute("src"), "https://unitedstates.github.io/images/congress/225x275/A000001.jpg");
+  assert.equal(img.getAttribute("alt"), "");
+  img.dispatchEvent(new window.Event("error"));
+  assert.equal(box.querySelector("img"), null);
+  assert.equal(box.textContent, "RO");
 });
 
 test("an at-large ZIP code names the state", async () => {

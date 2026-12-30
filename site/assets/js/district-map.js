@@ -70,13 +70,33 @@
       div.appendChild(el("span", "kicker soft", label));
       if (!list.length) div.appendChild(el("span", "soft", none));
       list.forEach(function (m) {
-        var a = el("a", "dmap-member", m.name);
+        var a = el("a", "dmap-member");
         // Built here from the ID, so the link can only ever be a member page.
         a.href = "/members/" + encodeURIComponent(m.id) + "/";
-        a.appendChild(el("span", "soft", " · " + m.party));
+        a.appendChild(portrait(m));
+        var name = el("span", null, m.name);
+        name.appendChild(el("span", "soft", " · " + m.party));
+        a.appendChild(name);
         div.appendChild(a);
       });
       return div;
+    }
+
+    // As _includes/portrait.html (size "xs"): the official portrait over the
+    // initials, which show through when there's no portrait yet. The name sits
+    // beside it, so the image needs no alt text.
+    function portrait(m) {
+      var box = el("span", "portrait xs");
+      var initials = el("span", "initials", m.initials);
+      initials.setAttribute("aria-hidden", "true");
+      box.appendChild(initials);
+      var img = el("img");
+      img.alt = "";
+      img.loading = "lazy";
+      img.addEventListener("error", function () { img.remove(); });
+      img.src = "https://unitedstates.github.io/images/congress/225x275/" + encodeURIComponent(m.id) + ".jpg";
+      box.appendChild(img);
+      return box;
     }
 
     function el(tag, cls, text) {

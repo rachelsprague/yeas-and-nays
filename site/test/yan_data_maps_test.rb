@@ -10,7 +10,7 @@ class DistrictMapTest < Minitest::Test
                           { "state" => "KY", "district" => 5, "d" => "M3 3l1 0 0 1z" }] }.freeze
 
   def member(id, chamber, state, district = nil, name: id, current: true)
-    { "bioguide_id" => id, "name" => name, "url" => "/members/#{id}/", "party" => "R", "chamber" => chamber,
+    { "bioguide_id" => id, "name" => name, "initials" => "#{id[0]}X", "url" => "/members/#{id}/", "party" => "R", "chamber" => chamber,
       "state" => state, "district" => district, "is_current" => current, "is_voting_member" => true }
   end
 
@@ -26,7 +26,7 @@ class DistrictMapTest < Minitest::Test
     ky4 = m["districts"][1]
     assert_equal ["Kentucky, 4th District", "H1", "/members/H1/"], ky4.values_at("where", "rep_name", "url")
     people = JSON.parse(m["people_json"])
-    assert_equal({ "name" => "H1", "id" => "H1", "party" => "R" }, people["KY-4"]["rep"])
+    assert_equal({ "name" => "H1", "id" => "H1", "party" => "R", "initials" => "HX" }, people["KY-4"]["rep"])
     assert_equal %w[S1 S2], people["KY-4"]["senators"].map { |s| s["name"] }
     assert_equal ["Wyoming, At Large", "W1"], [people["WY"]["where"], people["WY"]["rep"]["name"]]
     assert_equal [%w[Lexington Frankfort], 3], people["KY-4"].values_at("places", "more_places")
