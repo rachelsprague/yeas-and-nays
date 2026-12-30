@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-24",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 24,
+  "filing_count": 25,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 10,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9cd1e3f3-c815-40c0-9fca-2828503fc9f1/print/","posted_date":"2026-07-20","registrant_name":"FOOD MARKETPLACE INC."}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/1a032ae7-975d-4340-b279-ee86aeac62b0/print/","posted_date":"2026-04-20","registrant_name":"FOOD MARKETPLACE INC."}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/65ff2212-9a9a-44bf-b6cd-f74fc1bbe0af/print/","posted_date":"2026-01-20","registrant_name":"FOOD MARKETPLACE INC."}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":5,"filings":[{"client_name":"AIR CONDITIONING, HEATING AND REFRIGERATION INSTITUTE (AHRI)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0fbb8bbb-ebe3-412b-888c-1ced32b3a8c1/print/","posted_date":"2025-10-20","registrant_name":"SCONSET STRATEGIES, LLC"},{"client_name":"AIR-CONDITIONING, HEATING, AND REFRIGERATION INSTITUTE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/32979e05-206b-43a7-9ec6-db27dfbbda57/print/","posted_date":"2025-10-20","registrant_name":"AIR-CONDITIONING, HEATING, AND REFRIGERATION INSTITUTE"},{"client_name":"FOOD MARKETPLACE INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/ba330322-5da9-447a-a061-c242e1278450/print/","posted_date":"2025-10-20","registrant_name":"FOOD MARKETPLACE INC."},{"client_name":"LG ELECTRONICS USA, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/5fe979bd-21b2-4def-a849-89b1cfc3a444/print/","posted_date":"2025-10-20","registrant_name":"LAW OFFICES OF KEVIN G. CURTIN"},{"client_name":"SIERRA CLUB","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a56d9695-ea36-4e6b-b956-650e0854ff17/print/","posted_date":"2025-10-08","registrant_name":"SIERRA CLUB"}],"organization_count":5,"quarter":3,"year":2025},

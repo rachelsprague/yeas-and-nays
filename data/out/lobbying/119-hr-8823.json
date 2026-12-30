@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-8823",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN MEDICAL ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/4d6fdd91-60c5-4f87-9306-5835acfe09bf/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN MEDICAL ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2026}
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN MEDICAL ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/4d6fdd91-60c5-4f87-9306-5835acfe09bf/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN MEDICAL ASSOCIATION"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e96722f1-6d28-49ab-ad04-160376d554ec/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"}],"organization_count":2,"quarter":2,"year":2026}
   ]
 }

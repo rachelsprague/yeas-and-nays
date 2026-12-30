@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-2913",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"COUNCIL ON RADIONUCLIDES AND RADIOPHARMACEUTICALS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d1808e13-e573-4ebb-9288-7dd302c9234b/print/","posted_date":"2026-07-17","registrant_name":"JIM MASSIE & PARTNERS, LLC"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"RAZOM, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/35d65781-4efb-4dab-9013-18ebdd79561e/print/","posted_date":"2026-07-17","registrant_name":"RAZOM, INC."}],"organization_count":3,"quarter":2,"year":2026}
+    {"filing_count":4,"filings":[{"client_name":"COUNCIL ON RADIONUCLIDES AND RADIOPHARMACEUTICALS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d1808e13-e573-4ebb-9288-7dd302c9234b/print/","posted_date":"2026-07-17","registrant_name":"JIM MASSIE & PARTNERS, LLC"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"},{"client_name":"NUCLEAR ENERGY INSTITUTE, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7eeff025-8697-4a14-a04f-57c53b2e23e7/print/","posted_date":"2026-07-20","registrant_name":"NUCLEAR ENERGY INSTITUTE, INC."},{"client_name":"RAZOM, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/35d65781-4efb-4dab-9013-18ebdd79561e/print/","posted_date":"2026-07-17","registrant_name":"RAZOM, INC."}],"organization_count":4,"quarter":2,"year":2026}
   ]
 }

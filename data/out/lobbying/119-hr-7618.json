@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-7618",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"AMERICAN BATTLEFIELD TRUST","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/80b86454-0c51-4e56-b596-1790b2388b48/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN BATTLEFIELD TRUST"}],"organization_count":1,"quarter":2,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN BATTLEFIELD TRUST","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/80b86454-0c51-4e56-b596-1790b2388b48/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN BATTLEFIELD TRUST"},{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f836a99a-32f5-4255-80cb-948ee16e0443/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AARP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5e947cad-7bb7-4291-bb48-85856b0c8c27/print/","posted_date":"2026-04-20","registrant_name":"AARP"},{"client_name":"AMERICAN BATTLEFIELD TRUST","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4ade962a-1d21-4a3f-bead-2b5e777a09d2/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN BATTLEFIELD TRUST"},{"client_name":"OPEN SPACE INSTITUTE, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/01a39a71-7213-4dcd-b549-61e6db930ceb/print/","posted_date":"2026-04-22","registrant_name":"OPEN SPACE INSTITUTE, INC."}],"organization_count":3,"quarter":1,"year":2026}
   ]
 }

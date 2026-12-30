@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-1156",
+  "congress": 119,
+  "congress_measure_count": 412,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d7c45bae-3ef1-4a39-b77b-6192d65049d9/print/","posted_date":"2026-07-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":1,"quarter":2,"year":2026}
+  ]
+}

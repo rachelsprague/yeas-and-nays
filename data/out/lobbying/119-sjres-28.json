@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-28",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 19,
+  "filing_count": 20,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 10,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/764a12ac-4f82-4114-94aa-393afac18268/print/","posted_date":"2026-07-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ccb8f0b2-7803-4e16-b48a-399d4429f7a1/print/","posted_date":"2026-07-14","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICANS FOR TAX REFORM","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/bde96f74-9184-4e73-9171-b3709d8223e9/print/","posted_date":"2026-02-04","registrant_name":"AMERICANS FOR TAX REFORM"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICANS FOR TAX REFORM","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3f9140fd-c3d5-4e9f-ac89-5e03b2039573/print/","posted_date":"2025-10-20","registrant_name":"AMERICANS FOR TAX REFORM"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":2,"quarter":3,"year":2025},

@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-2270",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 7,
+  "filing_count": 9,
   "first_quarter": {"quarter":2,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AFL-CIO","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/98ca4ae4-cbcd-4332-89aa-4d7e0964c5fc/print/","posted_date":"2026-07-20","registrant_name":"AFL-CIO"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d7c45bae-3ef1-4a39-b77b-6192d65049d9/print/","posted_date":"2026-07-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AFL-CIO","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fbcc38e6-a62b-4dbb-8581-2445c004d5a0/print/","posted_date":"2026-04-20","registrant_name":"AFL-CIO"},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/72728b6d-a836-461b-b4ce-bdc30ce23cd2/print/","posted_date":"2026-04-19","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"},{"client_name":"UNITED AUTOMOBILE AEROSPACE & AGRICULTURAL IMPLEMENT WORKERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c2cbacf4-c18c-41b0-95f3-7d1050adb965/print/","posted_date":"2026-04-20","registrant_name":"UNITED AUTOMOBILE, AEROSPACE & AGRICULTURAL IMPLEMENT WORKERS"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/bac8c9aa-3f3a-43fb-a303-39e3c1e712c1/print/","posted_date":"2026-01-20","registrant_name":"SMALL BUSINESS & ENTREPRENEURSHIP COUNCIL (SBE COUNCIL)"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":3,"year":2025},

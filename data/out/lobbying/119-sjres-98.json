@@ -1,14 +1,14 @@
 {
   "bill_id": "119-sjres-98",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 9,
+  "filing_count": 10,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 6,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL SECURITY ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83631e3f-53cc-4e06-87dd-fc2b6e172eed/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL SECURITY ACTION"}],"organization_count":1,"quarter":2,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8fcd04f0-e8e4-45de-b908-c30487fc3bc2/print/","posted_date":"2026-07-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"NATIONAL SECURITY ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/83631e3f-53cc-4e06-87dd-fc2b6e172eed/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL SECURITY ACTION"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2d3eaa94-6dd8-48aa-a304-abc71e2f7bd6/print/","posted_date":"2026-04-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ab6e42ea-5f83-4895-bc84-f358ed1b992a/print/","posted_date":"2026-06-15","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":5,"filings":[{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/12771d0b-4846-476b-aff6-9142f9ccb84a/print/","posted_date":"2026-01-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/efc78a3f-0e8a-4a3d-a543-9390c9467cfe/print/","posted_date":"2026-03-04","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"HUMAN RIGHTS FIRST","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/8a50328d-c1dc-4591-8332-1781db74a802/print/","posted_date":"2026-01-22","registrant_name":"HUMAN RIGHTS FIRST"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":5,"quarter":4,"year":2025}
   ]

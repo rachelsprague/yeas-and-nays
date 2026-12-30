@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-sjres-187",
+  "congress": 119,
+  "congress_measure_count": 412,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d86ecb7c-dcac-4b9a-876a-f3546cda0fe0/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"}],"organization_count":1,"quarter":2,"year":2026}
+  ]
+}

@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-8312",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 4,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 3,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"NATIONAL COUNCIL OF NONPROFITS (FORMERLY KNOWN AS THE NATIONAL COUNCIL OF NONPRO","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6265c0c8-1c6c-45f7-81c0-7de3b57a1eaf/print/","posted_date":"2026-07-17","registrant_name":"NATIONAL COUNCIL OF NONPROFITS (FORMERLY KNOWN AS THE NATIONAL COUNCIL OF NONPRO"},{"client_name":"RSM US LLP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0340db7f-03fb-461c-b408-7782971aebcd/print/","posted_date":"2026-07-19","registrant_name":"RSM US LLP (FORMERLY KNOWN AS MCGLADREY LLP)"},{"client_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24ba8cd0-b72a-4814-b503-fc90d7fb611e/print/","posted_date":"2026-07-20","registrant_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC"}],"organization_count":3,"quarter":2,"year":2026}
+    {"filing_count":4,"filings":[{"client_name":"NATIONAL COUNCIL OF NONPROFITS (FORMERLY KNOWN AS THE NATIONAL COUNCIL OF NONPRO","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6265c0c8-1c6c-45f7-81c0-7de3b57a1eaf/print/","posted_date":"2026-07-17","registrant_name":"NATIONAL COUNCIL OF NONPROFITS (FORMERLY KNOWN AS THE NATIONAL COUNCIL OF NONPRO"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/e96722f1-6d28-49ab-ad04-160376d554ec/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"},{"client_name":"RSM US LLP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0340db7f-03fb-461c-b408-7782971aebcd/print/","posted_date":"2026-07-19","registrant_name":"RSM US LLP (FORMERLY KNOWN AS MCGLADREY LLP)"},{"client_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24ba8cd0-b72a-4814-b503-fc90d7fb611e/print/","posted_date":"2026-07-20","registrant_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC"}],"organization_count":4,"quarter":2,"year":2026}
   ]
 }

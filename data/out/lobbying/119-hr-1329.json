@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-1329",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 2,
+  "organization_count": 3,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f87b3a79-e43d-4eca-93a5-fcd50d994e18/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/56b4a373-98b7-4940-8f8e-f80abdc712f9/print/","posted_date":"2026-07-17","registrant_name":"HUMAN RIGHTS CAMPAIGN"}],"organization_count":2,"quarter":2,"year":2026}
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f87b3a79-e43d-4eca-93a5-fcd50d994e18/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"HUMAN RIGHTS CAMPAIGN","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/56b4a373-98b7-4940-8f8e-f80abdc712f9/print/","posted_date":"2026-07-17","registrant_name":"HUMAN RIGHTS CAMPAIGN"},{"client_name":"NATIONAL WOMEN'S LAW CENTER ACTION FUND","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/910b00c0-3e34-4b49-8e99-45e7d6b8536e/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL WOMEN'S LAW CENTER ACTION FUND"}],"organization_count":3,"quarter":2,"year":2026}
   ]
 }

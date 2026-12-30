@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1917",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 3,
   "first_quarter": {"quarter":4,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 1,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATURE CONSERVANCY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/47b73a3f-9001-4510-9b60-9571e3396108/print/","posted_date":"2026-07-20","registrant_name":"THE NATURE CONSERVANCY"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATURE CONSERVANCY","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/43e01b0a-8e36-4fac-9850-5b9b038c6472/print/","posted_date":"2026-04-20","registrant_name":"THE NATURE CONSERVANCY"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATURE CONSERVANCY","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c69f0af7-9c24-47ff-b443-d9dc8de2fd4f/print/","posted_date":"2026-01-20","registrant_name":"THE NATURE CONSERVANCY"}],"organization_count":1,"quarter":4,"year":2025}
   ]

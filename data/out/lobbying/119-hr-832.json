@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-832",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 13,
+  "filing_count": 14,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cd3a8a7e-ff7f-472a-a1f7-98ddd6703d18/print/","posted_date":"2026-07-14","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":2,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ed18cc30-7094-4d57-9f4c-e1d18428e088/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"},{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/cd3a8a7e-ff7f-472a-a1f7-98ddd6703d18/print/","posted_date":"2026-07-14","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/90c486de-3734-4e0d-b415-56a8f3794107/print/","posted_date":"2026-04-21","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"},{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/821e596a-3c87-49da-8d2b-990a32aaae70/print/","posted_date":"2026-04-20","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fdd7c9ef-6184-4f67-92b1-03e7becf92f8/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"},{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/79ee43f8-1023-4a37-8fc1-fb5ba5c78406/print/","posted_date":"2026-03-05","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":2,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"HCH ENTERPRISES, LLC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/844d4769-c5d8-48ca-b4cd-cb899be35c2b/print/","posted_date":"2025-10-16","registrant_name":"CAPITOL CITY GROUP, LTD."},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6db69679-4b5f-48af-952d-85110c8e2413/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"},{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"3T","filing_url":"https://lda.gov/filings/public/filing/0f4c3a6a-f04f-4a6d-b2c9-f413c3f5bed4/print/","posted_date":"2026-05-20","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":3,"quarter":3,"year":2025},

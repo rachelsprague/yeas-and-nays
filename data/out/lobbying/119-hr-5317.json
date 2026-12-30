@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-5317",
   "congress": 119,
-  "congress_measure_count": 403,
+  "congress_measure_count": 412,
   "congress_median_organizations": 6,
-  "filing_count": 8,
+  "filing_count": 9,
   "first_quarter": {"quarter":3,"year":2025},
   "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ea683196-1d1c-4369-944d-7a3df10d6e9b/print/","posted_date":"2026-07-10","registrant_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a352a3d2-889c-4afd-bdf3-57e6af70c77f/print/","posted_date":"2026-07-16","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":2,"quarter":2,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN FINTECH COUNCIL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/bd9527e7-f8ce-4264-b41f-5676004e8450/print/","posted_date":"2026-07-20","registrant_name":"AMERICAN FINTECH COUNCIL"},{"client_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ea683196-1d1c-4369-944d-7a3df10d6e9b/print/","posted_date":"2026-07-10","registrant_name":"INDEPENDENT BANKERS ASSOCIATION OF TEXAS"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a352a3d2-889c-4afd-bdf3-57e6af70c77f/print/","posted_date":"2026-07-16","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN FINTECH COUNCIL","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3d98446b-643a-438e-a8e6-faf3d1a8502a/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN FINTECH COUNCIL"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d156cb15-629c-40e2-81b9-442c10cf62b3/print/","posted_date":"2026-04-17","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/80330064-a4b6-4549-9143-4d6b48e7c216/print/","posted_date":"2026-02-03","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN FINTECH COUNCIL","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/81a0beb9-b115-4d84-a7ac-9941b49553b6/print/","posted_date":"2026-01-21","registrant_name":"AMERICAN FINTECH COUNCIL"},{"client_name":"AMERICANS FOR FINANCIAL REFORM","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/56010dd7-cb37-4876-967b-57436c5aba33/print/","posted_date":"2025-10-31","registrant_name":"AMERICANS FOR FINANCIAL REFORM"},{"client_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2628815b-87f0-49fb-945a-5fa2c84cec64/print/","posted_date":"2025-10-20","registrant_name":"INDEPENDENT COMMUNITY BANKERS OF AMERICA"}],"organization_count":3,"quarter":3,"year":2025}
