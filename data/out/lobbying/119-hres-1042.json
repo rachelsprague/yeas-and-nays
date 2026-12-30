@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hres-1042",
+  "congress": 119,
+  "congress_measure_count": 439,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":1,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"GUN OWNERS OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6da9d1ff-c1a8-4716-8ef5-0876b44883f5/print/","posted_date":"2026-11-18","registrant_name":"GUN OWNERS OF AMERICA, INC."}],"organization_count":1,"quarter":1,"year":2026}
+  ]
+}

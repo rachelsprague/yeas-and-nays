@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-210",
   "congress": 119,
-  "congress_measure_count": 434,
+  "congress_measure_count": 439,
   "congress_median_organizations": 6,
-  "filing_count": 11,
+  "filing_count": 12,
   "first_quarter": {"quarter":3,"year":2026},
-  "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 11,
+  "last_quarter": {"quarter":4,"year":2026},
+  "organization_count": 12,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/cb0b0cf9-82aa-4262-995b-65ce29af5208/print/","posted_date":"2026-12-29","registrant_name":"OGR"}],"organization_count":1,"quarter":4,"year":2026},
     {"filing_count":11,"filings":[{"client_name":"AMERICAN LUNG ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8aa76a1c-844e-4c06-ae85-982473e899d8/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN LUNG ASSOCIATION"},{"client_name":"AMERICAN PETROLEUM INSTITUTE","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/35c1e8ac-d665-4da5-a200-7f3f47f206e1/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN PETROLEUM INSTITUTE"},{"client_name":"AMERICAN PUBLIC HEALTH ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/b6019170-6478-4f4d-a6d3-2d7f0f888276/print/","posted_date":"2026-10-20","registrant_name":"AMERICAN PUBLIC HEALTH ASSOCIATION"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/3754d07c-7ecc-4531-85c0-e4c3de7642a6/print/","posted_date":"2026-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"EARTHJUSTICE ACTION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6b2a8238-a12d-4cce-bc5f-27d434297b98/print/","posted_date":"2026-10-20","registrant_name":"EARTHJUSTICE ACTION"},{"client_name":"ENVIRONMENTAL DEFENSE ACTION FUND","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a35dc284-da75-4e7b-9ad5-bbe5faa16fdc/print/","posted_date":"2026-10-20","registrant_name":"ENVIRONMENTAL DEFENSE ACTION FUND"},{"client_name":"KOCH GOVERNMENT AFFAIRS, LLC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/866c932f-d1cc-4637-8277-2b4dd1ea1539/print/","posted_date":"2026-10-20","registrant_name":"KOCH GOVERNMENT AFFAIRS, LLC"},{"client_name":"LEAGUE OF CONSERVATION VOTERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/032856e5-dcc2-401a-919a-e071465ddd47/print/","posted_date":"2026-10-19","registrant_name":"LEAGUE OF CONSERVATION VOTERS"},{"client_name":"MARATHON PETROLEUM COMPANY LP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2e319341-678e-40d5-8318-7282cda2e22a/print/","posted_date":"2026-10-20","registrant_name":"MARATHON PETROLEUM COMPANY LP"},{"client_name":"OCEAN CONSERVANCY","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a0f0f335-54e7-41dc-85b2-090332cc3f20/print/","posted_date":"2026-10-19","registrant_name":"OCEAN CONSERVANCY"},{"client_name":"PHILLIPS 66","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a1803eba-c8f5-4cb8-b438-129bfa1302ab/print/","posted_date":"2026-10-20","registrant_name":"PHILLIPS 66"}],"organization_count":11,"quarter":3,"year":2026}
   ]
 }

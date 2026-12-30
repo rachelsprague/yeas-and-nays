@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-10326",
   "congress": 119,
-  "congress_measure_count": 434,
+  "congress_measure_count": 439,
   "congress_median_organizations": 6,
-  "filing_count": 2,
+  "filing_count": 4,
   "first_quarter": {"quarter":3,"year":2026},
   "last_quarter": {"quarter":3,"year":2026},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/88653fa4-d87c-4e9e-be6b-638090c666f3/print/","posted_date":"2026-10-19","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"},{"client_name":"DEMOCRACY FORWARD","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e86f096c-b9bf-4ea5-8f6b-d5d1e83bad2e/print/","posted_date":"2026-10-20","registrant_name":"DEMOCRACY FORWARD"}],"organization_count":2,"quarter":3,"year":2026}
+    {"filing_count":4,"filings":[{"client_name":"ALLIANCE FOR RETIRED AMERICANS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/908656cb-1cce-42bc-847a-c6064b4c0fa9/print/","posted_date":"2026-10-29","registrant_name":"ALLIANCE FOR RETIRED AMERICANS"},{"client_name":"AMERICAN FEDERATION OF STATE COUNTY AND MUNICIPAL EMPLOYEES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/88653fa4-d87c-4e9e-be6b-638090c666f3/print/","posted_date":"2026-10-19","registrant_name":"AMERICAN FEDERATION OF STATE, COUNTY AND MUNICIPAL EMPLOYEES"},{"client_name":"DEMOCRACY FORWARD","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/e86f096c-b9bf-4ea5-8f6b-d5d1e83bad2e/print/","posted_date":"2026-10-20","registrant_name":"DEMOCRACY FORWARD"},{"client_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0d1fe6cf-cf18-4385-a5f6-f9f0384ef5c6/print/","posted_date":"2026-10-22","registrant_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)"}],"organization_count":4,"quarter":3,"year":2026}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-153",
   "congress": 119,
-  "congress_measure_count": 434,
+  "congress_measure_count": 439,
   "congress_median_organizations": 6,
-  "filing_count": 13,
+  "filing_count": 14,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/35cb5334-ad28-411a-91a1-577b50731f4f/print/","posted_date":"2026-10-20","registrant_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES"}],"organization_count":1,"quarter":3,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/0dbd6f08-78b3-4e53-b1b5-3cf1d703301e/print/","posted_date":"2026-10-21","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"},{"client_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/35cb5334-ad28-411a-91a1-577b50731f4f/print/","posted_date":"2026-10-20","registrant_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES"}],"organization_count":2,"quarter":3,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1167d5eb-b935-4347-91a6-5dcda9a0069d/print/","posted_date":"2026-07-20","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"},{"client_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/3ac54708-9c1e-49f5-83ff-a1581fc98e13/print/","posted_date":"2026-07-20","registrant_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/7e8e83f6-9505-4421-b3ee-4caa3a1a7bd2/print/","posted_date":"2026-04-20","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"},{"client_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8bd79731-b675-454d-bcef-8738b546af35/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"BUILDSTRONG AMERICA, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/e39ca6ef-23cb-4061-8e92-74a99e3e5320/print/","posted_date":"2026-01-20","registrant_name":"NAVIGATORS GLOBAL LLC (FORMERLY DC NAVIGATORS, LLC)"},{"client_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/891fbdd3-e179-4572-86c6-04574b49a686/print/","posted_date":"2026-01-16","registrant_name":"NATIONAL ASSOCIATION OF MUTUAL INSURANCE COMPANIES"}],"organization_count":2,"quarter":4,"year":2025},

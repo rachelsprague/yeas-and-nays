@@ -1,15 +1,16 @@
 {
   "bill_id": "119-hr-4638",
   "congress": 119,
-  "congress_measure_count": 434,
+  "congress_measure_count": 439,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 5,
+  "last_quarter": {"quarter":3,"year":2026},
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24ba8cd0-b72a-4814-b503-fc90d7fb611e/print/","posted_date":"2026-07-20","registrant_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC"},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c11245b0-94f6-4b86-a717-23eb663f388a/print/","posted_date":"2026-07-17","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."}],"organization_count":2,"quarter":2,"year":2026},
-    {"filing_count":2,"filings":[{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/43972086-8107-4711-923a-0e698dd8de21/print/","posted_date":"2026-04-15","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f1ad2264-f04a-4733-9324-e36f5ab4dd36/print/","posted_date":"2026-04-20","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."}],"organization_count":2,"quarter":1,"year":2026},
+    {"filing_count":1,"filings":[{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7d860f32-51dc-4a27-a270-7044ed779b02/print/","posted_date":"2026-10-21","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."}],"organization_count":1,"quarter":3,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"GUN OWNERS OF AMERICA INC","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/f6358076-026b-4a4f-b3ed-fc0a3462eaee/print/","posted_date":"2026-12-10","registrant_name":"GUN OWNERS OF AMERICA, INC."},{"client_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/24ba8cd0-b72a-4814-b503-fc90d7fb611e/print/","posted_date":"2026-07-20","registrant_name":"SERVICE EMPLOYEES INTERNATIONAL UNION CTW-CLC"},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c11245b0-94f6-4b86-a717-23eb663f388a/print/","posted_date":"2026-07-17","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."}],"organization_count":3,"quarter":2,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/43972086-8107-4711-923a-0e698dd8de21/print/","posted_date":"2026-04-15","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"GUN OWNERS OF AMERICA INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6da9d1ff-c1a8-4716-8ef5-0876b44883f5/print/","posted_date":"2026-11-18","registrant_name":"GUN OWNERS OF AMERICA, INC."},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f1ad2264-f04a-4733-9324-e36f5ab4dd36/print/","posted_date":"2026-04-20","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/26473842-e052-4caf-a4e7-819f109ac082/print/","posted_date":"2026-01-14","registrant_name":"NATIONAL IMMIGRATION LAW CENTER (NILC)"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSOCIATION OF SOCIAL WORKERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c1959eef-5ac4-43d1-905c-a2c8592952fe/print/","posted_date":"2025-04-17","registrant_name":"NATIONAL ASSOCIATION OF SOCIAL WORKERS"}],"organization_count":1,"quarter":1,"year":2025}
   ]

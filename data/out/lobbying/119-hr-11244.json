@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-11244",
+  "congress": 119,
+  "congress_measure_count": 439,
+  "congress_median_organizations": 6,
+  "filing_count": 9,
+  "first_quarter": {"quarter":4,"year":2026},
+  "last_quarter": {"quarter":4,"year":2026},
+  "organization_count": 9,
+  "quarters": [
+    {"filing_count":9,"filings":[{"client_name":"AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/758d53a0-3ca4-4d31-a149-d59030d79c24/print/","posted_date":"2026-12-29","registrant_name":"OGR"},{"client_name":"AON SERVICE CORPORATION","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/f0736640-cbe8-4c35-b1ee-e7d282689a55/print/","posted_date":"2026-12-29","registrant_name":"OGR"},{"client_name":"ASML US, LLC","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/7bd173ad-9031-4eeb-99d0-6d833022ee8f/print/","posted_date":"2026-12-29","registrant_name":"OGR"},{"client_name":"AT&T SERVICES, INC.","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/9d8c92ec-3e47-49e7-9a97-dc29be5de013/print/","posted_date":"2026-12-28","registrant_name":"OGR"},{"client_name":"CTIA-THE WIRELESS ASSOCIATION","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/ff1d6c10-cbfb-470a-b146-f71b9eefc6e0/print/","posted_date":"2026-12-29","registrant_name":"OGR"},{"client_name":"FUND FOR A BETTER FUTURE, INC. (FBF) OBO ALLIANCE FOR WILDFIRE RESILIENCE","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/3cc0fbf7-4a6d-48cb-95e9-ec2fe6f840cc/print/","posted_date":"2026-12-29","registrant_name":"OGR"},{"client_name":"JEWISH FEDERATIONS OF NORTH AMERICA","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/c44a5ae2-cb17-4a2d-8941-5e6e3decb9fb/print/","posted_date":"2026-12-22","registrant_name":"THE JEWISH FEDERATIONS OF NORTH AMERICA"},{"client_name":"THE SHERWIN-WILLIAMS COMPANY","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/ee201876-a549-41c6-9fd1-0e5cd78c4cc7/print/","posted_date":"2026-12-29","registrant_name":"OGR"},{"client_name":"VERIZON COMMUNICATIONS INC AND VARIOUS SUBSIDIARIES","filing_type":"4T","filing_url":"https://lda.gov/filings/public/filing/3455645b-60ab-4f32-bc30-d38d54f0331e/print/","posted_date":"2026-12-28","registrant_name":"OGR"}],"organization_count":9,"quarter":4,"year":2026}
+  ]
+}

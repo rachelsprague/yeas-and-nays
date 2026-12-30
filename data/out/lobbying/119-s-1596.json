@@ -1,14 +1,14 @@
 {
   "bill_id": "119-s-1596",
   "congress": 119,
-  "congress_measure_count": 434,
+  "congress_measure_count": 439,
   "congress_median_organizations": 6,
   "filing_count": 2,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/764a12ac-4f82-4114-94aa-393afac18268/print/","posted_date":"2026-07-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":2,"year":2026},
+    {"filing_count":1,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/4de35899-d796-49e2-a6b5-47fb845047c2/print/","posted_date":"2026-12-14","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"ISSUE ONE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/89cedfdf-ca02-460b-b211-f21e5d6ad06c/print/","posted_date":"2025-04-11","registrant_name":"ISSUE ONE"}],"organization_count":1,"quarter":1,"year":2025}
   ]
 }

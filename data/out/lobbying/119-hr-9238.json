@@ -1,7 +1,7 @@
 {
   "bill_id": "119-hr-9238",
   "congress": 119,
-  "congress_measure_count": 434,
+  "congress_measure_count": 439,
   "congress_median_organizations": 6,
   "filing_count": 3,
   "first_quarter": {"quarter":2,"year":2026},
@@ -9,6 +9,6 @@
   "organization_count": 3,
   "quarters": [
     {"filing_count":1,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/37c0b26b-2987-4420-8d92-b9c395b8f811/print/","posted_date":"2026-10-19","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"}],"organization_count":1,"quarter":3,"year":2026},
-    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/764a12ac-4f82-4114-94aa-393afac18268/print/","posted_date":"2026-07-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"}],"organization_count":2,"quarter":2,"year":2026}
+    {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/4de35899-d796-49e2-a6b5-47fb845047c2/print/","posted_date":"2026-12-14","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/a1d2bda7-de74-428c-ba4b-e58ee3e56ba1/print/","posted_date":"2026-07-16","registrant_name":"HERITAGE ACTION FOR AMERICA"}],"organization_count":2,"quarter":2,"year":2026}
   ]
 }

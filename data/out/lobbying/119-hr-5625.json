@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-5625",
   "congress": 119,
-  "congress_measure_count": 434,
+  "congress_measure_count": 439,
   "congress_median_organizations": 6,
-  "filing_count": 8,
+  "filing_count": 10,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":3,"year":2026},
   "organization_count": 4,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d72c2e50-a648-4a17-8ba7-8d55e89ef138/print/","posted_date":"2026-10-13","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"}],"organization_count":1,"quarter":3,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/d72c2e50-a648-4a17-8ba7-8d55e89ef138/print/","posted_date":"2026-10-13","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/7d860f32-51dc-4a27-a270-7044ed779b02/print/","posted_date":"2026-10-21","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."},{"client_name":"THE BAIL PROJECT, INC.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a58076d7-c94a-43ab-b930-65d470065d8c/print/","posted_date":"2026-11-19","registrant_name":"COLLIER COLLECTIVE, LLC"}],"organization_count":3,"quarter":3,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b92e4960-a2ce-4d45-87ba-6e63207ad763/print/","posted_date":"2026-07-14","registrant_name":"NATIONAL ASSOCIATION OF CRIMINAL DEFENSE LAWYERS (NACDL)"},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c11245b0-94f6-4b86-a717-23eb663f388a/print/","posted_date":"2026-07-17","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."},{"client_name":"THE BAIL PROJECT, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/759a8dd8-51d7-4dfa-9958-7c53d76b391a/print/","posted_date":"2026-08-20","registrant_name":"COLLIER COLLECTIVE, LLC"}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"THE BAIL PROJECT, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5ead1ad9-739d-4a87-b0a7-49a31862f60c/print/","posted_date":"2026-05-26","registrant_name":"COLLIER COLLECTIVE, LLC"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"THE BAIL PROJECT, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/a6fd7361-6e68-4a74-8c7f-c2d2fa826979/print/","posted_date":"2026-05-11","registrant_name":"COLLIER COLLECTIVE, LLC"}],"organization_count":1,"quarter":4,"year":2025},
