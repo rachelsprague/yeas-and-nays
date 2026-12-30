@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hjres-60",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 5,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 6,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/821e596a-3c87-49da-8d2b-990a32aaae70/print/","posted_date":"2026-04-20","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/79ee43f8-1023-4a37-8fc1-fb5ba5c78406/print/","posted_date":"2026-03-05","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/43c03263-0fef-4983-8bf7-1945c3367591/print/","posted_date":"2026-03-05","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":1,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"NATIONAL PARKS CONSERVATION ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/6ea48d6f-fdb3-49dc-8937-fc90faae7099/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL PARKS CONSERVATION ASSOCIATION"},{"client_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/257d36b0-c1b9-44ec-9e5f-e31d8c9540c9/print/","posted_date":"2025-07-18","registrant_name":"SPECIALTY EQUIPMENT MARKET ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2025},

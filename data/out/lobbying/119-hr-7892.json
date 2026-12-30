@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-7892",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 2,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 4,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 2,
+  "organization_count": 4,
   "quarters": [
-    {"filing_count":2,"filings":[{"client_name":"BM TECHNOLOGIES, INC.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ada24ea9-d48f-454c-9dec-5c4de4f92d9b/print/","posted_date":"2026-04-17","registrant_name":"THE CORMAC GROUP, LLC"},{"client_name":"UNIVERSITY OF NEW HAMPSHIRE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0b7090a7-1c08-4aae-8df0-5e29dc4bdbe3/print/","posted_date":"2026-04-17","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"}],"organization_count":2,"quarter":1,"year":2026}
+    {"filing_count":4,"filings":[{"client_name":"AMERICAN COUNCIL ON EDUCATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f220e333-6f3d-49ab-b763-f33cc781377f/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN COUNCIL ON EDUCATION"},{"client_name":"BM TECHNOLOGIES, INC.","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/ada24ea9-d48f-454c-9dec-5c4de4f92d9b/print/","posted_date":"2026-04-17","registrant_name":"THE CORMAC GROUP, LLC"},{"client_name":"UNIVERSITY OF NEW HAMPSHIRE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0b7090a7-1c08-4aae-8df0-5e29dc4bdbe3/print/","posted_date":"2026-04-17","registrant_name":"LEWIS-BURKE ASSOCIATES, LLC"},{"client_name":"UNIVERSITY OF PHOENIX INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/fb61394d-d2aa-46c9-8633-4e86e63384df/print/","posted_date":"2026-04-20","registrant_name":"UNIVERSITY OF PHOENIX, INC."}],"organization_count":4,"quarter":1,"year":2026}
   ]
 }

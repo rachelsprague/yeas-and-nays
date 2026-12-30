@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-81",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 4,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 5,
   "first_quarter": {"quarter":4,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 4,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"NATIONAL RETAIL FEDERATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/9f46cb81-5254-4491-9e64-27841c6d0b04/print/","posted_date":"2026-04-20","registrant_name":"NATIONAL RETAIL FEDERATION"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":4,"filings":[{"client_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/753033a2-2c6d-4ca9-8bbb-3f4a529982d2/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"},{"client_name":"NATIONAL RETAIL FEDERATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/56100c67-5b1b-418d-ab19-097e4db418c7/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL RETAIL FEDERATION"},{"client_name":"SHEET METAL & AIR CONDITIONING CONTRACTORS NAT'L ASSN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/57f8e07c-b414-4e76-900d-249b90d5f20b/print/","posted_date":"2026-01-20","registrant_name":"SHEET METAL & AIR CONDITIONING CONTRACTORS NAT'L ASSN"},{"client_name":"TRAVEL GOODS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/47a761d0-176e-4323-91a3-f42bf19b74d3/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN APPAREL & FOOTWEAR ASSOCIATION"}],"organization_count":4,"quarter":4,"year":2025}
   ]
 }

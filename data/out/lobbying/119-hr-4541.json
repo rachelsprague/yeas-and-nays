@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-4541",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 7,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 9,
   "first_quarter": {"quarter":1,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 5,
+  "organization_count": 6,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"GE HEALTHCARE TECHNOLOGIES INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/74c0e2cd-33cc-467f-966b-9cd86efcc56f/print/","posted_date":"2026-04-20","registrant_name":"GE HEALTHCARE TECHNOLOGIES INC."}],"organization_count":1,"quarter":1,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2147d217-3c07-4791-aa43-a6065c5cf34c/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK, INC."},{"client_name":"GE HEALTHCARE TECHNOLOGIES INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/74c0e2cd-33cc-467f-966b-9cd86efcc56f/print/","posted_date":"2026-04-20","registrant_name":"GE HEALTHCARE TECHNOLOGIES INC."},{"client_name":"SUSAN G. KOMEN","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/607b998b-13ba-4bf3-bf63-2f50590f88c8/print/","posted_date":"2026-04-20","registrant_name":"ARTEMIS POLICY GROUP LLC"}],"organization_count":3,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/6fd1ff47-2f91-46bc-841e-1d6d5843a7a8/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK, INC."},{"client_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/5978d2c8-b2b6-4ce9-94f3-15e5ce8a05ca/print/","posted_date":"2026-01-16","registrant_name":"HADASSAH, THE WOMEN'S ZIONIST ORGANIZATION OF AMERICA, INC."},{"client_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fff435c0-1277-498f-851b-bff05a13a891/print/","posted_date":"2026-01-20","registrant_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK INC","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/2352dd22-c705-4c0a-bf6b-e625bd37450e/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN CANCER SOCIETY CANCER ACTION NETWORK, INC."},{"client_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/8db306ed-fc16-47bd-81b4-6f21757af35b/print/","posted_date":"2025-10-20","registrant_name":"THE SUSAN G. KOMEN BREAST CANCER FOUNDATION, INC. DBA SUSAN G. KOMEN"}],"organization_count":2,"quarter":3,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"BIG BROTHERS BIG SISTERS OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e3ed827e-411f-41b9-bcb1-74877a3e9590/print/","posted_date":"2025-04-03","registrant_name":"CORNERSTONE GOVERNMENT AFFAIRS, INC."}],"organization_count":1,"quarter":1,"year":2025}

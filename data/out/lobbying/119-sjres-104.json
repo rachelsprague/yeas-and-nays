@@ -1,13 +1,13 @@
 {
   "bill_id": "119-sjres-104",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 4,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":1,"year":2026},
-  "organization_count": 4,
+  "organization_count": 8,
   "quarters": [
-    {"filing_count":4,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c476b38-ce02-41d7-ac1b-0883140ce753/print/","posted_date":"2026-04-02","registrant_name":"COMMON CAUSE"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"P STREET PROJECT, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c64785ff-de94-4f99-b039-9f2772796c18/print/","posted_date":"2026-04-17","registrant_name":"P STREET PROJECT, INC."},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a4a07275-b984-4ee1-bbdb-c74b83630568/print/","posted_date":"2026-04-16","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":4,"quarter":1,"year":2026}
+    {"filing_count":8,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a77cd267-5028-4b74-aeb5-b18e9139475d/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"COMMON CAUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c476b38-ce02-41d7-ac1b-0883140ce753/print/","posted_date":"2026-04-02","registrant_name":"COMMON CAUSE"},{"client_name":"FDD ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/eeeb76a7-d363-4481-84a9-ca14cf8f6996/print/","posted_date":"2026-04-20","registrant_name":"FDD ACTION"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6d821fb2-fab3-4ea8-861f-65cea31391ac/print/","posted_date":"2026-04-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"J STREET","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/2b16883f-04a1-49fa-b83f-e19f92ce8bfc/print/","posted_date":"2026-04-20","registrant_name":"J STREET"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"P STREET PROJECT, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c64785ff-de94-4f99-b039-9f2772796c18/print/","posted_date":"2026-04-17","registrant_name":"P STREET PROJECT, INC."},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a4a07275-b984-4ee1-bbdb-c74b83630568/print/","posted_date":"2026-04-16","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":8,"quarter":1,"year":2026}
   ]
 }

@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hconres-64",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 8,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 9,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 6,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c476b38-ce02-41d7-ac1b-0883140ce753/print/","posted_date":"2026-04-02","registrant_name":"COMMON CAUSE"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"P STREET PROJECT, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c64785ff-de94-4f99-b039-9f2772796c18/print/","posted_date":"2026-04-17","registrant_name":"P STREET PROJECT, INC."}],"organization_count":3,"quarter":1,"year":2026},
+    {"filing_count":4,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/3c476b38-ce02-41d7-ac1b-0883140ce753/print/","posted_date":"2026-04-02","registrant_name":"COMMON CAUSE"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/6d821fb2-fab3-4ea8-861f-65cea31391ac/print/","posted_date":"2026-04-20","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/4a357797-9ab5-4823-a3cd-5083ad87f35c/print/","posted_date":"2026-04-17","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"P STREET PROJECT, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c64785ff-de94-4f99-b039-9f2772796c18/print/","posted_date":"2026-04-17","registrant_name":"P STREET PROJECT, INC."}],"organization_count":4,"quarter":1,"year":2026},
     {"filing_count":5,"filings":[{"client_name":"COMMON CAUSE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/7977525f-0566-4983-9503-cd12b87afd1e/print/","posted_date":"2026-02-11","registrant_name":"COMMON CAUSE"},{"client_name":"DEMAND PROGRESS ACTION, INC","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/12771d0b-4846-476b-aff6-9142f9ccb84a/print/","posted_date":"2026-01-20","registrant_name":"DEMAND PROGRESS ACTION, INC"},{"client_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION","filing_type":"4A","filing_url":"https://lda.gov/filings/public/filing/efc78a3f-0e8a-4a3d-a543-9390c9467cfe/print/","posted_date":"2026-03-04","registrant_name":"FRIENDS COMMITTEE ON NATIONAL LEGISLATION"},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/45aab8ab-86d1-48bd-a30b-a8a54c3f69e3/print/","posted_date":"2026-01-16","registrant_name":"PORT SIDE STRATEGIES, LLC"},{"client_name":"VOTEVETS ACTION FUND, INC.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/d78d6c04-b836-4cff-bcc7-c4867436126f/print/","posted_date":"2026-01-20","registrant_name":"VOTEVETS ACTION FUND, INC."}],"organization_count":5,"quarter":4,"year":2025}
   ]
 }

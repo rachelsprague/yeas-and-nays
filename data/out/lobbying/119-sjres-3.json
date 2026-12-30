@@ -1,13 +1,14 @@
 {
   "bill_id": "119-sjres-3",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 18,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 19,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 11,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d4687345-1f63-4a38-9c36-9142082e810a/print/","posted_date":"2026-04-20","registrant_name":"DIGITAL CURRENCY GROUP"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"BLOCKCHAIN ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ad46ca40-0bcb-4896-9f53-7001c173076d/print/","posted_date":"2026-01-20","registrant_name":"BLOCKCHAIN ASSOCIATION"},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/8e1b7626-dfb1-41d3-9672-062076266347/print/","posted_date":"2026-01-20","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"SOLANA POLICY INSTITUTE","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/cd5210a8-12b7-49c8-9628-f076ebbb3f63/print/","posted_date":"2026-01-20","registrant_name":"SOLANA POLICY INSTITUTE"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"BLOCKCHAIN ASSOCIATION","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/958ca098-67e4-4db8-852e-802d9f32871e/print/","posted_date":"2026-01-20","registrant_name":"BLOCKCHAIN ASSOCIATION"},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/a26e6135-e2b1-4b46-9775-ba137b060c96/print/","posted_date":"2025-10-20","registrant_name":"DIGITAL CURRENCY GROUP"},{"client_name":"SOLANA POLICY INSTITUTE","filing_type":"3A","filing_url":"https://lda.gov/filings/public/filing/ca6332ec-3603-4cc1-aadb-2983b5b039d6/print/","posted_date":"2026-01-20","registrant_name":"SOLANA POLICY INSTITUTE"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"BLOCKCHAIN ASSOCIATION","filing_type":"2A","filing_url":"https://lda.gov/filings/public/filing/3555c055-bf33-4d5e-8521-5e9022551f54/print/","posted_date":"2026-01-20","registrant_name":"BLOCKCHAIN ASSOCIATION"},{"client_name":"DIGITAL CURRENCY GROUP","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ed023c96-2790-471d-81d7-e803af44a0da/print/","posted_date":"2025-07-21","registrant_name":"DIGITAL CURRENCY GROUP"}],"organization_count":2,"quarter":2,"year":2025},

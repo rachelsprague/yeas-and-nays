@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-804",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 10,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 12,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 3,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a77cd267-5028-4b74-aeb5-b18e9139475d/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c68f37ff-d80d-4b53-8835-08bdbf54a5b2/print/","posted_date":"2026-04-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/dc4b9b2c-4e0e-41fa-9401-ad3676451c09/print/","posted_date":"2026-01-20","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/96338377-b266-4f3c-9cc7-bb1e0b8f4024/print/","posted_date":"2026-01-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/fdd7c9ef-6184-4f67-92b1-03e7becf92f8/print/","posted_date":"2026-01-20","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"}],"organization_count":3,"quarter":4,"year":2025},
     {"filing_count":3,"filings":[{"client_name":"AMERICAN FEDERATION OF TEACHERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/701a8134-7610-4143-a8db-a9b929e304aa/print/","posted_date":"2025-10-20","registrant_name":"AMERICAN FEDERATION OF TEACHERS"},{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/4c04ee95-5e4b-43e5-9a78-41a2504de0f6/print/","posted_date":"2025-10-20","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/6db69679-4b5f-48af-952d-85110c8e2413/print/","posted_date":"2025-10-20","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"}],"organization_count":3,"quarter":3,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"CHAMBER OF COMMERCE OF THE U.S.A.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9540c35a-5726-45ad-aa09-89283b86b0c0/print/","posted_date":"2025-07-21","registrant_name":"CHAMBER OF COMMERCE OF THE U.S.A."},{"client_name":"NATIONAL SMALL BUSINESS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/ddc2f808-cf27-4870-a681-3f64b2216b5e/print/","posted_date":"2025-07-21","registrant_name":"NATIONAL SMALL BUSINESS ASSOCIATION"}],"organization_count":2,"quarter":2,"year":2025},

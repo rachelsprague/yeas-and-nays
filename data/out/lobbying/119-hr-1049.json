@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1049",
   "congress": 119,
-  "congress_measure_count": 349,
-  "congress_median_organizations": 5,
-  "filing_count": 4,
+  "congress_measure_count": 351,
+  "congress_median_organizations": 6,
+  "filing_count": 5,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":4,"year":2025},
+  "last_quarter": {"quarter":1,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"FDD ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/eeeb76a7-d363-4481-84a9-ca14cf8f6996/print/","posted_date":"2026-04-20","registrant_name":"FDD ACTION"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"FDD ACTION","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/91a3508e-1363-4878-b3fe-34b0f2b9d4af/print/","posted_date":"2026-01-20","registrant_name":"FDD ACTION"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"FDD ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8f898c1a-ec1c-45e1-9ea1-a83c90321cb8/print/","posted_date":"2025-07-21","registrant_name":"FDD ACTION"}],"organization_count":1,"quarter":2,"year":2025},
     {"filing_count":2,"filings":[{"client_name":"FDD ACTION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ec39fc69-b32f-488e-8550-5f18af978bae/print/","posted_date":"2025-04-21","registrant_name":"FDD ACTION"},{"client_name":"HERITAGE ACTION FOR AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/595dda29-58d6-435d-b351-0f3e609ef0cd/print/","posted_date":"2025-04-21","registrant_name":"HERITAGE ACTION FOR AMERICA"}],"organization_count":2,"quarter":1,"year":2025}
