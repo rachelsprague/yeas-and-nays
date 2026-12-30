@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-2347",
   "congress": 119,
-  "congress_measure_count": 382,
+  "congress_measure_count": 397,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN ASSOCIATION OF SETTLEMENT CONSULTANTS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/902a5ba6-a7dd-451a-9d65-0863e1dcb0e6/print/","posted_date":"2026-07-17","registrant_name":"CAPITOL COUNSEL LLC"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"AMERICAN ASSOCIATION OF SETTLEMENT CONSULTANTS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/ac0cb583-0b3f-4dee-ad25-b9165c1ca095/print/","posted_date":"2026-04-18","registrant_name":"CAPITOL COUNSEL LLC"},{"client_name":"NATIONAL STRUCTURED SETTLEMENTS TRADE ASSOCIATION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e89bf277-8014-40dc-82d3-b265be10f539/print/","posted_date":"2026-05-04","registrant_name":"BOOK HILL PARTNERS"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN ASSOCIATION OF SETTLEMENT CONSULTANTS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/78fc72eb-021f-4537-8377-f95a254bdb35/print/","posted_date":"2026-01-18","registrant_name":"CAPITOL COUNSEL LLC"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN ASSOCIATION OF SETTLEMENT CONSULTANTS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/c50d3c95-834e-4633-869b-ea9139cb66f0/print/","posted_date":"2025-10-15","registrant_name":"CAPITOL COUNSEL LLC"}],"organization_count":1,"quarter":3,"year":2025},

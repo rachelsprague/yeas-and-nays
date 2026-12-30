@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-8897",
+  "congress": 119,
+  "congress_measure_count": 397,
+  "congress_median_organizations": 6,
+  "filing_count": 2,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9f7a2194-2acd-49fd-a5d4-6c4f3ea99946/print/","posted_date":"2026-07-16","registrant_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES"},{"client_name":"RHODE ISLAND AIRPORT CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/63e46c10-75d0-491c-98bf-4ede73b7e3a9/print/","posted_date":"2026-07-18","registrant_name":"CAPITOL CITY GROUP, LTD."}],"organization_count":2,"quarter":2,"year":2026}
+  ]
+}

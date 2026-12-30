@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-1993",
+  "congress": 119,
+  "congress_measure_count": 397,
+  "congress_median_organizations": 6,
+  "filing_count": 1,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 1,
+  "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"9/11 MEMORIAL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/767bd3d9-e0c4-4fef-bdce-4c883fe6e93f/print/","posted_date":"2026-07-17","registrant_name":"POTOMAC PARTNERS DC"}],"organization_count":1,"quarter":2,"year":2026}
+  ]
+}

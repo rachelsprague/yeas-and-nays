@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hconres-108",
   "congress": 119,
-  "congress_measure_count": 382,
+  "congress_measure_count": 397,
   "congress_median_organizations": 6,
-  "filing_count": 1,
+  "filing_count": 2,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 1,
+  "organization_count": 2,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"A NEW POLICY INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f9eac3a0-58cf-4898-baee-33d9c22e8dc0/print/","posted_date":"2026-07-14","registrant_name":"A NEW POLICY INC."}],"organization_count":1,"quarter":2,"year":2026}
+    {"filing_count":2,"filings":[{"client_name":"A NEW POLICY INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/f9eac3a0-58cf-4898-baee-33d9c22e8dc0/print/","posted_date":"2026-07-14","registrant_name":"A NEW POLICY INC."},{"client_name":"MOVEON.ORG CIVIC ACTION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/40c149f6-c159-469f-8514-488317cf8486/print/","posted_date":"2026-07-17","registrant_name":"PORT SIDE STRATEGIES, LLC"}],"organization_count":2,"quarter":2,"year":2026}
   ]
 }

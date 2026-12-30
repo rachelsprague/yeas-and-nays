@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-hr-9436",
+  "congress": 119,
+  "congress_measure_count": 397,
+  "congress_median_organizations": 6,
+  "filing_count": 2,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 2,
+  "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/b70a9884-c9c4-46c3-8b03-8c3d2ac4fb65/print/","posted_date":"2026-07-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"INTERNATIONAL FUND FOR ANIMAL WELFARE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c09ebe76-e50a-4bfa-b83b-bcf0d1e21c5a/print/","posted_date":"2026-07-17","registrant_name":"TAI GINSBERG & ASSOCIATES, LLC"}],"organization_count":2,"quarter":2,"year":2026}
+  ]
+}

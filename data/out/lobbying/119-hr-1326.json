@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-1326",
   "congress": 119,
-  "congress_measure_count": 382,
+  "congress_measure_count": 397,
   "congress_median_organizations": 6,
-  "filing_count": 6,
+  "filing_count": 7,
   "first_quarter": {"quarter":1,"year":2025},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 2,
   "quarters": [
+    {"filing_count":1,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/79ace8ff-049c-4eaf-9e85-eb31b6ad5316/print/","posted_date":"2026-07-17","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"}],"organization_count":1,"quarter":2,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/db8deece-a577-44d0-b990-e125e4c58bab/print/","posted_date":"2026-04-17","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"}],"organization_count":1,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/bbc0d7e1-e7ff-4bf7-80c2-629bb1f57c79/print/","posted_date":"2026-01-16","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"}],"organization_count":1,"quarter":4,"year":2025},
     {"filing_count":1,"filings":[{"client_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS","filing_type":"Q3","filing_url":"https://lda.gov/filings/public/filing/66cd4d03-edfa-417a-b4a7-f9236f7597ab/print/","posted_date":"2025-10-15","registrant_name":"AMERICAN SOCIETY OF CIVIL ENGINEERS"}],"organization_count":1,"quarter":3,"year":2025},

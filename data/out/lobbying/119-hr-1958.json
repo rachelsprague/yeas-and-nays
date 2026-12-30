@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-1958",
   "congress": 119,
-  "congress_measure_count": 382,
+  "congress_measure_count": 397,
   "congress_median_organizations": 6,
-  "filing_count": 7,
+  "filing_count": 8,
   "first_quarter": {"quarter":1,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 7,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"ACT FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2e65c53c-42a4-496a-8ef1-a3459e93ad55/print/","posted_date":"2026-06-26","registrant_name":"ACT FOR AMERICA"}],"organization_count":1,"quarter":2,"year":2026},
+    {"filing_count":2,"filings":[{"client_name":"ACT FOR AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/2e65c53c-42a4-496a-8ef1-a3459e93ad55/print/","posted_date":"2026-06-26","registrant_name":"ACT FOR AMERICA"},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c11245b0-94f6-4b86-a717-23eb663f388a/print/","posted_date":"2026-07-17","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":6,"filings":[{"client_name":"AMERICAN CIVIL LIBERTIES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/29f7ee4d-02bd-47af-b7e6-5ed316143e74/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN CIVIL LIBERTIES UNION"},{"client_name":"CENTER FOR LAW AND SOCIAL POLICY (CLASP)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/feadebbc-91a5-432b-afbf-87cfa947abab/print/","posted_date":"2026-04-17","registrant_name":"CENTER FOR LAW AND SOCIAL POLICY (CLASP)"},{"client_name":"CENTER ON BUDGET AND POLICY PRIORITIES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/8fd93628-aa7e-47de-bebf-e2e56c25c857/print/","posted_date":"2026-04-20","registrant_name":"CENTER ON BUDGET AND POLICY PRIORITIES"},{"client_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/43972086-8107-4711-923a-0e698dd8de21/print/","posted_date":"2026-04-15","registrant_name":"FEDERATION FOR AMERICAN IMMIGRATION REFORM"},{"client_name":"NATIONAL NURSES UNITED","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0f390d19-2a47-46c0-b54f-ac3ba6043bce/print/","posted_date":"2026-04-17","registrant_name":"NATIONAL NURSES UNITED"},{"client_name":"SOUTHERN POVERTY LAW CENTER, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/f1ad2264-f04a-4733-9324-e36f5ab4dd36/print/","posted_date":"2026-04-20","registrant_name":"SOUTHERN POVERTY LAW CENTER, INC."}],"organization_count":6,"quarter":1,"year":2026}
   ]
 }

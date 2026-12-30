@@ -1,14 +1,14 @@
 {
   "bill_id": "119-hr-3095",
   "congress": 119,
-  "congress_measure_count": 382,
+  "congress_measure_count": 397,
   "congress_median_organizations": 6,
-  "filing_count": 4,
+  "filing_count": 6,
   "first_quarter": {"quarter":4,"year":2025},
   "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 3,
   "quarters": [
-    {"filing_count":1,"filings":[{"client_name":"CITY OF DEERFIELD BEACH","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/35755674-b5b9-46fa-b179-d14807fa6fc9/print/","posted_date":"2026-07-13","registrant_name":"ALCALDE & FAY"}],"organization_count":1,"quarter":2,"year":2026},
+    {"filing_count":3,"filings":[{"client_name":"CITY OF DEERFIELD BEACH","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/35755674-b5b9-46fa-b179-d14807fa6fc9/print/","posted_date":"2026-07-13","registrant_name":"ALCALDE & FAY"},{"client_name":"CITY OF FORT MYERS, FLORIDA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c8a279f5-e321-493b-b481-5d6b7bd5b81e/print/","posted_date":"2026-07-17","registrant_name":"VAN SCOYOC ASSOCIATES"},{"client_name":"NATIONAL ZIP CODE ADVOCACY COALITION (INFORMAL COALITION)","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/48a0c0d8-555e-4e3e-8da8-8f325f2196e8/print/","posted_date":"2026-07-17","registrant_name":"VAN SCOYOC ASSOCIATES"}],"organization_count":3,"quarter":2,"year":2026},
     {"filing_count":2,"filings":[{"client_name":"CITY OF FORT MYERS, FLORIDA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/56d6f26a-cac9-440e-92ba-94fb14a5600e/print/","posted_date":"2026-04-17","registrant_name":"VAN SCOYOC ASSOCIATES"},{"client_name":"NATIONAL ZIP CODE ADVOCACY COALITION (INFORMAL COALITION)","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/20392f92-f3a3-4e7b-b8eb-62af7f916915/print/","posted_date":"2026-04-17","registrant_name":"VAN SCOYOC ASSOCIATES"}],"organization_count":2,"quarter":1,"year":2026},
     {"filing_count":1,"filings":[{"client_name":"NATIONAL ZIP CODE ADVOCACY COALITION (INFORMAL COALITION)","filing_type":"Q4","filing_url":"https://lda.gov/filings/public/filing/ee90b786-7ce0-4d86-8de8-e77afb3946ba/print/","posted_date":"2026-01-19","registrant_name":"VAN SCOYOC ASSOCIATES"}],"organization_count":1,"quarter":4,"year":2025}
   ]

@@ -1,0 +1,13 @@
+{
+  "bill_id": "119-s-4395",
+  "congress": 119,
+  "congress_measure_count": 397,
+  "congress_median_organizations": 6,
+  "filing_count": 8,
+  "first_quarter": {"quarter":2,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
+  "organization_count": 8,
+  "quarters": [
+    {"filing_count":8,"filings":[{"client_name":"AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4a272b79-3750-48df-9e17-1755fd891975/print/","posted_date":"2026-07-17","registrant_name":"OGR"},{"client_name":"AMERICAN PROPERTY CASUALTY INSURANCE ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9beb3d9c-b241-435d-99ce-bba32e9b7994/print/","posted_date":"2026-07-18","registrant_name":"TIBER CREEK GROUP"},{"client_name":"AON SERVICE CORPORATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7fa355c8-d639-45b6-880b-a4a94b155713/print/","posted_date":"2026-07-17","registrant_name":"OGR"},{"client_name":"CHUBB INA HOLDING COMPANY INC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/26ec4a1a-260f-4c1b-b885-d0ce8c1f69d9/print/","posted_date":"2026-07-18","registrant_name":"CROSSROADS STRATEGIES, LLC"},{"client_name":"COMMERCIAL REAL ESTATE FINANCE COUNCIL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0ea25b2c-26bc-4e02-bf60-9408dc7f9777/print/","posted_date":"2026-07-18","registrant_name":"TIBER CREEK GROUP"},{"client_name":"EXHIBITIONS & CONFERENCES ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/45d224ff-4e9f-4f37-8bed-67dcd639269d/print/","posted_date":"2026-07-18","registrant_name":"EXHIBITIONS & CONFERENCES ALLIANCE"},{"client_name":"NATIONWIDE MUTUAL INSURANCE COMPANY","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/d3a4b458-4a00-43f1-9bd5-1026fa6097e6/print/","posted_date":"2026-07-16","registrant_name":"NATIONWIDE MUTUAL INSURANCE COMPANY"},{"client_name":"REINSURANCE ASSN OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0585d802-e4a3-4f26-a0aa-6dcd2e67573b/print/","posted_date":"2026-07-17","registrant_name":"REINSURANCE ASSN OF AMERICA"}],"organization_count":8,"quarter":2,"year":2026}
+  ]
+}

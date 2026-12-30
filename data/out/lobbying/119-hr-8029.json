@@ -1,13 +1,14 @@
 {
   "bill_id": "119-hr-8029",
   "congress": 119,
-  "congress_measure_count": 382,
+  "congress_measure_count": 397,
   "congress_median_organizations": 6,
-  "filing_count": 9,
+  "filing_count": 11,
   "first_quarter": {"quarter":1,"year":2026},
-  "last_quarter": {"quarter":1,"year":2026},
+  "last_quarter": {"quarter":2,"year":2026},
   "organization_count": 9,
   "quarters": [
+    {"filing_count":2,"filings":[{"client_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/9f7a2194-2acd-49fd-a5d4-6c4f3ea99946/print/","posted_date":"2026-07-16","registrant_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES"},{"client_name":"REINSURANCE ASSN OF AMERICA","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0585d802-e4a3-4f26-a0aa-6dcd2e67573b/print/","posted_date":"2026-07-17","registrant_name":"REINSURANCE ASSN OF AMERICA"}],"organization_count":2,"quarter":2,"year":2026},
     {"filing_count":9,"filings":[{"client_name":"AMERICAN AIRLINES, INC.","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/b9bd7c97-023a-46e6-81ab-b032d43346fd/print/","posted_date":"2026-04-20","registrant_name":"THE DOERRER GROUP LLC"},{"client_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/a1d9e901-6f9d-4995-83fb-669a86919f34/print/","posted_date":"2026-04-20","registrant_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES"},{"client_name":"AMERICAN ASSOCIATION OF AIRPORT EXECUTIVES","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d2567998-0fbf-40c1-8d35-5cc90b222270/print/","posted_date":"2026-04-20","registrant_name":"THE DOERRER GROUP LLC"},{"client_name":"BATTELLE MEMORIAL INSTITUTE","filing_type":"1A","filing_url":"https://lda.gov/filings/public/filing/82179c03-98a1-484f-b9f9-bf4a2830e961/print/","posted_date":"2026-04-20","registrant_name":"BATTELLE MEMORIAL INSTITUTE"},{"client_name":"DEFENDERS OF WILDLIFE","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/d0ce39d3-783b-4d69-8b29-496e4df17e8e/print/","posted_date":"2026-04-17","registrant_name":"DEFENDERS OF WILDLIFE"},{"client_name":"NATIONAL TREASURY EMPLOYEES UNION","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/e00c4483-52f0-44d5-abb7-5c8ace4762a2/print/","posted_date":"2026-04-13","registrant_name":"NATIONAL TREASURY EMPLOYEES UNION"},{"client_name":"REINSURANCE ASSN OF AMERICA","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/c60a2a18-f8c1-433d-912b-9a05a635797c/print/","posted_date":"2026-04-20","registrant_name":"REINSURANCE ASSN OF AMERICA"},{"client_name":"TEAM HALLAHAN LLC OBO CITY OF CLEVELAND C/O CLEVELAND HOPKINS & BURKE AIRPORTS","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/0b697dd5-b06d-4203-9bc0-0173f24d3373/print/","posted_date":"2026-04-20","registrant_name":"THE DOERRER GROUP LLC"},{"client_name":"TEXTRON INC","filing_type":"Q1","filing_url":"https://lda.gov/filings/public/filing/5efd5843-9d0d-4c75-b943-33da128aba4c/print/","posted_date":"2026-04-20","registrant_name":"THE DOERRER GROUP LLC"}],"organization_count":9,"quarter":1,"year":2026}
   ]
 }

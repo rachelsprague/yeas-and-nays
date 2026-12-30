@@ -1,13 +1,13 @@
 {
   "bill_id": "119-hr-8730",
   "congress": 119,
-  "congress_measure_count": 382,
+  "congress_measure_count": 397,
   "congress_median_organizations": 6,
-  "filing_count": 3,
+  "filing_count": 9,
   "first_quarter": {"quarter":2,"year":2026},
   "last_quarter": {"quarter":2,"year":2026},
-  "organization_count": 3,
+  "organization_count": 9,
   "quarters": [
-    {"filing_count":3,"filings":[{"client_name":"NORTH AMERICAN SUBARU, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/084c27d1-761f-4411-a2c2-0cb2e791e764/print/","posted_date":"2026-07-14","registrant_name":"NORTH AMERICAN SUBARU, INC."},{"client_name":"SECURING AMERICA'S FUTURE ENERGY ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/08fefae3-f782-4886-8351-c0ec598e9077/print/","posted_date":"2026-07-15","registrant_name":"SECURING AMERICA'S FUTURE ENERGY ALLIANCE"},{"client_name":"VOLKSWAGEN GROUP OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8e44c10b-6fc3-4347-93ef-d3210411a871/print/","posted_date":"2026-07-15","registrant_name":"VOLKSWAGEN GROUP OF AMERICA, INC."}],"organization_count":3,"quarter":2,"year":2026}
+    {"filing_count":9,"filings":[{"client_name":"AMERICAN PUBLIC TRANSPORTATION ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/7da63802-13a4-4b27-8687-b916d7931322/print/","posted_date":"2026-07-16","registrant_name":"AMERICAN PUBLIC TRANSPORTATION ASSOCIATION"},{"client_name":"ASSOCIATION FOR UNCREWED VEHICLE SYSTEMS INTERNATIONAL","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/0edb30e3-8e48-4813-8191-22bfc390c13d/print/","posted_date":"2026-07-17","registrant_name":"ASSOCIATION FOR UNCREWED VEHICLE SYSTEMS INTERNATIONAL"},{"client_name":"BMW OF NORTH AMERICA, LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1a9f4081-f063-426e-8b2c-5de1ec376c2f/print/","posted_date":"2026-07-17","registrant_name":"BMW OF NORTH AMERICA, LLC"},{"client_name":"MOTOR & EQUIPMENT MANUFACTURERS ASSOCIATION","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/1537efdd-ed03-48f9-9a16-0222ef753a7f/print/","posted_date":"2026-07-17","registrant_name":"MOTOR & EQUIPMENT MANUFACTURERS ASSOCIATION"},{"client_name":"NORTH AMERICAN SUBARU, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/084c27d1-761f-4411-a2c2-0cb2e791e764/print/","posted_date":"2026-07-14","registrant_name":"NORTH AMERICAN SUBARU, INC."},{"client_name":"ROBERT BOSCH LLC","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/4db6b586-011d-48fa-ada2-009b3bcb4d33/print/","posted_date":"2026-07-17","registrant_name":"ROBERT BOSCH LLC"},{"client_name":"SECURING AMERICA'S FUTURE ENERGY ALLIANCE","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/08fefae3-f782-4886-8351-c0ec598e9077/print/","posted_date":"2026-07-15","registrant_name":"SECURING AMERICA'S FUTURE ENERGY ALLIANCE"},{"client_name":"TOYOTA MOTOR NORTH AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/c2203526-6939-489c-85c4-90737463bec9/print/","posted_date":"2026-07-17","registrant_name":"DB3, LLC (FKA THE DASCHLE GROUP)"},{"client_name":"VOLKSWAGEN GROUP OF AMERICA, INC.","filing_type":"Q2","filing_url":"https://lda.gov/filings/public/filing/8e44c10b-6fc3-4347-93ef-d3210411a871/print/","posted_date":"2026-07-15","registrant_name":"VOLKSWAGEN GROUP OF AMERICA, INC."}],"organization_count":9,"quarter":2,"year":2026}
   ]
 }
