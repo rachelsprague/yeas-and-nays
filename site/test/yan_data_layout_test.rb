@@ -210,6 +210,9 @@ class LayoutTest < Minitest::Test
     hub = ->(path) { pages.fetch(path)[%r{<div class="prose">.*</div>}m].scan(%r{<li><a href="([^"]+)">([^<]+)</a>\s*<p>([^<]*)</p></li>}) }
     how = hub.("/how/index.html")
     assert_equal %w[/how/bills/ /how/voting/ /how/house-and-senate/ /how/dictionary/], how.first(4).map(&:first)
+    # The topics are grouped, and "On this page" lists each group.
+    toc = pages.fetch("/how/index.html")[%r{<nav class="toc.*?</nav>}m].scan(/href="#([^"]+)"/).flatten
+    assert_equal [], %w[start congress-meets procedure members money videos] - toc
     # The dictionary's term pages (/how/dictionary/{key}/) are listed on the dictionary, not here.
     explainers = pages.keys.grep(%r{\A/how/[^/]+/index\.html\z}).map { |path| path.delete_suffix("index.html") }
     assert_equal explainers.sort, how.map(&:first).sort

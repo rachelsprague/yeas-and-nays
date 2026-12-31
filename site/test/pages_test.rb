@@ -396,7 +396,7 @@ class PagesTest < Minitest::Test
       html = built_page("how", built: built)
       refute_includes html, 'id="new"'
       refute_includes html, "New explainers"
-      assert_includes html, '<section id="topics">'
+      assert_includes html, '<section id="procedure">'
     end
     # The entries are there, on the What's new page.
     assert_includes built_page("whats-new", built: self.class.built_with_no_explainers), "<strong>The hub</strong>"

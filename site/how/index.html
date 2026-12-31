@@ -7,9 +7,12 @@ description: Plain-language explainers on how the House and Senate work, from ho
 {%- comment -%}
   The "How it works" hub: every explainer under /how/, each shown with its
   own title and description (read from the page itself, so they stay in
-  step). "Start here" is a reading order for newcomers; "Topics" is the
-  rest, in the order below. A new explainer goes in one of the two lists
-  (a test checks each /how/ page is listed here).
+  step). "Start here" is a reading order for newcomers; the rest are
+  grouped by topic, each group its own section (so "On this page" lists
+  the groups), in the order below. A new explainer goes in one of the
+  lists (a test checks each /how/ page is listed here). Each section is
+  written out rather than looped, because toc.html reads the section ids
+  from the page's source.
   "New explainers" shows the three newest What's new entries
   (_data/whats_new/, sorted by _plugins/whats_new.rb) that link under
   /how/, if any.
@@ -28,7 +31,11 @@ description: Plain-language explainers on how the House and Senate work, from ho
 {%- endfor %}
 {%- endcapture %}
 {%- assign start = "/how/bills/,/how/voting/,/how/house-and-senate/,/how/dictionary/" | split: "," %}
-{%- assign topics = "/how/when-congress-meets/,/how/new-congress/,/how/leaders/,/how/motions/,/how/amendments-between-chambers/,/how/vetoes/,/how/war-powers/,/how/missed-votes/,/how/expulsion/,/how/censure/,/how/caucuses/,/how/independents/,/how/opening-prayers/,/how/campaign-finance/,/how/lobbying/,/how/videos/" | split: "," %}
+{%- assign meets = "/how/when-congress-meets/,/how/new-congress/,/how/opening-prayers/" | split: "," %}
+{%- assign procedure = "/how/motions/,/how/amendments-between-chambers/,/how/vetoes/,/how/war-powers/,/how/missed-votes/" | split: "," %}
+{%- assign members = "/how/leaders/,/how/caucuses/,/how/independents/,/how/expulsion/,/how/censure/" | split: "," %}
+{%- assign money = "/how/campaign-finance/,/how/lobbying/" | split: "," %}
+{%- assign videos = "/how/videos/" | split: "," %}
 <main id="main" class="wrap">
   <section class="vote-head">
     <span class="kicker muted">How things work</span>
@@ -51,10 +58,54 @@ description: Plain-language explainers on how the House and Senate work, from ho
       </ol>
     </section>
 
-    <section id="topics">
-      <h2>Topics</h2>
+    <section id="congress-meets">
+      <h2>When Congress meets</h2>
       <ul class="hub-list">
-        {%- for url in topics %}
+        {%- for url in meets %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    <section id="procedure">
+      <h2>Votes and procedure</h2>
+      <ul class="hub-list">
+        {%- for url in procedure %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    <section id="members">
+      <h2>Members and parties</h2>
+      <ul class="hub-list">
+        {%- for url in members %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    <section id="money">
+      <h2>Money and influence</h2>
+      <ul class="hub-list">
+        {%- for url in money %}
+        {%- assign p = site.pages | where: "url", url | first %}
+        <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
+          <p>{{ p.description | escape }}</p></li>
+        {%- endfor %}
+      </ul>
+    </section>
+
+    <section id="videos">
+      <h2>Videos</h2>
+      <ul class="hub-list">
+        {%- for url in videos %}
         {%- assign p = site.pages | where: "url", url | first %}
         <li><a href="{{ p.url }}">{{ p.title | escape }}</a>
           <p>{{ p.description | escape }}</p></li>
