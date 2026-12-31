@@ -172,6 +172,24 @@ class ProcedureTest < Minitest::Test
     assert_match(%r{<details class="procedure-more">.*Note\..*</details>}m, render.call(note))
   end
 
+  # The home page shows its lead vote once per chamber tab (lead.html), so
+  # each copy's popovers get their own ids; a vote page keeps the plain ones.
+  def test_procedure_include_prefixes_popover_ids_per_copy
+    template = Liquid::Template.parse(File.read(File.expand_path("../_includes/procedure.html", __dir__)))
+    v = { "question" => "On Agreeing to the Resolution", "measure_title" => "Censuring X" }
+    v["procedure"] = Yan.procedure(v, PROCEDURES)
+    plain = template.render("include" => { "vote" => v })
+    assert_includes plain, %(id="gloss-table")
+    assert_includes plain, %(popovertarget="gloss-table">)
+    copies = %w[all senate].map { |k| template.render("include" => { "vote" => v, "gloss_id" => k }) }
+    assert_includes copies[0], %(id="gloss-all-table")
+    assert_includes copies[0], %(popovertarget="gloss-all-table">)
+    assert_includes copies[1], %(id="gloss-senate-table")
+    ids = copies.join.scan(/ id="([^"]+)"/).flatten
+    assert_equal ids.uniq, ids
+    assert_includes copies[0], %(class="gloss-pop")
+  end
+
   GLOSSARY = [
     { "key" => "table", "term" => "Motion to table", "pattern" => /\bmotion to table\b/i, "lead" => "Sets it aside.",
       "url" => "/how/dictionary/table/" },

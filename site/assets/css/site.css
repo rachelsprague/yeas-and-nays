@@ -373,20 +373,19 @@ main.home { gap: 20px; padding-top: 20px; }
 /* A dictionary term in a definition (Yan.gloss_mark): dotted underline. Where
    the browser has popovers, a button opens the term's short definition by tap,
    click or keyboard; elsewhere the link goes to its dictionary page instead
-   (an unsupported [popover] would show inline, so it is hidden too). */
+   (an unsupported [popover] would show inline, so the card shows only when
+   open, inside the @supports block). */
 .procedure .gloss, .procedure .gloss:visited {
   font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
   text-decoration-line: underline; text-decoration-style: dotted;
   text-decoration-color: var(--accent); text-decoration-thickness: 1.5px; text-underline-offset: 0.2em;
 }
 .procedure .gloss:hover { text-decoration-thickness: 2.5px; }
-.gloss-btn { display: none; }
+.gloss-btn, .gloss-pop { display: none; }
 @supports selector(:popover-open) {
   .procedure .gloss-link { display: none; }
   .procedure .gloss-btn { display: inline; }
-}
-@supports not selector(:popover-open) {
-  .gloss-pop { display: none; }
+  .gloss-pop:popover-open { display: block; }
 }
 .gloss-pop {
   max-width: min(360px, calc(100vw - 32px)); margin: auto; padding: 12px 40px 12px 16px;

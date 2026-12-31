@@ -66,7 +66,8 @@ module Yan
   # script). site.css shows the button where the browser supports popovers
   # and the link elsewhere, so either way the term leads to its definition,
   # by tap or keyboard, never by hover alone. Each key is marked once per
-  # page, so its id is unique.
+  # definition; a page that shows a vote's definition more than once (the
+  # home page's lead) prefixes the ids per copy (procedure.html, gloss_id).
   def self.gloss_mark(text, g)
     t = CGI.escapeHTML(text)
     id = "gloss-#{g['key']}"
