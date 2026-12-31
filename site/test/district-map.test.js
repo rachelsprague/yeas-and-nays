@@ -103,6 +103,8 @@ test("a ZIP code searched before the map arrives is answered once it does", asyn
   const late = new Promise((resolve) => { arrive = resolve; });
   const files = { ...FILES, "/find/districts.svg": async () => { await late; return ok(MAP); } };
   const window = await load(undefined, { files, hold: true });
+  // Not every browser in use has requestSubmit (Safari before 16).
+  window.HTMLFormElement.prototype.requestSubmit = undefined;
   const note = await search(window, "40001");
   assert.equal(note.hidden, true);
   assert.deepEqual(window.fetched, []);
@@ -110,6 +112,43 @@ test("a ZIP code searched before the map arrives is answered once it does", asyn
   await tick();
   await tick();
   assert.equal(note.textContent, "ZIP code 40001 is in Kentucky, 1st District.");
+});
+
+test("a ZIP code searched before the map fails to arrive says the search didn't load", async () => {
+  let fail;
+  const late = new Promise((resolve) => { fail = resolve; });
+  const files = { ...FILES, "/find/districts.svg": async () => { await late; return { ok: false, status: 503 }; } };
+  const window = await load(undefined, { files, hold: true });
+  const note = await search(window, "40001");
+  assert.equal(note.hidden, true);
+  fail();
+  await tick();
+  await tick();
+  assert.match(note.textContent, /^The ZIP code search didn't load\./);
+  assert.match(window.document.querySelector(".dmap-frame").textContent, /^The map didn't load\./);
+});
+
+test("an error setting the map up leaves the map in place, not reported as a failed load", async () => {
+  const window = await load(undefined, { hold: true });
+  window.YanMapZoom = () => { throw new Error("broken"); };
+  const thrown = [];
+  window.addEventListener("error", (e) => { thrown.push(e.error && e.error.message); e.preventDefault(); });
+  await tick();
+  await tick();
+  assert.deepEqual(thrown, ["broken"]);
+  const frame = window.document.querySelector(".dmap-frame");
+  assert.ok(frame.querySelector("svg"));
+  assert.doesNotMatch(frame.textContent, /didn't load/);
+});
+
+test("a district missing from the card facts (files from different builds) can't be chosen", async () => {
+  const { WY, ...older } = PEOPLE;
+  const files = { ...FILES, "/find/districts.json": () => ok(older) };
+  const window = await load(undefined, { files });
+  seat(window, "WY").querySelector("path").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+  assert.equal(seat(window, "WY").classList.contains("on"), false);
+  assert.equal(window.document.querySelector("[data-card]").textContent, "Choose a district on the map.");
+  assert.match((await search(window, "82001")).textContent, /^No ZIP Code Tabulation Area matches 82001\./);
 });
 
 for (const [file, kind] of [["/find/districts.svg", "map"], ["/find/districts.json", "card facts"]]) {

@@ -9,7 +9,7 @@ sitemap: false
   there). Without JS the page shows this file in an <object>, where the
   <style> draws it and each district links to its representative (target
   _top leaves the object for the member's page). Its colors are tokens.css's
-  light ones, written out: a file of its own can't read the site's tokens.
+  (light and dark), written out: a file of its own can't read the site's tokens.
 {%- endcomment -%}
 {%- assign map = site.data.district_map -%}
 {%- if map -%}
@@ -24,6 +24,12 @@ sitemap: false
 .city circle { r: 22px; fill: #1C1C1C; }
 .city text { font-family: "IBM Plex Sans", system-ui, sans-serif; font-size: 121px; fill: #1C1C1C; stroke: #F2EFE6; stroke-opacity: 0.6; stroke-width: 22px; stroke-linejoin: round; paint-order: stroke; transform: translate(44px, 44px); }
 .city.left text { text-anchor: end; transform: translate(-44px, 44px); }
+@media (prefers-color-scheme: dark) {
+  .districts path { fill: #2A2A28; stroke: #A8A59C; }
+  .borders { stroke: #EFECE3; }
+  .city circle { fill: #EFECE3; }
+  .city text { fill: #EFECE3; stroke: #161616; }
+}
 </style>
 <g class="districts">
 {%- for d in map.districts %}

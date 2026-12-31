@@ -28,16 +28,25 @@
       var doc = new DOMParser().parseFromString(got[0], "image/svg+xml");
       var svg = doc.documentElement;
       if (svg.nodeName !== "svg" || doc.querySelector("parsererror")) throw new Error("not an svg");
-      svg = document.importNode(svg, true);
+      return [svg, got[1]];
+    }).then(function (got) {
+      var svg = document.importNode(got[0], true);
       // The file's own styles are for viewing it alone; site.css styles it here.
       svg.querySelectorAll("style").forEach(function (s) { s.remove(); });
       frame.textContent = "";
       frame.appendChild(svg);
       frame.classList.add("loaded");
-      setUp(root, svg, got[1]);
-      ready = true;
-      if (waiting) zipForm.requestSubmit();
-    }).catch(function () {
+      // Only a failed fetch or parse counts as not loaded (below): an error
+      // from here on is the script's own, so it leaves the map in place and is
+      // thrown as an ordinary script error, not a rejected promise.
+      try {
+        setUp(root, svg, got[1]);
+        ready = true;
+        if (waiting) zipForm.dispatchEvent(new Event("submit", { cancelable: true }));
+      } catch (err) {
+        setTimeout(function () { throw err; });
+      }
+    }, function () {
       failed = true;
       frame.textContent = "";
       var p = document.createElement("p");
@@ -135,7 +144,10 @@
       if (link) choose(link);
     });
 
+    // The map and the card facts are cached apart, so just after a deploy one
+    // can be a build older than the other: a district with no facts can't be chosen.
     function choose(link) {
+      if (!people[link.dataset.seat]) return;
       if (selected) selected.classList.remove("on");
       selected = link;
       link.classList.add("on");
@@ -246,7 +258,8 @@
 
       function found(zip, seats) {
         svg.querySelectorAll("a.zip").forEach(function (a) { a.classList.remove("zip"); });
-        var links = (seats || []).map(function (s) { return bySeat[s]; }).filter(Boolean);
+        var links = (seats || []).map(function (s) { return bySeat[s]; })
+          .filter(function (a) { return a && people[a.dataset.seat]; });
         if (links.length === 1) {
           zoomTo(links);
           choose(links[0]);
