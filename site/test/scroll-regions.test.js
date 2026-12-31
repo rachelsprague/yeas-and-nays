@@ -106,3 +106,23 @@ test("a region with its own role or aria-label is left as written", async () => 
   await new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
   assert.equal(el.getAttribute("aria-label"), "Mine");
 });
+
+test("a region that fits once web fonts load loses its attributes", async () => {
+  const dom = new JSDOM(`<!doctype html><body>${BODY}</body>`, {
+    url: "https://example.test/", runScripts: "outside-only", pretendToBeVisual: true,
+  });
+  const { window } = dom;
+  let loaded;
+  Object.defineProperty(window.document, "fonts", { value: { ready: new Promise((r) => { loaded = r; }) } });
+  const el = window.document.getElementById("wide");
+  let scroll = 500;
+  Object.defineProperty(el, "scrollWidth", { get: () => scroll, configurable: true });
+  Object.defineProperty(el, "clientWidth", { value: 300, configurable: true });
+  window.eval(SCRIPT);
+  assert.equal(el.getAttribute("tabindex"), "0");
+  scroll = 300; // the web font is narrower than the fallback
+  loaded();
+  await new Promise((resolve) => setTimeout(resolve, 0));
+  await new Promise((resolve) => window.requestAnimationFrame(() => resolve()));
+  assert.equal(el.hasAttribute("tabindex"), false);
+});

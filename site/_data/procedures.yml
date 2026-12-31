@@ -12,6 +12,9 @@
 # requires the measure title to match (a "rule" is an H.Res. providing for
 # consideration of another measure). Matching ignores case. `more` links a
 # longer explainer page from the vote page and About.
+# A vote page shows a definition's first sentence above the tally and the
+# rest behind "More"; `lead: 2` shows two, for a definition whose first
+# sentence alone doesn't say what the vote decides or what it takes to pass.
 
 questions:
   - key: rule
@@ -73,6 +76,7 @@ questions:
   - key: suspend
     term: Suspension of the rules (House)
     match: 'Motion to Suspend the Rules'
+    lead: 2
     definition: >-
       A faster procedure for considering measures. Debate is limited to 40
       minutes, no amendments may be offered from the floor (any changes must
@@ -225,6 +229,7 @@ questions:
   - key: point_of_order
     term: Point of order (Senate)
     match: 'Point of Order'
+    lead: 2
     definition: >-
       A point of order is an objection that a pending action breaks the
       chamber's rules. This vote decides whether the objection is upheld
@@ -255,6 +260,7 @@ questions:
   - key: quorum_states
     term: Quorum call by states (House)
     match: '^Call by States'
+    lead: 2
     definition: >-
       The quorum call that opens a new Congress. Before the House has
       organized, the Clerk calls the roll of members-elect by state to
@@ -266,6 +272,7 @@ questions:
   - key: retain_division
     term: Retaining a division (House)
     match: '^On Retaining Division'
+    lead: 2
     definition: >-
       Some measures are made up of separate parts called divisions. When the
       terms for debating the measure allow it, the House votes separately on
@@ -275,6 +282,7 @@ questions:
   - key: speaker
     term: Election of the Speaker (House)
     match: '^Election of the Speaker'
+    lead: 2
     definition: >-
       Members name their choice for Speaker. A candidate must receive a
       majority of the votes cast for a person by name.

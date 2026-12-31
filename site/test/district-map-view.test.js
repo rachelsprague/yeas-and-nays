@@ -39,8 +39,8 @@ const PAGE = `
     <script type="application/json" data-people>${JSON.stringify(PEOPLE)}</script>
   </section>`;
 
-async function load() {
-  const dom = new JSDOM(`<!doctype html><body>${PAGE}</body>`, {
+async function load(page = PAGE) {
+  const dom = new JSDOM(`<!doctype html><body>${page}</body>`, {
     url: "https://example.test/find/",
     runScripts: "outside-only",
     pretendToBeVisual: true,
@@ -211,4 +211,50 @@ test("city labels inside the chosen district switch to its text color; choosing 
   assert.deepEqual([a, b, far].map((c) => c.classList.contains("in")), [true, false, false]);
   m.click(m.seat("KY-2").querySelector("path"));
   assert.deepEqual([a, b, far].map((c) => c.classList.contains("in")), [false, true, false]);
+});
+
+// Label placement (placeLabels): at one map unit per pixel, a label is 6.2 units
+// a letter wide and runs from 7 units above its dot to 6 below, 4 units to its
+// right (or left).
+function labelPage(cities) {
+  const gs = cities.map(([name, cls, x, y]) =>
+    `<g class="city ${cls}" data-x="${x}" data-y="${y}"><circle/><text>${name}</text></g>`).join("");
+  return PAGE.replace(/<g class="cities">[\s\S]*?<\/g>\n    <\/svg>/, `<g class="cities">${gs}</g>\n    </svg>`);
+}
+const state = (c) => (c.classList.contains("crowded") ? "crowded" : c.classList.contains("left") ? "left" : "right");
+
+test("a label that would run into a larger city's label moves to its dot's other side", async () => {
+  // Dallas's label runs right to x = 554; Fort Worth, 30 units to its left, is drawn left.
+  const m = await load(labelPage([["Dallas", "t1", 500, 200], ["Fort Worth", "t1", 470, 200]]));
+  assert.deepEqual(m.cities().map(state), ["right", "left"]);
+});
+
+test("a label blocked on both sides is left out, and comes back once zoomed in", async () => {
+  const m = await load(labelPage([
+    ["Big", "t1", 500, 200], ["Left", "t1", 470, 200], ["Mid", "t1", 485, 202],
+  ]));
+  assert.deepEqual(m.cities().map(state), ["right", "left", "crowded"]);
+  m.button("in"); m.button("in"); // four times as close: labels a quarter as wide in map units
+  assert.equal(state(m.cities()[2]), "right");
+});
+
+test("a label that would run off the map's right edge is drawn left of its dot", async () => {
+  const m = await load(labelPage([["New York", "t1", 980, 200], ["Seattle", "t1", 20, 200]]));
+  assert.deepEqual(m.cities().map(state), ["left", "right"]);
+});
+
+test("a city shown only when zoomed in takes no room at the whole map", async () => {
+  const m = await load(labelPage([["Small", "t2", 500, 200], ["Big", "t1", 505, 200]]));
+  assert.deepEqual(m.cities().map(state), ["right", "right"]);
+  assert.ok(!m.cities()[0].classList.contains("crowded"));
+});
+
+test("a pan leaves the labels where they were", async () => {
+  const m = await load(labelPage([["Dallas", "t1", 500, 200], ["Fort Worth", "t1", 470, 200]]));
+  m.button("in");
+  const before = m.cities().map(state);
+  m.pointer("pointerdown", { pointerId: 1, clientX: 500, clientY: 250 });
+  m.pointer("pointermove", { pointerId: 1, clientX: 600, clientY: 250 });
+  m.pointer("pointerup", { pointerId: 1, clientX: 600, clientY: 250 });
+  assert.deepEqual(m.cities().map(state), before);
 });

@@ -7,10 +7,21 @@
     <span class="procedure-term">{{ p.term | escape }}</span>
     <a class="link small" href="/how/dictionary/{{ p.key | escape }}/" aria-label="What's this? {{ p.term | escape }}, dictionary entry" data-pagefind-ignore>What's this?</a>
   </p>
-  <p>{{ p.definition }}</p>
-  {%- if p.measure_note %}
-  <p class="procedure-measure"><strong>{{ p.measure_term | escape }}:</strong> {{ p.measure_note }}</p>
+  {%- comment %} The first sentence above the tally; the rest of the definition and any measure note behind "More", so the tally starts higher on a phone (Yan.definition_lead). {% endcomment %}
+  <p>{{ p.lead }}</p>
+  {%- if p.rest or p.measure_note %}
+  <details class="procedure-more">
+    <summary class="link small" data-pagefind-ignore>More about this kind of vote</summary>
+    {%- if p.rest %}
+    <p>{{ p.rest }}</p>
+    {%- endif %}
+    {%- if p.measure_note %}
+    <p class="procedure-measure"><strong>{{ p.measure_term | escape }}:</strong> {{ p.measure_note }}</p>
+    {%- endif %}
+  </details>
   {%- endif %}
+  {%- comment %} The explainer links on one wrapping row, not one line each. {% endcomment %}
+  <div class="procedure-links">
   {%- if p.more %}
   <a class="link small" href="{{ p.more.url | escape }}" data-pagefind-ignore>{{ p.more.label | escape }}</a>
   {%- endif %}
@@ -22,6 +33,7 @@
   {%- if include.vote.bill_type %}
   <a class="link small" href="/how/bills/" data-pagefind-ignore>How a bill becomes law</a>
   {%- endif %}
+  </div>
 </div>
 {%- elsif include.vote.topics.size > 0 %}
 {%- comment %} A topic explainer lists this vote's measure, so its page links back even when the question matches no kind of vote. {% endcomment %}

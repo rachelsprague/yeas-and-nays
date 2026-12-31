@@ -10,22 +10,75 @@
     var card = root.querySelector("[data-card]");
     var people = JSON.parse(root.querySelector("[data-people]").textContent);
     var selected = null;
-    // Each city label with its dot's map point, to find the ones in a chosen district.
+    // Each city label with its dot's map point, to find the ones in a chosen
+    // district, and its tier (t1-t3), usual side and letter count, to place it
+    // (placeLabels). Label sizes are in screen pixels (site.css).
+    var LABEL = { charPx: 6.2, heightPx: 11, gapPx: 4, dotPx: 2 };
     var cities = Array.prototype.map.call(svg.querySelectorAll(".city"), function (c) {
       var m = c.transform.baseVal.consolidate().matrix;
-      return { el: c, point: { x: m.e, y: m.f } };
+      var tier = /\bt(\d)\b/.exec(c.getAttribute("class") || "");
+      return {
+        el: c, point: { x: m.e, y: m.f }, tier: tier ? +tier[1] : 1,
+        side: c.classList.contains("left") ? "left" : "right", chars: (c.textContent || "").trim().length,
+      };
     });
 
     // Map units per screen pixel, so labels and dots keep one size at any zoom
     // (--u in site.css), and the zoom level, which decides which cities show.
     var ZOOM_LEVELS = [["z2", 2.5], ["z3", 6]];
+    var placedAt = null;
     var zoom = window.YanMapZoom(root, svg, {
-      onApply: function (view, W) {
+      onApply: function (view, W, H) {
         var px = svg.getBoundingClientRect().width;
         if (px) svg.style.setProperty("--u", view.w / px);
-        ZOOM_LEVELS.forEach(function (z) { svg.classList.toggle(z[0], W / view.w >= z[1]); });
+        var level = 1;
+        ZOOM_LEVELS.forEach(function (z, i) {
+          var on = W / view.w >= z[1];
+          svg.classList.toggle(z[0], on);
+          if (on) level = i + 2;
+        });
+        // Labels depend on the scale only, so a pan alone leaves them be.
+        var at = px ? (view.w / px).toFixed(3) + " " + level : null;
+        if (at && at !== placedAt) {
+          placedAt = at;
+          placeLabels(view.w / px, level, W, H);
+        }
       },
     });
+
+    // City labels keep one screen size at any zoom, so on a narrow screen the
+    // whole map has less room for them than the build's sides assume
+    // (build_district_map.py). Largest city first, each label shown at this
+    // zoom goes on its usual side of its dot, else the other side, if there it
+    // stays on the map and clear of the labels and dots already placed;
+    // otherwise its city is left out ("crowded") until zoomed in further.
+    // Label width is estimated from its letters, in screen pixels.
+    function placeLabels(u, level, W, H) {
+      var placed = [];
+      var clear = function (b) {
+        return b.x0 >= 0 && b.x1 <= W && b.y0 >= 0 && b.y1 <= H &&
+          !placed.some(function (p) { return b.x0 < p.x1 && p.x0 < b.x1 && b.y0 < p.y1 && p.y0 < b.y1; });
+      };
+      cities.forEach(function (c) {
+        c.el.classList.remove("crowded");
+        if (c.tier > level || !c.chars) return;
+        var x = c.point.x, y = c.point.y, w = c.chars * LABEL.charPx * u, gap = LABEL.gapPx * u;
+        var label = function (side) {
+          var x0 = side === "left" ? x - gap - w : x + gap;
+          // The text's baseline sits a gap below the dot (site.css).
+          return { x0: x0, x1: x0 + w, y0: y + gap - LABEL.heightPx * 0.8 * u, y1: y + gap + LABEL.heightPx * 0.2 * u };
+        };
+        var sides = c.side === "left" ? ["left", "right"] : ["right", "left"];
+        var side = sides.filter(function (s) { return clear(label(s)); })[0];
+        if (!side) {
+          c.el.classList.add("crowded");
+          return;
+        }
+        c.el.classList.toggle("left", side === "left");
+        var d = LABEL.dotPx * u;
+        placed.push(label(side), { x0: x - d, x1: x + d, y0: y - d, y1: y + d });
+      });
+    }
 
     // A click (not the end of a drag) chooses a district instead of following its link.
     svg.addEventListener("click", function (e) {

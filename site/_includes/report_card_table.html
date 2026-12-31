@@ -5,11 +5,13 @@
 {%- endcomment -%}
 {%- assign card = include.card -%}
 {%- assign measures = site.data.report_cards_measures -%}
-<div style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
+<div class="report-cards-wrap" style="display: flex; flex-direction: column; gap: 12px" data-pagefind-ignore>
 {%- if card.rows.size == 0 %}
   <p class="soft">No roll calls yet in the {{ site.data.meta.congress | ordinal }} Congress.</p>
 {%- else %}
   <p class="small muted">{{ card.rows.size }} members{% if card.unranked > 0 %}, {{ card.unranked }} listed without ranks{% endif %}. Ranks run from 1st, the highest value.</p>
+  {%- comment %} Shown only where the table is wider than its column (site.css); the member column stays put as the counts scroll. {% endcomment %}
+  <p class="small muted scroll-cue" aria-hidden="true">Scroll the table sideways for all {{ measures.size }} counts →</p>
   <div class="scroll">
     <table class="roll nums report-cards">
       <thead><tr><th scope="col">Member</th>{% for measure in measures %}<th scope="col" class="r">{{ measure.label | escape }}</th>{% endfor %}</tr></thead>
