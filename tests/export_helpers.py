@@ -67,7 +67,7 @@ def _warehouse(path, sponsored_rows, cosponsored_rows=(), cosponsored_lists=(), 
                    amends varchar, congress_gov_url varchar, vote_id varchar, decided_date date,
                    decided_question varchar, decided_outcome varchar)""")
     con.execute("""create table senate_sessions (convene_time_et timestamp, adjourn_time_et timestamp,
-                   next_convene_time_et timestamp, next_convene_pro_forma boolean)""")
+                   next_convene_time_et timestamp, pro_forma boolean, next_pro_forma boolean)""")
     con.execute("""create table house_floor_days (legislative_day date, convene_time_et timestamp,
                    adjourned boolean, next_convene_time_et timestamp)""")
     con.execute("""create table house_floor_motions (action_id varchar, congress integer, action_time_et timestamp,

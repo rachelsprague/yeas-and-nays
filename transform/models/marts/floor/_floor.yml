@@ -72,13 +72,27 @@ models:
         description: How it was decided, as the Clerk records it, e.g. "Agreed to by voice vote".
 
   - name: senate_sessions
-    description: Each time the Senate convened this session, and when it was set to convene next.
+    description: >
+      Each time the Senate convened this session, when it was set to convene next, and
+      whether each is a pro forma session. The one place the pro forma rule lives:
+      session_days and export's floor status read it.
     columns:
       - name: convene_time_et
         description: Never null (malformed rows are dropped); stg_floor__senate_session_days tests for them.
         data_tests: [unique]
       - name: next_convene_pro_forma
-        description: Whether the next convening is a pro forma session. Null when senate.gov leaves it blank.
+        description: >
+          senate.gov's flag for the next convening, as recorded. Null when it's blank. Use
+          pro_forma or next_pro_forma, which weigh the roll calls.
+      - name: pro_forma
+        description: >
+          Whether this sitting is a pro forma session: the flag recorded on the session before,
+          false if a Senate roll call took place during the sitting. Null when the flag is blank
+          or the session before isn't on hand.
+      - name: next_pro_forma
+        description: >
+          The same for the next convening: the next row's pro_forma, or for the latest row the
+          flag recorded on it, false once a Senate roll call takes place at or after the time set.
 
   - name: senate_floor_actions
     description: >
@@ -174,9 +188,10 @@ models:
         description: When it adjourned. Null while it's in session, or for the House until the Clerk marks the day finished.
       - name: pro_forma
         description: >
-          The Senate's own flag for a pro forma session, recorded on the session before. Null
-          when senate.gov leaves it blank or the session before isn't on hand, and for the House.
-          False when flagged but a Senate roll call took place during the sitting.
+          The Senate's own flag for a pro forma session, recorded on the session before, as
+          senate_sessions.pro_forma settles it (false when a Senate roll call took place during
+          the sitting). Null when senate.gov leaves it blank or the session before isn't on
+          hand, and for the House.
 
   - name: house_floor_days
     description: >
