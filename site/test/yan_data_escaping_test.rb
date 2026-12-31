@@ -8,8 +8,9 @@ require_relative "yan_data_helper"
 class EscapingTest < Minitest::Test
   include SiteBuild
 
+  # Pages, plus /find/'s map file and its card facts (fetched by district-map.js).
   def build(member = MEMBER)
-    build_site([member], [[VOTE, DOC]])
+    build_site([member], [[VOTE, DOC]], files: "{*.html,districts.svg,districts.json}")
   end
 
   def test_member_name_and_measure_title_are_escaped
@@ -33,12 +34,13 @@ class EscapingTest < Minitest::Test
     assert_includes pages["/votes/119/house/1/1/index.html"], 'data-zoom="in"'
     assert_includes pages["/votes/119/house/1/1/index.html"], '<script src="/assets/js/vote-map.js" defer></script>'
 
-    # The district map's card data is JSON in a script tag, where quotes are
-    # JSON-escaped rather than HTML-escaped (and "</" can't appear).
-    people = %r{<script type="application/json" data-people>(.*?)</script>}m
-    find = pages.fetch("/find/index.html")
-    assert_equal %q(Jane "JJ" <jj> O'Jay & Doe), JSON.parse(find[people, 1])["AL-4"]["rep"]["name"]
-    pages["/find/index.html"] = find.sub(people, "")
+    # The district map's card facts are a JSON file, where quotes are
+    # JSON-escaped rather than HTML-escaped (and "<" is \u003c). Its shapes
+    # (districts.svg, with each district's member in a <title>) are scanned below.
+    people = pages.delete("/find/districts.json")
+    refute_includes people, "<"
+    assert_equal %q(Jane "JJ" <jj> O'Jay & Doe), JSON.parse(people)["AL-4"]["rep"]["name"]
+    assert_includes pages.keys, "/find/districts.svg"
     # Likewise the vote page's state map seats.
     seats = %r{<script type="application/json" data-seats>(.*?)</script>}m
     vote = pages.fetch("/votes/119/house/1/1/index.html")
@@ -243,29 +245,46 @@ class EscapingTest < Minitest::Test
         m["cities"].each { |c| c.merge!("tier" => hostile, "x" => hostile, "y" => hostile) }
       end
     end
-    html = begin
-      build.fetch("/find/index.html")
+    built = begin
+      build
     ensure
       Yan.define_singleton_method(:district_map, real)
     end
+    page, svg = built.fetch("/find/index.html"), built.fetch("/find/districts.svg")
 
     escaped = "1 &quot;ZQ&quot; &lt;zq&gt; O&#39;Qx &amp; Q"
-    assert_includes html, %(<svg viewBox="0 0 #{escaped} #{escaped}")
-    assert_includes html, "Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe (#{escaped})</title>"
-    assert_includes html, %(<g class="city t#{escaped}" transform="translate(#{escaped} #{escaped})">)
-    html.scan(/.?zq.?/i).each { |hit| assert_match(/\A;zq&\z/i, hit, "quote or angle bracket not escaped") }
-    ["O'Qx", "& Q"].each { |raw| refute_includes html, raw, "apostrophe or ampersand not escaped" }
+    assert_includes page, %(style="aspect-ratio: #{escaped} / #{escaped}")
+    assert_includes svg, %(<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 #{escaped} #{escaped}")
+    assert_includes svg, "Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe (#{escaped})</title>"
+    assert_includes svg, %(<g class="city t#{escaped}" transform="translate(#{escaped} #{escaped})">)
+    [page, svg].each do |html|
+      html.scan(/.?zq.?/i).each { |hit| assert_match(/\A;zq&\z/i, hit, "quote or angle bracket not escaped") }
+      ["O'Qx", "& Q"].each { |raw| refute_includes html, raw, "apostrophe or ampersand not escaped" }
+    end
   end
 
   # The fixture's Congress (119) uses the real site/_maps/119.json.
   def test_find_page_draws_every_district_linked_to_its_member
     pages = build
-    html = pages.fetch("/find/index.html")
-    assert_equal 435, html.scan(" data-seat=").size
+    page = pages.fetch("/find/index.html")
     # district-map.js calls the zoom map-zoom.js defines, so it has to load second.
-    assert_operator html.index("/assets/js/map-zoom.js"), :<, html.index("/assets/js/district-map.js")
-    assert_match(%r{<a href="/members/Z000001/" tabindex="-1" data-seat="AL-4"><path d="M[^"]+"/><title>Alabama, 4th District: Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe \(R\)</title></a>}, html)
-    assert_includes html, '<a href="/members/?state=AL" tabindex="-1" data-seat="AL-1">'
+    assert_operator page.index("/assets/js/map-zoom.js"), :<, page.index("/assets/js/district-map.js")
+    # The page holds only a frame for the map, which district-map.js fills from
+    # the map file and card facts (none of the map's 1 MB is in the page itself);
+    # without JS, the map file shows in an <object>.
+    assert_includes page, '<div class="dmap-frame" data-map="/find/districts.svg" data-people="/find/districts.json"'
+    assert_includes page, '<noscript><object type="image/svg+xml" data="/find/districts.svg" aria-hidden="true"></object></noscript>'
+    refute_includes page, " data-seat="
+    assert_operator page.bytesize, :<, 30_000
+    assert_equal 435, JSON.parse(pages.fetch("/find/districts.json")).size
+
+    html = pages.fetch("/find/districts.svg")
+    assert html.start_with?('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ')
+    assert_equal 435, html.scan(" data-seat=").size
+    # Links leave the <object> for the member's page (without JS).
+    assert_equal 435, html.scan(' target="_top"').size
+    assert_match(%r{<a href="/members/Z000001/" target="_top" tabindex="-1" data-seat="AL-4"><path d="M[^"]+"/><title>Alabama, 4th District: Jane &quot;JJ&quot; &lt;jj&gt; O&#39;Jay &amp; Doe \(R\)</title></a>}, html)
+    assert_includes html, '<a href="/members/?state=AL" target="_top" tabindex="-1" data-seat="AL-1">'
     assert_includes html, "<title>Alabama, 1st District: vacant</title>"
     assert_match(%r{<g class="city t2 left" transform="translate\([\d.]+ [\d.]+\)"><circle/><text>Long Beach</text></g>}, html)
     # A label beside a larger city's dot is drawn to its left; the larger one is not.

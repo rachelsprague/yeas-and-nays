@@ -1,14 +1,70 @@
 // District map on /find/: zoom and pan (map-zoom.js, loaded first), a card
 // naming the chosen district's representative and senators, and ZIP code
-// search. Without JS the map still shows, and each district links to its
-// representative.
+// search. The map's shapes (data-map) and the card's facts (data-people) are
+// files of their own, fetched once the page has loaded, so the page shows
+// before their 1 MB arrives. Without JS the page shows the map file in an
+// <object>, and each district links to its representative.
 (function () {
   "use strict";
 
-  function setUp(root) {
-    var svg = root.querySelector("svg");
+  // Fetches the map and card facts into the frame, then sets the map up. A ZIP
+  // code search sent before then waits for them.
+  function load(root) {
+    var frame = root.querySelector("[data-map]");
+    var zipForm = document.querySelector("form[data-zip]");
+    var ready = false, failed = false, waiting = false;
+    if (zipForm) {
+      zipForm.addEventListener("submit", function (e) {
+        if (ready) return; // setUp's own handler answers
+        e.preventDefault();
+        if (failed) unavailable(document.querySelector("[data-zip-note]"));
+        else waiting = true;
+      });
+    }
+    var get = function (url, as) {
+      return fetch(url).then(function (r) { if (!r.ok) throw new Error(r.status); return r[as](); });
+    };
+    Promise.all([get(frame.dataset.map, "text"), get(frame.dataset.people, "json")]).then(function (got) {
+      var doc = new DOMParser().parseFromString(got[0], "image/svg+xml");
+      var svg = doc.documentElement;
+      if (svg.nodeName !== "svg" || doc.querySelector("parsererror")) throw new Error("not an svg");
+      return [svg, got[1]];
+    }).then(function (got) {
+      var svg = document.importNode(got[0], true);
+      // The file's own styles are for viewing it alone; site.css styles it here.
+      svg.querySelectorAll("style").forEach(function (s) { s.remove(); });
+      frame.textContent = "";
+      frame.appendChild(svg);
+      frame.classList.add("loaded");
+      // Only a failed fetch or parse counts as not loaded (below): an error
+      // from here on is the script's own, so it leaves the map in place and is
+      // thrown as an ordinary script error, not a rejected promise.
+      try {
+        setUp(root, svg, got[1]);
+        ready = true;
+        if (waiting) zipForm.dispatchEvent(new Event("submit", { cancelable: true }));
+      } catch (err) {
+        setTimeout(function () { throw err; });
+      }
+    }, function () {
+      failed = true;
+      frame.textContent = "";
+      var p = document.createElement("p");
+      p.className = "soft";
+      p.textContent = "The map didn't load. Reload the page to try again, or search by name or state below.";
+      frame.appendChild(p);
+      if (waiting) unavailable(document.querySelector("[data-zip-note]"));
+    });
+  }
+
+  function unavailable(note) {
+    if (!note) return;
+    note.textContent = "The ZIP code search didn't load. Reload the page to try again, or search by name or state below.";
+    note.hidden = false;
+  }
+
+  function setUp(root, svg, people) {
     var card = root.querySelector("[data-card]");
-    var people = JSON.parse(root.querySelector("[data-people]").textContent);
     var selected = null;
     // Each city label with its dot's map point, to find the ones in a chosen
     // district, and its tier (t1-t3), usual side and letter count, to place it
@@ -88,7 +144,10 @@
       if (link) choose(link);
     });
 
+    // The map and the card facts are cached apart, so just after a deploy one
+    // can be a build older than the other: a district with no facts can't be chosen.
     function choose(link) {
+      if (!people[link.dataset.seat]) return;
       if (selected) selected.classList.remove("on");
       selected = link;
       link.classList.add("on");
@@ -199,7 +258,8 @@
 
       function found(zip, seats) {
         svg.querySelectorAll("a.zip").forEach(function (a) { a.classList.remove("zip"); });
-        var links = (seats || []).map(function (s) { return bySeat[s]; }).filter(Boolean);
+        var links = (seats || []).map(function (s) { return bySeat[s]; })
+          .filter(function (a) { return a && people[a.dataset.seat]; });
         if (links.length === 1) {
           zoomTo(links);
           choose(links[0]);
@@ -261,6 +321,6 @@
   }
 
   document.addEventListener("DOMContentLoaded", function () {
-    document.querySelectorAll("[data-dmap]").forEach(setUp);
+    document.querySelectorAll("[data-dmap]").forEach(load);
   });
 })();

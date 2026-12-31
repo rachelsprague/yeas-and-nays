@@ -1000,6 +1000,13 @@ table.roll { border-collapse: collapse; width: 100%; }
 /* District map (find/index.html, district-map.js): every district alike, no party colors. */
 .dmap { display: grid; grid-template-columns: minmax(0, 1fr); gap: 20px; align-items: start; }
 .dmap-view { display: flex; flex-direction: column; gap: 10px; min-width: 0; }
+/* The frame holds the map's place (its aspect-ratio, set on the page) until
+   district-map.js puts the svg in, or the <object> without JS. */
+.dmap-frame { display: flex; align-items: center; justify-content: center; border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
+.dmap-frame > p { margin: 0; padding: 16px; text-align: center; }
+.dmap-frame noscript { align-self: stretch; width: 100%; }
+.dmap-frame object { display: block; width: 100%; height: 100%; }
+.dmap-frame.loaded { display: block; border: 0; aspect-ratio: auto !important; }
 .dmap svg { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius-sm); touch-action: none; cursor: grab; user-select: none; }
 .dmap svg:active { cursor: grabbing; }
 .dmap .districts path { fill: var(--surface-alt); stroke: var(--ink-muted); stroke-opacity: 0.55; stroke-width: 0.6px; vector-effect: non-scaling-stroke; }
