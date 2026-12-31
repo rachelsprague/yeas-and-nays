@@ -18,10 +18,12 @@ use the files in `brand/svg/`.
 
 ## Sizes
 
-- The wordmark's thinnest strokes (the serifs and the thin stem of the N) are
-  about 0.5% of its width: about 1.3 mm at 10 in (25 cm) wide, about 0.45 mm
-  at 3.5 in (9 cm). Screen printing holds both; embroidery needs about 1 mm,
-  so embroider the wordmark at 8 in (20 cm) or wider, or use the monogram.
+- The wordmark's thinnest strokes are its serifs, about 0.3% of its width:
+  about 0.75 mm at 10 in (25 cm) wide, about 0.27 mm at 3.5 in (9 cm). The
+  thin stem of the N is about 0.7%. Screen printing holds both sizes;
+  embroidery needs about 1 mm, so embroider the wordmark only at 13 in
+  (33 cm) or wider. The monogram's serifs are about 1.2% of its width, so it
+  embroiders at about 3.5 in (9 cm) or wider.
 - For small marks (under about 2 in or 5 cm), use the monogram or the circle
   avatar rather than the lockup.
 
