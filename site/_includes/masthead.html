@@ -34,8 +34,13 @@
         </ul>
       </details>
     </nav>
-    {%- comment -%} /search/ and the 404 page have their own search box. {%- endcomment %}
+    {%- comment -%}
+      /search/ and the 404 page have their own search box. On phones the form
+      is hidden and this icon links to /search/ instead, so search doesn't
+      take a full row above the wordmark.
+    {%- endcomment %}
     {%- unless page.url == "/search/" or page.url == "/404.html" %}
+    <a class="searchlink" href="/search/" aria-label="Search the site"><svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></g></svg></a>
     <form class="sitesearch" action="/search/" method="get" role="search">
       <label for="site-q" class="visually-hidden">Search the site</label>
       <input id="site-q" class="field" type="search" name="q" placeholder="Search the site" autocomplete="off">
@@ -52,6 +57,8 @@
     </picture>
   </a>
   {% if include.large %}<span class="kicker soft">Every roll call, on the record</span>{% endif %}
+  {%- comment %} The date shows here on phones, in place of the top strip's. {%- endcomment %}
+  <span class="dateline mastdate">{{ site.time | date: "%A, %B %-d, %Y" }}</span>
 </div>
 <div class="wrap" aria-hidden="true"><div class="rule-double"></div></div>
 </header>
