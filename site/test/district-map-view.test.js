@@ -21,10 +21,8 @@ const PEOPLE = {
   "KY-2": { where: "Kentucky, 2nd District", places: [], more_places: 0, rep: { name: "Rep Two", id: "A000002", party: "D" }, senators: [] },
 };
 
-const PAGE = `
-  <section data-dmap>
-    <button data-zoom="in">+</button><button data-zoom="out">-</button><button data-zoom="reset">Reset</button>
-    <svg viewBox="0 0 1000 500">
+// The map file (/find/districts.svg), fetched into the page's frame.
+const MAP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500">
       <g class="districts">
         <a href="/m/1/" data-seat="KY-1"><path d="M0 0l10 0 0 10z"/></a>
         <a href="/m/2/" data-seat="KY-2"><path d="M10 0l10 0 0 10z"/></a>
@@ -34,18 +32,24 @@ const PAGE = `
         <g class="city" data-x="15" data-y="5"></g>
         <g class="city" data-x="500" data-y="400"></g>
       </g>
-    </svg>
+    </svg>`;
+
+const PAGE = `
+  <section data-dmap>
+    <button data-zoom="in">+</button><button data-zoom="out">-</button><button data-zoom="reset">Reset</button>
+    <div class="dmap-frame" data-map="/find/districts.svg" data-people="/find/districts.json"></div>
     <div data-card><p class="soft">Choose a district on the map.</p></div>
-    <script type="application/json" data-people>${JSON.stringify(PEOPLE)}</script>
   </section>`;
 
-async function load(page = PAGE) {
-  const dom = new JSDOM(`<!doctype html><body>${page}</body>`, {
+async function load(mapFile = MAP) {
+  const dom = new JSDOM(`<!doctype html><body>${PAGE}</body>`, {
     url: "https://example.test/find/",
     runScripts: "outside-only",
     pretendToBeVisual: true,
   });
   const { window } = dom;
+  const files = { "/find/districts.svg": mapFile, "/find/districts.json": PEOPLE };
+  window.fetch = async (url) => ({ ok: true, text: async () => files[url], json: async () => files[url] });
   const proto = window.SVGElement.prototype;
   proto.getBoundingClientRect = () => ({ left: 0, top: 0, width: 1000, height: 500, right: 1000, bottom: 500 });
   proto.setPointerCapture = () => {};
@@ -64,6 +68,7 @@ async function load(page = PAGE) {
   const ready = new Promise((resolve) => window.document.addEventListener("DOMContentLoaded", resolve));
   window.eval(SCRIPT);
   await ready;
+  await new Promise((resolve) => setTimeout(resolve, 0)); // the map's fetch
 
   const doc = window.document;
   const svg = doc.querySelector("svg");
@@ -219,7 +224,7 @@ test("city labels inside the chosen district switch to its text color; choosing 
 function labelPage(cities) {
   const gs = cities.map(([name, cls, x, y]) =>
     `<g class="city ${cls}" data-x="${x}" data-y="${y}"><circle/><text>${name}</text></g>`).join("");
-  return PAGE.replace(/<g class="cities">[\s\S]*?<\/g>\n    <\/svg>/, `<g class="cities">${gs}</g>\n    </svg>`);
+  return MAP.replace(/<g class="cities">[\s\S]*?<\/g>\n    <\/svg>/, `<g class="cities">${gs}</g>\n    </svg>`);
 }
 const state = (c) => (c.classList.contains("crowded") ? "crowded" : c.classList.contains("left") ? "left" : "right");
 

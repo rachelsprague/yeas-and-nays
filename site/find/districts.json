@@ -1,0 +1,10 @@
+---
+layout: null
+sitemap: false
+---
+{%- comment -%}
+  The /find/ map card's facts for each district (its representative,
+  senators and places), fetched by district-map.js with districts.svg.
+{%- endcomment -%}
+{%- assign map = site.data.district_map -%}
+{%- if map -%}{{ map.people_json }}{%- else -%}{}{%- endif -%}

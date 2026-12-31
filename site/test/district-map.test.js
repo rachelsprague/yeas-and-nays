@@ -21,24 +21,36 @@ const PEOPLE = {
 
 const LOOKUP = { congress: 120, districts: { "KY-1": "01001 40001 40002", "KY-2": "40002 40003", "WY": "82001" }, no_voting_member: "20001 00601" };
 
+// As /find/districts.svg serves it: its own <style>, for viewing it alone.
+const MAP = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 500">
+  <style>.districts path { fill: #E6E3DC; }</style>
+  <g class="districts">
+    <a href="/m/1/" target="_top" data-seat="KY-1"><path d="M0 0l10 0 0 10z"/></a>
+    <a href="/m/2/" target="_top" data-seat="KY-2"><path d="M10 0l10 0 0 10z"/></a>
+    <a href="/m/3/" target="_top" data-seat="WY"><path d="M30 0l10 0 0 10z"/></a>
+  </g>
+</svg>`;
+
 const PAGE = `
   <div class="zipfind">
     <form data-zip="/assets/maps/zip-120.json"><input id="f-zip"><button type="submit">Find</button></form>
     <div data-zip-note hidden></div>
   </div>
   <section data-dmap>
-    <svg viewBox="0 0 1000 500">
-      <g class="districts">
-        <a href="/m/1/" data-seat="KY-1"><path d="M0 0l10 0 0 10z"/></a>
-        <a href="/m/2/" data-seat="KY-2"><path d="M10 0l10 0 0 10z"/></a>
-        <a href="/m/3/" data-seat="WY"><path d="M30 0l10 0 0 10z"/></a>
-      </g>
-    </svg>
+    <div class="dmap-frame" data-map="/find/districts.svg" data-people="/find/districts.json">
+      <noscript><object data="/find/districts.svg"></object></noscript>
+    </div>
     <div data-card><p class="soft">Choose a district on the map.</p></div>
-    <script type="application/json" data-people>${JSON.stringify(PEOPLE)}</script>
   </section>`;
 
-async function load(respond = () => ({ ok: true, json: async () => LOOKUP })) {
+const ok = (body) => ({ ok: true, text: async () => body, json: async () => body });
+const FILES = { "/find/districts.svg": () => ok(MAP), "/find/districts.json": () => ok(PEOPLE) };
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+const seat = (window, s) => window.document.querySelector(`a[data-seat="${s}"]`);
+
+// respond answers the ZIP lookup; files answers the map's own two files.
+// hold: false waits for the map to load before returning.
+async function load(respond = () => ok(LOOKUP), { files = FILES, hold = false } = {}) {
   const dom = new JSDOM(`<!doctype html><body>${PAGE}</body>`, {
     url: "https://example.test/find/",
     runScripts: "outside-only",
@@ -46,12 +58,18 @@ async function load(respond = () => ({ ok: true, json: async () => LOOKUP })) {
   });
   const { window } = dom;
   window.fetched = [];
-  window.fetch = async (url) => { window.fetched.push(url); return respond(); };
+  window.mapFetched = [];
+  window.fetch = async (url) => {
+    if (files[url]) { window.mapFetched.push(url); return files[url](); }
+    window.fetched.push(url);
+    return respond();
+  };
   window.SVGElement.prototype.getBBox = function () { return { x: 0, y: 0, width: 10, height: 10 }; };
   window.Element.prototype.scrollIntoView = () => {};
   const ready = new Promise((resolve) => window.document.addEventListener("DOMContentLoaded", resolve));
   window.eval(SCRIPT);
   await ready;
+  if (!hold) await tick();
   return window;
 }
 
@@ -59,11 +77,58 @@ async function search(window, zip) {
   const doc = window.document;
   doc.querySelector("#f-zip").value = zip;
   doc.querySelector("form[data-zip]").dispatchEvent(new window.Event("submit", { cancelable: true }));
-  await new Promise((resolve) => setTimeout(resolve, 0));
+  await tick();
   return doc.querySelector("[data-zip-note]");
 }
 
-const seat = (window, s) => window.document.querySelector(`a[data-seat="${s}"]`);
+test("fetches the map and card facts, and puts the map in its frame without its own styles", async () => {
+  const window = await load();
+  const doc = window.document;
+  assert.deepEqual(window.mapFetched.sort(), ["/find/districts.json", "/find/districts.svg"]);
+  const frame = doc.querySelector(".dmap-frame");
+  assert.ok(frame.classList.contains("loaded"));
+  assert.equal(frame.querySelector("noscript"), null);
+  const svg = frame.querySelector("svg");
+  assert.equal(svg.namespaceURI, "http://www.w3.org/2000/svg");
+  assert.equal(svg.querySelector("style"), null);
+  assert.equal(svg.querySelectorAll("a[data-seat]").length, 3);
+  // A click chooses the district, from the fetched card facts.
+  seat(window, "KY-2").querySelector("path").dispatchEvent(new window.MouseEvent("click", { bubbles: true, cancelable: true }));
+  assert.ok(seat(window, "KY-2").classList.contains("on"));
+  assert.match(doc.querySelector("[data-card]").textContent, /Rep Two/);
+});
+
+test("a ZIP code searched before the map arrives is answered once it does", async () => {
+  let arrive;
+  const late = new Promise((resolve) => { arrive = resolve; });
+  const files = { ...FILES, "/find/districts.svg": async () => { await late; return ok(MAP); } };
+  const window = await load(undefined, { files, hold: true });
+  const note = await search(window, "40001");
+  assert.equal(note.hidden, true);
+  assert.deepEqual(window.fetched, []);
+  arrive();
+  await tick();
+  await tick();
+  assert.equal(note.textContent, "ZIP code 40001 is in Kentucky, 1st District.");
+});
+
+for (const [file, kind] of [["/find/districts.svg", "map"], ["/find/districts.json", "card facts"]]) {
+  test(`if the ${kind} fail to load, the frame and the ZIP code search say so`, async () => {
+    const files = { ...FILES, [file]: () => ({ ok: false, status: 503 }) };
+    const window = await load(undefined, { files });
+    const frame = window.document.querySelector(".dmap-frame");
+    assert.equal(frame.querySelector("svg"), null);
+    assert.match(frame.textContent, /^The map didn't load\./);
+    assert.match((await search(window, "40001")).textContent, /^The ZIP code search didn't load\./);
+    assert.deepEqual(window.fetched, []);
+  });
+}
+
+test("a file that isn't an svg counts as not loaded", async () => {
+  const files = { ...FILES, "/find/districts.svg": () => ok("<html><body>Not found</body></html>") };
+  const window = await load(undefined, { files });
+  assert.match(window.document.querySelector(".dmap-frame").textContent, /^The map didn't load\./);
+});
 
 test("a ZIP code in one district chooses it and shows its card", async () => {
   const window = await load();

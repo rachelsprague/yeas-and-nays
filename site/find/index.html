@@ -32,20 +32,15 @@ nav: members
   {%- if map %}
   <section class="dmap" data-dmap aria-label="District map" data-pagefind-ignore>
     <div class="dmap-view">
-      {%- comment -%} The map is for pointing; the search below is its keyboard and screen reader route. {%- endcomment %}
-      <svg viewBox="0 0 {{ map.width | escape }} {{ map.height | escape }}" aria-hidden="true" focusable="false">
-        <g class="districts">
-          {%- for d in map.districts %}
-          <a href="{{ d.url | escape }}" tabindex="-1" data-seat="{{ d.seat | escape }}"><path d="{{ d.d | escape }}"/><title>{{ d.where | escape }}: {% if d.rep_name %}{{ d.rep_name | escape }} ({{ d.rep_party | escape }}){% else %}vacant{% endif %}</title></a>
-          {%- endfor %}
-        </g>
-        <path class="borders" d="{{ map.borders | escape }}"/>
-        <g class="cities">
-          {%- for c in map.cities %}
-          <g class="city t{{ c.tier | escape }}{% if c.side == "left" %} left{% endif %}" transform="translate({{ c.x | escape }} {{ c.y | escape }})"><circle/><text>{{ c.name | escape }}</text></g>
-          {%- endfor %}
-        </g>
-      </svg>
+      {%- comment -%}
+        The map is for pointing; the search below is its keyboard and screen
+        reader route. Its shapes are a file of their own (districts.svg, about
+        1 MB), which district-map.js fetches after the page shows and puts in
+        this frame, sized to the map so nothing moves when it arrives.
+      {%- endcomment %}
+      <div class="dmap-frame" data-map="/find/districts.svg" data-people="/find/districts.json" style="aspect-ratio: {{ map.width | escape }} / {{ map.height | escape }}">
+        <noscript><object type="image/svg+xml" data="/find/districts.svg" aria-hidden="true"></object></noscript>
+      </div>
       <div class="dmap-zoom js-only" role="group" aria-label="Zoom">
         <button type="button" class="button" data-zoom="in" aria-label="Zoom in">+</button>
         <button type="button" class="button" data-zoom="out" aria-label="Zoom out">−</button>
@@ -56,7 +51,6 @@ nav: members
     <div class="dmap-card js-only" data-card aria-live="polite">
       <p class="soft">Choose a district on the map to see its representative and the state's senators.</p>
     </div>
-    <script type="application/json" data-people>{{ map.people_json }}</script>
   </section>
   {%- endif %}
 
