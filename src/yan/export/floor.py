@@ -56,7 +56,8 @@ def floor_schedule_document(items: list[dict], senate_sessions: list[dict], hous
         )
         item["measure_label"] = f"{label or 'Amendment'} to {item['amends']}" if item["amends"] else label or None
     latest = senate_sessions[-1] if senate_sessions else {}
-    # A pro forma sitting under way isn't listed as convened. senate.gov's file usually
+    # A pro forma sitting under way isn't listed as convened; a blank flag (null) means
+    # not known to be pro forma, so that sitting is listed. senate.gov's file usually
     # changes only when the Senate adjourns, so while a sitting is under way its row is
     # often missing and the latest row is the one before: then next_pro_forma covers it.
     senate_open = latest and not latest.get("adjourn_time_et") and latest.get("pro_forma") is not True
