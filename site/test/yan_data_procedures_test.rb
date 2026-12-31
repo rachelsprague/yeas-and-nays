@@ -115,6 +115,23 @@ class ProcedureTest < Minitest::Test
                              PROCEDURES)["measure_term"]
   end
 
+  # Vote pages show the first sentence above the tally and the rest in a <details>.
+  def test_definition_lead_splits_after_the_first_sentence
+    assert_equal ["A vote on a rule.", "Each still needs its own vote."],
+                 Yan.definition_lead("A vote on a rule. Each still needs its own vote.")
+    assert_equal ["One sentence only.", nil], Yan.definition_lead("One sentence only.")
+    assert_equal ["Passed by the U.S. House and the Senate (see H.R. 1).", "Then it goes on."],
+                 Yan.definition_lead("Passed by the U.S. House and the Senate (see H.R. 1). Then it goes on.")
+  end
+
+  def test_every_question_definition_has_a_lead_sentence
+    PROCEDURES["questions"].each do |q|
+      lead, = Yan.definition_lead(q["definition"])
+      assert_match(/[.:?]\z/, lead, q["key"])
+      assert_operator lead.length, :<=, 320, "#{q['key']}: first sentence is long for the space above the tally"
+    end
+  end
+
   def test_empty_procedures
     assert_nil Yan.procedure({ "question" => "On Passage" }, {})
   end

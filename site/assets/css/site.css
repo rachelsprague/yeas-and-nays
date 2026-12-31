@@ -132,6 +132,11 @@ h1, h2, h3, p, ul, ol { margin: 0; }
 .sitesearch-results .pagefind-ui__search-clear { border: 0; }
 .sitesearch-results .pagefind-ui__result-link { font-family: var(--font-display); }
 .sitesearch-results .pagefind-ui__result-excerpt { color: var(--ink-soft); }
+/* On a phone, three lines of excerpt, so more results fit on a screen (the id
+   outranks Pagefind's own rules). */
+@media (max-width: 759px) {
+  #search .pagefind-ui__result-excerpt { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; line-clamp: 3; overflow: hidden; }
+}
 .sitesearch-results mark { background: none; color: inherit; font-weight: 600; box-shadow: inset 0 -2px var(--accent); }
 /* A member result's portrait, as .portrait.sm; other results have no image, so
    their empty box goes. The id outranks Pagefind's own three-class rules. */
@@ -357,6 +362,11 @@ main.home { gap: 20px; padding-top: 20px; }
 .procedure-term { font-size: 13px; line-height: 20px; font-weight: 600; color: var(--ink); border: 1px solid var(--line); padding: 0 8px; }
 .procedure-head .link { align-self: center; padding: 4px 0; }
 .procedure a { align-self: flex-start; padding: 4px 0; }
+/* The rest of the definition, closed by default so the tally starts higher on a phone. */
+.procedure-more > summary { cursor: pointer; display: list-item; padding: 4px 0; }
+.procedure-more[open] > summary { margin-bottom: 4px; }
+.procedure-more > p + p { margin-top: 4px; }
+.procedure-links { display: flex; flex-wrap: wrap; gap: 0 16px; }
 
 /* ---- Bill path (vote page) --------------------------------------------- */
 /* Round pips, unlike the square position marks, so a step never reads as a vote.
@@ -566,6 +576,17 @@ table.roll { border-collapse: collapse; width: 100%; }
 .party { font-weight: 600; }
 /* /members/report-cards/: keep "tied 427th of 447" on one line under its count. */
 .report-cards .rank { white-space: nowrap; }
+/* Where the table is wider than its column (about 1,100px), the counts scroll
+   sideways past a fixed member column, with a cue above (report_card_table.html). */
+.report-cards-wrap { container-type: inline-size; }
+.scroll-cue { display: none; }
+@container (max-width: 1099px) {
+  .scroll-cue { display: block; }
+  .report-cards :is(thead th:first-child, tbody th) {
+    position: sticky; left: 0; z-index: 1; background: var(--surface);
+    box-shadow: inset -1px 0 0 var(--line); /* a rule at the column's edge (a sticky cell drops its border) */
+  }
+}
 /* A member page's report card: counts and ranks on one line; the labels wrap. */
 .report-card td { white-space: nowrap; }
 .roll tr.is-current :is(th, td) { background: var(--surface-alt); }
@@ -982,6 +1003,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .dmap .cities { pointer-events: none; }
 .dmap .city { display: none; }
 .dmap .city.t1, .dmap svg.z2 .city.t2, .dmap svg.z3 .city.t3 { display: inline; }
+/* A label with no room at this zoom and screen width (district-map.js). */
+.dmap svg .cities .city.crowded { display: none; }
 .dmap .city circle { r: calc(var(--u, 11) * 2px); fill: var(--ink); }
 .dmap .city text {
   font-family: var(--font-sans); font-size: calc(var(--u, 11) * 11px); font-weight: 400; fill: var(--ink);

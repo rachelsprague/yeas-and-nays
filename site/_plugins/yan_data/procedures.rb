@@ -11,9 +11,20 @@ module Yan
     return nil unless q
 
     note = (procedures["measures"] || []).find { |m| m["types"].include?(v["bill_type"]) }
+    lead, rest = definition_lead(q["definition"])
     { "key" => q["key"], "term" => q["term"], "definition" => q["definition"], "more" => q["more"],
+      "lead" => lead, "rest" => rest,
       "measure_note" => (%w[passage suspend].include?(q["key"]) && note) ? note["definition"] : nil,
       "measure_term" => (%w[passage suspend].include?(q["key"]) && note) ? note["term"] : nil }
+  end
+
+  # A definition's first sentence and the rest (nil when it is one sentence),
+  # so a vote page shows the first and puts the rest in a <details> above the
+  # tally. A sentence ends at a period after a lowercase letter, a quote or a
+  # parenthesis, then a space and a capital, so "U.S. House" and "H.R. 1" stay whole.
+  def self.definition_lead(definition)
+    lead, rest = definition.to_s.strip.split(/(?<=[a-z")]\.)\s+(?=[A-Z])/, 2)
+    [lead, rest]
   end
 
   # The explainers about the vote's kind of measure, from procedures.yml's
