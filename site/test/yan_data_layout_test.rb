@@ -311,6 +311,10 @@ class LayoutTest < Minitest::Test
     pages.each do |path, html|
       has_box = html.include?(%(<form class="sitesearch" action="/search/" method="get" role="search">\n      <label for="site-q"))
       assert_equal !(%w[/search/index.html /404.html] + BARE).include?(path), has_box, path
+      # On phones the box gives way to an icon linking to /search/, so the two come together.
+      assert_equal has_box, html.include?(%(<a class="searchlink" href="/search/" aria-label="Search the site">)), path
+      # The date's phone copy under the wordmark is on every page with a masthead.
+      assert_equal !BARE.include?(path), html.include?(%(<span class="dateline mastdate">)), path
     end
   end
 
