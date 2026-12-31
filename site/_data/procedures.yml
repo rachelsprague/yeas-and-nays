@@ -15,10 +15,18 @@
 # A vote page shows a definition's first sentence above the tally and the
 # rest behind "More"; `lead: 2` shows two, for a definition whose first
 # sentence alone doesn't say what the vote decides or what it takes to pass.
+#
+# gloss (any list): a pattern for this term's floor-term use in other
+# definitions. A vote page marks the first match in its definition with a
+# dotted underline that opens this entry's first sentence and links its
+# dictionary page (Yan.gloss). Leave it out for a word that is often used
+# in its everyday sense ("present", "passage"), or narrow the pattern
+# (Amendment skips "constitutional amendment").
 
 questions:
   - key: rule
     term: Rule (House)
+    gloss: '(?<=\busually a )rule\b'
     match: '^On Agreeing to the Resolution'
     title: '^Providing for (the )?consideration'
     definition: >-
@@ -43,6 +51,7 @@ questions:
 
   - key: censure
     term: Censure
+    gloss: '\bcensure\b'
     match: '^On (Agreeing to )?the Resolution'
     title: '^Censuring'
     definition: >-
@@ -65,6 +74,7 @@ questions:
 
   - key: table
     term: Motion to table
+    gloss: '\bmotion to table\b'
     match: 'Motion to Table'
     definition: >-
       A motion to set the pending matter aside without a direct vote on it. If
@@ -147,6 +157,7 @@ questions:
 
   - key: veto_override
     term: Veto override
+    gloss: '\boverride\b'
     match: 'Objections of the President|^On (Overriding the Veto|the Veto Message)'
     definition: >-
       A vote on passing the measure despite the President's veto. It requires
@@ -197,6 +208,7 @@ questions:
 
   - key: cloture
     term: Cloture (Senate)
+    gloss: '\bcloture\b'
     match: 'Cloture'
     definition: >-
       A vote to limit further debate so the Senate can move to a vote. On most
@@ -221,6 +233,7 @@ questions:
 
   - key: nomination
     term: Nomination (Senate)
+    gloss: '\bnominations?\b'
     match: '^On the Nomination'
     definition: >-
       A vote on whether to confirm the President's nominee. Confirmation
@@ -228,6 +241,7 @@ questions:
 
   - key: point_of_order
     term: Point of order (Senate)
+    gloss: '\bpoint of order\b'
     match: 'Point of Order'
     lead: 2
     definition: >-
@@ -244,6 +258,7 @@ questions:
 
   - key: amendment
     term: Amendment
+    gloss: '(?<!constitutional )\bamendments?\b'
     match: '(Agreeing to the Amendment|^On the Amendment)'
     definition: >-
       A vote on a proposed change to the measure. Adopting an amendment changes
@@ -252,6 +267,7 @@ questions:
 
   - key: quorum
     term: Quorum call
+    gloss: '\bquorum( call)?\b'
     match: '^Call of the House'
     definition: >-
       A roll call to establish that a quorum (a majority of members) is
@@ -333,6 +349,7 @@ measures:
 terms:
   - key: filibuster
     term: Filibuster (Senate)
+    gloss: '\bfilibuster\b'
     definition: >-
       An informal term, not a formal procedure, for trying to block or delay
       Senate action on a measure or nomination by debating it at length,
@@ -342,6 +359,7 @@ terms:
 
   - key: unanimous_consent
     term: Unanimous consent
+    gloss: '\bunanimous consent\b'
     definition: >-
       Agreement by every member on the floor to set aside the usual rules, for
       example to schedule a vote or limit debate. A single member's objection
@@ -350,6 +368,7 @@ terms:
 
   - key: en_bloc
     term: En bloc
+    gloss: '\ben bloc\b'
     definition: >-
       As a group. Several amendments or nominations considered en bloc are
       decided together, by one vote, instead of one at a time.

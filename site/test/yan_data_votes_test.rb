@@ -232,7 +232,9 @@ class VotePageTest < Minitest::Test
                         [vote(3, "On Motion to Recommit").merge("bill_type" => "hr"), yea],
                         [vote(4, "On the Nomination"), yea]])
     passage = built.fetch("/votes/119/house/1/1/index.html")
-    assert_match(%r{<p class="procedure-measure"><strong>Bill:</strong> Bills become law[^<]*</p>}, passage)
+    assert_match(%r{<p class="procedure-measure"><strong>Bill:</strong> Bills become law.*?</p>}, passage)
+    # The note's "override" opens the Veto override definition (Yan.gloss).
+    assert_includes passage, %(popovertarget="gloss-veto_override">override</button>)
     suspend = built.fetch("/votes/119/house/1/2/index.html")
     assert_match(%r{<p class="procedure-measure"><strong>[^<]+:</strong> Simple resolutions[^<]*</p>}, suspend)
     [3, 4].each do |n|
