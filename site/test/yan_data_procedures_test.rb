@@ -124,12 +124,51 @@ class ProcedureTest < Minitest::Test
                  Yan.definition_lead("Passed by the U.S. House and the Senate (see H.R. 1). Then it goes on.")
   end
 
+  def test_a_lead_count_shows_more_sentences
+    assert_equal ["One. Two.", "Three."], Yan.definition_lead("One. Two. Three.", 2)
+    assert_equal ["One. Two.", nil], Yan.definition_lead("One. Two.", 2)
+  end
+
+  # Each lead ends a sentence (not at an abbreviation such as "Sen." or "No."),
+  # and fits the space above the tally.
   def test_every_question_definition_has_a_lead_sentence
     PROCEDURES["questions"].each do |q|
-      lead, = Yan.definition_lead(q["definition"])
+      lead, = Yan.definition_lead(q["definition"], q["lead"] || 1)
       assert_match(/[.:?]\z/, lead, q["key"])
-      assert_operator lead.length, :<=, 320, "#{q['key']}: first sentence is long for the space above the tally"
+      refute_match(/\b(Sen|Rep|Reps|No|Nos|Mr|Mrs|Ms|Dr|St|vs|Jr|Sr|Gen|Sec|Art|Cl)\.\z/, lead,
+                   "#{q['key']}: the lead ends at an abbreviation, not a sentence")
+      assert_operator lead.length, :<=, 320, "#{q['key']}: the lead is long for the space above the tally"
     end
+  end
+
+  # The vote page shows the threshold or decision for these kinds of vote
+  # above the tally, not behind "More" (procedures.yml `lead: 2`).
+  def test_leads_say_what_the_vote_decides
+    leads = PROCEDURES["questions"].to_h { |q| [q["key"], Yan.definition_lead(q["definition"], q["lead"] || 1).first] }
+    assert_includes leads.fetch("suspend"), "two-thirds"
+    assert_includes leads.fetch("speaker"), "majority of the votes cast"
+    assert_includes leads.fetch("point_of_order"), "upheld"
+    assert_includes leads.fetch("retain_division"), "votes separately"
+    assert_includes leads.fetch("quorum_states"), "quorum"
+  end
+
+  # procedure.html: the lead, then the rest and any measure note behind
+  # "More", and no "More" when there is nothing left to show.
+  def test_procedure_include_puts_the_rest_behind_more
+    render = lambda do |vote|
+      Liquid::Template.parse(File.read(File.expand_path("../_includes/procedure.html", __dir__)))
+                      .render("include" => { "vote" => vote })
+    end
+    long = { "procedure" => { "key" => "x", "term" => "X", "lead" => "First.", "rest" => "Second." } }
+    html = render.call(long)
+    assert_includes html, "<p>First.</p>"
+    assert_match(%r{<details class="procedure-more">.*<p>Second\.</p>.*</details>}m, html)
+    assert_includes html, %(<div class="procedure-links">)
+    short = { "procedure" => { "key" => "x", "term" => "X", "lead" => "Only." } }
+    refute_includes render.call(short), "<details"
+    note = { "procedure" => { "key" => "x", "term" => "X", "lead" => "Only.", "measure_term" => "Bills",
+                              "measure_note" => "Note." } }
+    assert_match(%r{<details class="procedure-more">.*Note\..*</details>}m, render.call(note))
   end
 
   def test_empty_procedures

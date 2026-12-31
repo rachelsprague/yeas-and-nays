@@ -4,8 +4,9 @@
 // stops on a region with nothing to scroll. The label is the table's caption,
 // else the nearest heading above it, else "Table". A table whose markup already
 // has a role or aria-label is left as written. Rechecked on resize, since
-// rotating a phone changes which tables overflow, and again when a <details>
-// opens, since a table inside a closed one has no width to measure.
+// rotating a phone changes which tables overflow, again when a <details>
+// opens, since a table inside a closed one has no width to measure, and once
+// web fonts have loaded.
 (function () {
   "use strict";
 
@@ -55,5 +56,7 @@
   // A table in a closed <details> has no width until it opens; "toggle" doesn't
   // bubble, so listen in the capture phase.
   document.addEventListener("toggle", queue, true);
+  // Web fonts change a table's width once they load.
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(queue);
   update();
 })();

@@ -576,15 +576,21 @@ table.roll { border-collapse: collapse; width: 100%; }
 .party { font-weight: 600; }
 /* /members/report-cards/: keep "tied 427th of 447" on one line under its count. */
 .report-cards .rank { white-space: nowrap; }
-/* Where the table is wider than its column (about 1,100px), the counts scroll
-   sideways past a fixed member column, with a cue above (report_card_table.html). */
+/* While the table is wider than its box (scroll-regions.js marks it
+   data-scroll-region), the counts scroll sideways past a fixed member column,
+   with a cue above (report_card_table.html). Without JS, a container query
+   stands in, at the table's width (about 1,100px). */
 .report-cards-wrap { container-type: inline-size; }
 .scroll-cue { display: none; }
+.report-cards-wrap:has(> .scroll[data-scroll-region]) .scroll-cue { display: block; }
+.report-cards-wrap:has(> .scroll[data-scroll-region]) .report-cards :is(thead th:first-child, tbody th) {
+  position: sticky; left: 0; z-index: 1; background: var(--surface);
+  box-shadow: inset -1px 0 0 var(--line); /* a rule at the column's edge (a sticky cell drops its border) */
+}
 @container (max-width: 1099px) {
-  .scroll-cue { display: block; }
-  .report-cards :is(thead th:first-child, tbody th) {
-    position: sticky; left: 0; z-index: 1; background: var(--surface);
-    box-shadow: inset -1px 0 0 var(--line); /* a rule at the column's edge (a sticky cell drops its border) */
+  :root:not(.has-js) .scroll-cue { display: block; }
+  :root:not(.has-js) .report-cards :is(thead th:first-child, tbody th) {
+    position: sticky; left: 0; z-index: 1; background: var(--surface); box-shadow: inset -1px 0 0 var(--line);
   }
 }
 /* A member page's report card: counts and ranks on one line; the labels wrap. */
@@ -767,6 +773,8 @@ table.roll { border-collapse: collapse; width: 100%; }
 .faq-item > summary::after { content: "+"; flex: none; font-family: var(--font-sans); font-weight: 400; font-size: 20px; color: var(--accent); }
 .faq-item[open] > summary::after { content: "−"; }
 .faq-item > p { max-width: 72ch; padding-bottom: 14px; color: var(--ink-soft); }
+/* A list in a row (Record in numbers): its last item's rule closes it, so the row's own sits below a gap. */
+.faq-item > dl { margin-bottom: 14px; }
 
 /* ---- Groups (home, vote and member pages) ------------------------------ */
 
