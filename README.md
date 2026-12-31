@@ -169,3 +169,5 @@ The `pipeline` environment's deployment branches are limited to `main`, so a run
 ## License
 
 The code is under the MIT License (`LICENSE`). The site's own writing and charts (page text, explainers and graphics, not the official records or CRS summaries it shows) are under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/): they may be reused with credit to Yeas & Nays. To the extent this project holds any rights in it, the exported data in `data/out/` is dedicated to the public domain under [CC0 1.0](https://creativecommons.org/publicdomain/zero/1.0/); its sources are U.S. government records and congress-legislators (also CC0). The files and their fields are described at [yeasandnaysdata.com/data/](https://yeasandnaysdata.com/data/).
+
+The Yeas & Nays name, wordmark and logos (the files in `brand/`) are not covered by the MIT License or CC BY 4.0 above. All rights in them are reserved; please don't use them in a way that suggests your project is this one or is endorsed by it.
