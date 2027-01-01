@@ -444,6 +444,16 @@ class PagesTest < Minitest::Test
     assert_operator html.index("home-about"), :<, html.index("session-line")
   end
 
+  # The Congress and session both come from the newest vote, so from the switch to a
+  # new Congress until its first roll call the line can't read "120th Congress, 2nd Session".
+  def test_home_session_line_names_the_newest_votes_congress_and_session
+    newest = JSON.parse(File.read(File.join(DATA_OUT, "votes.json")))["votes"].first
+    line = built_page("")[%r{<div class="wrap session-line.*?</div>}m]
+    filters = Object.new.extend(Yan::Filters)
+    assert_includes line, "<span>#{filters.ordinal(newest["congress"])} Congress, " \
+                          "#{filters.ordinal(newest["session"])} Session</span>"
+  end
+
   def test_home_shows_current_notes_filtered_by_chamber
     band = built_page("")[%r{<section class="note-band".*?</section>}m]
     refute_nil band

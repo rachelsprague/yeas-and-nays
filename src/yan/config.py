@@ -4,14 +4,14 @@ import datetime as dt
 from pathlib import Path
 
 # The Congress in session: the bot posts its votes and ingest refreshes its recent files.
-CONGRESS = 119
+CONGRESS = 120
 # Every Congress on the site, each session -> its year. House Clerk files are organized
 # by the session's year (a second-session vote cast in early January of the next year is
 # under the session's year); Senate files by session number. Past Congresses stay on
 # the site; once REFRESH_AFTER_END has passed since one ended, ingest re-fetches its
 # files only when they're missing (a lost cache). Keep transform/seeds/congresses.csv
 # (and dbt's `congress` var, for CONGRESS) in step; tests/test_congresses_seed.py checks.
-CONGRESSES = {119: {1: 2025, 2: 2026}}
+CONGRESSES = {119: {1: 2025, 2: 2026}, 120: {1: 2027, 2: 2028}}
 SESSIONS = CONGRESSES[CONGRESS]
 # A Congress that just ended is still refreshed like the one in session for this long:
 # its last votes can come hours before it ends, and CRS summaries and cosponsors of

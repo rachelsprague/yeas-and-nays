@@ -4,6 +4,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from congress_pin import pin_congress
 from yan.http import Client
 from yan.ingest import floor as ingest
 from yan.ingest import house_days_backfill as backfill
@@ -17,6 +18,12 @@ from yan.stage.floor import (
 
 FIXTURES = Path(__file__).parent / "fixtures"
 HOUSE_DAY = (FIXTURES / "house_floor_day_2026-11-13.xml").read_bytes()
+
+
+@pytest.fixture(autouse=True)
+def in_the_119th(monkeypatch):
+    """The fixtures are 119th Congress files; 120 is the next Congress, 121 another."""
+    pin_congress(monkeypatch, 119)
 
 
 @pytest.fixture(autouse=True)

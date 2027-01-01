@@ -527,7 +527,7 @@ models:
         data_tests:
           - accepted_values:
               arguments:
-                values: [119]
+                values: [119, 120]
                 quote: false
       - name: session
         data_tests:

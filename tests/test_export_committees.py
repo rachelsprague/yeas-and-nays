@@ -3,12 +3,19 @@ import json
 
 import pytest
 
+from congress_pin import pin_congress
 from export_helpers import _warehouse
 from yan.export.committees import (
     committees_document,
     member_assignments,
 )
 from yan.export.json_export import dumps
+
+
+@pytest.fixture(autouse=True)
+def in_the_119th(monkeypatch):
+    """The fixtures are 119th Congress meetings."""
+    pin_congress(monkeypatch, 119)
 
 
 def test_run_writes_no_committees_when_none_are_staged(tmp_path):
