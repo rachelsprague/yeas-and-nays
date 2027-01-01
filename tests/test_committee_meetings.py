@@ -4,16 +4,9 @@ import json
 import httpx
 import pytest
 
-from congress_pin import pin_congress
 from yan.export.committees import closed_meetings_document, hearings_document
 from yan.ingest import committee_meetings as cm
 from yan.stage import committee_meetings as stage
-
-
-@pytest.fixture(autouse=True)
-def in_the_119th(monkeypatch):
-    """The fixtures are 119th Congress meetings; 120 is the next Congress."""
-    pin_congress(monkeypatch, 119)
 
 NOW = dt.datetime(2026, 12, 1, 22, 0, tzinfo=dt.UTC)
 

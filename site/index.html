@@ -4,12 +4,13 @@ layout: default
 large_masthead: true
 nav: votes
 ---
+{%- assign meta = site.data.meta -%}
 {%- assign leads = site.data.leads -%}
 {%- assign home = site.data.home -%}
 {%- assign newest = site.data.votes.first -%}
 <p class="wrap home-about">Yeas &amp; Nays publishes every recorded vote in the U.S. House and Senate, taken from the official record and shown without commentary. <a href="/how/">How it works</a></p>
 <div class="wrap session-line nums" role="region" aria-label="Congress and session">
-  <span>{{ newest.congress | ordinal }} Congress, {{ newest.session | ordinal }} Session</span><span aria-hidden="true">·</span><span>House and Senate</span><span aria-hidden="true">·</span><span>From the official record</span>
+  <span>{{ meta.congress | ordinal }} Congress, {{ newest.session | ordinal }} Session</span><span aria-hidden="true">·</span><span>House and Senate</span><span aria-hidden="true">·</span><span>From the official record</span>
 </div>
 <div class="wrap" aria-hidden="true"><div class="rule-ink"></div></div>
 
