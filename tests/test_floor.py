@@ -4,6 +4,7 @@ from pathlib import Path
 import httpx
 import pytest
 
+from congress_pin import pin_congress
 from yan.http import Client
 from yan.ingest import floor as ingest
 from yan.ingest import house_days_backfill as backfill
@@ -17,6 +18,12 @@ from yan.stage.floor import (
 
 FIXTURES = Path(__file__).parent / "fixtures"
 HOUSE_DAY = (FIXTURES / "house_floor_day_2026-11-13.xml").read_bytes()
+
+
+@pytest.fixture(autouse=True)
+def in_the_119th(monkeypatch):
+    """The fixtures are 119th Congress files; 120 is the next Congress, 121 another."""
+    pin_congress(monkeypatch, 119)
 
 
 @pytest.fixture(autouse=True)
@@ -457,7 +464,7 @@ def test_a_malformed_or_wrong_congress_file_is_not_saved(monkeypatch, tmp_path, 
 
     assert not (tmp_path / "house").exists() or not list((tmp_path / "house").iterdir())
     assert sorted(p.name for p in (tmp_path / "senate").iterdir()) == ["session_days.xml"]
-    assert "not from the 119th or 120th Congress" in caplog.text
+    assert "not from the 118th, 119th or 120th Congress" in caplog.text
     assert "senate floor activity for 2026-11-11 not updated" in caplog.text
 
 
@@ -469,7 +476,7 @@ def test_senate_files_from_another_congress_are_not_saved(monkeypatch, tmp_path,
     ingest.ingest(client, dt.date(2026, 11, 12))
 
     assert not (tmp_path / "senate" / "session_days.xml").exists()
-    assert "Senate session days are not from the 119th or 120th Congress" in caplog.text
+    assert "Senate session days are not from the 118th, 119th or 120th Congress" in caplog.text
 
 
 def test_ordinal():
@@ -554,7 +561,19 @@ def test_house_day_from_another_congress_is_not_saved(house_days_dir, caplog):
     ingest.ingest_house_days(client, dt.date(2026, 11, 13))
 
     assert not house_days_dir.exists() or not list(house_days_dir.iterdir())
-    assert "House floor proceedings for 2026-11-13 are not from the 119th or 120th Congress" in caplog.text
+    assert "House floor proceedings for 2026-11-13 are not from the 118th, 119th or 120th Congress" in caplog.text
+
+
+def test_house_day_from_the_last_congress_is_saved(house_days_dir):
+    """For days after CONGRESS changes, the newest files are still the last Congress's."""
+    client = _client({
+        ingest.HOUSE_DAY_URL.format(day=dt.date(2026, 11, 13)):
+            httpx.Response(200, content=HOUSE_DAY.replace(b'congress="119"', b'congress="118"')),
+    })
+
+    ingest.ingest_house_days(client, dt.date(2026, 11, 13))
+
+    assert [p.name for p in house_days_dir.iterdir()] == ["2026-11-13.xml"]
 
 
 def test_house_session_change_day_naming_both_congresses_is_saved(house_days_dir, caplog):

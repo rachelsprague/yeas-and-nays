@@ -183,12 +183,18 @@ class PagesTest < Minitest::Test
   # on every vote, and never on the side opposite the other's. Only the caucus
   # counts change (trends.json is summed again from them), so it suits
   # /votes/parties/ and /trends/, not vote pages (yea_count stays as it was).
+  # It's also the day a new Congress begins: meta.json names the next Congress,
+  # which has no roll call yet, for the home page's session line.
   DATA_WITH_NO_OPPOSITE_SIDES = data_variant("yan-pages-data-same-side") do |votes, dir|
     votes.each do |v|
       v.merge!("d_caucus_yeas" => 1, "d_caucus_nays" => 0, "r_caucus_yeas" => 1, "r_caucus_nays" => 0)
     end
     FileUtils.rm_f(File.join(dir, "trends.json"))
     write_trends(dir, votes)
+    meta_path = File.join(dir, "meta.json")
+    meta = JSON.parse(File.read(meta_path))
+    meta["congress"] = votes.map { |v| v["congress"].to_i }.max + 1
+    File.write(meta_path, JSON.generate(meta))
   end
 
   # Entries as _data/corrections.yml holds them, deliberately out of order.
@@ -442,6 +448,19 @@ class PagesTest < Minitest::Test
     assert_includes about, "publishes every recorded vote in the U.S. House and Senate"
     assert_includes about, %(<a href="/how/">How it works</a>)
     assert_operator html.index("home-about"), :<, html.index("session-line")
+  end
+
+  # The Congress and session both come from the newest vote, so from the switch to a
+  # new Congress until its first roll call the line can't read "120th Congress, 2nd Session".
+  def test_home_session_line_names_the_newest_votes_congress_and_session
+    votes = JSON.parse(File.read(File.join(DATA_WITH_NO_OPPOSITE_SIDES, "votes.json")))["votes"]
+    newest = votes.first
+    meta = JSON.parse(File.read(File.join(DATA_WITH_NO_OPPOSITE_SIDES, "meta.json")))
+    assert_operator meta["congress"], :>, newest["congress"].to_i
+    line = built_page("", built: self.class.built_with_no_opposite_sides)[%r{<div class="wrap session-line.*?</div>}m]
+    filters = Object.new.extend(Yan::Filters)
+    assert_includes line, "<span>#{filters.ordinal(newest["congress"])} Congress, " \
+                          "#{filters.ordinal(newest["session"])} Session</span>"
   end
 
   def test_home_shows_current_notes_filtered_by_chamber

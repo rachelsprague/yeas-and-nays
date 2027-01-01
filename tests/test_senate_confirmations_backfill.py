@@ -2,11 +2,20 @@ import datetime as dt
 from pathlib import Path
 
 import httpx
+import pytest
 import yaml
 
+from congress_pin import pin_congress
 from yan.http import Client
 from yan.ingest import floor as ingest
 from yan.ingest import senate_confirmations_backfill as backfill
+
+
+@pytest.fixture(autouse=True)
+def in_the_119th(monkeypatch):
+    """The fixtures are 119th Congress Senate days."""
+    pin_congress(monkeypatch, 119)
+
 
 UNIT_TESTS = Path(__file__).parent.parent / "transform" / "models" / "marts" / "floor" / "_floor_unit_tests.yml"
 

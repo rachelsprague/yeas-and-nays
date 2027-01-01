@@ -50,8 +50,10 @@ EASTERN = ZoneInfo("America/New_York")
 
 # The schedules are about what comes next, so the next Congress's files are saved
 # too: the sources switch to it when it convenes (Jan. 3 of an odd year), which can
-# be before CONGRESS changes. Each file's rows carry their own Congress.
-FLOOR_CONGRESSES = (str(CONGRESS), str(CONGRESS + 1))
+# be before CONGRESS changes. The last Congress's files are saved as well: for days
+# after CONGRESS changes, the current House week and the newest Senate days are still
+# its files. Each file's rows carry their own Congress.
+FLOOR_CONGRESSES = (str(CONGRESS - 1), str(CONGRESS), str(CONGRESS + 1))
 
 
 def ordinal(n: int) -> str:
@@ -60,7 +62,7 @@ def ordinal(n: int) -> str:
     return f"{n}{suffix}"
 
 
-FLOOR_CONGRESSES_TEXT = f"{ordinal(CONGRESS)} or {ordinal(CONGRESS + 1)} Congress"
+FLOOR_CONGRESSES_TEXT = f"{ordinal(CONGRESS - 1)}, {ordinal(CONGRESS)} or {ordinal(CONGRESS + 1)} Congress"
 
 
 def house_dir():

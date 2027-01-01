@@ -1005,16 +1005,21 @@ def test_ingest_fetches_sponsored_lists_then_cosponsored(monkeypatch, tmp_path):
     monkeypatch.setenv("CONGRESS_API_KEY", "k")
     monkeypatch.setattr(congress_gov, "voted_bills", lambda **_: {})
     monkeypatch.setattr(congress_gov, "members_in_congress", lambda congress=119: ["A1", "B2"])
-    monkeypatch.setattr(congress_gov, "sponsored_path", lambda m, congress=119: tmp_path / "sponsored" / f"{m}.json")
-    monkeypatch.setattr(congress_gov, "cosponsored_path", lambda m, congress=119: tmp_path / "cosponsored" / f"{m}.json")
+    monkeypatch.setattr(congress_gov, "CONGRESSES", {119: {1: 2025, 2: 2026}, 120: {1: 2027, 2: 2028}})
+    monkeypatch.setattr(congress_gov, "sponsored_path",
+                        lambda m, congress=119: tmp_path / "sponsored" / str(congress) / f"{m}.json")
+    monkeypatch.setattr(congress_gov, "cosponsored_path",
+                        lambda m, congress=119: tmp_path / "cosponsored" / str(congress) / f"{m}.json")
     monkeypatch.setattr(congress_gov, "fetch_sponsored", fetch("sponsored"))
     monkeypatch.setattr(congress_gov, "fetch_cosponsored", fetch("cosponsored"))
     monkeypatch.setattr(yan, "STARTED", congress_gov.time.monotonic())
     congress_gov.ingest(client=None)
     assert calls == [("sponsored", "A1"), ("sponsored", "B2"), ("cosponsored", "A1"), ("cosponsored", "B2")]
+    # One file per Congress the member served in; each list is stamped with its Congress.
     for kind in ["sponsored", "cosponsored"]:
-        assert json.loads((tmp_path / kind / "B2.json").read_text()) == {
-            "bioguideId": "B2", "congress": 119, f"{kind}Legislation": []}
+        for congress in [119, 120]:
+            assert json.loads((tmp_path / kind / str(congress) / "B2.json").read_text()) == {
+                "bioguideId": "B2", "congress": congress, f"{kind}Legislation": []}
 
 
 class _ShapeClient:
@@ -1329,7 +1334,7 @@ def test_members_in_congress_keeps_terms_that_reach_into_this_congress(monkeypat
         {"bioguide_id": "E000005", "term_end": None},  # no end date: ongoing
     ]
     monkeypatch.setattr(congress_gov.legislators, "parse_dir", lambda _: ([], terms, []))
-    assert congress_gov.members_in_congress() == ["A000001", "B000002", "E000005"]
+    assert congress_gov.members_in_congress(119) == ["A000001", "B000002", "E000005"]
 
 
 def test_members_in_congress_checks_an_open_ended_term_against_its_start(monkeypatch):
@@ -1341,7 +1346,7 @@ def test_members_in_congress_checks_an_open_ended_term_against_its_start(monkeyp
         {"bioguide_id": "C000003", "term_start": "2029-01-03", "term_end": "2031-01-03"},
     ]
     monkeypatch.setattr(congress_gov.legislators, "parse_dir", lambda _: ([], terms, []))
-    assert congress_gov.members_in_congress() == ["A000001"]
+    assert congress_gov.members_in_congress(119) == ["A000001"]
 
 
 def test_members_in_congress_keeps_a_term_with_no_start_date(monkeypatch):
@@ -1352,7 +1357,7 @@ def test_members_in_congress_keeps_a_term_with_no_start_date(monkeypatch):
         {"bioguide_id": "B000002", "term_start": None, "term_end": "2023-01-03"},
     ]
     monkeypatch.setattr(congress_gov.legislators, "parse_dir", lambda _: ([], terms, []))
-    assert congress_gov.members_in_congress() == ["A000001"]
+    assert congress_gov.members_in_congress(119) == ["A000001"]
 
 
 def test_members_in_congress_treats_a_malformed_date_as_missing(monkeypatch, caplog):
@@ -1365,7 +1370,7 @@ def test_members_in_congress_treats_a_malformed_date_as_missing(monkeypatch, cap
         {"bioguide_id": "D000004", "term_start": "not a date", "term_end": "2023-01-03"},  # still ended
     ]
     monkeypatch.setattr(congress_gov.legislators, "parse_dir", lambda _: ([], terms, []))
-    assert congress_gov.members_in_congress() == ["A000001", "B000002", "C000003"]
+    assert congress_gov.members_in_congress(119) == ["A000001", "B000002", "C000003"]
     assert caplog.text.count("treating it as missing") == 4
     assert "'A000001' has a malformed term_end 'Jan 3, 2027'" in caplog.text
 
@@ -1378,7 +1383,7 @@ def test_members_in_congress_treats_a_non_string_date_as_missing(monkeypatch, ca
         {"bioguide_id": "B000002", "term_start": "2019-01-03", "term_end": dt.date(2021, 1, 3)},  # read as ongoing
     ]
     monkeypatch.setattr(congress_gov.legislators, "parse_dir", lambda _: ([], terms, []))
-    assert congress_gov.members_in_congress() == ["A000001", "B000002"]
+    assert congress_gov.members_in_congress(119) == ["A000001", "B000002"]
     assert caplog.text.count("treating it as missing") == 2
     assert "'A000001' has a malformed term_start 2025" in caplog.text
 
