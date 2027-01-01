@@ -860,11 +860,17 @@ table.roll { border-collapse: collapse; width: 100%; }
   display: flex; align-items: center; justify-content: center;
 }
 .portrait img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.portrait .initials { font-family: var(--font-display); font-size: 40px; font-weight: 600; color: var(--ink-soft); }
+/* The initials come from data-initials, not a child element (page weight).
+   The second content value gives them empty alt text, as aria-hidden did;
+   browsers without that syntax keep the first. */
+.portrait::before {
+  content: attr(data-initials); content: attr(data-initials) / "";
+  font-family: var(--font-display); font-size: 40px; font-weight: 600; color: var(--ink-soft);
+}
 .portrait.sm { width: 56px; height: 70px; }
-.portrait.sm .initials { font-size: 22px; }
+.portrait.sm::before { font-size: 22px; }
 .portrait.xs { width: 32px; height: 40px; }
-.portrait.xs .initials { font-size: 13px; }
+.portrait.xs::before { font-size: 13px; }
 .sponsor-line { display: flex; gap: 12px; align-items: center; }
 
 .who { display: flex; gap: 16px; align-items: flex-start; }
@@ -999,6 +1005,9 @@ table.roll { border-collapse: collapse; width: 100%; }
 .vrow .t { font-family: var(--font-display); font-size: 19px; line-height: 25px; font-weight: 600; }
 .vrow .how { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; font-size: 14px; }
 .vrow .stack { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+/* A bill row with no recorded vote leaves out its empty .how cell (page weight);
+   this empty box takes its place, so the row's gap and grid column stay the same. */
+.vrow.no-vote::after { content: ""; }
 
 /* Member page Activity feed (member_activity.html): a heading per week, short rows. */
 .act-week { display: flex; flex-direction: column; gap: 6px; }
@@ -1295,7 +1304,7 @@ footer.wrap { padding-bottom: 76px; }
 
   .who { gap: 28px; }
   .portrait { width: 160px; height: 200px; }
-  .portrait .initials { font-size: 56px; }
+  .portrait::before { font-size: 56px; }
   .name-h { font-size: 52px; line-height: 56px; }
   .facts dl > div { flex-direction: row; gap: 16px; }
   .facts dt { flex: 0 0 170px; }
