@@ -2,7 +2,7 @@
 
 Open data pipeline for U.S. congressional roll call votes. Powers the Yeas &amp; Nays Bluesky bot and yeasandnaysdata.com.
 
-Covers the 119th Congress (2025–2027): every House and Senate roll call vote, every member's position, and whether each member voted with or against their party's majority.
+Covers the 119th Congress (2025–2027) and the 120th (2027–2029): every House and Senate roll call vote, every member's position, and whether each member voted with or against their party's majority.
 
 ## Pipeline
 
@@ -121,7 +121,7 @@ Each post ends with a link to the vote's page on the site and carries a link car
 
 `site/` is a Jekyll site that reads `data/out/` directly (`site/_plugins/yan_data.rb`, with its helpers in one file per page area in `site/_plugins/yan_data/`) and generates a page per vote (`/votes/{congress}/{chamber}/{session}/{roll}/`) and per member (`/members/{bioguide_id}/`), plus the home page, the vote and member indexes, and About. The plugin only joins and arranges the pipeline's data; every count and definition comes from the models above. Filters are plain JavaScript over rows already in the page, so everything is readable without it. Colors come from `site/assets/css/tokens.css`; brand assets are linked from `brand/`.
 
-`/find/` is a map of every House district, each paired with its current representative. The shapes, city labels and each district's largest cities and towns are prebuilt into `site/_maps/{congress}.json` by `uv run scripts/build_district_map.py`, run again only when district lines change; the site draws the map for the Congress in `data/out/meta.json`, so the 120th Congress lines take over when its members do. The script can keep a state's 119th lines for the 120th where the Census Bureau's 2026 file doesn't match the plan used in the 2026 election (`KEEP_119`; empty since Missouri's file was updated). The map scripts pin their libraries in a `.py.lock` file next to them.
+`/find/` is a map of every House district, each paired with its current representative. The shapes, city labels and each district's largest cities and towns are prebuilt into `site/_maps/{congress}.json` by `uv run scripts/build_district_map.py`, run again only when district lines change; the site draws the map for the Congress in session (`data/out/meta.json`), so the 120th Congress lines took over at the switch to the 120th; until congress-legislators lists the new terms, the map pairs them with the outgoing members. The script can keep a state's 119th lines for the 120th where the Census Bureau's 2026 file doesn't match the plan used in the 2026 election (`KEEP_119`; empty since Missouri's file was updated). The map scripts pin their libraries in a `.py.lock` file next to them.
 
 The page's ZIP code search runs in the browser from `site/assets/maps/zip-{congress}.json`, built by `uv run scripts/build_zip_lookup.py` from Census files that place each census block in a ZIP Code Tabulation Area (ZCTA) and in a district. A ZCTA lists every district it has land in, so a split ZIP code shows all its districts and the reader chooses; the page never picks one. The Census Bureau publishes its own ZCTA-to-district file only for the 119th Congress, so the script builds both Congresses the same way and stops unless its 119th result matches that file exactly, and unless each Congress's districts are the map's. Run it after `build_district_map.py`.
 

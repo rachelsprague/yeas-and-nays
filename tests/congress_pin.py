@@ -10,11 +10,12 @@ from yan.ingest import committee_meetings, floor, senate_confirmations_backfill
 
 
 def pin_congress(monkeypatch, congress: int) -> None:
-    floor_congresses = (str(congress), str(congress + 1))
+    floor_congresses = (str(congress - 1), str(congress), str(congress + 1))
     monkeypatch.setattr(floor, "CONGRESS", congress)
     monkeypatch.setattr(floor, "FLOOR_CONGRESSES", floor_congresses)
     monkeypatch.setattr(floor, "FLOOR_CONGRESSES_TEXT",
-                        f"{floor.ordinal(congress)} or {floor.ordinal(congress + 1)} Congress")
+                        f"{floor.ordinal(congress - 1)}, {floor.ordinal(congress)} or "
+                        f"{floor.ordinal(congress + 1)} Congress")
     monkeypatch.setattr(senate_confirmations_backfill, "FLOOR_CONGRESSES", floor_congresses)
     monkeypatch.setattr(committee_meetings, "CONGRESS", congress)
     monkeypatch.setattr(committee_meetings, "MEETINGS_CONGRESSES", (congress, congress + 1))
