@@ -199,9 +199,7 @@
     // beside it, so the image needs no alt text.
     function portrait(m) {
       var box = el("span", "portrait xs");
-      var initials = el("span", "initials", m.initials);
-      initials.setAttribute("aria-hidden", "true");
-      box.appendChild(initials);
+      box.setAttribute("data-initials", m.initials || "");
       var img = el("img");
       img.alt = "";
       img.loading = "lazy";

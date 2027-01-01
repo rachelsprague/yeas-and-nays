@@ -70,13 +70,12 @@ class EscapingTest < Minitest::Test
     end
   end
 
-  # The sponsor's portrait (bioguide ID, initials underneath) sits beside the line.
+  # The sponsor's portrait (bioguide ID, initials underneath from data-initials) sits beside the line.
   def test_sponsor_portrait_beside_introduced_by
     page = build["/votes/119/house/1/1/index.html"]
     line = page[%r{<div class="sponsor-line">.*?</div>}m]
-    assert_includes line, '<span class="portrait sm">'
+    assert_includes line, '<span class="portrait sm" data-initials="JD">'
     assert_includes line, "congress/225x275/Z000001.jpg"
-    assert_includes line, '<span class="initials" aria-hidden="true" data-pagefind-ignore>JD</span>'
     assert_includes line, "Introduced by"
   end
 
@@ -130,7 +129,7 @@ class EscapingTest < Minitest::Test
     assert_includes amendment_page, %(href="https://clerk.house.gov/?q=&quot;vq&quot;&lt;vq&gt;&amp;x=&#39;vq&#39;")
     assert_includes amendment_page, %(href="https://www.congress.gov/text?q=&quot;vq&quot;&lt;vq&gt;&amp;x=&#39;vq&#39;")
     assert_includes amendment_page, %(data-party="&quot;WQ&quot; &lt;wq&gt;" data-state="&quot;WQ&quot; &lt;wq&gt;")
-    assert_includes built.fetch("/members/Z000002/index.html"), %(<span class="initials" aria-hidden="true" data-pagefind-ignore>&amp;&lt;</span>)
+    assert_includes built.fetch("/members/Z000002/index.html"), %(data-initials="&amp;&lt;")
     assert_includes built.fetch("/members/index.html"), %(<option value="&quot;WQ&quot; &lt;wq&gt;">)
 
     # Map and card data are JSON in script tags (checked above); drop them.

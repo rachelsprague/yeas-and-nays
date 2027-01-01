@@ -65,7 +65,9 @@ class MemberCosponsoredTest < Minitest::Test
     assert_includes s, "S. 7 · Introduced Feb. 1, 2025"
     assert_includes s, %(<a class="t headline-link" href="#{BILL["congress_gov_url"]}">A bill to rename a post office</a>)
     assert_includes s, "Latest action, March 4, 2025: Read twice and referred to committee."
-    assert_includes s, 'href="/votes/119/house/1/1/">Recorded vote →</a>'
+    assert_includes s, '<span class="how"><a class="link" href="/votes/119/house/1/1/">Recorded vote →</a></span>'
+    assert_includes s, '<li class="vrow"'
+    refute_includes s, "no-vote"
     refute_includes s, "No bills or resolutions cosponsored"
     refute_includes s, "Show all"
   end
@@ -85,7 +87,18 @@ class MemberCosponsoredTest < Minitest::Test
     assert_equal 1, s.scan("Introduced by").size
     assert_includes s, %(Introduced by <a class="link" href="/members/Z000002/">Sam Roe</a>)
     assert_includes s, "congress/225x275/Z000002.jpg"
-    assert_includes s, '<span class="initials" aria-hidden="true" data-pagefind-ignore>SR</span>'
+    assert_includes s, '<span class="portrait xs" data-initials="SR">'
+  end
+
+  # In one list, only the row without a recorded vote leaves out the vote-link cell.
+  def test_only_rows_without_a_vote_drop_the_vote_link_cell
+    s = section([BILL, BILL.merge("title" => "No vote yet", "latest_vote_id" => nil)])
+    with_vote, without = s.scan(%r{<li class="vrow.*?</li>}m)
+    assert_includes with_vote, '<li class="vrow" data-row'
+    assert_includes with_vote, '<span class="how"><a class="link" href="/votes/119/house/1/1/">Recorded vote →</a></span>'
+    assert_includes without, '<li class="vrow no-vote" data-row'
+    assert_includes without, "No vote yet"
+    refute_includes without, 'class="how"'
   end
 
   # The first five show; the rest go under "Show all".
@@ -696,8 +709,10 @@ class MemberChartsTest < Minitest::Test
     assert_includes html, %(<span class="m-area" data-button data-tab="area" data-value="arts-culture-x">)
     refute_includes html, %(<button type="button" data-tab="area" data-value="arts)
     assert_includes html, "<span>Arts &amp; &quot;Culture&quot; &lt;x&gt;</span>"
-    assert_includes html, %(<li class="vrow" data-row data-area="arts-culture-x">)
-    assert_includes html, %(<li class="vrow" data-row data-area="not-yet-assigned">)
+    # No recorded vote: each row is marked no-vote and leaves out its empty vote-link cell.
+    assert_includes html, %(<li class="vrow no-vote" data-row data-area="arts-culture-x">)
+    assert_includes html, %(<li class="vrow no-vote" data-row data-area="not-yet-assigned">)
+    refute_match(%r{<li class="vrow no-vote"(?:(?!</li>).)*class="how"}m, html)
     assert_includes html, %(data-count data-noun="in the 119th Congress")
     # No cosponsored bills: no chart for them.
     assert_equal 1, html.scan('<div class="m-areas">').size

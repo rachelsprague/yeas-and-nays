@@ -184,14 +184,13 @@ test("the card shows each member's portrait over their initials, and the initial
   const link = window.document.querySelector("[data-card] a.dmap-member");
   assert.equal(link.getAttribute("href"), "/members/A000001/");
   const box = link.querySelector(".portrait.xs");
-  assert.equal(box.querySelector(".initials").textContent, "RO");
-  assert.equal(box.querySelector(".initials").getAttribute("aria-hidden"), "true");
+  assert.equal(box.getAttribute("data-initials"), "RO");
   const img = box.querySelector("img");
   assert.equal(img.getAttribute("src"), "https://unitedstates.github.io/images/congress/225x275/A000001.jpg");
   assert.equal(img.getAttribute("alt"), "");
   img.dispatchEvent(new window.Event("error"));
   assert.equal(box.querySelector("img"), null);
-  assert.equal(box.textContent, "RO");
+  assert.equal(box.children.length, 0);
 });
 
 test("an at-large ZIP code names the state", async () => {

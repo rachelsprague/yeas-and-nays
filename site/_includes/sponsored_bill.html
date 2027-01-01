@@ -1,5 +1,10 @@
+{%- comment -%}
+  One bill row. A member page can hold thousands, so the row keeps its element
+  count low: the vote-link cell is left out when there's no recorded vote, and
+  .no-vote's ::after stands in for it so the spacing stays the same.
+{%- endcomment -%}
 {%- assign b = include.bill -%}
-<li class="vrow"{% if include.filter %} data-row data-area="{{ b.area_slug | escape }}"{% endif %}>
+<li class="vrow{% unless b.vote_url %} no-vote{% endunless %}"{% if include.filter %} data-row data-area="{{ b.area_slug | escape }}"{% endif %}>
   <span class="kicker muted nums">{{ b.measure_label | escape }}{% if b.introduced_date %} · Introduced {{ b.introduced_date | ap_date }}{% endif %}</span>
   <span class="stack">
     {%- if b.congress_gov_url %}
@@ -14,5 +19,7 @@
     <span class="q nums">Latest action{% if b.latest_action_date %}, {{ b.latest_action_date | ap_date }}{% endif %}: {{ b.latest_action_text | escape }}</span>
     {%- endif %}
   </span>
-  <span class="how">{% if b.vote_url %}<a class="link" href="{{ b.vote_url }}">Recorded vote →</a>{% endif %}</span>
+  {%- if b.vote_url %}
+  <span class="how"><a class="link" href="{{ b.vote_url | escape }}">Recorded vote →</a></span>
+  {%- endif %}
 </li>
