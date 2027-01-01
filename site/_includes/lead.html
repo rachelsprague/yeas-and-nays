@@ -9,7 +9,7 @@
   {%- if site.data.quiet[v.chamber] %}
   <p class="small soft nums lead-quiet">{{ site.data.quiet[v.chamber] | escape }}</p>
   {%- endif %}
-  {%- include procedure.html vote=v %}
+  {%- include procedure.html vote=v gloss_id=include.key %}
   {% include tally.html view=view %}
   {%- unless view.has_other %}
   <table class="mini nums">

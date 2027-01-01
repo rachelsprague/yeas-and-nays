@@ -1,5 +1,10 @@
 {%- comment -%} What kind of question was voted on, in fixed neutral wording from _data/procedures.yml. The label names the kind of vote (not this vote) and links to its dictionary entry. {%- endcomment -%}
 {%- assign p = include.vote.procedure -%}
+{%- comment -%} include.gloss_id: set where one page shows the same vote more than once (the home page's lead, per chamber tab), so each copy's term popovers get their own ids, gloss-{gloss_id}-{key}. {%- endcomment -%}
+{%- assign gid = "gloss-" -%}
+{%- if include.gloss_id %}{% assign gid = "gloss-" | append: include.gloss_id | append: "-" %}{% endif -%}
+{%- assign id_to = 'id="' | append: gid -%}
+{%- assign pt_to = 'popovertarget="' | append: gid -%}
 {%- if p %}
 <div class="procedure">
   <p class="procedure-head">
@@ -7,16 +12,16 @@
     <span class="procedure-term">{{ p.term | escape }}</span>
     <a class="link small" href="/how/dictionary/{{ p.key | escape }}/" aria-label="What's this? {{ p.term | escape }}, dictionary entry" data-pagefind-ignore>What's this?</a>
   </p>
-  {%- comment %} The first sentence above the tally; the rest of the definition and any measure note behind "More", so the tally starts higher on a phone (Yan.definition_lead). {% endcomment %}
-  <p>{{ p.lead }}</p>
+  {%- comment %} The first sentence above the tally; the rest of the definition and any measure note behind "More", so the tally starts higher on a phone (Yan.definition_lead). The _html texts are escaped, with other dictionary terms marked (Yan.gloss). {% endcomment %}
+  <p>{{ p.lead_html | replace: 'id="gloss-', id_to | replace: 'popovertarget="gloss-', pt_to }}</p>
   {%- if p.rest or p.measure_note %}
   <details class="procedure-more">
     <summary class="link small" data-pagefind-ignore>More about this kind of vote</summary>
     {%- if p.rest %}
-    <p>{{ p.rest }}</p>
+    <p>{{ p.rest_html | replace: 'id="gloss-', id_to | replace: 'popovertarget="gloss-', pt_to }}</p>
     {%- endif %}
     {%- if p.measure_note %}
-    <p class="procedure-measure"><strong>{{ p.measure_term | escape }}:</strong> {{ p.measure_note }}</p>
+    <p class="procedure-measure"><strong>{{ p.measure_term | escape }}:</strong> {{ p.measure_note_html | replace: 'id="gloss-', id_to | replace: 'popovertarget="gloss-', pt_to }}</p>
     {%- endif %}
   </details>
   {%- endif %}

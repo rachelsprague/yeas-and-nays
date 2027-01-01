@@ -159,16 +159,87 @@ class ProcedureTest < Minitest::Test
       Liquid::Template.parse(File.read(File.expand_path("../_includes/procedure.html", __dir__)))
                       .render("include" => { "vote" => vote })
     end
-    long = { "procedure" => { "key" => "x", "term" => "X", "lead" => "First.", "rest" => "Second." } }
+    long = { "procedure" => { "key" => "x", "term" => "X", "lead" => "First.", "rest" => "Second.",
+                              "lead_html" => "First.", "rest_html" => "Second." } }
     html = render.call(long)
     assert_includes html, "<p>First.</p>"
     assert_match(%r{<details class="procedure-more">.*<p>Second\.</p>.*</details>}m, html)
     assert_includes html, %(<div class="procedure-links">)
-    short = { "procedure" => { "key" => "x", "term" => "X", "lead" => "Only." } }
+    short = { "procedure" => { "key" => "x", "term" => "X", "lead" => "Only.", "lead_html" => "Only." } }
     refute_includes render.call(short), "<details"
-    note = { "procedure" => { "key" => "x", "term" => "X", "lead" => "Only.", "measure_term" => "Bills",
-                              "measure_note" => "Note." } }
+    note = { "procedure" => { "key" => "x", "term" => "X", "lead" => "Only.", "lead_html" => "Only.",
+                              "measure_term" => "Bills", "measure_note" => "Note.", "measure_note_html" => "Note." } }
     assert_match(%r{<details class="procedure-more">.*Note\..*</details>}m, render.call(note))
+  end
+
+  # The home page shows its lead vote once per chamber tab (lead.html), so
+  # each copy's popovers get their own ids; a vote page keeps the plain ones.
+  def test_procedure_include_prefixes_popover_ids_per_copy
+    template = Liquid::Template.parse(File.read(File.expand_path("../_includes/procedure.html", __dir__)))
+    v = { "question" => "On Agreeing to the Resolution", "measure_title" => "Censuring X" }
+    v["procedure"] = Yan.procedure(v, PROCEDURES)
+    plain = template.render("include" => { "vote" => v })
+    assert_includes plain, %(id="gloss-table")
+    assert_includes plain, %(popovertarget="gloss-table">)
+    copies = %w[all senate].map { |k| template.render("include" => { "vote" => v, "gloss_id" => k }) }
+    assert_includes copies[0], %(id="gloss-all-table")
+    assert_includes copies[0], %(popovertarget="gloss-all-table">)
+    assert_includes copies[1], %(id="gloss-senate-table")
+    ids = copies.join.scan(/ id="([^"]+)"/).flatten
+    assert_equal ids.uniq, ids
+    assert_includes copies[0], %(class="gloss-pop")
+  end
+
+  GLOSSARY = [
+    { "key" => "table", "term" => "Motion to table", "pattern" => /\bmotion to table\b/i, "lead" => "Sets it aside.",
+      "url" => "/how/dictionary/table/" },
+    { "key" => "amendment", "term" => "Amendment", "pattern" => /(?<!constitutional )\bamendments?\b/i,
+      "lead" => "A change.", "url" => "/how/dictionary/amendment/" }
+  ].freeze
+
+  # Each term is marked once, at its first use across the texts, as a link and
+  # a popover button; the rest is escaped; nil stays nil.
+  def test_gloss_marks_the_first_use_only
+    lead, rest, none = Yan.gloss(["Amendments & a motion to table.", "Another amendment.", nil], GLOSSARY, "x")
+    assert_nil none
+    assert_includes lead, %(<a class="gloss gloss-link" href="/how/dictionary/amendment/" data-pagefind-ignore>Amendments</a>)
+    assert_includes lead, %(<button type="button" class="gloss gloss-btn" popovertarget="gloss-amendment">Amendments</button>)
+    assert_includes lead, %(<span class="gloss-pop" id="gloss-amendment" popover data-pagefind-ignore><strong>Amendment:</strong> A change. <a href="/how/dictionary/amendment/">Dictionary entry</a>)
+    assert_includes lead, " &amp; a "
+    assert_includes lead, %(popovertarget="gloss-table">motion to table</button>)
+    assert_equal "Another amendment.", rest
+  end
+
+  def test_gloss_skips_the_votes_own_kind_and_everyday_senses
+    assert_equal ["A motion to table."], Yan.gloss(["A motion to table."], GLOSSARY, "table")
+    assert_equal ["A constitutional amendment."], Yan.gloss(["A constitutional amendment."], GLOSSARY, "x")
+    assert_equal ["Say &quot;no&quot;."], Yan.gloss(['Say "no".'], [], "x")
+  end
+
+  # With the real procedures.yml: a censure vote's definition marks "motion to
+  # table"; a cloture vote marks "nominations" but not cloture itself; a
+  # joint resolution's note leaves "constitutional amendment" alone.
+  def test_procedure_marks_other_terms_in_its_definition
+    censure = Yan.procedure({ "question" => "On Agreeing to the Resolution", "measure_title" => "Censuring X" }, PROCEDURES)
+    assert_includes censure["rest_html"], %(popovertarget="gloss-table">motion to table</button>)
+    assert_equal censure["lead"], censure["lead_html"]
+    cloture = Yan.procedure({ "question" => "On the Cloture Motion" }, PROCEDURES)
+    html = [cloture["lead_html"], cloture["rest_html"]].join(" ")
+    assert_includes html, %(popovertarget="gloss-nomination">nominations</button>)
+    refute_includes html, "gloss-cloture"
+    hjres = Yan.procedure({ "question" => "On Passage", "bill_type" => "hjres" }, PROCEDURES)
+    refute_includes hjres["measure_note_html"], "gloss-amendment"
+  end
+
+  # Each gloss pattern compiles and finds its own term, so a typo never
+  # silently marks nothing.
+  def test_every_gloss_pattern_matches_its_term
+    Yan.glossary(PROCEDURES).each do |g|
+      words = g["term"].sub(/\s*\(.*\)\z/, "")
+      words = "usually a rule" if g["key"] == "rule"
+      assert_match g["pattern"], words, g["key"]
+    end
+    assert_operator Yan.glossary(PROCEDURES).size, :>=, 10
   end
 
   def test_empty_procedures
