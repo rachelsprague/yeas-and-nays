@@ -90,6 +90,17 @@ class MemberCosponsoredTest < Minitest::Test
     assert_includes s, '<span class="portrait xs" data-initials="SR">'
   end
 
+  # In one list, only the row without a recorded vote leaves out the vote-link cell.
+  def test_only_rows_without_a_vote_drop_the_vote_link_cell
+    s = section([BILL, BILL.merge("title" => "No vote yet", "latest_vote_id" => nil)])
+    with_vote, without = s.scan(%r{<li class="vrow.*?</li>}m)
+    assert_includes with_vote, '<li class="vrow" data-row'
+    assert_includes with_vote, '<span class="how"><a class="link" href="/votes/119/house/1/1/">Recorded vote →</a></span>'
+    assert_includes without, '<li class="vrow no-vote" data-row'
+    assert_includes without, "No vote yet"
+    refute_includes without, 'class="how"'
+  end
+
   # The first five show; the rest go under "Show all".
   def test_more_than_five_bills_fold_the_rest_under_show_all
     bills = (1..6).map { |n| BILL.merge("measure_label" => "S. #{n}", "title" => "Bill #{n}") }

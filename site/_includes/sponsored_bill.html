@@ -20,6 +20,6 @@
     {%- endif %}
   </span>
   {%- if b.vote_url %}
-  <span class="how"><a class="link" href="{{ b.vote_url }}">Recorded vote →</a></span>
+  <span class="how"><a class="link" href="{{ b.vote_url | escape }}">Recorded vote →</a></span>
   {%- endif %}
 </li>
